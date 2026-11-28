@@ -8,10 +8,12 @@ export interface ScrubberWords {
   field: string;
   /** The name of the row of scale buttons. */
   scales: string;
-  /** The scale buttons: years, months, days. */
+  /** The scale buttons: years, months, days, and for an instant range hours and minutes. */
   year: string;
   month: string;
   day: string;
+  hour: string;
+  minute: string;
   /** What the field says when the text is not a date. */
   invalid: string;
 }
@@ -19,8 +21,8 @@ export interface ScrubberWords {
 export type Language = "en" | "ja";
 
 export const WORDS: Record<Language, ScrubberWords> = {
-  en: { group: "Date", slider: "Date slider", field: "Go to date", scales: "Step size", year: "Year", month: "Month", day: "Day", invalid: "Enter a date such as 2026-11-17" },
-  ja: { group: "日付", slider: "日付スライダー", field: "日付を指定", scales: "刻み", year: "年", month: "月", day: "日", invalid: "日付を入力してください（例：2026-11-17）" },
+  en: { group: "Date", slider: "Date slider", field: "Go to date", scales: "Step size", year: "Year", month: "Month", day: "Day", hour: "Hour", minute: "Minute", invalid: "Enter a date such as 2026-11-17" },
+  ja: { group: "日付", slider: "日付スライダー", field: "日付を指定", scales: "刻み", year: "年", month: "月", day: "日", hour: "時", minute: "分", invalid: "日付を入力してください（例：2026-11-17）" },
 };
 
 /** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */

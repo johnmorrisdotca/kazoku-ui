@@ -97,6 +97,8 @@ The buttons themselves say their numbers (`0.5×`, `1×`, `2×`), which need no 
 | `year` | Year | 年 | nen, year |
 | `month` | Month | 月 | tsuki, month |
 | `day` | Day | 日 | hi, day |
+| `hour` | Hour | 時 | ji, hour (instant ranges only) |
+| `minute` | Minute | 分 | fun, minute (instant ranges only) |
 | `invalid` | Enter a date such as 2026-11-17 | 日付を入力してください（例：2026-11-17） | hizuke o nyūryoku shite kudasai, please enter a date (for example) |
 
 ## Options window

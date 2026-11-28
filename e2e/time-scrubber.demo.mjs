@@ -155,8 +155,8 @@ test("in Japanese the buttons, the spoken value and the field are Japanese", asy
 
 test("targets are a finger wide, the page does not scroll sideways and nothing needs hover", async ({ page }) => {
   await ready(page);
-  const boxes = await page.locator('[data-testid="scrub"], [data-testid="bar"]').evaluateAll((hosts) => hosts.flatMap((host) => [...host.shadowRoot.querySelectorAll('button, input, [role="slider"]')].map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, r.width, r.height]; })));
-  expect(boxes.length).toBeGreaterThanOrEqual(7);
+  const boxes = await page.locator('[data-testid="scrub"], [data-testid="moment"], [data-testid="bar"]').evaluateAll((hosts) => hosts.flatMap((host) => [...host.shadowRoot.querySelectorAll('button, input, [role="slider"]')].map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, r.width, r.height]; })));
+  expect(boxes.length).toBeGreaterThanOrEqual(14);
   for (const [, width, height] of boxes) {
     expect(width).toBeGreaterThanOrEqual(47.5);
     expect(height).toBeGreaterThanOrEqual(47.5);
@@ -185,4 +185,121 @@ test("inside the replay bar the date slider reports to the page and never plays,
   expect(await page.evaluate(() => document.getElementById("bar").playing)).toBe(true);
   await page.evaluate(() => document.getElementById("bar").setAttribute("date", "2030-01-02"));
   await expect(inside.locator("input")).toHaveValue("2030-01-02");
+});
+
+const moment = (page) => page.locator('[data-testid="moment"]');
+const momentSlider = (page) => moment(page).locator('[role="slider"]');
+const momentField = (page) => moment(page).locator("input");
+const momentScale = (page, name) => moment(page).locator(`button[data-scale="${name}"]`);
+
+test("an instant range adds the hour and the minute, shows the time of day, and the day-only slider beside it is unchanged", async ({ page }) => {
+  const errors = await ready(page);
+  await expect(moment(page).locator("button[data-scale]")).toHaveText(["Year", "Month", "Day", "Hour", "Minute"]);
+  await expect(scrub(page).locator("button[data-scale]")).toHaveText(["Year", "Month", "Day"]);
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 15:29 UTC");
+  await expect(momentField(page)).toHaveValue("2011-07-08 15:29 UTC");
+  await expect(momentScale(page, "hour")).toHaveAttribute("aria-pressed", "true");
+  await momentSlider(page).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 16:29 UTC");
+  await momentScale(page, "minute").click();
+  await momentSlider(page).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 16:30 UTC");
+  await page.keyboard.press("PageUp");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 17:30 UTC");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowLeft");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 17:28 UTC");
+  await momentScale(page, "day").click();
+  await momentSlider(page).focus();
+  await page.keyboard.press("ArrowRight");
+  // a range of a few days or more speaks the day at the Day scale; the field always has the time
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "9 July 2011");
+  await expect(momentField(page)).toHaveValue("2011-07-09 17:28 UTC");
+  await page.keyboard.press("End");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "21 July 2011");
+  await expect(momentField(page)).toHaveValue("2011-07-21 09:57 UTC");
+  await page.keyboard.press("ArrowRight");
+  await expect(momentField(page)).toHaveValue("2011-07-21 09:57 UTC");
+  await page.keyboard.press("Home");
+  await expect(momentField(page)).toHaveValue("2011-07-08 15:29 UTC");
+  await page.keyboard.press("ArrowLeft");
+  await expect(momentField(page)).toHaveValue("2011-07-08 15:29 UTC");
+  // the day-only slider keeps its date-only field and its words
+  await expect(slider(page)).toHaveAttribute("aria-valuetext", "2026");
+  await expect(field(page)).toHaveValue("2026-11-17");
+  expect(errors).toEqual([]);
+});
+
+test("a press on the track picks the hour or the minute under it and keeps the finer part, and the page hears the instant", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => {
+    window.instants = [];
+    document.getElementById("moment").addEventListener("kazoku-timechange", (event) => window.instants.push([event.detail.instant, event.detail.value, event.detail.scale, event.detail.reason]));
+  });
+  const box = await momentSlider(page).boundingBox();
+  const at = (fraction) => ({ x: box.x + box.width * fraction, y: box.y + box.height / 2 });
+  await page.mouse.click(at(0.5).x, at(0.5).y);
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 19:29 UTC");
+  await momentScale(page, "minute").click();
+  await page.mouse.click(at(0.5).x, at(0.5).y);
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "8 July 2011, 19:30 UTC");
+  const heardInstants = await page.evaluate(() => window.instants);
+  expect(heardInstants.at(-1)).toEqual(["2011-07-08T19:30:00Z", Date.UTC(2011, 6, 8, 19, 30), "minute", "user"]);
+  expect(await momentSlider(page).evaluate((track) => [Number(track.getAttribute("aria-valuemin")), Number(track.getAttribute("aria-valuemax"))])).toEqual([Date.UTC(2011, 6, 8, 15, 29), Date.UTC(2011, 6, 21, 9, 57)]);
+  await expect(moment(page).locator(".ticks span")).toHaveText(["19:00", "19:10", "19:20", "19:30", "19:40", "19:50", "20:00"]);
+});
+
+test("the field reads a date and a time, and the instant is kept in the address and read back", async ({ page }) => {
+  await ready(page);
+  await momentField(page).fill("2011-07-10 12:05");
+  await momentField(page).press("Enter");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "10 July 2011, 12:05 UTC");
+  await expect(momentField(page)).toHaveValue("2011-07-10 12:05 UTC");
+  await expect(page).toHaveURL(/moment=2011-07-10T12%3A05%3A00Z/);
+  await expect(page).toHaveURL(/moment-scale=hour/);
+  await momentField(page).fill("2011-07-10 25:00");
+  await momentField(page).press("Enter");
+  await expect(momentField(page)).toHaveAttribute("aria-invalid", "true");
+  await momentField(page).press("Escape");
+  await expect(momentField(page)).toHaveValue("2011-07-10 12:05 UTC");
+  await momentField(page).fill("2011-08-01 00:00");
+  await momentField(page).press("Enter");
+  await expect(momentField(page)).toHaveValue("2011-07-21 09:57 UTC");
+  await page.goto("/scrubber.html?moment=2011-07-12T03:15:00Z&moment-scale=minute");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "12 July 2011, 03:15 UTC");
+  await expect(momentScale(page, "minute")).toHaveAttribute("aria-pressed", "true");
+  await expect(momentField(page)).toHaveValue("2011-07-12 03:15 UTC");
+});
+
+test("in Japanese the hour and the minute buttons and the time of day are Japanese", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => document.documentElement.setAttribute("lang", "ja"));
+  await expect(moment(page).locator("button[data-scale]")).toHaveText(["年", "月", "日", "時", "分"]);
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "2011年7月8日 15:29 UTC");
+  await expect(momentField(page)).toHaveValue("2011年7月8日 15:29 UTC");
+  await momentField(page).fill("2011年7月9日 9:05");
+  await momentField(page).press("Enter");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "2011年7月9日 9:05 UTC");
+});
+
+test("with reduced motion and at a phone's width an instant range still fits and every target is a finger wide", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await ready(page);
+  expect(await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
+  const boxes = await moment(page).evaluate((host) => [...host.shadowRoot.querySelectorAll('button, input, [role="slider"]')].map((node) => { const box = node.getBoundingClientRect(); return [Math.round(box.left), Math.round(box.right), box.width, box.height]; }));
+  expect(boxes.length).toBe(7);
+  for (const [left, right, width, height] of boxes) {
+    expect(width).toBeGreaterThanOrEqual(47.5);
+    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(right).toBeLessThanOrEqual(360);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  await momentField(page).fill("2011-07-12 03:15");
+  await momentField(page).press("Enter");
+  await expect(momentSlider(page)).toHaveAttribute("aria-valuetext", "12 July 2011, 03:15 UTC");
+  expect(await moment(page).evaluate((host) => { const input = host.shadowRoot.querySelector("input"); return input.scrollWidth <= input.clientWidth + 1; })).toBe(true);
 });

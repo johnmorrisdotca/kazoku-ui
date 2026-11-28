@@ -10,19 +10,21 @@ const SAY = {
   ja: { title: "時間スクラバー", back: "リプレイバー", speed: "速さのボタン", intro: "ドラッグするか、矢印キーで動かします。「年」「月」「日」のボタンで、1回の移動量と、トラックでドラッグする範囲が変わります。日付の意味を決めるのはページです。", at: "表示中", by: "刻み" },
 };
 const say = (key) => SAY[document.documentElement.lang === "ja" ? "ja" : "en"][key];
-const last = { out: null, "bar-out": null };
+const last = { out: null, "moment-out": null, "bar-out": null };
 
 function show(id, detail) {
   last[id] = detail ?? last[id];
-  if (last[id]) $(id).textContent = document.documentElement.lang === "ja" ? `${say("at")}：${last[id].date}（${say("by")}：${{ year: "年", month: "月", day: "日" }[last[id].scale] ?? last[id].scale}）` : `${say("at")} ${last[id].date} (${say("by")} ${last[id].scale})`;
+  if (last[id]) $(id).textContent = document.documentElement.lang === "ja" ? `${say("at")}：${id === "moment-out" ? last[id].instant : last[id].date}（${say("by")}：${{ year: "年", month: "月", day: "日", hour: "時", minute: "分" }[last[id].scale] ?? last[id].scale}）` : `${say("at")} ${id === "moment-out" ? last[id].instant : last[id].date} (${say("by")} ${last[id].scale})`;
 }
 function words() {
   for (const el of document.querySelectorAll("[data-say]")) el.textContent = say(el.dataset.say);
-  for (const id of ["scrub", "bar"]) $(id).setAttribute("lang", document.documentElement.lang);
+  for (const id of ["scrub", "moment", "bar"]) $(id).setAttribute("lang", document.documentElement.lang);
   show("out");
+  show("moment-out");
   show("bar-out");
 }
 $("scrub").addEventListener("kazoku-timechange", (event) => show("out", event.detail));
+$("moment").addEventListener("kazoku-timechange", (event) => show("moment-out", event.detail));
 $("bar").addEventListener("kazoku-timechange", (event) => show("bar-out", event.detail));
 new globalThis.MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 words();

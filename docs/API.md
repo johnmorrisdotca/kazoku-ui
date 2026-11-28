@@ -2936,10 +2936,10 @@ function defineSearchBox(registry?: CustomElementRegistry): boolean;
 
 ## `@johnmorrisdotca/kazoku-ui/time-scrubber`
 
-27 values and 4 types.
+36 values and 4 types.
 
 ```js
-import { applyMove, clamp, coarserOf, DATE_KEY, DAY_MS, daysIn, DEFAULT_FROM, DEFAULT_TO, EVENT, fieldText, fractionOf, isoDate, keyMove, languageOf, momentAt, parseDate, partsOf, scaleOf, SCALES, stepBy, TAG, ticksFor, utc, valueText, windowFor, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/time-scrubber';
+import { applyMove, clamp, clockText, coarserOf, DATE_KEY, DAY_MS, daysIn, dayStart, DEFAULT_FROM, DEFAULT_TO, EVENT, fieldText, fractionOf, hasTime, HOUR_MS, INSTANT_SCALES, isoDate, isoInstant, keyMove, languageOf, MINUTE_MS, momentAt, parseDate, parseInstant, partsOf, scaleOf, SCALES, SHORT_RANGE_MS, stepBy, TAG, ticksFor, utc, valueText, windowFor, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/time-scrubber';
 ```
 
 ### applyMove
@@ -2947,7 +2947,7 @@ import { applyMove, clamp, coarserOf, DATE_KEY, DAY_MS, daysIn, DEFAULT_FROM, DE
 *function*. Applies a key move to a moment and keeps it inside the range.
 
 ```ts
-function applyMove(ms: number, move: KeyMove, from: number, to: number): number;
+function applyMove(ms: number, move: KeyMove, from: number, to: number, keepTime?: boolean): number;
 ```
 
 ### clamp
@@ -2956,6 +2956,14 @@ function applyMove(ms: number, move: KeyMove, from: number, to: number): number;
 
 ```ts
 const clamp: (ms: number, from: number, to: number) => number;
+```
+
+### clockText
+
+*function*. The time of day in UTC, `09:30` (`09:30:15` with seconds, or when the instant has some).
+
+```ts
+function clockText(ms: number, seconds?: boolean): string;
 ```
 
 ### coarserOf
@@ -2990,6 +2998,14 @@ const DAY_MS = 86400000;
 function daysIn(year: number, month: number): number;
 ```
 
+### dayStart
+
+*constant*. The UTC midnight that starts the day of a moment.
+
+```ts
+const dayStart: (ms: number) => number;
+```
+
 ### DEFAULT_FROM
 
 *constant*. The range when a page names none.
@@ -3016,10 +3032,10 @@ const EVENT = "kazoku-timechange";
 
 ### fieldText
 
-*function*. The reader's own way to write a date: `2026-11-17` in English, `2026`年`11`月`17`日`` in Japanese.
+*function*. The reader's own way to write a date: `2026-11-17` in English, `2026`年`11`月`17`日`` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026`年`11`月`17`日` 9:30 UTC`.
 
 ```ts
-function fieldText(ms: number, language: "en" | "ja"): string;
+function fieldText(ms: number, language: "en" | "ja", timed?: boolean): string;
 ```
 
 ### fractionOf
@@ -3033,12 +3049,44 @@ const fractionOf: (ms: number, window: {
 }) => number;
 ```
 
+### hasTime
+
+*constant*. Whether a `from`, `to` or `value` carries a time of day, which makes a range an instant range.
+
+```ts
+const hasTime: (text: string | null | undefined) => boolean;
+```
+
+### HOUR_MS
+
+*constant*
+
+```ts
+const HOUR_MS = 3600000;
+```
+
+### INSTANT_SCALES
+
+*constant*. An instant range adds the hour and the minute.
+
+```ts
+const INSTANT_SCALES: readonly ["year", "month", "day", "hour", "minute"];
+```
+
 ### isoDate
 
 *function*. `2026-11-17`.
 
 ```ts
 function isoDate(ms: number): string;
+```
+
+### isoInstant
+
+*function*. `2026-11-17T09:30:00Z`: an instant as ISO 8601, in UTC.
+
+```ts
+function isoInstant(ms: number): string;
 ```
 
 ### keyMove
@@ -3057,12 +3105,20 @@ function keyMove(key: string, scale: Scale): KeyMove | null;
 const languageOf: (lang: string | null | undefined) => Language;
 ```
 
+### MINUTE_MS
+
+*constant*
+
+```ts
+const MINUTE_MS = 60000;
+```
+
 ### momentAt
 
 *function*. The moment a point on the track means, snapped to the scale: the year under the pointer (month and day kept, clamped), the month (day kept) or the day.
 
 ```ts
-function momentAt(fraction: number, scale: Scale, current: number, from: number, to: number): number;
+function momentAt(fraction: number, scale: Scale, current: number, from: number, to: number, instant?: boolean): number;
 ```
 
 ### parseDate
@@ -3071,6 +3127,14 @@ function momentAt(fraction: number, scale: Scale, current: number, from: number,
 
 ```ts
 function parseDate(text: string | null | undefined): number | null;
+```
+
+### parseInstant
+
+*function*. Reads a date, or a date and a time of day, a reader typed or a page wrote: `2026-11-17`, `2026-11-17T09:30`, `2026-11-17 09:30:15`, `2026-11-17T09:30:15Z`, `2026-11-17T18:30+09:00`, `2026`年`11`月`17`日` 9:30`.
+
+```ts
+function parseInstant(text: string | null | undefined): number | null;
 ```
 
 ### partsOf
@@ -3087,10 +3151,10 @@ function partsOf(ms: number): {
 
 ### scaleOf
 
-*constant*. The scale a `scale` value names, or `year` for anything else.
+*constant*. The scale a `scale` value names, or `year` for anything else. The hour and the minute are scales only for an instant range.
 
 ```ts
-const scaleOf: (value: string | null | undefined) => Scale;
+const scaleOf: (value: string | null | undefined, instant?: boolean) => Scale;
 ```
 
 ### SCALES
@@ -3101,12 +3165,20 @@ const scaleOf: (value: string | null | undefined) => Scale;
 const SCALES: readonly ["year", "month", "day"];
 ```
 
-### stepBy
+### SHORT_RANGE_MS
 
-*function*. Moves a moment by `n` years, months or days. A year or month that lands past the end of the month (31 March plus a month) keeps the month and takes its last day.
+*constant*. An instant range shorter than this shows the time of day everywhere, and puts its ticks on hours or minutes.
 
 ```ts
-function stepBy(ms: number, unit: Scale, n: number): number;
+const SHORT_RANGE_MS: number;
+```
+
+### stepBy
+
+*function*. Moves a moment by `n` years, months, days, hours or minutes. A year or month that lands past the end of the month (31 March plus a month) keeps the month and takes its last day.
+
+```ts
+function stepBy(ms: number, unit: Scale, n: number, keepTime?: boolean): number;
 ```
 
 ### TAG
@@ -3125,7 +3197,7 @@ const TAG = "kazoku-time-scrubber";
 function ticksFor(window: {
     start: number;
     end: number;
-}, scale: Scale, language: "en" | "ja"): {
+}, scale: Scale, language: "en" | "ja", instant?: boolean): {
     fraction: number;
     label: string;
 }[];
@@ -3141,10 +3213,10 @@ function utc(year: number, month: number, day: number): number;
 
 ### valueText
 
-*function*. What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026`年`11`月`17`日`` in Japanese).
+*function*. What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026`年`11`月`17`日`` in Japanese). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`.
 
 ```ts
-function valueText(ms: number, scale: Scale, language: "en" | "ja"): string;
+function valueText(ms: number, scale: Scale, language: "en" | "ja", timed?: boolean): string;
 ```
 
 ### windowFor
@@ -3152,7 +3224,7 @@ function valueText(ms: number, scale: Scale, language: "en" | "ja"): string;
 *function*. The stretch of time the track shows: the whole range at the year scale, the current year at the month scale, the current month at the day scale.
 
 ```ts
-function windowFor(ms: number, scale: Scale, from: number, to: number): {
+function windowFor(ms: number, scale: Scale, from: number, to: number, instant?: boolean): {
     start: number;
     end: number;
 };
@@ -3200,7 +3272,7 @@ type Language = "en" | "ja";
 *type*
 
 ```ts
-type Scale = (typeof SCALES)[number];
+type Scale = (typeof INSTANT_SCALES)[number];
 ```
 
 ### ScrubberWords
@@ -3217,10 +3289,12 @@ interface ScrubberWords {
     field: string;
     /** The name of the row of scale buttons. */
     scales: string;
-    /** The scale buttons: years, months, days. */
+    /** The scale buttons: years, months, days, and for an instant range hours and minutes. */
     year: string;
     month: string;
     day: string;
+    hour: string;
+    minute: string;
     /** What the field says when the text is not a date. */
     invalid: string;
 }
@@ -3279,10 +3353,12 @@ class TimeScrubberElement extends HTMLElement {
 
 ```ts
 interface TimeChangeDetail {
-    /** The moment, in milliseconds since 1970 (UTC midnight of the day). */
+    /** The moment, in milliseconds since 1970 (UTC midnight of the day, or the instant in an instant range). */
     value: number;
     /** The same day as `2026-11-17`. */
     date: string;
+    /** The moment as ISO 8601 in UTC, `2026-11-17T09:30:00Z` (midnight of the day for a day-only range). */
+    instant: string;
     scale: Scale;
     /** `init` (once, when it comes up), `user` (the slider, a key, a scale button or the field) or `set` (a property or attribute). */
     reason: "init" | "user" | "set";

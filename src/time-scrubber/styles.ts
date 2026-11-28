@@ -14,8 +14,9 @@ export const STYLES = `${BASE_STYLES}
 .track[data-drag] .thumb { background: var(--_accent); }
 .ticks { position: relative; height: 1.1em; margin: 0 14px; font-size: 0.7rem; font-weight: 500; opacity: 0.8; }
 .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
-.scales { display: inline-flex; gap: 4px; }
+.scales { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .field { box-sizing: border-box; min-width: 0; width: 11.5em; max-width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--_line); border-radius: 24px; background: var(--_surface); color: var(--_ink); font: inherit; font-variant-numeric: tabular-nums; }
+.field[data-instant] { width: 15em; }
 .field:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
 .field[aria-invalid="true"] { border-color: var(--_ink); border-style: dashed; }
 .msg { flex-basis: 100%; margin: 0; font-size: 0.8rem; font-weight: 500; }

@@ -2,7 +2,7 @@
 title: Time scrubber
 section: how-to
 order: 31
-description: A date slider that goes from years down to days, with a date field, for a replay bar or any view that moves through time; arrow keys, Page keys, a mouse, a finger, English and Japanese.
+description: A date slider that goes from years down to days, or to a minute for a range of instants, with a date field, for a replay bar or any view that moves through time; arrow keys, Page keys, a mouse, a finger, English and Japanese.
 ---
 
 `<kazoku-time-scrubber>` is a slider over a range of dates and a field to type one. It moves nothing itself: the page hears `kazoku-timechange` and shows that day.
@@ -31,11 +31,23 @@ A press or a drag on the track picks the year, month or day under the pointer an
 
 The field reads `2026-11-17`, `2026/11/17`, `2026年11月17日`, `2026-11` (the 1st) and `2026` (1 January), full-width digits too. Enter, or leaving the field, applies it. A date that does not exist (`2026-02-30`) is refused with a message and the field keeps what was typed; Escape gives the date back. A date outside the range is moved to its nearest end. `no-field` leaves the field out.
 
+## Instants, down to a minute
+
+A range that has a time of day in `from` or `to` is a range of instants: `<kazoku-time-scrubber from="2011-07-08T15:29:00Z" to="2011-07-21T09:57:00Z" scale="hour" address address-key="moment">`. The `instant` attribute turns it on for a range of whole days too. A range without either behaves exactly as before.
+
+- `value`, the field and the address take a time too: `2011-07-08T15:29:00Z`, `2011-07-08 15:29`, `2011-07-08T18:29+03:00`. A time with no offset is UTC. The time of day is always shown in UTC.
+- Two more scales, Hour and Minute, join Year, Month and Day. An arrow key steps one hour or one minute, and Page Up and Page Down one day or one hour. At the Hour scale the track shows the day, and at the Minute scale the hour, so a finger can reach a minute.
+- The track shows only what the range holds, at every scale: a mission of eight days fills it at the Day scale.
+- The field always shows the time of day (`2026-11-17 09:30 UTC`). The spoken value does too (`17 November 2026, 09:30 UTC`) at the Hour and Minute scales, and at every scale when the range is shorter than three days. The ticks are then round times of day (every 6 hours, every 10 minutes), and midnight is named by its date.
+- `kazoku-timechange` carries `instant` (`2011-07-08T15:29:00Z`) beside `value`, which is the instant in milliseconds. With `address`, the instant is kept as `moment=2011-07-08T15:29:00Z` (the colons are percent-encoded in the address).
+
+The Year, Month and Day scales keep the time of day when they move, so a press on the track at the Day scale changes the day and nothing else.
+
 ## Attributes and events
 
 `from` and `to` are the range (1900-01-01 to 2100-12-31 if left out). `value` is the day and `scale` is `year`, `month` or `day`. `address` keeps the day as `date=2026-11-17` and the scale as `date-scale=day` (`address-key` renames the first; the scale follows it as `<key>-scale`). `label` names the whole control. The element also has the properties `value` (milliseconds, UTC midnight) and `scale`, and `words` for your own labels.
 
-`kazoku-timechange` carries `{ value, date, scale, reason }`. `reason` is `init`, `user` or `set`. It bubbles and crosses shadow roots.
+`kazoku-timechange` carries `{ value, date, instant, scale, reason }`. `reason` is `init`, `user` or `set`. It bubbles and crosses shadow roots.
 
 The slider is `role="slider"` with `aria-valuemin`, `aria-valuemax` and `aria-valuenow` in milliseconds and an `aria-valuetext` that says the date at the current scale (`2026`, `November 2026`, `17 November 2026`; `2026年11月17日` in Japanese).
 
@@ -57,4 +69,4 @@ Add `scrub` to `<kazoku-replay-bar>` and the slider takes a line under the butto
 | --- | --- |
 | `time-scrubber/define` | Runs `defineTimeScrubber()`, which registers `<kazoku-time-scrubber>` only when the name is free. |
 | `time-scrubber/element` | The class `TimeScrubberElement`, to register it yourself. |
-| `time-scrubber` | The pure side, with no DOM: reading and writing a date (`parseDate`, `isoDate`, `fieldText`, `valueText`, `partsOf`, `daysIn`), stepping it (`stepBy`, `keyMove`, `applyMove`, `coarserOf`), the track (`windowFor`, `fractionOf`, `momentAt`, `ticksFor`), the scales (`SCALES`, `scaleOf`), the defaults (`DATE_KEY` is `date`, `DEFAULT_FROM`, `DEFAULT_TO`, `DAY_MS`) and the words. |
+| `time-scrubber` | The pure side, with no DOM: reading and writing a date (`parseDate`, `isoDate`, `fieldText`, `valueText`, `partsOf`, `daysIn`) or an instant (`parseInstant`, `isoInstant`, `clockText`, `hasTime`, `dayStart`), stepping it (`stepBy`, `keyMove`, `applyMove`, `coarserOf`), the track (`windowFor`, `fractionOf`, `momentAt`, `ticksFor`), the scales (`SCALES`, `INSTANT_SCALES`, `scaleOf`), the defaults (`DATE_KEY` is `date`, `DEFAULT_FROM`, `DEFAULT_TO`, `DAY_MS`, `HOUR_MS`, `MINUTE_MS`, `SHORT_RANGE_MS`, the length under which an instant range shows the time of day everywhere) and the words. |

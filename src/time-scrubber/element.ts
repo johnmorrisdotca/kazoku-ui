@@ -6,7 +6,7 @@ import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { EVENT, TAG } from "./index.ts";
-import { applyMove, clamp, DATE_KEY, DEFAULT_FROM, DEFAULT_TO, fieldText, fractionOf, isoDate, keyMove, momentAt, parseDate, SCALES, scaleOf, ticksFor, valueText, windowFor, type Scale } from "./scale.ts";
+import { applyMove, clamp, DATE_KEY, DEFAULT_FROM, DEFAULT_TO, fieldText, fractionOf, hasTime, INSTANT_SCALES, isoDate, isoInstant, keyMove, momentAt, parseDate, parseInstant, SCALES, SHORT_RANGE_MS, scaleOf, ticksFor, valueText, windowFor, type Scale } from "./scale.ts";
 import { STYLES } from "./styles.ts";
 import { languageOf, type Language, type ScrubberWords, wordsFor } from "./words.ts";
 
@@ -14,10 +14,12 @@ export { EVENT, TAG };
 
 /** What the `kazoku-timechange` event carries in `detail`. */
 export interface TimeChangeDetail {
-  /** The moment, in milliseconds since 1970 (UTC midnight of the day). */
+  /** The moment, in milliseconds since 1970 (UTC midnight of the day, or the instant in an instant range). */
   value: number;
   /** The same day as `2026-11-17`. */
   date: string;
+  /** The moment as ISO 8601 in UTC, `2026-11-17T09:30:00Z` (midnight of the day for a day-only range). */
+  instant: string;
   scale: Scale;
   /** `init` (once, when it comes up), `user` (the slider, a key, a scale button or the field) or `set` (a property or attribute). */
   reason: "init" | "user" | "set";
@@ -25,11 +27,12 @@ export interface TimeChangeDetail {
 
 /**
  * Attributes: `from` and `to` (the range, `YYYY-MM-DD`; 1900-01-01 to 2100-12-31 by default), `value` (the day), `scale` (`year`, `month` or `day`),
+ * `instant` (an instant range: also on when `from` or `to` has a time, `2026-11-17T09:30:00Z`; `value` may then have one too, the scales add `hour` and `minute`, and the field shows the UTC time of day),
  * `no-field` (the slider alone), `address` and `address-key` (`date` by default; the scale is kept under `<key>-scale`), `label`, `lang`, `theme`.
  * Properties: `value` (milliseconds), `scale`, `words`. The part draws nothing of the page's scene.
  */
 export class TimeScrubberElement extends HTMLElement {
-  static observedAttributes = ["from", "to", "value", "scale", "no-field", "lang", "label"];
+  static observedAttributes = ["from", "to", "value", "scale", "no-field", "instant", "lang", "label"];
 
   #root: ShadowRoot;
   #value = 0;
@@ -41,18 +44,33 @@ export class TimeScrubberElement extends HTMLElement {
   #stop: (() => void) | undefined;
   #drag: number | undefined;
   #invalid = false;
+  #drawnInstant = false;
 
   constructor() {
     super();
     this.#root = this.attachShadow({ mode: "open" });
   }
 
+  /** Whether the range is in instants (UTC time of day), not whole days: the `instant` attribute, or a `from` or `to` with a time. */
+  get #instant(): boolean {
+    return this.hasAttribute("instant") || hasTime(this.getAttribute("from")) || hasTime(this.getAttribute("to"));
+  }
+
+  #read(text: string | null | undefined): number | null {
+    return this.#instant ? parseInstant(text) : parseDate(text);
+  }
+
   get #from(): number {
-    return parseDate(this.getAttribute("from")) ?? parseDate(DEFAULT_FROM)!;
+    return this.#read(this.getAttribute("from")) ?? parseDate(DEFAULT_FROM)!;
   }
 
   get #to(): number {
-    return Math.max(parseDate(this.getAttribute("to")) ?? parseDate(DEFAULT_TO)!, this.#from);
+    return Math.max(this.#read(this.getAttribute("to")) ?? parseDate(DEFAULT_TO)!, this.#from);
+  }
+
+  /** Whether the time of day shows: always in the hour and minute scales, and in every scale when the range is under three days. */
+  get #timed(): boolean {
+    return this.#instant && (this.#scale === "hour" || this.#scale === "minute" || this.#to - this.#from < SHORT_RANGE_MS);
   }
 
   /** The day, in milliseconds since 1970 (UTC). Setting it keeps it inside the range and reports `set`. */
@@ -93,8 +111,8 @@ export class TimeScrubberElement extends HTMLElement {
     };
     const keys = this.#keys();
     const fromAddress = this.hasAttribute("address");
-    const asked = (fromAddress ? parseDate(readParam(keys.date)) : null) ?? parseDate(this.getAttribute("value")) ?? this.#from;
-    this.#scale = scaleOf((fromAddress ? readParam(keys.scale) : null) ?? this.getAttribute("scale"));
+    const asked = (fromAddress ? this.#read(readParam(keys.date)) : null) ?? this.#read(this.getAttribute("value")) ?? this.#from;
+    this.#scale = scaleOf((fromAddress ? readParam(keys.scale) : null) ?? this.getAttribute("scale"), this.#instant);
     this.#value = clamp(asked, this.#from, this.#to);
     this.#render();
     this.#ready = true;
@@ -113,11 +131,13 @@ export class TimeScrubberElement extends HTMLElement {
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
     if (!this.#ready) return;
     if (name === "value") {
-      const next = parseDate(value);
+      const next = this.#read(value);
       if (next !== null) this.#move(next, this.#scale, "set");
-    } else if (name === "scale") this.#move(this.#value, scaleOf(value), "set");
-    else if (name === "from" || name === "to") this.#move(this.#value, this.#scale, "set");
-    else if (name === "no-field") this.#render();
+    } else if (name === "scale") this.#move(this.#value, scaleOf(value, this.#instant), "set");
+    else if (name === "from" || name === "to" || name === "instant") {
+      if (this.#instant !== this.#drawnInstant) this.#render();
+      this.#move(this.#value, this.#instant || !["hour", "minute"].includes(this.#scale) ? this.#scale : "day", "set");
+    } else if (name === "no-field") this.#render();
     else this.#paint();
   }
 
@@ -142,7 +162,7 @@ export class TimeScrubberElement extends HTMLElement {
   #write(): void {
     if (!this.hasAttribute("address")) return;
     const keys = this.#keys();
-    this.#writer.write((search) => applyParams(search, { [keys.date]: isoDate(this.#value), [keys.scale]: this.#scale === "year" ? null : this.#scale }));
+    this.#writer.write((search) => applyParams(search, { [keys.date]: this.#instant ? isoInstant(this.#value) : isoDate(this.#value), [keys.scale]: this.#scale === "year" ? null : this.#scale }));
   }
 
   #language(): Language {
@@ -172,7 +192,8 @@ export class TimeScrubberElement extends HTMLElement {
     const scales = doc.createElement("div");
     scales.className = "scales";
     scales.setAttribute("role", "group");
-    for (const scale of SCALES) {
+    this.#drawnInstant = this.#instant;
+    for (const scale of this.#instant ? INSTANT_SCALES : SCALES) {
       const button = doc.createElement("button");
       button.type = "button";
       button.dataset.scale = scale;
@@ -185,7 +206,8 @@ export class TimeScrubberElement extends HTMLElement {
       const field = doc.createElement("input");
       field.className = "field";
       field.type = "text";
-      field.inputMode = "numeric";
+      field.inputMode = this.#instant ? "text" : "numeric";
+      if (this.#instant) field.dataset.instant = "";
       field.autocomplete = "off";
       field.spellcheck = false;
       field.setAttribute("part", "field");
@@ -213,14 +235,14 @@ export class TimeScrubberElement extends HTMLElement {
   }
 
   #commit(field: HTMLInputElement): void {
-    const next = parseDate(field.value);
+    const next = this.#read(field.value);
     if (next === null) {
       this.#invalid = true;
       this.#paint(false);
       return;
     }
     this.#move(next, this.#scale, "user");
-    field.value = fieldText(this.#value, this.#language());
+    field.value = fieldText(this.#value, this.#language(), this.#instant);
   }
 
   #onKey(event: KeyboardEvent): void {
@@ -228,13 +250,13 @@ export class TimeScrubberElement extends HTMLElement {
     const move = keyMove(event.key, this.#scale);
     if (!move) return;
     event.preventDefault();
-    this.#move(applyMove(this.#value, move, this.#from, this.#to), this.#scale, "user");
+    this.#move(applyMove(this.#value, move, this.#from, this.#to, this.#instant), this.#scale, "user");
   }
 
   #at(event: PointerEvent, track: HTMLElement): number {
     const box = track.getBoundingClientRect();
     const fraction = box.width > 0 ? (event.clientX - box.left) / box.width : 0;
-    return momentAt(fraction, this.#scale, this.#value, this.#from, this.#to);
+    return momentAt(fraction, this.#scale, this.#value, this.#from, this.#to, this.#instant);
   }
 
   #onDown(event: PointerEvent, track: HTMLElement): void {
@@ -273,19 +295,20 @@ export class TimeScrubberElement extends HTMLElement {
     const wrap = this.#root.querySelector(".wrap");
     if (!wrap) return;
     wrap.setAttribute("aria-label", this.getAttribute("label") || words.group);
-    const window = windowFor(this.#value, this.#scale, this.#from, this.#to);
+    const window = windowFor(this.#value, this.#scale, this.#from, this.#to, this.#instant);
+    const timed = this.#timed;
     const fraction = fractionOf(this.#value, window);
     const track = wrap.querySelector<HTMLElement>(".track")!;
     track.setAttribute("aria-label", words.slider);
     track.setAttribute("aria-valuemin", String(this.#from));
     track.setAttribute("aria-valuemax", String(this.#to));
     track.setAttribute("aria-valuenow", String(this.#value));
-    track.setAttribute("aria-valuetext", valueText(this.#value, this.#scale, language));
+    track.setAttribute("aria-valuetext", valueText(this.#value, this.#scale, language, timed));
     const pct = `${(fraction * 100).toFixed(3)}%`;
     wrap.querySelector<HTMLElement>(".thumb")!.style.left = pct;
     wrap.querySelector<HTMLElement>(".fill")!.style.width = pct;
     wrap.querySelector(".ticks")!.replaceChildren(
-      ...ticksFor(window, this.#scale, language).map((tick) => {
+      ...ticksFor(window, this.#scale, language, this.#instant).map((tick) => {
         const span = this.ownerDocument.createElement("span");
         span.textContent = tick.label;
         span.style.left = `${(tick.fraction * 100).toFixed(3)}%`;
@@ -302,7 +325,7 @@ export class TimeScrubberElement extends HTMLElement {
     const field = wrap.querySelector<HTMLInputElement>(".field");
     if (field) {
       field.setAttribute("aria-label", words.field);
-      if (resetField) field.value = fieldText(this.#value, language);
+      if (resetField) field.value = fieldText(this.#value, language, this.#instant);
       field.setAttribute("aria-invalid", String(this.#invalid));
       if (this.#invalid) field.setAttribute("aria-describedby", "msg");
       else field.removeAttribute("aria-describedby");
@@ -313,6 +336,6 @@ export class TimeScrubberElement extends HTMLElement {
   }
 
   #dispatch(reason: TimeChangeDetail["reason"]): void {
-    this.dispatchEvent(new CustomEvent<TimeChangeDetail>(EVENT, { detail: { value: this.#value, date: isoDate(this.#value), scale: this.#scale, reason }, bubbles: true, composed: true }));
+    this.dispatchEvent(new CustomEvent<TimeChangeDetail>(EVENT, { detail: { value: this.#value, date: isoDate(this.#value), instant: isoInstant(this.#value), scale: this.#scale, reason }, bubbles: true, composed: true }));
   }
 }
