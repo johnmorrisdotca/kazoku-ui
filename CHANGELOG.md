@@ -2,7 +2,11 @@
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-11-28
+
 - **The time scrubber takes instants, down to a minute** (MODULES-1911). A `from` or `to` with a time (`2011-07-08T15:29:00Z`), or the new `instant` attribute, makes a range of instants: `value`, the field and the address take a time too, the Hour and Minute scales join Year, Month and Day, and the track shows only what the range holds. The time of day (UTC) shows in the field and the spoken value at the new scales, and at every scale when the range is under three days. `kazoku-timechange` gains `instant`. A range of whole days behaves as before. New in `time-scrubber`: `parseInstant`, `isoInstant`, `clockText`, `hasTime`, `dayStart`, `INSTANT_SCALES`, `HOUR_MS`, `MINUTE_MS` and `SHORT_RANGE_MS`; the `stepBy`, `windowFor`, `momentAt`, `applyMove`, `ticksFor`, `fieldText`, `valueText` and `scaleOf` functions take an extra last argument for it.
+
+- **A body's name stays on the face it is written on** (`body-label`). A name wider than the facing side ran over the limb, so the body hid its ends (a planet showed only the first letters, and a letter stuck out of a small moon). One copy of a name now covers at most 64 degrees (`BODY_LABEL_FACE_WIDTH`, new in `body-label`), and a longer word is made smaller until it fits.
 
 ## [0.54.5] - 2026-11-26
 
