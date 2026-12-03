@@ -2,10 +2,20 @@
 title: Upgrading
 section: upgrading
 order: 14
-description: What each version from 0.7 to 0.21 asks of you, which defaults changed, what was removed, and what still works.
+description: What each version from 0.7 to 1.0 asks of you, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
 ---
 
-The package is in early development (0.x), so a minor version can add to the interface. This page lists what asks something of you, newest first. The complete, dated record is the [changelog](../../CHANGELOG.md).
+From 1.0.0 the package follows semantic versioning. The complete, dated record is the [changelog](../../CHANGELOG.md); this page lists what asks something of you, newest first.
+
+- Patch (1.0.1): fixes. Nothing public is added, removed or renamed.
+- Minor (1.1.0): new parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options. Nothing that exists changes.
+- Major (2.0.0): removing or renaming anything public, or a breaking change to it, including a changed default.
+
+Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See the [README's Versions](../../README.md#versions).
+
+## To 1.0
+
+Nothing is asked of you. This is the first stable version, and it changes no behaviour of 0.55. Before 1.0 a minor version could change a default or remove something (the entries below say where); from 1.0 only a major does.
 
 ## To 0.21
 
@@ -91,4 +101,4 @@ console.log(parseLayout(undefined), parseLevel("basic"), PACES.join(" "), LEVEL_
 
 ## Pinning
 
-Pin the minor you test against (`~0.13.0`) until 1.0, and read this page and the changelog on each upgrade. Parts that arrive later (picture-tile pickers, Help, GitHub and npm pills, the family's backgrounds) are new subpaths and change nothing that exists.
+From 1.0, a range such as `^1.0.0` takes only minor versions and fixes, which change nothing that exists. If you need the parts to look and act exactly as they do today, pin one exact version (`1.0.0`). Before 1.0 the advice was to pin the minor you test against (`~0.13.0`). Read this page and the changelog on each upgrade. Parts that arrive later (picture-tile pickers, Help, GitHub and npm pills, the family's backgrounds) are new subpaths and change nothing that exists.

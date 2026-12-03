@@ -417,6 +417,27 @@ Every part follows the page's colours: `data-theme="light"` or `"dark"` on the p
 
 Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; every control is 48 px; the choices are radio groups with one tab stop and the arrow keys; the zoom is announced politely once it has settled; each language button carries its own `lang`; reduced motion gets no automatic turn. The rules and the labels are in [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md).
 
+## Versions
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+| Version | What changes in it |
+| --- | --- |
+| Patch (1.0.**1**) | Fixes: a part does what its documentation says again. Nothing public is added, removed or renamed. |
+| Minor (1.**1**.0) | New parts, subpaths, elements, attributes, events, properties, exports, labels, CSS custom properties and options, and new behaviour that a page switches on. Nothing that exists changes. |
+| Major (**2**.0.0) | Removing or renaming anything public, or a breaking change to it: a changed default, argument, type, event detail, label key, custom property or part that asks something of a page. |
+
+**What is public API.** Pages build on these, and a major version is the only time one is removed or breaks:
+
+- every export of every subpath in `package.json`'s `exports`, with its name, arguments and types, as [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) lists them, and the three commands the package installs (`kazoku-ci-image`, `kazoku-browser-lock`, `kazoku-browser-queue`);
+- the custom element tags (`<kazoku-view-controls>` and the rest), their attributes, properties, methods, events and the `detail` of each event, and the `<slot>` names;
+- the CSS: the custom properties (`--kazoku-*` on the elements, `--kui-*` for the interface tokens), the `::part()` names, and the `.kazoku-*` classes that the `print` part writes into a page;
+- the address keys (`DEFAULT_KEYS`), the storage keys, and the label keys of the English and Japanese tables.
+
+What is not public: the markup inside an element's shadow root (only its parts are), a `data-*` attribute that no guide names, a file that `exports` does not list (it cannot be imported), the demo, and the files in `templates/`, which a package copies and which are versioned by their hashes.
+
+If your pages need the parts to look and act exactly as they do today, pin an exact version (`"@johnmorrisdotca/kazoku-ui": "1.0.0"`) rather than a range. A range such as `^1.0.0` takes only minor versions and fixes, which add and fix and change nothing that exists. Old versions stay on npm and on the CDN. The package does not keep old parts inside itself.
+
 ## Limits
 
 - **The Japanese labels have not yet been read by a native speaker.**
@@ -424,7 +445,7 @@ Controls are on or right beside the view and visible without scrolling; changing
 - **A picture of an element** (save image) cannot carry web fonts, `::before` or `::after`, or a cross-origin image: draw those into a canvas and save the canvas.
 - **Several visible live 3D views at once are not supported** by the shared renderer: that is its point.
 - **WebKit has no software GL switch,** so off CI its tests skip the pages that draw WebGL.
-- **Early development (0.x):** a minor version can add to the interface. [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists what asks something of you.
+- **Changes to the interface follow [Versions](#versions):** [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists what asks something of you.
 
 ## Browser and runtime support
 
