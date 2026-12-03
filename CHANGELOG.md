@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-03
+
+This is the first stable version. It changes no behaviour of 0.55.0. From here the package follows semantic versioning: a patch fixes, a minor adds parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options without changing what exists, and a major removes or renames anything public or breaks it, a changed default included. What is public: every export of every subpath and the installed commands, the custom element tags with their attributes, properties, methods, events and slots, the CSS custom properties (`--kazoku-*`, `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part, and the address, storage and label keys. A public name is never removed or renamed before a major version. To keep the parts exactly as they are, pin an exact version: old versions stay on npm and on the CDN.
+
+### Changed
+
+- **Versions.** The semantic versioning rules and the list of what is public are in the README's *Versions*, in `CONTRIBUTING.md` and in the upgrading guide (English and Japanese). No code changes.
+
 ## [0.55.0] - 2026-11-28
 
 - **The time scrubber takes instants, down to a minute** (MODULES-1911). A `from` or `to` with a time (`2011-07-08T15:29:00Z`), or the new `instant` attribute, makes a range of instants: `value`, the field and the address take a time too, the Hour and Minute scales join Year, Month and Day, and the track shows only what the range holds. The time of day (UTC) shows in the field and the spoken value at the new scales, and at every scale when the range is under three days. `kazoku-timechange` gains `instant`. A range of whole days behaves as before. New in `time-scrubber`: `parseInstant`, `isoInstant`, `clockText`, `hasTime`, `dayStart`, `INSTANT_SCALES`, `HOUR_MS`, `MINUTE_MS` and `SHORT_RANGE_MS`; the `stepBy`, `windowFor`, `momentAt`, `applyMove`, `ticksFor`, `fieldText`, `valueText` and `scaleOf` functions take an extra last argument for it.
