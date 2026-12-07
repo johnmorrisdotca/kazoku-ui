@@ -12,19 +12,21 @@ export { EVENT, TAG };
 export interface MenuToggleDetail {
   /** Whether the panel is open after the change. */
   open: boolean;
-  /** `settings` or `resources`. */
+  /** `settings`, `resources` or `menu`. */
   which: MenuWhich;
 }
 
 const GEAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.5a7.7 7.7 0 0 0 .1-1.5 7.7 7.7 0 0 0-.1-1.5l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.4-1-2 3.4 2 1.6a7.7 7.7 0 0 0-.1 1.5 7.7 7.7 0 0 0 .1 1.5l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5L10 22h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>`;
 const LIST = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>`;
+const CHEVRON = `<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /**
- * Attributes: `which` (`settings`, the default, or `resources`: which word the button says), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
- * The page's controls are the element's children. They are shown in the panel and keep their own address and store. Escape, the Close button, or a press outside closes the panel and returns focus to the button. On a narrow window the panel is a sheet from the bottom.
+ * Parts: `opener` (the button) and `panel`. An `aria-current` on the element (the page being read is one of its links) is given to the button.
+ * Attributes: `which` (`settings`, the default, `resources`, or `menu`: which word the button says; `menu` is the page's one Menu, its word then a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
+ * The page's controls are the element's children. They are shown in the panel and keep their own address and store. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
  */
 export class MenuElement extends HTMLElement {
-  static observedAttributes = ["which", "lang", "open"];
+  static observedAttributes = ["which", "lang", "open", "aria-current"];
 
   #root: ShadowRoot;
   #open = false;
@@ -48,7 +50,7 @@ export class MenuElement extends HTMLElement {
   connectedCallback(): void {
     if (!this.#ready) {
       adoptStyles(this.#root, STYLES);
-      this.#root.innerHTML = `<button type="button" class="opener" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">${GEAR}<span data-label></span></button><div id="panel" class="panel" role="dialog" tabindex="-1" hidden><slot></slot><button type="button" class="close" data-close></button></div>`;
+      this.#root.innerHTML = `<button type="button" class="opener" part="opener" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">${GEAR}<span data-label></span></button><div id="panel" class="panel" part="panel" role="dialog" tabindex="-1" hidden><slot></slot><button type="button" class="close" data-close></button></div>`;
       this.#root.querySelector(".opener")?.addEventListener("click", () => this.#setOpen(!this.#open, true));
       this.#root.querySelector("[data-close]")?.addEventListener("click", () => this.#setOpen(false, true));
       this.#ready = true;
@@ -65,11 +67,24 @@ export class MenuElement extends HTMLElement {
       const path = event.composedPath();
       if (!path.includes(this)) this.#setOpen(false, true);
     };
+    const onFocusOut = (event: FocusEvent): void => {
+      const next = event.relatedTarget;
+      if (!this.#open || !(next instanceof Node)) return;
+      if (this.contains(next) || this.#root.contains(next)) return;
+      this.#setOpen(false, false);
+    };
+    const onResize = (): void => {
+      if (this.#open) this.#place();
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onPointer);
+    this.addEventListener("focusout", onFocusOut);
+    window.addEventListener("resize", onResize);
     this.#stop.push(() => {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
+      this.removeEventListener("focusout", onFocusOut);
+      window.removeEventListener("resize", onResize);
     });
     this.#paint();
     if (this.hasAttribute("open")) this.#setOpen(true, false);
@@ -91,7 +106,10 @@ export class MenuElement extends HTMLElement {
     const words = wordsFor(languageOf(this.getAttribute("lang") ?? this.ownerDocument.documentElement.lang));
     const label = words[which];
     const opener = this.#root.querySelector(".opener");
-    if (opener) opener.innerHTML = `${which === "resources" ? LIST : GEAR}<span data-label></span>`;
+    const current = this.getAttribute("aria-current");
+    if (current === null || current === "false") opener?.removeAttribute("aria-current");
+    else opener?.setAttribute("aria-current", current);
+    if (opener) opener.innerHTML = which === "menu" ? `<span data-label></span>${CHEVRON}` : `${which === "resources" ? LIST : GEAR}<span data-label></span>`;
     const text = this.#root.querySelector("[data-label]");
     if (text) text.textContent = label;
     const panel = this.#root.querySelector("#panel");
@@ -108,8 +126,23 @@ export class MenuElement extends HTMLElement {
     opener?.setAttribute("aria-expanded", next ? "true" : "false");
     panel?.toggleAttribute("hidden", !next);
     this.toggleAttribute("open", next);
+    if (next) this.#place();
     if (focus && !next) (opener as HTMLElement | null)?.focus();
     if (focus && next) panel?.focus();
     this.dispatchEvent(new CustomEvent<MenuToggleDetail>(EVENT, { detail: { open: next, which: parseWhich(this.getAttribute("which")) }, bubbles: true, composed: true }));
+  }
+
+  /** Moves the open panel sideways so that it stays 8 px inside the window. The sheet on a phone is left where it is. */
+  #place(): void {
+    const panel = this.#root.querySelector<HTMLElement>("#panel");
+    if (!panel || panel.hidden) return;
+    panel.style.translate = "";
+    if (getComputedStyle(panel).position === "fixed") return;
+    const box = panel.getBoundingClientRect();
+    const width = document.documentElement.clientWidth;
+    let shift = 0;
+    if (box.right > width - 8) shift = width - 8 - box.right;
+    if (box.left + shift < 8) shift = 8 - box.left;
+    if (shift !== 0) panel.style.translate = `${Math.round(shift)}px 0`;
   }
 }

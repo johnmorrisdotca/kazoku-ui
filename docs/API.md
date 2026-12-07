@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.0.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.1.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -1396,7 +1396,7 @@ const languageOf: (lang: string | null | undefined) => Language;
 
 ### parseWhich
 
-*function*. `resources` names the resources menu. Anything else, including a missing value, names Settings.
+*function*. `resources` names the resources menu and `menu` the page's one Menu. Anything else, including a missing value, names Settings.
 
 ```ts
 function parseWhich(value: string | null | undefined): MenuWhich;
@@ -1439,7 +1439,7 @@ type Language = "en" | "ja";
 *type*. Which menu the button names. Anything else is Settings.
 
 ```ts
-type MenuWhich = "settings" | "resources";
+type MenuWhich = "settings" | "resources" | "menu";
 ```
 
 ### MenuWords
@@ -1450,6 +1450,7 @@ type MenuWhich = "settings" | "resources";
 interface MenuWords {
     settings: string;
     resources: string;
+    menu: string;
     close: string;
 }
 ```
@@ -1472,7 +1473,7 @@ const EVENT = "kazoku-menutoggle";
 
 ### MenuElement
 
-*class*. Attributes: `which` (`settings`, the default, or `resources`: which word the button says), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
+*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (the page being read is one of its links) is given to the button.
 
 ```ts
 class MenuElement extends HTMLElement {
@@ -1504,7 +1505,7 @@ const TAG = "kazoku-menu";
 interface MenuToggleDetail {
     /** Whether the panel is open after the change. */
     open: boolean;
-    /** `settings` or `resources`. */
+    /** `settings`, `resources` or `menu`. */
     which: MenuWhich;
 }
 ```

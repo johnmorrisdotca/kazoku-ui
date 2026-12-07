@@ -12,6 +12,8 @@ test("both languages name the same menus", () => {
   assert.equal(WORDS.ja.resources, "資料");
   assert.equal(WORDS.en.close, "Close");
   assert.equal(WORDS.ja.close, "閉じる");
+  assert.equal(WORDS.en.menu, "Menu");
+  assert.equal(WORDS.ja.menu, "メニュー");
 });
 
 test("a missing which is Settings, and resources is its own menu", () => {
@@ -19,4 +21,5 @@ test("a missing which is Settings, and resources is its own menu", () => {
   assert.equal(parseWhich("  "), "settings");
   assert.equal(parseWhich("Resources"), "resources");
   assert.equal(parseWhich("nope"), "settings");
+  assert.equal(parseWhich(" Menu "), "menu");
 });

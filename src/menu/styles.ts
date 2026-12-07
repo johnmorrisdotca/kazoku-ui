@@ -4,6 +4,12 @@ import { BASE_STYLES } from "../shared/base.ts";
 export const STYLES = `${BASE_STYLES}
 :host { position: relative; }
 .opener svg { width: 22px; height: 22px; }
+.opener .chevron { width: 14px; height: 14px; fill: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .opener .chevron { transition: transform 0.15s; }
+}
+.opener[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.opener[aria-current="page"] { background: var(--_ink); color: var(--_surface); border-color: var(--_ink); }
 .panel {
   position: absolute;
   z-index: 30;
@@ -12,6 +18,7 @@ export const STYLES = `${BASE_STYLES}
   display: flex;
   flex-direction: column;
   gap: 12px;
+  width: max-content;
   min-width: min(320px, 100vw);
   max-width: min(420px, calc(100vw - 16px));
   max-height: min(70vh, 640px);
@@ -31,6 +38,7 @@ export const STYLES = `${BASE_STYLES}
     right: 0;
     bottom: 0;
     top: auto;
+    width: auto;
     max-width: none;
     min-width: 0;
     max-height: 80vh;

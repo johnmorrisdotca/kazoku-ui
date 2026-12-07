@@ -13,6 +13,11 @@
   <header class="top">
     <h1>Kazoku UI <span class="sub">settings menu</span></h1>
     <div class="tools">
+      <kazoku-menu which="menu" data-testid="menu">
+        <kazoku-language-picker languages="en ja" data-testid="language"></kazoku-language-picker>
+        <kazoku-theme-switch address storage="kazoku-demo-theme"></kazoku-theme-switch>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+      </kazoku-menu>
       <kazoku-menu data-testid="settings">
         <kazoku-theme-switch address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
       </kazoku-menu>

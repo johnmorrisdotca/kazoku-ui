@@ -1,0 +1,87 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../templates/family-template.mjs";
+
+// The family's header (templates/family-template.mjs and templates/family.css) on a page made the way a package's site makes one:
+// the page links as pills, and one Menu that holds the language, the table cloth, the theme, Help, GitHub and npm.
+
+const CSS = readFileSync(new URL("../templates/family.css", import.meta.url), "utf8");
+const WORDS = { en: { pitch: "A test page.", name: "Named for a test.", nameLink: "The name", foot: "Made for a test.", docs: "Docs", api: "API" }, ja: { pitch: "テストのページです。", name: "テストの名前です。", nameLink: "名前", foot: "テスト用です。", docs: "ドキュメント", api: "API" } };
+const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
+
+const html = `<!doctype html><html lang="en"><head>${familyHead({ id: "hata", title: "Header test", description: "The family header." })}<link rel="stylesheet" href="family.css" /></head>
+<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata" })}</main>
+<script>${FAMILY_SCRIPT}</script><script type="module" src="family-header-page.js"></script></body></html>`;
+
+const script = `import "./dist/menu/define.js";
+import "./dist/language-picker/define.js";
+import "./dist/theme-switch/define.js";
+globalThis.familyLanguage({ id: "hata", words: ${JSON.stringify(WORDS)} });
+document.documentElement.dataset.ready = "true";`;
+
+async function open(page, query = "") {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  const at = (name) => (url) => url.pathname.endsWith(`/${name}`);
+  await page.route(at("family-header-test.html"), (route) => route.fulfill({ contentType: "text/html", body: html }));
+  await page.route(at("family.css"), (route) => route.fulfill({ contentType: "text/css", body: CSS }));
+  await page.route(at("family-header-page.js"), (route) => route.fulfill({ contentType: "text/javascript", body: script }));
+  await page.goto(`/family-header-test.html${query}`);
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  return errors;
+}
+
+const menu = (page) => page.locator("kazoku-menu.fam-menu");
+const opener = (page) => menu(page).locator("button.opener");
+
+test("the Menu holds the language, the cloth, the theme, Help, GitHub and npm", async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator("nav > a")).toHaveCount(2);
+  await expect(page.locator("nav > a[aria-current=page]")).toHaveText("API");
+  await expect(menu(page).locator("kazoku-language-picker")).toBeHidden();
+  await expect(opener(page)).toHaveText("Menu");
+  await expect(opener(page)).toHaveAttribute("aria-expanded", "false");
+  const box = await opener(page).boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await opener(page).click();
+  await expect(opener(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(menu(page).locator(".fam-menu-label")).toHaveText(["Language", "Table cloth", "Theme"]);
+  await expect(menu(page).locator("kazoku-language-picker")).toBeVisible();
+  await expect(menu(page).locator("button[data-cloth]")).toHaveCount(5);
+  await expect(menu(page).locator("kazoku-theme-switch")).toBeVisible();
+  await expect(menu(page).locator("[data-help-switch]")).toHaveText("Help");
+  await expect(menu(page).locator("a", { hasText: "GitHub" })).toBeVisible();
+  await expect(menu(page).locator("a", { hasText: "npm" })).toBeVisible();
+  // The panel is inside the window, on a phone (a sheet) and on a desk.
+  const width = page.viewportSize()?.width ?? 0;
+  const panel = await menu(page).locator("#panel").boundingBox();
+  expect(panel?.x ?? -1).toBeGreaterThanOrEqual(0);
+  expect((panel?.x ?? 0) + (panel?.width ?? 0)).toBeLessThanOrEqual(width + 0.5);
+  await page.keyboard.press("Escape");
+  await expect(menu(page).locator("#panel")).toBeHidden();
+  await expect(opener(page)).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("the Menu's choices work and are kept", async ({ page }) => {
+  await open(page);
+  await opener(page).click();
+  await menu(page).locator("button[data-cloth=blue]").click();
+  await expect(page).toHaveURL(/cloth=blue/);
+  await menu(page).locator("[data-help-switch]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-help", "on");
+  await menu(page).locator("kazoku-language-picker button", { hasText: "日本語" }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(opener(page)).toHaveText("メニュー");
+  await expect(menu(page).locator(".fam-menu-label")).toHaveText(["言語", "テーブルの色", "テーマ"]);
+});
+
+test("the Menu closes when the focus leaves it, and says メニュー in Japanese", async ({ page }) => {
+  await open(page, "?lang=ja");
+  await expect(opener(page)).toHaveText("メニュー");
+  await opener(page).click();
+  await expect(menu(page).locator("#panel")).toBeVisible();
+  await page.locator("footer a").first().focus();
+  await expect(menu(page).locator("#panel")).toBeHidden();
+});

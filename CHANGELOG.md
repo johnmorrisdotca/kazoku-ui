@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+- **One Menu for a page's settings** (MODULES-1920). `<kazoku-menu which="menu">` is a page's one Menu: the button says Menu (メニュー), then a chevron that turns over while the panel is open. Every menu now closes when the focus leaves it with Tab, keeps its panel inside the window, gives an `aria-current` on the element to its button (which then looks pressed), and names its parts `opener` and `panel`. The family template (`templates/family-template.mjs`, 2026-12-07) puts the language picker, the table cloth, the theme switch (each on a labelled row), Help, GitHub and npm in that Menu, with the page links as pills beside it (a link with `group: "resources"` goes in the Resources menu, and `current` marks the page being read); it lists Kamon Crests. The family's `family.css` and `family-readme.mjs` are now kept here too (`templates/`), so a package copies all three from one place. Tests: `test/menu.test.ts`, `e2e/menu.demo.mjs` and `e2e/family-header.demo.mjs` (the Menu's rows, its choices kept, Escape, the focus leaving, the panel inside the window on a phone and a desk, English and Japanese).
+
 ## [1.0.0] - 2026-12-03
 
 This is the first stable version. It changes no behaviour of 0.55.0. From here the package follows semantic versioning: a patch fixes, a minor adds parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options without changing what exists, and a major removes or renames anything public or breaks it, a changed default included. What is public: every export of every subpath and the installed commands, the custom element tags with their attributes, properties, methods, events and slots, the CSS custom properties (`--kazoku-*`, `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part, and the address, storage and label keys. A public name is never removed or renamed before a major version. To keep the parts exactly as they are, pin an exact version: old versions stay on npm and on the CDN.
