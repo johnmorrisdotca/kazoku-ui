@@ -18,3 +18,27 @@ test("the button says 設定 when the page is Japanese", async ({ page }) => {
   await page.goto("/menu.html?lang=ja");
   await expect(page.locator("[data-testid=settings] button.opener")).toContainText("設定");
 });
+
+test("Menu says its word then a chevron, stays inside the window, and closes when the focus leaves it", async ({ page }) => {
+  await page.goto("/menu.html");
+  const menu = page.locator("[data-testid=menu]");
+  const opener = menu.locator("button.opener");
+  await expect(opener).toHaveText("Menu");
+  await expect(opener.locator("svg.chevron")).toBeVisible();
+  await opener.click();
+  await expect(opener).toHaveAttribute("aria-expanded", "true");
+  const width = page.viewportSize()?.width ?? 0;
+  const panel = await menu.locator("#panel").boundingBox();
+  expect(panel?.x ?? -1).toBeGreaterThanOrEqual(0);
+  expect((panel?.x ?? 0) + (panel?.width ?? 0)).toBeLessThanOrEqual(width + 0.5);
+  await page.locator("[data-testid=resources] button.opener").focus();
+  await expect(menu.locator("#panel")).toBeHidden();
+});
+
+test("Menu says メニュー when the page is Japanese, and an aria-current reaches its button", async ({ page }) => {
+  await page.goto("/menu.html?lang=ja");
+  const opener = page.locator("[data-testid=menu] button.opener");
+  await expect(opener).toContainText("メニュー");
+  await page.locator("[data-testid=resources]").evaluate((menu) => menu.setAttribute("aria-current", "page"));
+  await expect(page.locator("[data-testid=resources] button.opener")).toHaveAttribute("aria-current", "page");
+});

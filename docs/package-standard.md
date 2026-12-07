@@ -18,7 +18,7 @@ node scripts/check-standard.mjs        # prints what is missing, exit 1; or "ok"
 | `embed` | `demo/embed.html` (or `demo/embed/index.html`): a page made for an `<iframe>`, drawing what its address says |
 | `embed-panel` | the demo's "Put it in your page" is kazoku-ui's `<kazoku-embed-panel>` (a demo page in `demo/` holds the tag), filled with the package's own choices and code |
 | `page-frame` | every `demo/*.html` page, other than an embed or a test page, has the family's page header (`<kazoku-page-header>`: what the page is, a way home, the printable sheets) and credit line (`<kazoku-page-credits>`) and a `<title>`; an embed page has the credit line, in its `embed` form |
-| `family-files` | `scripts/family-template.mjs` (listing the package, with the kazoku-ui language picker and theme switch in the header), `scripts/family-readme.mjs`, `demo/family.css` |
+| `family-files` | `scripts/family-template.mjs` (listing the package, with the kazoku-ui language picker and theme switch in the header's Menu), `scripts/family-readme.mjs`, `demo/family.css`: copied unchanged from kazoku-ui's `templates/` (`family-template.mjs`, `family-readme.mjs`, `family.css`) |
 | `docs-site` | `scripts/docs-site.mjs`, `docs/site.json`, and the guides in `docs/guides/` |
 | `ja-guides` | a Japanese twin in `docs/guides/ja/` for every guide, one language to a page |
 | `usage-tested` | an `examples/` folder and a `test:usage` script that builds, runs or type-checks every example |

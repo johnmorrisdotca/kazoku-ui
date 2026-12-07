@@ -1,5 +1,6 @@
 import "./dist/menu/define.js";
 import "./dist/theme-switch/define.js";
+import "./dist/language-picker/define.js";
 
 const lang = new URLSearchParams(location.search).get("lang");
 if (lang) {
