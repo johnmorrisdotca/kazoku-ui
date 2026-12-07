@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
 - **One Menu for a page's settings** (MODULES-1920). `<kazoku-menu which="menu">` is a page's one Menu: the button says Menu (メニュー), then a chevron that turns over while the panel is open. Every menu now closes when the focus leaves it with Tab, keeps its panel inside the window, gives an `aria-current` on the element to its button (which then looks pressed), and names its parts `opener` and `panel`. The family template (`templates/family-template.mjs`, 2026-12-07) puts the language picker, the table cloth, the theme switch (each on a labelled row), Help, GitHub and npm in that Menu, with the page links as pills beside it (a link with `group: "resources"` goes in the Resources menu, and `current` marks the page being read); it lists Kamon Crests. The family's `family.css` and `family-readme.mjs` are now kept here too (`templates/`), so a package copies all three from one place. Tests: `test/menu.test.ts`, `e2e/menu.demo.mjs` and `e2e/family-header.demo.mjs` (the Menu's rows, its choices kept, Escape, the focus leaving, the panel inside the window on a phone and a desk, English and Japanese).
 
 ## [1.0.0] - 2026-12-03
