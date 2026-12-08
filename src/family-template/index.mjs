@@ -164,7 +164,7 @@ export const FAMILY_PITCH = {
   "hata": "country and regional flags as SVG, at their true proportions and keyed by ISO code",
   "kuni": "countries and their regions, with ISO codes and names in English and Japanese",
   "kamon-crests": "Japanese family crests as SVG drawn from their construction, searchable by their parts, with a construction animation",
-  "nanori": "realistic Japanese people for test data, weighted by how common each real name is, with readings, romaji, eras and name-handling helpers",
+  "nanori": "Japanese names for test data, weighted by real frequency",
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
   "rest-in-pieces": "seeded test data and REST APIs for frontend development, with latency and error drills",
