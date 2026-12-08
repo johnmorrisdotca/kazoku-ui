@@ -191,6 +191,12 @@ const PARTS = [
   assert.equal(pure.valueText(pure.parseDate("2026-11-17"), "month", "en"), "November 2026");
   assert.equal(pure.fieldText(pure.stepBy(pure.parseDate("2026-01-31"), "month", 1), "en"), "2026-02-28");`,
   },
+  {
+    name: "recent-searches", tag: "kazoku-recent-searches", cls: "RecentSearchesElement", define: "defineRecentSearches",
+    pure: ["DEFAULT_MAX", "filterSearches", "parseHistory", "parseMax", "rememberSearch", "removeSearch", "WORDS", "TAG", "PICK_EVENT", "CHANGE_EVENT"],
+    run: `assert.equal(pure.DEFAULT_MAX, 10);
+  assert.deepEqual(pure.rememberSearch(["Moon", "Mars"], "mars"), ["mars", "Moon"]);`,
+  },
 ];
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const windows = process.platform === "win32";

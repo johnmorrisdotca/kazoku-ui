@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Recent searches** for an existing search input. `<kazoku-recent-searches>` remembers submitted queries on the device, filters them as the reader types, and provides keyboard replay, individual removal and Clear all. See the [recent searches guide](docs/guides/recent-searches.md).
+
 ## [1.2.0] - 2026-12-09
 
 - **The family's look is one part of kazoku-ui, and no package copies a shared file any more.** New subpaths, each documented in the new guide [The family's look](docs/guides/family-look.md) and shown in the demo's [family-look](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) page:

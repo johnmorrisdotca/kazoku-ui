@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches"];
 ```
 
 ### Part
@@ -2933,6 +2933,217 @@ import { defineSearchBox } from '@johnmorrisdotca/kazoku-ui/search-box/define';
 
 ```ts
 function defineSearchBox(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/recent-searches`
+
+10 values and 2 types.
+
+```js
+import { CHANGE_EVENT, DEFAULT_MAX, filterSearches, parseHistory, parseMax, PICK_EVENT, rememberSearch, removeSearch, TAG, WORDS } from '@johnmorrisdotca/kazoku-ui/recent-searches';
+```
+
+### CHANGE_EVENT
+
+*constant*
+
+```ts
+const CHANGE_EVENT = "kazoku-recentchange";
+```
+
+### DEFAULT_MAX
+
+*constant*
+
+```ts
+const DEFAULT_MAX = 10;
+```
+
+### filterSearches
+
+*function*. Keep matching queries in their existing order. An empty query matches every entry.
+
+```ts
+function filterSearches(items: readonly string[], text: string): string[];
+```
+
+### parseHistory
+
+*function*. Read a stored JSON array, dropping invalid, empty and duplicate entries.
+
+```ts
+function parseHistory(value: string | null, max?: number): string[];
+```
+
+### parseMax
+
+*function*. Read a positive integer limit, or use the default.
+
+```ts
+function parseMax(value: string | null): number;
+```
+
+### PICK_EVENT
+
+*constant*
+
+```ts
+const PICK_EVENT = "kazoku-recentpick";
+```
+
+### rememberSearch
+
+*function*. Move a query to the front, keeping the latest spelling and at most `max` entries.
+
+```ts
+function rememberSearch(items: readonly string[], text: string, max?: number): string[];
+```
+
+### removeSearch
+
+*function*. Remove every spelling of a query with the same case- and width-insensitive key.
+
+```ts
+function removeSearch(items: readonly string[], text: string): string[];
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-recent-searches";
+```
+
+### WORDS
+
+*constant*. English and Japanese labels. The remove label surrounds the search text.
+
+```ts
+const WORDS: {
+    en: {
+        recent: string;
+        clear: string;
+        remove: (text: string) => string;
+    };
+    ja: {
+        recent: string;
+        clear: string;
+        remove: (text: string) => string;
+    };
+};
+```
+
+### RecentChangeDetail
+
+*interface*
+
+```ts
+interface RecentChangeDetail {
+    /** A copy of the full history, newest first. */
+    items: string[];
+    reason: "remember" | "remove" | "clear";
+}
+```
+
+### RecentPickDetail
+
+*interface*
+
+```ts
+interface RecentPickDetail {
+    text: string;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/recent-searches/element`
+
+4 values and 2 types.
+
+```js
+import { CHANGE_EVENT, PICK_EVENT, RecentSearchesElement, TAG } from '@johnmorrisdotca/kazoku-ui/recent-searches/element';
+```
+
+### CHANGE_EVENT
+
+*constant*
+
+```ts
+const CHANGE_EVENT = "kazoku-recentchange";
+```
+
+### PICK_EVENT
+
+*constant*
+
+```ts
+const PICK_EVENT = "kazoku-recentpick";
+```
+
+### RecentSearchesElement
+
+*class*. History for the search input named by `for`. Put the element directly under the input.
+
+```ts
+class RecentSearchesElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(name: string, oldValue: string | null, value: string | null): void;
+    /** Save a query at the point the page searches for it. */
+    remember(text: string): void;
+    /** Remove a query from the history. With no argument, remove this element from the page. */
+    remove(text?: string): void;
+    /** Remove all queries, including any hidden by the current filter. */
+    clear(): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-recent-searches";
+```
+
+### RecentChangeDetail
+
+*interface*
+
+```ts
+interface RecentChangeDetail {
+    /** A copy of the full history, newest first. */
+    items: string[];
+    reason: "remember" | "remove" | "clear";
+}
+```
+
+### RecentPickDetail
+
+*interface*
+
+```ts
+interface RecentPickDetail {
+    text: string;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/recent-searches/define`
+
+1 value and 0 types.
+
+```js
+import { defineRecentSearches } from '@johnmorrisdotca/kazoku-ui/recent-searches/define';
+```
+
+### defineRecentSearches
+
+*function*. Register the element if its tag is free.
+
+```ts
+function defineRecentSearches(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/time-scrubber`
@@ -10073,7 +10284,7 @@ import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMIL
 *constant*. The packages, in the order the footer lists them.
 
 ```ts
-const FAMILY: readonly FamilyMember[];
+const FAMILY: FamilyMember[];
 ```
 
 ### FAMILY_CLOTHS
@@ -10081,7 +10292,7 @@ const FAMILY: readonly FamilyMember[];
 *constant*. The table cloths of the header's patches.
 
 ```ts
-const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: string }>>;
+const FAMILY_CLOTHS: Record<string, { felt: string; deep: string; ink: string }>;
 ```
 
 ### FAMILY_EMBED_BUILDER_WORDS
@@ -10089,7 +10300,7 @@ const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: 
 *constant*. The words of the family embed builder, in both languages.
 
 ```ts
-const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_EMBED_BUILDER_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### FAMILY_GROUPS
@@ -10097,7 +10308,7 @@ const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWord
 *constant*. The footer's groups of packages.
 
 ```ts
-const FAMILY_GROUPS: readonly FamilyGroup[];
+const FAMILY_GROUPS: FamilyGroup[];
 ```
 
 ### FAMILY_NOT_ON_NPM
@@ -10105,7 +10316,7 @@ const FAMILY_GROUPS: readonly FamilyGroup[];
 *constant*. The ids of packages that are not on npm yet.
 
 ```ts
-const FAMILY_NOT_ON_NPM: readonly string[];
+const FAMILY_NOT_ON_NPM: string[];
 ```
 
 ### FAMILY_PITCH
@@ -10113,7 +10324,7 @@ const FAMILY_NOT_ON_NPM: readonly string[];
 *constant*. One English line on each package.
 
 ```ts
-const FAMILY_PITCH: Readonly<Record<string, string>>;
+const FAMILY_PITCH: Record<string, string>;
 ```
 
 ### FAMILY_PITCH_JA
@@ -10121,7 +10332,7 @@ const FAMILY_PITCH: Readonly<Record<string, string>>;
 *constant*. One Japanese line on each package.
 
 ```ts
-const FAMILY_PITCH_JA: Readonly<Record<string, string>>;
+const FAMILY_PITCH_JA: Record<string, string>;
 ```
 
 ### FAMILY_SCRIPT
@@ -10145,7 +10356,7 @@ const FAMILY_TEMPLATE_VERSION: string;
 *constant*. The words the shared header and footer say themselves, in both languages.
 
 ```ts
-const FAMILY_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### familyEmbedBuilder

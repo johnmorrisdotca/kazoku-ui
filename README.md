@@ -61,6 +61,7 @@ console.log(zoomText(2.44)); // 2.4×
 - **Embed panel**: the family's one "Put it in your page" panel: a compact picker, a size, a tab for HTML, ES module, React, Vue, Angular, Svelte and iframe (and your own, such as an image), a live picture that always fits its box, Copy, the embed page, the docs and the credit line.
 - **Print layout**: printable sheets for any package on A4, US Letter, A3 or Tabloid, with safe margins, a header, an info box, a footer with a QR code, a poster tiled over pages with cut marks, large type for children, and a Print / save PDF button. No element, no PDF library.
 - **Address state**, with no element: choices kept in the link with `replaceState`.
+- **Recent searches** under an existing search input, with local history, keyboard replay and individual removal. [Guide](docs/guides/recent-searches.md)
 - **A shared 3D renderer** and its **freeze checks**: one WebGL context, shared assets, stills, a pixel budget.
 - **A family clock** and **a shared scene**: one moment, speed and play for every view, and one scene, camera and clock from many packages' layers on the one context.
 - **Labels in English and Japanese**, light and dark, 48 px touch targets, reduced motion respected.
@@ -179,6 +180,9 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 | `@johnmorrisdotca/kazoku-ui/scene` | One scene, one camera and one clock from the layers of many packages (`composeScene`), on the renderer's one WebGL context: the SPX frame in float64 kilometres, a floating origin (`placeInFrame`), two depth slices (`planSlices`). three.js is the page's own. No DOM; imports on a server. |
 | `@johnmorrisdotca/kazoku-ui/testing` | The gesture check (`checkGestures`: every gesture of the view controls, on any view) and the freeze checks for a 3D package's e2e: count contexts, GPU objects, draws and frames; the canvas size against the budget; and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`) so one headless browser runs at a time on a machine, with `kazoku-ci-image` for runs in CI's own Playwright image, several at once. No test framework named. |
 | `@johnmorrisdotca/kazoku-ui/address-state` | Choices kept in the address: read, write and subscribe to URL parameters with `replaceState`. No element; imports on a server. |
+| `@johnmorrisdotca/kazoku-ui/recent-searches` | History parsing, filtering, deduplication and labels. Imports on a server. |
+| `@johnmorrisdotca/kazoku-ui/recent-searches/element` | The `RecentSearchesElement` class. |
+| `@johnmorrisdotca/kazoku-ui/recent-searches/define` | Registers `<kazoku-recent-searches>` when the tag is free. |
 
 ## View controls
 
@@ -499,6 +503,7 @@ One part, one subpath; the pure code, the element and the registration are three
 | [Print layout](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md) | Printable sheets, a poster over pages, a QR code, Print / save PDF |
 | [Collection picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/collection-picker.md) | Search a list, and a chosen list to add, remove and reorder |
 | [Search box](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/search-box.md) | One box for several kinds of result: groups, kind chips, an icon and actions on each row, and a preview of the highlighted result beside the list or in a sheet |
+| [Recent searches](docs/guides/recent-searches.md) | A local history under a search input, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html) |
 | [Speed buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/speed-buttons.md) | 0.5×, 1×, 2× or your own steps, kept in an attribute and the address |
 | [The shared renderer](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/renderer.md) | One WebGL context, and the freeze checks |
 | [The family clock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/clock.md) | One moment, speed and play for every view; opens moving; reduced motion |

@@ -65,6 +65,7 @@
     "globe-label",
     "planet-label",
     "search-box",
+    "recent-searches",
     "combobox",
     "grouped-search",
     "time-scrubber",
@@ -97,7 +98,8 @@
     "./dist/interface/define.js",
     "./dist/collection-picker/define.js",
     "./dist/menu/define.js",
-    "./dist/search-box/define.js"
+    "./dist/search-box/define.js",
+    "./dist/recent-searches/define.js"
   ],
   "bin": {
     "kazoku-ci-image": "./dist/testing/ci-image-cli.js",
@@ -206,6 +208,21 @@
       "types": "./dist/search-box/define.d.ts",
       "import": "./dist/search-box/define.js",
       "default": "./dist/search-box/define.js"
+    },
+    "./recent-searches": {
+      "types": "./dist/recent-searches/index.d.ts",
+      "import": "./dist/recent-searches/index.js",
+      "default": "./dist/recent-searches/index.js"
+    },
+    "./recent-searches/element": {
+      "types": "./dist/recent-searches/element.d.ts",
+      "import": "./dist/recent-searches/element.js",
+      "default": "./dist/recent-searches/element.js"
+    },
+    "./recent-searches/define": {
+      "types": "./dist/recent-searches/define.d.ts",
+      "import": "./dist/recent-searches/define.js",
+      "default": "./dist/recent-searches/define.js"
     },
     "./time-scrubber": {
       "types": "./dist/time-scrubber/index.d.ts",
