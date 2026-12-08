@@ -2,11 +2,11 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-09
+
 - **The family list is checked against npm.** `familyMissing(names)` and `FAMILY_NOT_SITES` come from `@johnmorrisdotca/kazoku-ui/family-template`; `pnpm check` runs `scripts/check-family-list.mjs`, which fails when a package published under `@johnmorrisdotca` is missing from `FAMILY`. The count in each footer and README is `FAMILY.length`.
 - **A full-screen detail view: `detail-view`** (`<kazoku-detail-view>`), new subpaths `@johnmorrisdotca/kazoku-ui/detail-view`, `/element` and `/define`, with a guide in English and Japanese ([Detail view](docs/guides/detail-view.md)) and a demo page (`detail.html`). The subject (a drawing) is the first and largest thing: on a wide screen two panes, the subject as large as the height allows with a slim player under it, and on the right the header (title, a line, marks), tabs and a panel that scrolls by itself; on a phone the subject full width on top, shrinking into a small sticky header as the page scrolls. The page gives the parts in slots (`subject`, `player`, `title`, `subtitle`, `badge`, and any number of `tab`s); the element sets `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` for the page to size its drawing by, keeps the keys (← → for the neighbouring item, Esc, and arrows, Home and End on the tabs), makes the rest of the page inert while open, and sends `kazoku-detailclose` (cancelable), `kazoku-detailstep`, `kazoku-detailtab` and `kazoku-detailchange`. It never touches the address; the guide shows how a page keeps `?open=` there so Back works. Backwards compatible: a new part.
-
 - **Recent searches** for an existing search input. `<kazoku-recent-searches>` remembers submitted queries on the device, filters them as the reader types, and provides keyboard replay, individual removal and Clear all. See the [recent searches guide](docs/guides/recent-searches.md).
-
 - **Furigana for kanji names and labels** (KAZOKU-UI-163). The `/ruby` helper and `<kazoku-ruby>` element use the supplied per-character readings when the split is complete and the whole reading otherwise. See the [English guide](docs/guides/ruby.md) and [Japanese guide](docs/guides/ja/ruby.md).
 
 ## [1.2.0] - 2026-12-09
