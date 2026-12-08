@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber"];
 ```
 
 ### Part
@@ -5408,6 +5408,321 @@ import { defineWideToggle } from '@johnmorrisdotca/kazoku-ui/wide-layout/define'
 function defineWideToggle(registry?: CustomElementRegistry): boolean;
 ```
 
+## `@johnmorrisdotca/kazoku-ui/detail-view`
+
+18 values and 4 types.
+
+```js
+import { chooseTab, COLLAPSED_PX, EVENT_CHANGE, EVENT_CLOSE, EVENT_STEP, EVENT_TAB, keepsKey, languageOf, nextTab, PHONE_MAX_WIDTH_PX, squareIn, stepOf, SUBJECT_PROPERTIES, subjectSize, tabsOf, TAG, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/detail-view';
+```
+
+### chooseTab
+
+*constant*. The tab that is shown: the one asked for if there is one, else the first.
+
+```ts
+const chooseTab: (ids: readonly string[], wanted: string | null | undefined) => string | undefined;
+```
+
+### COLLAPSED_PX
+
+*constant*. The subject's size on a phone once the page has scrolled it up into the header.
+
+```ts
+const COLLAPSED_PX = 72;
+```
+
+### EVENT_CHANGE
+
+*constant*
+
+```ts
+const EVENT_CHANGE = "kazoku-detailchange";
+```
+
+### EVENT_CLOSE
+
+*constant*
+
+```ts
+const EVENT_CLOSE = "kazoku-detailclose";
+```
+
+### EVENT_STEP
+
+*constant*
+
+```ts
+const EVENT_STEP = "kazoku-detailstep";
+```
+
+### EVENT_TAB
+
+*constant*
+
+```ts
+const EVENT_TAB = "kazoku-detailtab";
+```
+
+### keepsKey
+
+*function*. Whether a key press belongs to what has the focus (a field, a slider, a menu), and not to the view.
+
+```ts
+function keepsKey(target: {
+    closest?: (selector: string) => unknown;
+} | null, event: {
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    altKey?: boolean;
+    shiftKey?: boolean;
+}): boolean;
+```
+
+### languageOf
+
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+
+```ts
+const languageOf: (lang: string | null | undefined) => Language;
+```
+
+### nextTab
+
+*function*. The tab a key moves to (←, →, Home, End; it wraps), or undefined for any other key.
+
+```ts
+function nextTab(ids: readonly string[], current: string | undefined, key: string): string | undefined;
+```
+
+### PHONE_MAX_WIDTH_PX
+
+*constant*. The width at and below which the view is one column, with the subject on top.
+
+```ts
+const PHONE_MAX_WIDTH_PX = 800;
+```
+
+### squareIn
+
+*constant*. The largest square in a box, less `padding` on every side; never below zero.
+
+```ts
+const squareIn: (width: number, height: number, padding?: number) => number;
+```
+
+### stepOf
+
+*function*. The direction a key steps the item: -1 for ←, 1 for →, only if the page has an item that way; undefined otherwise.
+
+```ts
+function stepOf(key: string, has: {
+    previous: boolean;
+    next: boolean;
+}): -1 | 1 | undefined;
+```
+
+### SUBJECT_PROPERTIES
+
+*constant*. The custom properties the element sets on itself, in pixels: the box the subject may fill, and the largest square in it.
+
+```ts
+const SUBJECT_PROPERTIES: {
+    readonly width: "--kazoku-subject-width";
+    readonly height: "--kazoku-subject-height";
+    readonly size: "--kazoku-subject-size";
+};
+```
+
+### subjectSize
+
+*function*. The size of the subject on a phone as the page scrolls: all of `full` at the top, `small` once `scrolled` has gone `full - small`, and in between the same pixels the page has gone up.
+
+```ts
+function subjectSize(full: number, small: number, scrolled: number): number;
+```
+
+### tabsOf
+
+*function*. The tabs a page's panels give, in order, in the reader's language; a panel marked off, or with no name, gives none.
+
+```ts
+function tabsOf(panels: readonly TabSource[], language: "en" | "ja"): TabInfo[];
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-detail-view";
+```
+
+### WORDS
+
+*constant*
+
+```ts
+const WORDS: Record<Language, DetailViewWords>;
+```
+
+### wordsFor
+
+*constant*
+
+```ts
+const wordsFor: (language: Language, overrides?: Partial<DetailViewWords>) => DetailViewWords;
+```
+
+### DetailViewWords
+
+*interface*
+
+```ts
+interface DetailViewWords {
+    /** The close button: it returns to the list. */
+    close: string;
+    /** The button and key for the item before this one. */
+    previous: string;
+    /** The button and key for the item after this one. */
+    next: string;
+    /** The tab row's name for a screen reader. */
+    tabs: string;
+}
+```
+
+### Language
+
+*type*
+
+```ts
+type Language = "en" | "ja";
+```
+
+### TabInfo
+
+*interface*. What the page tells the element about each tab, with `data-tab`, `data-label`, `data-label-ja` and `data-off` on a child with `slot="tab"`.
+
+```ts
+interface TabInfo {
+    id: string;
+    label: string;
+}
+```
+
+### TabSource
+
+*interface*
+
+```ts
+interface TabSource {
+    tab?: string | undefined;
+    id?: string | undefined;
+    label?: string | undefined;
+    labelJa?: string | undefined;
+    off?: boolean | undefined;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/detail-view/element`
+
+2 values and 4 types.
+
+```js
+import { DetailViewElement, TAG } from '@johnmorrisdotca/kazoku-ui/detail-view/element';
+```
+
+### DetailViewElement
+
+*class*. Attributes: `open` (shown, full screen; the rest of the page is inert while it is), `tab` (the tab shown), `has-prev` and `has-next` (the page has an item that way: the buttons and the ← → keys work),
+
+```ts
+class DetailViewElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    constructor();
+    /** Whether the view is open. */
+    get open(): boolean;
+    set open(value: boolean);
+    /** The tab shown. Setting it shows that tab (event reason `set`). */
+    get tab(): string | undefined;
+    set tab(id: string | undefined);
+    /** The tabs the page's panels give now, in the reader's language. */
+    get tabs(): TabInfo[];
+    /** Your own labels over the language's. */
+    set words(words: Partial<DetailViewWords>);
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(name: string, old: string | null, value: string | null): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-detail-view";
+```
+
+### DetailChangeDetail
+
+*interface*. What `kazoku-detailchange` carries: whether the view is open now.
+
+```ts
+interface DetailChangeDetail {
+    open: boolean;
+}
+```
+
+### DetailCloseDetail
+
+*interface*. What `kazoku-detailclose` carries: how it was asked for. The event can be cancelled, and then the view stays open.
+
+```ts
+interface DetailCloseDetail {
+    reason: "button" | "key";
+}
+```
+
+### DetailStepDetail
+
+*interface*. What `kazoku-detailstep` carries: -1 for the previous item, 1 for the next.
+
+```ts
+interface DetailStepDetail {
+    step: -1 | 1;
+    reason: "button" | "key";
+}
+```
+
+### DetailTabDetail
+
+*interface*. What `kazoku-detailtab` carries: the tab now shown.
+
+```ts
+interface DetailTabDetail {
+    tab: string;
+    reason: "user" | "key" | "set";
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/detail-view/define`
+
+1 value and 0 types.
+
+```js
+import { defineDetailView } from '@johnmorrisdotca/kazoku-ui/detail-view/define';
+```
+
+### defineDetailView
+
+*function*
+
+```ts
+function defineDetailView(registry?: CustomElementRegistry): boolean;
+```
+
 ## `@johnmorrisdotca/kazoku-ui/page-frame`
 
 19 values and 12 types.
@@ -10073,7 +10388,7 @@ import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMIL
 *constant*. The packages, in the order the footer lists them.
 
 ```ts
-const FAMILY: readonly FamilyMember[];
+const FAMILY: FamilyMember[];
 ```
 
 ### FAMILY_CLOTHS
@@ -10081,7 +10396,7 @@ const FAMILY: readonly FamilyMember[];
 *constant*. The table cloths of the header's patches.
 
 ```ts
-const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: string }>>;
+const FAMILY_CLOTHS: Record<string, { felt: string; deep: string; ink: string }>;
 ```
 
 ### FAMILY_EMBED_BUILDER_WORDS
@@ -10089,7 +10404,7 @@ const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: 
 *constant*. The words of the family embed builder, in both languages.
 
 ```ts
-const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_EMBED_BUILDER_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### FAMILY_GROUPS
@@ -10097,7 +10412,7 @@ const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWord
 *constant*. The footer's groups of packages.
 
 ```ts
-const FAMILY_GROUPS: readonly FamilyGroup[];
+const FAMILY_GROUPS: FamilyGroup[];
 ```
 
 ### FAMILY_NOT_ON_NPM
@@ -10105,7 +10420,7 @@ const FAMILY_GROUPS: readonly FamilyGroup[];
 *constant*. The ids of packages that are not on npm yet.
 
 ```ts
-const FAMILY_NOT_ON_NPM: readonly string[];
+const FAMILY_NOT_ON_NPM: string[];
 ```
 
 ### FAMILY_PITCH
@@ -10113,7 +10428,7 @@ const FAMILY_NOT_ON_NPM: readonly string[];
 *constant*. One English line on each package.
 
 ```ts
-const FAMILY_PITCH: Readonly<Record<string, string>>;
+const FAMILY_PITCH: Record<string, string>;
 ```
 
 ### FAMILY_PITCH_JA
@@ -10121,7 +10436,7 @@ const FAMILY_PITCH: Readonly<Record<string, string>>;
 *constant*. One Japanese line on each package.
 
 ```ts
-const FAMILY_PITCH_JA: Readonly<Record<string, string>>;
+const FAMILY_PITCH_JA: Record<string, string>;
 ```
 
 ### FAMILY_SCRIPT
@@ -10145,7 +10460,7 @@ const FAMILY_TEMPLATE_VERSION: string;
 *constant*. The words the shared header and footer say themselves, in both languages.
 
 ```ts
-const FAMILY_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### familyEmbedBuilder
