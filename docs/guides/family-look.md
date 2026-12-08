@@ -59,7 +59,7 @@ The page imports the `define` modules of the Menu, the language picker, the them
 
 `familyFooter` lists every package of the family, in `FAMILY_GROUPS` order, and marks the one being read. `familyHead` writes the shared `<head>` lines, and `familyUnreviewed` the line that says the Japanese has not yet been read by a native reader. `FAMILY_SCRIPT` is the classic script that fills every `data-say` element from the page's words, keeps the language, runs the Help switch and the cloth patches. `FAMILY_WORDS` are the words the template says itself, in both languages; a page's own table is laid over them.
 
-The list is `FAMILY`, with `FAMILY_PITCH` and `FAMILY_PITCH_JA` (a line on each package), `FAMILY_NOT_ON_NPM` and `FAMILY_CLOTHS`. `familyRepo` and `familySite` give a package's repository and demo addresses. `FAMILY_EMBED_BUILDER_WORDS` and `familyEmbedBuilder` are the family's embed builder. `FAMILY_TEMPLATE_VERSION` is the day the template last changed.
+The list is `FAMILY`, with `FAMILY_PITCH` and `FAMILY_PITCH_JA` (a line on each package), `FAMILY_NOT_ON_NPM`, `FAMILY_NOT_SITES` and `FAMILY_CLOTHS`. `familyMissing(names)` returns the published packages the list lacks; kazoku-ui checks the npm registry with it, and the count the footers and READMEs show is always `FAMILY.length`, never typed. `familyRepo` and `familySite` give a package's repository and demo addresses. `FAMILY_EMBED_BUILDER_WORDS` and `familyEmbedBuilder` are the family's embed builder. `FAMILY_TEMPLATE_VERSION` is the day the template last changed.
 
 A new package is added to the list **here**, once, in the release that follows. Every site picks it up with its next kazoku-ui.
 

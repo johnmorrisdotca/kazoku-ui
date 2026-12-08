@@ -9,7 +9,7 @@
 //
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
-// Which package is reading is package.json's name, so each README says "is one of forty-two" about itself.
+// Which package is reading is package.json's name, so each README says "is one of N" about itself, N being the length of FAMILY.
 import { FAMILY, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_PITCH, familyRepo, familySite } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";

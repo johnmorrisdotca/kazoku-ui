@@ -10671,10 +10671,10 @@ function familyCssPath(): string;
 
 ## `@johnmorrisdotca/kazoku-ui/family-template`
 
-17 values and 5 types.
+19 values and 5 types.
 
 ```js
-import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
+import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
 ```
 
 ### FAMILY
@@ -10715,6 +10715,14 @@ const FAMILY_GROUPS: FamilyGroup[];
 
 ```ts
 const FAMILY_NOT_ON_NPM: string[];
+```
+
+### FAMILY_NOT_SITES
+
+*constant*. Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself.
+
+```ts
+const FAMILY_NOT_SITES: string[];
 ```
 
 ### FAMILY_PITCH
@@ -10787,6 +10795,14 @@ function familyHead(options: { id: string; title: string; description: string; o
 
 ```ts
 function familyHeader(options: { id: string; links?: readonly HeaderLink[]; current?: string; settings?: readonly HeaderSetting[] }): string;
+```
+
+### familyMissing
+
+*function*. The ids in `published` that FAMILY does not list and FAMILY_NOT_SITES does not excuse.
+
+```ts
+function familyMissing(published: string[]): string[];
 ```
 
 ### familyRepo

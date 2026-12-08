@@ -114,6 +114,19 @@ export const FAMILY_GROUPS = [
  */
 export const FAMILY_NOT_ON_NPM = [];
 
+/** Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself. */
+export const FAMILY_NOT_SITES = ["kazoku-ui"];
+
+/**
+ * The ids in `published` (package names under the scope, with or without the scope) that FAMILY does not list and
+ * FAMILY_NOT_SITES does not excuse. A package published to npm and missing here is missing from every menu and footer.
+ */
+export function familyMissing(published) {
+  return published
+    .map((name) => String(name).replace(`@${OWNER}/`, ""))
+    .filter((id) => !FAMILY.some((one) => one.id === id) && !FAMILY_NOT_SITES.includes(id));
+}
+
 /**
  * One line on each package, for the README's "The family" block: lower case, no full stop, no number that can
  * fall behind the code. Kept apart from FAMILY so that a package's own test can still match a member's row

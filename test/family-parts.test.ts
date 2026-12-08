@@ -75,3 +75,9 @@ test("family.css is one file: its path is the file the subpath names, and copyin
     rmSync(folder, { recursive: true, force: true });
   }
 });
+
+test("familyMissing names a published package the list lacks, and excuses the library itself", async () => {
+  const { familyMissing } = await import("../src/family-template/index.mjs");
+  assert.deepEqual(familyMissing(["@johnmorrisdotca/kazoku-ui", "@johnmorrisdotca/nanori"]), []);
+  assert.deepEqual(familyMissing(["@johnmorrisdotca/nanori", "@johnmorrisdotca/new-thing"]), ["new-thing"]);
+});
