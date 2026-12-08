@@ -327,7 +327,7 @@ export function familyFooter({ id }) {
   const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
   return `<footer>
         <span data-say="foot"></span>
-        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/LICENSE" data-say="licence"></a></span>
+        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/LICENSE" data-say="licence"></a> © John Morris</span>
         <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
       </footer>`;
 }

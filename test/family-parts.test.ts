@@ -53,6 +53,10 @@ test("the footer lists every package once and marks the one being read", () => {
   assert.throws(() => template.familyFooter({ id: "no-such-package" }), /not in the family/);
 });
 
+test("the footer carries the copyright line after the licence link", () => {
+  assert.match(template.familyFooter({ id: "hata" }), /data-say="licence"><\/a> © John Morris<\/span>/);
+});
+
 test("the README block is written from the list, found again, and replaced between its markers", () => {
   const block = readme.familyReadmeBlock("hata");
   assert.match(block, /^<!-- family:start/);

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-09
+
+- **The footer says "© John Morris" again.** `familyFooter` puts it back after the licence link, as the family template had it before 1.3.0.
+
 ## [1.3.1] - 2026-12-09
 
 - **The Menu keeps its place until its script runs.** In `family.css`, a `<kazoku-menu>` that is not yet defined takes a 48 px box and hides its children (when scripting is on), so a slow script no longer shows the links inline and then moves the page; a page without script still shows them. A header test holds it in three browsers.
