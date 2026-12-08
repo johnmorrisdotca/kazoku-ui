@@ -1,18 +1,16 @@
-/* sha256 of every line after this one: a177c9825558ce9bad9cd8bb356f7a13e7a16458b7c7eb7ae6938b467cfcda15 */
 /*
- * family.css: the one look of the johnmorrisdotca packages' demo sites
- * (korokoro, kyuubu, hitotsu, toranpu, tane, narabe, tenka, kumimoji).
+ * family.css: the one look of the johnmorrisdotca packages' demo sites.
  *
- * Identical, byte for byte, in every package. A package never edits this
- * file: what is its own (a cube, a card table, a map) goes in a stylesheet of
- * its own, loaded after this one. A test in each repository holds the copy to
- * the hash on the first line.
+ * It lives in kazoku-ui (@johnmorrisdotca/kazoku-ui/family.css) and nowhere
+ * else: a package never keeps a copy and never edits it. What is its own (a
+ * cube, a card table, a map) goes in a stylesheet of its own, loaded after
+ * this one. A site build puts it beside its pages with `kazoku-family-css site`.
  *
  * The values are Korokoro's: its page (demo/index.html) and its tray
  * (src/ui/style.ts), with everything about dice left behind.
  *
- * Contents: 1 colours and type · 2 the page · 3 the header · 4 the language
- * chooser · 5 the footer · 6 buttons and pills · 7 segmented choices and
+ * Contents: 1 colours and type · 2 the page · 3 the header · 4 the Menu and
+ * the language chooser · 5 the footer · 6 buttons and pills · 7 segmented choices and
  * chips · 8 fields · 9 panels and tabs · 10 cards · 11 the felt · 12 code
  * and notation · 13 tables · 14 small things · 15 focus.
  */
@@ -81,6 +79,10 @@ nav kazoku-menu { display: inline-flex; align-items: center; }
 
 /* 4. The Menu, the language picker and the theme switch (kazoku-ui parts), in the page's colours. */
 kazoku-menu, kazoku-language-picker, kazoku-theme-switch { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--felt); }
+/* The older two-button language chooser (.lang), for a header written before the Menu. A header with <kazoku-menu> never uses it. */
+.lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
+.lang button { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 14px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
 .unreviewed { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
 
 /* 5. The footer: a note, the install line and the licence, and the family. */

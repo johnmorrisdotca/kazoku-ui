@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kazoku UI: the family's look</title>
+  <meta name="description" content="The one stylesheet and the one header of the family's demo sites." />
+  <link rel="stylesheet" href="dist/family.css" />
+  <style>.sample-cloths button[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="intro">
+      <h1>Sample Package<span lang="ja">サンプル</span></h1>
+      <p>One header for every package: page tabs, a Resources list, one Menu.</p>
+    </div>
+    <nav data-testid="header-nav">
+      <a href="#demo" aria-current="page">Demo</a>
+      <a href="#search">Search</a>
+      <a href="#build">Build</a>
+      <a href="#api">API</a>
+      <kazoku-menu which="resources" data-testid="resources">
+        <a href="#docs">Docs</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#contribute">Contribute</a>
+      </kazoku-menu>
+      <kazoku-menu which="menu" class="fam-menu" data-testid="settings">
+        <div class="fam-menu-row"><span class="fam-menu-label">Language</span><kazoku-language-picker languages="en ja"></kazoku-language-picker></div>
+        <div class="fam-menu-row" data-testid="own-row"><span class="fam-menu-label">Cloth</span><span class="fam-seg sample-cloths"><button type="button" aria-pressed="true">Green</button><button type="button" aria-pressed="false">Wood</button></span></div>
+        <div class="fam-menu-row"><span class="fam-menu-label">Theme</span><kazoku-theme-switch address storage="kazoku-demo-theme"></kazoku-theme-switch></div>
+        <div class="fam-menu-row fam-menu-links"><a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a><a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a></div>
+      </kazoku-menu>
+    </nav>
+  </header>
+  <kazoku-page-header name="Kazoku UI" what="the family's look" what-ja="ファミリーの見た目" description="The one stylesheet and the one header of the family's demo sites." description-ja="ファミリーのデモサイトが共有する、1つのスタイルシートと1つのヘッダーです。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+
+  <p><a href="index.html">The view controls</a> · <a href="menu.html">Settings menu</a> · The header above is what <code>familyHeader()</code> writes; the page's own row (Cloth) is its <code>settings</code> option.</p>
+
+  <section class="fam-felt" data-testid="felt">
+    <div class="fam-actions">
+      <button class="fam-button" type="button" data-primary="true">Primary</button>
+      <button class="fam-button" type="button">Plain</button>
+      <button class="fam-button" type="button" data-accent="true">Accent</button>
+      <button class="fam-button" type="button" data-danger="true">Danger</button>
+    </div>
+    <p class="fam-hint">The felt: the green table the thing itself sits on.</p>
+  </section>
+
+  <div class="fam-panels" style="margin-top:18px">
+    <div class="fam-tabs" role="tablist"><button role="tab" aria-selected="true">Choices</button><button role="tab" aria-selected="false">Fields</button></div>
+    <div class="fam-panel">
+      <div class="fam-row"><span class="fam-label">Size</span><span class="fam-seg"><button type="button" aria-pressed="true">S</button><button type="button" aria-pressed="false">M</button><button type="button" aria-pressed="false">L</button></span></div>
+      <div class="fam-row"><span class="fam-label">Chips</span><span class="fam-chip" data-lit="true">12</span><span class="fam-chip">34</span><span class="fam-badge">badge</span><span class="fam-badge" data-tone="good">good</span><span class="fam-badge" data-tone="bad">bad</span></div>
+      <div class="fam-row"><span class="fam-label">Field</span><input class="fam-field" value="a text field" aria-label="a text field" /><input class="fam-field" aria-invalid="true" value="invalid" aria-label="an invalid field" /></div>
+      <div class="fam-cards"><div class="fam-card"><b>42</b><span>things</span></div><div class="fam-card"><b>7</b><span>more</span></div></div>
+      <div class="fam-table-box"><table><thead><tr><th>Name</th><th data-number="true">Count</th></tr></thead><tbody><tr><td>Alpha</td><td data-number="true">1</td></tr><tr><td>Beta</td><td data-number="true">22</td></tr></tbody></table></div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Made from <code>@johnmorrisdotca/kazoku-ui/family.css</code>.</span>
+    <span><code>npm install @johnmorrisdotca/kazoku-ui</code> · MIT © John Morris</span>
+  </footer>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed." credits-ja="Kazoku UIは、MITライセンスのパッケージです。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="family-look.js"></script>
+</body>
+</html>

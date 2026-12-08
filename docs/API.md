@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.1.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.2.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -10010,4 +10010,576 @@ import { default } from '@johnmorrisdotca/kazoku-ui/testing/global-setup';
 
 ```ts
 default function globalSetup(): Promise<() => void>;
+```
+
+## `@johnmorrisdotca/kazoku-ui/family-style`
+
+5 values and 0 types.
+
+```js
+import { buildFamilyParts, copyFamilyCss, FAMILY_CSS_URL, FAMILY_PARTS, familyCssPath } from '@johnmorrisdotca/kazoku-ui/family-style';
+```
+
+### buildFamilyParts
+
+*function*. Bundle the header's parts (the language picker, the theme switch, the Menu and the page frame) into one small module, `kazoku-parts.js`, for every page of a site to load.
+
+```ts
+function buildFamilyParts(folder?: string, resolveDir?: string): Promise<string>;
+```
+
+### copyFamilyCss
+
+*function*. Copy family.css into a folder, for the site build to publish beside its pages. The folder is made when it is missing.
+
+```ts
+function copyFamilyCss(folder?: string): string;
+```
+
+### FAMILY_CSS_URL
+
+*constant*. Where family.css is, as a file URL: the same file `@johnmorrisdotca/kazoku-ui/family.css` names.
+
+```ts
+const FAMILY_CSS_URL: URL;
+```
+
+### FAMILY_PARTS
+
+*constant*. The parts of the family header that `buildFamilyParts` bundles.
+
+```ts
+const FAMILY_PARTS: readonly string[];
+```
+
+### familyCssPath
+
+*function*. The absolute path of kazoku-ui's family.css.
+
+```ts
+function familyCssPath(): string;
+```
+
+## `@johnmorrisdotca/kazoku-ui/family-template`
+
+17 values and 5 types.
+
+```js
+import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
+```
+
+### FAMILY
+
+*constant*. The packages, in the order the footer lists them.
+
+```ts
+const FAMILY: readonly FamilyMember[];
+```
+
+### FAMILY_CLOTHS
+
+*constant*. The table cloths of the header's patches.
+
+```ts
+const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: string }>>;
+```
+
+### FAMILY_EMBED_BUILDER_WORDS
+
+*constant*. The words of the family embed builder, in both languages.
+
+```ts
+const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+```
+
+### FAMILY_GROUPS
+
+*constant*. The footer's groups of packages.
+
+```ts
+const FAMILY_GROUPS: readonly FamilyGroup[];
+```
+
+### FAMILY_NOT_ON_NPM
+
+*constant*. The ids of packages that are not on npm yet.
+
+```ts
+const FAMILY_NOT_ON_NPM: readonly string[];
+```
+
+### FAMILY_PITCH
+
+*constant*. One English line on each package.
+
+```ts
+const FAMILY_PITCH: Readonly<Record<string, string>>;
+```
+
+### FAMILY_PITCH_JA
+
+*constant*. One Japanese line on each package.
+
+```ts
+const FAMILY_PITCH_JA: Readonly<Record<string, string>>;
+```
+
+### FAMILY_SCRIPT
+
+*constant*. The source of the classic script that gives a page the Help switch, the cloth and `familyLanguage`.
+
+```ts
+const FAMILY_SCRIPT: string;
+```
+
+### FAMILY_TEMPLATE_VERSION
+
+*constant*. The day the template was last changed.
+
+```ts
+const FAMILY_TEMPLATE_VERSION: string;
+```
+
+### FAMILY_WORDS
+
+*constant*. The words the shared header and footer say themselves, in both languages.
+
+```ts
+const FAMILY_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+```
+
+### familyEmbedBuilder
+
+*function*. The family embed builder's behaviour, as a function a site writes into a browser module with `toString()`.
+
+```ts
+function familyEmbedBuilder(config: Record<string, unknown>): unknown;
+```
+
+### familyFooter
+
+*function*. The footer: the page's note, the install line, the licence and the family, this package marked as the one being read.
+
+```ts
+function familyFooter(options: { id: string }): string;
+```
+
+### familyHead
+
+*function*. The lines of `<head>` every site shares: charset, viewport, title, description, theme colour, Open Graph.
+
+```ts
+function familyHead(options: { id: string; title: string; description: string; ogTitle?: string; ogDescription?: string }): string;
+```
+
+### familyHeader
+
+*function*. The header: the name, the pitch, the page links, and the one Menu that holds the settings (language, cloth, the package's own rows, theme, Help, GitHub, npm).
+
+```ts
+function familyHeader(options: { id: string; links?: readonly HeaderLink[]; current?: string; settings?: readonly HeaderSetting[] }): string;
+```
+
+### familyRepo
+
+*function*. The repository address of a package.
+
+```ts
+function familyRepo(id: string): string;
+```
+
+### familySite
+
+*function*. The demo site's address of a package.
+
+```ts
+function familySite(id: string): string;
+```
+
+### familyUnreviewed
+
+*function*. The line shown only in Japanese: that the Japanese has not yet been read by a native reader.
+
+```ts
+function familyUnreviewed(options: { id: string }): string;
+```
+
+### FamilyGroup
+
+*interface*. A group of the footer's family list.
+
+```ts
+interface FamilyGroup {
+  id: string;
+  en: string;
+  ja: string;
+  members: string[];
+}
+```
+
+### FamilyMember
+
+*interface*. One package of the family.
+
+```ts
+interface FamilyMember {
+  /** The package's id, which is its repository name and the end of its npm name. */
+  id: string;
+  /** The name as the footer shows it. */
+  name: string;
+  /** The name as it is written in Japanese. */
+  kana: string;
+  /** The repository's address, when it is not the family's usual one. */
+  repo?: string;
+  /** The demo site's address, when it is not the family's usual one. */
+  site?: string;
+}
+```
+
+### FamilyWordTable
+
+*type*. The words one language gives the template.
+
+```ts
+type FamilyWordTable = Record<string, string>;
+```
+
+### HeaderLink
+
+*interface*. One link of the header: a page tab, or, with `group: "resources"`, a link in the Resources menu.
+
+```ts
+interface HeaderLink {
+  /** Where it goes. */
+  href: string;
+  /** The key in the page's words that says it. */
+  say: string;
+  /** `"resources"` puts the link in the Resources menu. */
+  group?: string;
+  /** Other files that count as this link being the current page. */
+  also?: readonly string[];
+}
+```
+
+### HeaderSetting
+
+*interface*. One row of the Menu's settings that the package adds.
+
+```ts
+interface HeaderSetting {
+  /** The key in the page's words that labels the row. */
+  say: string;
+  /** The control's HTML; the page wires it. */
+  html: string;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/family-readme`
+
+5 values and 0 types.
+
+```js
+import { FAMILY_BLOCK_END, FAMILY_BLOCK_START, familyBlockOf, familyReadmeBlock, withFamilyBlock } from '@johnmorrisdotca/kazoku-ui/family-readme';
+```
+
+### FAMILY_BLOCK_END
+
+*constant*. The line that closes the family block in a README.
+
+```ts
+const FAMILY_BLOCK_END: string;
+```
+
+### FAMILY_BLOCK_START
+
+*constant*. The line that opens the family block in a README.
+
+```ts
+const FAMILY_BLOCK_START: string;
+```
+
+### familyBlockOf
+
+*function*. The block as a README holds it now, markers included.
+
+```ts
+function familyBlockOf(readme: string): string | null;
+```
+
+### familyReadmeBlock
+
+*function*. The block for the package `id`: markers included, no trailing newline.
+
+```ts
+function familyReadmeBlock(id: string): string;
+```
+
+### withFamilyBlock
+
+*function*. The README text with the block between the markers replaced.
+
+```ts
+function withFamilyBlock(readme: string, id: string): string | null;
+```
+
+## `@johnmorrisdotca/kazoku-ui/docs-site`
+
+23 values and 5 types.
+
+```js
+import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sizeBadge, slugOf } from '@johnmorrisdotca/kazoku-ui/docs-site';
+```
+
+### buildDocsSite
+
+*function*. Make the site's docs under `out`. Throws on any problem, any failed example, or a search index that could not be built.
+
+```ts
+function buildDocsSite(options?: { root?: string; out?: string; log?: (line: string) => void; search?: boolean }): Promise<{ pages: unknown[]; model: DocsModel }>;
+```
+
+### DOCS_CSS
+
+*constant*. The stylesheet of the documentation pages, laid over family.css.
+
+```ts
+const DOCS_CSS: string;
+```
+
+### DOCS_SITE_VERSION
+
+*constant*. The day the documentation site generator was last changed.
+
+```ts
+const DOCS_SITE_VERSION: string;
+```
+
+### DOCS_WORDS
+
+*constant*. The words the docs say themselves, in both languages.
+
+```ts
+const DOCS_WORDS: Readonly<{ en: Record<string, string>; ja: Record<string, string> }>;
+```
+
+### docsProblems
+
+*function*. Everything wrong with a package's docs, as sentences naming the file and what to do.
+
+```ts
+function docsProblems(root: string, model?: DocsModel): string[];
+```
+
+### escapeHtml
+
+*function*. Escape text for HTML.
+
+```ts
+function escapeHtml(text: unknown): string;
+```
+
+### fencesOf
+
+*function*. The fenced blocks of a Markdown text, in order.
+
+```ts
+function fencesOf(markdown: string): Fence[];
+```
+
+### GUIDE_SECTIONS
+
+*constant*. The kinds of guide, in the order the contents list them.
+
+```ts
+const GUIDE_SECTIONS: readonly string[];
+```
+
+### guidesOf
+
+*function*. Every guide of the package, in both languages.
+
+```ts
+function guidesOf(site: DocsPackage): unknown[];
+```
+
+### highlight
+
+*function*. A small highlighter for the languages the examples are in.
+
+```ts
+function highlight(code: string, lang: string): string;
+```
+
+### importLineOf
+
+*function*. A valid TypeScript import line for a public export.
+
+```ts
+function importLineOf(item: unknown): string;
+```
+
+### measureBundles
+
+*function*. Bundle and minify each entry point as a reader's bundler would, and gzip it.
+
+```ts
+function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number }> }>;
+```
+
+### modelOf
+
+*function*. Everything the pages are made of, and the links between them.
+
+```ts
+function modelOf(root: string): DocsModel;
+```
+
+### navigationEntries
+
+*function*. The sidebar's entries for the page being read.
+
+```ts
+function navigationEntries(entries: unknown[], currentPath: string): unknown[];
+```
+
+### packageOf
+
+*function*. What the site knows about the package in `root`.
+
+```ts
+function packageOf(root: string): DocsPackage;
+```
+
+### parseFrontMatter
+
+*function*. A guide's front matter read the way YAML reads it, and strictly.
+
+```ts
+function parseFrontMatter(text: string): FrontMatter;
+```
+
+### referenceOf
+
+*function*. The reference: every entry point and every export, each export once.
+
+```ts
+function referenceOf(site: DocsPackage): { entries: unknown[]; items: unknown[]; unread: unknown[] };
+```
+
+### renderMarkdown
+
+*function*. Markdown as HTML, with its links resolved and its tabs made.
+
+```ts
+function renderMarkdown(markdown: string, options?: Record<string, unknown>): string;
+```
+
+### runDocsSite
+
+*function*. Run one command of `kazoku-docs-site`: `build`, `check`, or `size` (with `--write`).
+
+```ts
+function runDocsSite(argv?: string[], root?: string): Promise<void>;
+```
+
+### runExamples
+
+*function*. Run the examples in the guides and doc comments.
+
+```ts
+function runExamples(model: DocsModel, options?: { log?: (line: string) => void }): Promise<Map<string, string>>;
+```
+
+### shortLabel
+
+*function*. The sidebar name of an entry: a short clause kept, a long sentence shortened to its path name.
+
+```ts
+function shortLabel(title: string, key?: string): string;
+```
+
+### sizeBadge
+
+*function*. The README badge for the package's whole size.
+
+```ts
+function sizeBadge(site: DocsPackage, gzip: number): string;
+```
+
+### slugOf
+
+*function*. A heading's id, the way GitHub makes them: lower case, punctuation dropped, spaces as hyphens.
+
+```ts
+function slugOf(text: string): string;
+```
+
+### DocsModel
+
+*type*. Everything the pages are made of, and the links between them.
+
+```ts
+type DocsModel = Record<string, unknown>;
+```
+
+### DocsPackage
+
+*interface*. What the site knows about a package: its name, its kana, its entry points' titles, its addresses.
+
+```ts
+interface DocsPackage {
+  root: string;
+  repositoryRoot: string;
+  pkg: Record<string, unknown> & { name: string; version: string };
+  id: string;
+  name: string;
+  kana: string;
+  inFamily: boolean;
+  job: string | null;
+  headline: string;
+  repoUrl: string;
+  siteUrl: string;
+  docsUrl: string;
+  [key: string]: unknown;
+}
+```
+
+### Fence
+
+*interface*. A fenced block of a Markdown text.
+
+```ts
+interface Fence {
+  info: string;
+  lang: string;
+  flags: string[];
+  code: string;
+  line: number;
+}
+```
+
+### FrontMatter
+
+*interface*. A guide's front matter read as YAML reads it.
+
+```ts
+interface FrontMatter {
+  /** The `key: value` pairs, or `null` when the guide has no front matter. */
+  data: Record<string, string> | null;
+  /** The guide's text after the front matter. */
+  body: string;
+  /** What is wrong with the front matter; empty when nothing is. */
+  problems: FrontMatterProblem[];
+}
+```
+
+### FrontMatterProblem
+
+*interface*. One problem in a guide's front matter: the line of the file (1 for the first) and what is wrong.
+
+```ts
+interface FrontMatterProblem {
+  line: number;
+  text: string;
+}
 ```

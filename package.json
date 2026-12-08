@@ -102,7 +102,11 @@
   "bin": {
     "kazoku-ci-image": "./dist/testing/ci-image-cli.js",
     "kazoku-browser-lock": "./dist/testing/cli.js",
-    "kazoku-browser-queue": "./dist/testing/cli.js"
+    "kazoku-browser-queue": "./dist/testing/cli.js",
+    "kazoku-family-css": "./dist/family-style/cli.mjs",
+    "kazoku-parts": "./dist/family-style/parts-cli.mjs",
+    "kazoku-family-readme": "./dist/family-readme/cli.mjs",
+    "kazoku-docs-site": "./dist/docs-site/cli.mjs"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -382,6 +386,27 @@
       "types": "./dist/testing/global-setup.d.ts",
       "import": "./dist/testing/global-setup.js",
       "default": "./dist/testing/global-setup.js"
+    },
+    "./family-style": {
+      "types": "./dist/family-style/index.d.mts",
+      "import": "./dist/family-style/index.mjs",
+      "default": "./dist/family-style/index.mjs"
+    },
+    "./family.css": "./dist/family.css",
+    "./family-template": {
+      "types": "./dist/family-template/index.d.mts",
+      "import": "./dist/family-template/index.mjs",
+      "default": "./dist/family-template/index.mjs"
+    },
+    "./family-readme": {
+      "types": "./dist/family-readme/index.d.mts",
+      "import": "./dist/family-readme/index.mjs",
+      "default": "./dist/family-readme/index.mjs"
+    },
+    "./docs-site": {
+      "types": "./dist/docs-site/index.d.mts",
+      "import": "./dist/docs-site/index.mjs",
+      "default": "./dist/docs-site/index.mjs"
     }
   },
   "files": [
@@ -394,15 +419,31 @@
     "node": ">=22"
   },
   "peerDependencies": {
-    "three": ">=0.160.0"
+    "three": ">=0.160.0",
+    "marked": ">=15.0.0",
+    "typescript": ">=5.0.0",
+    "esbuild": ">=0.25.0",
+    "pagefind": ">=1.0.0"
   },
   "peerDependenciesMeta": {
     "three": {
       "optional": true
+    },
+    "marked": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "esbuild": {
+      "optional": true
+    },
+    "pagefind": {
+      "optional": true
     }
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('src/body-label/fonts', 'dist/body-label/fonts', { recursive: true })\"",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('src/body-label/fonts', 'dist/body-label/fonts', { recursive: true })\" && node scripts/copy-parts.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "node --test test/*.test.ts",
@@ -427,7 +468,10 @@
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.0.0",
     "axe-core": "4.10.2",
+    "esbuild": "^0.28.0",
     "eslint": "^9.0.0",
+    "marked": "^18.0.0",
+    "pagefind": "^1.5.2",
     "three": "0.186.1",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0"

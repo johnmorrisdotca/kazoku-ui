@@ -465,6 +465,10 @@ Every label is in English and in Japanese, and a unit test holds that every key 
 
 Parts that arrive later: picture-tile pickers, Help, GitHub and npm pills and the family's backgrounds, each a new subpath that changes nothing that exists. Next for what is here: the Japanese labels read by a native speaker, and the family's other packages moving to the shared parts.
 
+## The family's look
+
+The demo-site look every family package shares is in this package: `@johnmorrisdotca/kazoku-ui/family.css` (the stylesheet; `kazoku-family-css site` copies it beside a site's pages), `family-template` (`familyHeader` with page tabs, a Resources list, the Menu and rows of a package's own; `familyFooter`, `familyHead`, `FAMILY_SCRIPT` and the list of the family), `family-readme` (the README's family block; `kazoku-family-readme`), and `docs-site` (the documentation site generator; `kazoku-docs-site build`). A package depends on kazoku-ui and keeps no copy. [The family's look](docs/guides/family-look.md) has every export and how to move a package over; [the demo](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) shows it.
+
 ## Architecture
 
 One part, one subpath; the pure code, the element and the registration are three files; a part never draws the page's scene; the shared internals (styles, adoption, scheme, store, target) are not exported. See the [architecture guide](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/architecture.md).

@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+type Link = { href: string; say: string; group?: string; also?: string[] };
+const template = (await import(new URL("../src/family-template/index.mjs", import.meta.url).href)) as {
+  FAMILY: { id: string }[];
+  FAMILY_TEMPLATE_VERSION: string;
+  familyHeader(options: { id: string; links?: Link[]; current?: string; settings?: { say: string; html: string }[] }): string;
+  familyFooter(options: { id: string }): string;
+};
+const readme = (await import(new URL("../src/family-readme/index.mjs", import.meta.url).href)) as {
+  familyReadmeBlock(id: string): string;
+  withFamilyBlock(text: string, id: string): string | null;
+  familyBlockOf(text: string): string | null;
+};
+const style = (await import(new URL("../src/family-style/index.mjs", import.meta.url).href)) as { familyCssPath(): string; copyFamilyCss(folder: string): string };
+
+// The header kamon-crests needs: seven page tabs, a Resources list, and a setting of its own inside the Menu.
+const TABS: Link[] = [
+  { href: "./", say: "demo" },
+  { href: "search.html", say: "search" },
+  { href: "build/", say: "build" },
+  { href: "api.html", say: "api" },
+  { href: "docs.html", say: "docs", group: "resources" },
+  { href: "coverage/", say: "coverage", group: "resources" },
+  { href: "contribute.html", say: "contribute", group: "resources" },
+];
+
+test("the header holds page tabs, the current one marked, a Resources list and one Menu", () => {
+  const html = template.familyHeader({ id: "hata", links: TABS, current: "coverage/" });
+  assert.equal((html.match(/<nav>/g) ?? []).length, 1);
+  assert.equal((html.match(/<kazoku-menu which="menu"/g) ?? []).length, 1);
+  assert.match(html, /<kazoku-menu which="resources" aria-current="page">/, "the Resources button is the current page when one of its links is");
+  for (const say of ["demo", "search", "build", "api", "docs", "coverage", "contribute"]) assert.ok(html.includes(`data-say="${say}"`), say);
+  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 2, "the link and the Resources button that holds it");
+  assert.equal(template.familyHeader({ id: "hata", links: TABS, current: "search.html" }).match(/<a [^>]*aria-current="page"/g)?.length, 1);
+});
+
+test("a package's own settings go inside the Menu, between the cloth and the theme", () => {
+  const html = template.familyHeader({ id: "hata", settings: [{ say: "density", html: '<button type="button" data-density>Dense</button>' }] });
+  const own = html.indexOf('data-say="density"');
+  assert.ok(html.indexOf('data-say="cloth"') < own && own < html.indexOf('data-say="menu_theme"'));
+  assert.ok(html.indexOf('<kazoku-menu which="menu"') < own && own < html.indexOf("</kazoku-menu>", html.indexOf('which="menu"')));
+  assert.equal(template.familyHeader({ id: "hata" }), template.familyHeader({ id: "hata", settings: [] }), "no settings is the header as it was");
+});
+
+test("the footer lists every package once and marks the one being read", () => {
+  assert.equal(template.familyFooter({ id: "hata" }).match(/aria-current="page"/g)?.length, 1);
+  assert.equal(new Set(template.FAMILY.map((one) => one.id)).size, template.FAMILY.length);
+  assert.throws(() => template.familyFooter({ id: "no-such-package" }), /not in the family/);
+});
+
+test("the README block is written from the list, found again, and replaced between its markers", () => {
+  const block = readme.familyReadmeBlock("hata");
+  assert.match(block, /^<!-- family:start/);
+  assert.match(block, /Hata is one of /);
+  const text = `# Hata\n\n## The family\n\n${block.replace("Hata is one", "old text is one")}\n\n## Licence\n`;
+  assert.equal(readme.familyBlockOf(text)?.includes("old text"), true);
+  assert.equal(readme.familyBlockOf(readme.withFamilyBlock(text, "hata") ?? ""), block);
+  assert.equal(readme.withFamilyBlock("# No markers\n", "hata"), null);
+});
+
+test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {
+  const css = readFileSync(style.familyCssPath(), "utf8");
+  assert.match(css, /^\/\*\n \* family\.css: the one look/);
+  for (const needle of ["--page:", ".fam-button", ".fam-seg", ".fam-felt", "kazoku-menu", ".fam-menu-row", 'nav a[aria-current="page"]', ".lang button"]) assert.ok(css.includes(needle), needle);
+  const folder = mkdtempSync(join(tmpdir(), "family-css-"));
+  try {
+    const copy = style.copyFamilyCss(join(folder, "site"));
+    assert.equal(readFileSync(copy, "utf8"), css);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});

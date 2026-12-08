@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../templates/family-template.mjs";
+import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../src/family-template/index.mjs";
 
-// The family's header (templates/family-template.mjs and templates/family.css) on a page made the way a package's site makes one:
+// The family's header (src/family-template and src/family-style/family.css) on a page made the way a package's site makes one:
 // the page links as pills, and one Menu that holds the language, the table cloth, the theme, Help, GitHub and npm.
 
-const CSS = readFileSync(new URL("../templates/family.css", import.meta.url), "utf8");
+const CSS = readFileSync(new URL("../src/family-style/family.css", import.meta.url), "utf8");
 const WORDS = { en: { pitch: "A test page.", name: "Named for a test.", nameLink: "The name", foot: "Made for a test.", docs: "Docs", api: "API" }, ja: { pitch: "テストのページです。", name: "テストの名前です。", nameLink: "名前", foot: "テスト用です。", docs: "ドキュメント", api: "API" } };
 const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
 

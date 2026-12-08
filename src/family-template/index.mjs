@@ -1,16 +1,15 @@
-// family-template.mjs: the header, the footer and the language chooser that every
-// johnmorrisdotca package's demo site shares, beside family.css. Copied unchanged into
-// each repository (scripts/family-template.mjs); a package never edits it.
+// family-template: the header, the footer and the language chooser that every
+// johnmorrisdotca package's demo site shares, beside family.css. It lives in kazoku-ui
+// (@johnmorrisdotca/kazoku-ui/family-template); a package never keeps a copy.
 //
 // It is also the one list of the family: FAMILY (who, in what order), FAMILY_PITCH (a line on each) and
 // FAMILY_TEMPLATE_VERSION (the day this text was last changed). The footer reads the list, and so does the
-// README's "The family" block, which scripts/family-readme.mjs writes from it. A change here is made in every
-// repository at once, with a new version marker, and `family.test.js` (src/ or test/) holds every copy to one
-// recorded hash.
+// README's "The family" block, which `@johnmorrisdotca/kazoku-ui/family-readme` writes from it. A new package is added
+// to the list here, once, with a new version marker; every site picks it up with its next kazoku-ui.
 //
 // A site script uses it at build time:
 //
-//   import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "./family-template.mjs";
+//   import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader, familyUnreviewed } from "@johnmorrisdotca/kazoku-ui/family-template";
 //
 //   const page = `<!doctype html><html lang="en"><head>${familyHead({ id: "kyuubu", title, description })}
 //     <link rel="stylesheet" href="family.css" /><link rel="stylesheet" href="site.css" /></head>
@@ -45,8 +44,8 @@
 
 const OWNER = "johnmorrisdotca";
 
-/** The day this file was last changed, in every repository at once. A test records the file's hash beside it. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-07";
+/** The day this file was last changed. */
+export const FAMILY_TEMPLATE_VERSION = "2026-12-09";
 
 /** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. */
 export const FAMILY = [
@@ -91,6 +90,7 @@ export const FAMILY = [
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
+  { id: "nanori", name: "Nanori", kana: "名乗り" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
 ];
 
@@ -100,7 +100,7 @@ export const FAMILY_GROUPS = [
   { id: "cards", en: "Games — cards & tiles", ja: "カードと牌のゲーム", members: ["fuda-cards", "hitotsu", "jarajara", "kumimoji", "toranpu"] },
   { id: "puzzles", en: "Games — puzzles", ja: "パズルゲーム", members: ["houseki", "jirai", "karakuri", "kazu", "kyuubu", "meikyuu", "suido", "tobiishi", "tsunagi"] },
   { id: "random", en: "Games — dice & random", ja: "ダイスと乱数", members: ["korokoro", "tane"] },
-  { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "hikidashi", "jisho", "kotoba"] },
+  { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "hikidashi", "jisho", "kotoba", "nanori"] },
   { id: "space", en: "Space Program X", ja: "Space Program X", members: ["chikyu-earth", "hoshi-stars", "uchusen-rockets", "wakusei-planets"] },
   { id: "geography", en: "Geography & data", ja: "地理とデータ", members: ["address-plus", "chizu", "hako-devices", "hata", "koyomi-calendars", "kuni"] },
   { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
@@ -151,6 +151,7 @@ export const FAMILY_PITCH = {
   "hata": "country and regional flags as SVG, at their true proportions and keyed by ISO code",
   "kuni": "countries and their regions, with ISO codes and names in English and Japanese",
   "kamon-crests": "Japanese family crests as SVG drawn from their construction, searchable by their parts, with a construction animation",
+  "nanori": "realistic Japanese people for test data, weighted by how common each real name is, with readings, romaji, eras and name-handling helpers",
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
   "rest-in-pieces": "seeded test data and REST APIs for frontend development, with latency and error drills",
@@ -172,6 +173,7 @@ export const FAMILY_PITCH_JA = {
   "hata": "国と行政区画の旗を、実際の縦横比のSVGで収録。ISOコードで引けます",
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
+  "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",
   "uchusen-rockets": "出典つきの寸法からロケットを描きます。線画と3Dで、分解して回して見られ、ロケットが本当に組み合わさるかも確かめられます",
   "wakusei-planets": "太陽・惑星・衛星を、線画・陰影つきの絵・表面の地図で描きます。実際の大きさ・傾き・自転つき",
   "rest-in-pieces": "フロントエンド開発向けの、シード値で固定できるテストデータとREST API（遅延・エラーの再現つき）",
@@ -250,8 +252,12 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
  * `links` adds pills before the Menu: [{ href, say, group?, also? }]. `say` is a key in the page's words.
  * `group: "resources"` puts that link in kazoku-ui's Resources menu (`<kazoku-menu which="resources">`); the menu's button is the current page when one of its links is.
  * `current` is the file being built (`kids.html`, `constellation.html`, `docs/index.html`).
+ * `settings` adds a row of the package's own to the Menu's settings, between the cloth patches and the theme switch: [{ say, html }], where `say` is a
+ * key in the page's words (the row's label) and `html` is the control, which the page wires itself.
+ * @param { { id: string, links?: ReadonlyArray<{ href: string, say: string, group?: string, also?: readonly string[] }>, current?: string, settings?: ReadonlyArray<{ say: string, html: string }> } } options
+ * @returns { string } The header's HTML.
  */
-export function familyHeader({ id, links = [], current = "" }) {
+export function familyHeader({ id, links = [], current = "", settings = [] }) {
   const { name, kana } = member(id);
   const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
   const resources = links.filter((link) => link.group === "resources");
@@ -281,7 +287,7 @@ export function familyHeader({ id, links = [], current = "" }) {
 ${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-menu which="menu" class="fam-menu">
             ${menuRow("menu_language", `<kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>`)}
             ${menuRow("cloth", cloth)}
-            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
+${settings.map((row) => `            ${menuRow(escape(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
             <div class="fam-menu-row fam-menu-links"><button type="button" class="fam-button" data-help-switch aria-pressed="false" data-say="help" data-say-title="helpTip" style="min-width:68px"></button><a href="${repo(id)}">GitHub</a>${onNpm ? `<a href="${npm(id)}">npm</a>` : ""}</div>
           </kazoku-menu>
         </nav>
@@ -308,7 +314,7 @@ export function familyFooter({ id }) {
   const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
   return `<footer>
         <span data-say="foot"></span>
-        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/LICENSE" data-say="licence"></a> © John Morris</span>
+        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/LICENSE" data-say="licence"></a></span>
         <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
       </footer>`;
 }
