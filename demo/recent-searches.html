@@ -19,7 +19,7 @@
         <kazoku-theme-switch></kazoku-theme-switch>
       </nav>
     </header>
-    <kazoku-page-header name="Kazoku UI" what="Recent searches" what-ja="最近の検索" description="Search a small tree catalogue and use earlier queries from your search history." description-ja="小さな樹木目録を検索し、以前の検索語句を履歴から選べます。" meta></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="Recent searches" what-ja="最近の検索" description="Search a small tree catalogue and use earlier queries from your search history." description-ja="小さな樹木目録を検索し、以前の検索語句を履歴から選べます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
     <form id="search" role="search">
       <label for="query" data-say="label">Tree name</label>
       <div class="search-row">
@@ -34,7 +34,7 @@
       <h2 id="results-title" data-say="results">Results</h2>
       <output id="results" for="query"></output>
     </section>
-    <kazoku-page-credits credits="The demo uses its own list of trees." credits-ja="デモでは独自の樹木一覧を使っています。"></kazoku-page-credits>
+    <kazoku-page-credits credits="Kazoku UI is MIT-licensed. The demo uses its own list of trees." credits-ja="Kazoku UIは、MITライセンスのパッケージです。デモでは独自の樹木一覧を使っています。" data-testid="page-credits"></kazoku-page-credits>
   </main>
 </body>
 </html>
