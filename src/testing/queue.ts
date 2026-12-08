@@ -172,7 +172,7 @@ export function readQueue(options: ReadQueueOptions = {}): BrowserQueueTicket[] 
  * and the priority is spent when that waiter takes the lock. Pass null to remove it. A priority is for one kind of slot: the native line unless `kind` is `"image"`.
  *
  * @example
- * setBrowserPriority("/Users/john/Projects/hoshi-stars");
+ * setBrowserPriority("/path/to/hoshi-stars");
  * setBrowserPriority(null);
  */
 export function setBrowserPriority(cwd: string | null, kind: BrowserSlotKind = "native"): void {

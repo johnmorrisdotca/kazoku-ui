@@ -57,6 +57,8 @@ Kazoku UIは、実行時の依存のない、ESモジュールにコンパイル
 
 ## ファミリーがコピーするもの
 
+スタイルシート、ヘッダー、フッター、READMEのブロック、ドキュメント生成は、もうコピーしません。部品の`family.css`、`family-template`、`family-readme`、`docs-site`です（[ガイド](family-look.md)）。
+
 `templates/`には、ファミリーのほかのパッケージのリポジトリが、そのままコピーするファイルがあります。`AGENTS.md`、`check-standard.mjs`（必須項目の一覧を検査にしたもの）、`e2e-ground.mjs`とその型（ドラッグの決まりの共有ブラウザー検査）、`docs-site.demo.mjs`（ドキュメントサイトのブラウザー検査）です。`.github/workflows/reusable-release.yml`は、一度だけ書かれたリリースです。これらは、ここで新しいバージョンとともに変更され、そのあと各リポジトリのコピーに反映されます。パッケージが自分のコピーを編集することはありません。
 
 ## テスト

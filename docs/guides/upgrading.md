@@ -2,7 +2,7 @@
 title: Upgrading
 section: upgrading
 order: 14
-description: What each version from 0.7 to 1.0 asks of you, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
+description: What each version from 0.7 to 1.2 asks of you, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
 ---
 
 From 1.0.0 the package follows semantic versioning. The complete, dated record is the [changelog](../../CHANGELOG.md); this page lists what asks something of you, newest first.
@@ -12,6 +12,10 @@ From 1.0.0 the package follows semantic versioning. The complete, dated record i
 - Major (2.0.0): removing or renaming anything public, or a breaking change to it, including a changed default.
 
 Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See the [README's Versions](../../README.md#versions).
+
+## To 1.2
+
+Nothing is asked of you. New: the family's look as parts (`family.css`, `family-style`, `family-template`, `family-readme`, `docs-site`), so that a package no longer keeps copies of them. A package that wants this follows [The family's look](family-look.md#moving-a-package-over).
 
 ## To 1.0
 

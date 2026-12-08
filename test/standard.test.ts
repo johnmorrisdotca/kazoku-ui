@@ -102,6 +102,17 @@ test("each item, taken away, is named, and only it", () => {
   for (const [item, change] of Object.entries(breaks)) assert.deepEqual(missing(change), [item], item);
 });
 
+test("from kazoku-ui 1.2 the family's files and the docs site are the part's: no copy passes, a copy left behind or an older kazoku-ui is named", () => {
+  const onPart = (files: Record<string, string | null>) => {
+    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, scripts: { "test:usage": "node scripts/check-usage.ts", "docs:site": "kazoku-docs-site build" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^1.2.0" } });
+    for (const file of ["scripts/family-template.mjs", "scripts/family-readme.mjs", "demo/family.css", "scripts/docs-site.mjs"]) files[file] = null;
+  };
+  assert.deepEqual(missing(onPart), []);
+  assert.deepEqual(missing((files) => (onPart(files), (files["demo/family.css"] = "/* a copy */"))), ["family-files"]);
+  assert.deepEqual(missing((files) => (onPart(files), (files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^1.1.0")))), ["family-files", "docs-site"]);
+  assert.deepEqual(missing((files) => (onPart(files), (files["package.json"] = (files["package.json"] ?? "").replace("kazoku-docs-site build", "node build")))), ["docs-site"]);
+});
+
 test("the data door: a copy of the template passes, no copy is not asked for, a changed copy is named, and the recorded hash is the template's", () => {
   const template = readFileSync(new URL("../templates/data-door.ts", import.meta.url), "utf8");
   assert.equal(standard.DATA_DOOR_SHA256, createHash("sha256").update(template.replace(/\r\n/g, "\n")).digest("hex"), "templates/check-standard.mjs records the hash of templates/data-door.ts: update DATA_DOOR_SHA256 when the template changes");

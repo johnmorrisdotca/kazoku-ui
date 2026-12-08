@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { FAMILY_EMBED_BUILDER_WORDS, FAMILY_SCRIPT, familyEmbedBuilder } from "../templates/family-template.mjs";
+import { FAMILY_EMBED_BUILDER_WORDS, FAMILY_SCRIPT, familyEmbedBuilder } from "../src/family-template/index.mjs";
 
-// The family embed builder (templates/family-template.mjs) on a builder page made the way a package's site makes one: the builder emitted as a browser module
+// The family embed builder (src/family-template) on a builder page made the way a package's site makes one: the builder emitted as a browser module
 // (`familyEmbedBuilder.toString()`), the family script inline, kazoku-ui's embed panel defined by the page. With <kazoku-embed-panel id="bld-embed"> in the
 // page the code section is the panel; a page with the old code section (#bld-formats, #bld-code, #bld-copy) keeps it, so a package moves when it is ready.
 

@@ -13,7 +13,7 @@ From npm's trusted-publishing documentation, https://docs.npmjs.com/trusted-publ
 - The entry takes the workflow filename only, with its `.yml` extension, as a file in `.github/workflows/` of the repository, case-sensitive: "Enter only the filename, not the full path".
 - It needs npm CLI 11.5.1 or later and Node 22.14.0 or later. Provenance is generated automatically; the `--provenance` flag is harmless.
 
-The page does not say in one sentence which name the entry must carry; that follows from the first quote (the caller's name is the one checked). It is also proved: kazoku-ui 0.7.2 was released on 2026-11-02 by running `release.yml` (which only calls `reusable-release.yml`) from `main` at c107297. It published to npm by trusted publishing with provenance and tagged `v0.7.2`, with the publisher entry naming `release.yml`. If npm ever refuses a called workflow, the error names the workflow it saw; fix the entry, no code change. John runs releases; an agent never does.
+The page does not say in one sentence which name the entry must carry; that follows from the first quote (the caller's name is the one checked). It is also proved: kazoku-ui 0.7.2 was released on 2026-11-02 by running `release.yml` (which only calls `reusable-release.yml`) from `main` at c107297. It published to npm by trusted publishing with provenance and tagged `v0.7.2`, with the publisher entry naming `release.yml`. If npm ever refuses a called workflow, the error names the workflow it saw; fix the entry, no code change. The coordinating session runs releases; a package's agent never does.
 
 So for each repo: package settings on npmjs.com → Trusted Publisher → GitHub Actions → repository `johnmorrisdotca/<repo>`, workflow filename `release.yml`. kazoku-ui's entry already says `release.yml`, so switching it to the call changes nothing on npmjs.com.
 
@@ -62,13 +62,13 @@ jobs:
 
 It expects pnpm with a `packageManager` field in `package.json` (the `pnpm/action-setup` step reads it). A repo on npm needs a variant; ask before copying.
 
-Pin `@` to a released tag of kazoku-ui (a tag exists only after John's release run), not `@main`, so a change here reaches a repo only when that repo moves its pin. Inside kazoku-ui itself `release.yml` uses `./.github/workflows/reusable-release.yml`.
+Pin `@` to a released tag of kazoku-ui (a tag exists only after the release run), not `@main`, so a change here reaches a repo only when that repo moves its pin. Inside kazoku-ui itself `release.yml` uses `./.github/workflows/reusable-release.yml`.
 
 ## Moving a repo over
 
 Only when the repo is being touched anyway, one agent per repo:
 
 1. Replace the repo's `release.yml` with the call above. Keep the file name `release.yml`, so its npmjs.com entry stays valid.
-2. A repo with no trusted publisher yet (fuda-cards) needs John to add the entry first: workflow filename `release.yml`.
+2. A repo with no trusted publisher yet (fuda-cards) needs the entry added first on npmjs.com: workflow filename `release.yml`.
 3. Delete the steps the repo's old file had; the check script (`pnpm check`) must itself build and test what is published.
 4. CI and Pages are not shared yet.

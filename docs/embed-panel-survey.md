@@ -1,8 +1,8 @@
 # The embed panel: what each package has today, and which does each part best
 
-Written for KAZOKU-UI-40 and KAZOKU-UI-30 on 2026-11-03 (John: "if we do it better elsewhere then we should also use that as a template", and "KAZOKU-UI-40 has to make things better and not take away"). Every package's published demo and its source on `origin/main` were looked at on that day; the table below says what each package's "Put it in your page" (or its builder's code section) has, so that adopting `<kazoku-embed-panel>` loses nothing. The shared panel is built from the best version of each part, wherever it is done best, and a package whose own panel does something better than the panel does gets the panel changed, not the package brought down.
+Written for KAZOKU-UI-40 and KAZOKU-UI-30 on 2026-11-03 (decided 2026-11-03: where one package does a part better, the shared panel takes that as its template, and KAZOKU-UI-40 has to make things better and take nothing away). Every package's published demo and its source on `origin/main` were looked at on that day; the table below says what each package's "Put it in your page" (or its builder's code section) has, so that adopting `<kazoku-embed-panel>` loses nothing. The shared panel is built from the best version of each part, wherever it is done best, and a package whose own panel does something better than the panel does gets the panel changed, not the package brought down.
 
-**Which package is the family's north star is John's call.** This survey takes wakusei-planets as the model, because its panel has the most parts (a size, seven tabs, a picture from the same choices, Copy, the embed page, the docs and the credit line, and a picker of its own), and senshu-jerseys and the family embed builder for the parts they do better. John may name another.
+**Which package is the family's north star is still an open decision.** This survey takes wakusei-planets as the model, because its panel has the most parts (a size, seven tabs, a picture from the same choices, Copy, the embed page, the docs and the credit line, and a picker of its own), and senshu-jerseys and the family embed builder for the parts they do better. Another may be named.
 
 ## The best of each part
 
@@ -64,7 +64,7 @@ Where the table says "none" for a package that draws something (senshu, uchusen,
 1. **List what the package's panel has today** from the row above and from its page (tabs, size, picker, picture, Copy, links, credit, extras).
 2. **Put the panel in**, with every item still there: the package's own choices in `options`, its own buttons in `actions`, a richer picker in `picker`, its notes and credit as `note` and `credits`. If the panel cannot hold something, ask for the panel to grow (a ticket on the kazoku-ui board with the repo and the case); do not drop it.
 3. **A test that counts the items** (wakusei-planets' `e2e/embed-builder.demo.ts` has one): the tabs, the sizes, the picker, the picture, Copy, the links, the credit.
-4. **Look at it**: desk and phone, light and dark, every tab, before and after pictures for John.
+4. **Look at it**: desk and phone, light and dark, every tab, before and after pictures for the review.
 5. A package with no embed page adds `demo/embed.html` (one that draws what its address says); a package that draws nothing says `no-preview no-size` and keeps the tabs that make sense.
 6. The family's `check-standard.mjs` item `embed-panel` passes; release.
 

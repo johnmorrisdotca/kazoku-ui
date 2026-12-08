@@ -18,8 +18,8 @@ node scripts/check-standard.mjs        # prints what is missing, exit 1; or "ok"
 | `embed` | `demo/embed.html` (or `demo/embed/index.html`): a page made for an `<iframe>`, drawing what its address says |
 | `embed-panel` | the demo's "Put it in your page" is kazoku-ui's `<kazoku-embed-panel>` (a demo page in `demo/` holds the tag), filled with the package's own choices and code |
 | `page-frame` | every `demo/*.html` page, other than an embed or a test page, has the family's page header (`<kazoku-page-header>`: what the page is, a way home, the printable sheets) and credit line (`<kazoku-page-credits>`) and a `<title>`; an embed page has the credit line, in its `embed` form |
-| `family-files` | `scripts/family-template.mjs` (listing the package, with the kazoku-ui language picker and theme switch in the header's Menu), `scripts/family-readme.mjs`, `demo/family.css`: copied unchanged from kazoku-ui's `templates/` (`family-template.mjs`, `family-readme.mjs`, `family.css`) |
-| `docs-site` | `scripts/docs-site.mjs`, `docs/site.json`, and the guides in `docs/guides/` |
+| `family-files` | from kazoku-ui 1.2: no copy in the repo, `"@johnmorrisdotca/kazoku-ui": "^1.2.0"` as a dependency, and the package in kazoku-ui's list (`@johnmorrisdotca/kazoku-ui/family-template`, `family-readme`, `family.css`; [the guide](guides/family-look.md)); before the move, unedited copies of `scripts/family-template.mjs`, `scripts/family-readme.mjs` and `demo/family.css` |
+| `docs-site` | the `kazoku-docs-site` command (kazoku-ui 1.2 or later; before the move, `scripts/docs-site.mjs`), `docs/site.json`, and the guides in `docs/guides/` |
 | `ja-guides` | a Japanese twin in `docs/guides/ja/` for every guide, one language to a page |
 | `usage-tested` | an `examples/` folder and a `test:usage` script that builds, runs or type-checks every example |
 | `usage-in-ci` | `.github/workflows/ci.yml` runs `test:usage` |
