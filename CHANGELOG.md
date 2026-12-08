@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **A full-screen detail view: `detail-view`** (`<kazoku-detail-view>`), new subpaths `@johnmorrisdotca/kazoku-ui/detail-view`, `/element` and `/define`, with a guide in English and Japanese ([Detail view](docs/guides/detail-view.md)) and a demo page (`detail.html`). The subject (a drawing) is the first and largest thing: on a wide screen two panes, the subject as large as the height allows with a slim player under it, and on the right the header (title, a line, marks), tabs and a panel that scrolls by itself; on a phone the subject full width on top, shrinking into a small sticky header as the page scrolls. The page gives the parts in slots (`subject`, `player`, `title`, `subtitle`, `badge`, and any number of `tab`s); the element sets `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` for the page to size its drawing by, keeps the keys (← → for the neighbouring item, Esc, and arrows, Home and End on the tabs), makes the rest of the page inert while open, and sends `kazoku-detailclose` (cancelable), `kazoku-detailstep`, `kazoku-detailtab` and `kazoku-detailchange`. It never touches the address; the guide shows how a page keeps `?open=` there so Back works. Backwards compatible: a new part.
+
 ## [1.2.0] - 2026-12-09
 
 - **The family's look is one part of kazoku-ui, and no package copies a shared file any more.** New subpaths, each documented in the new guide [The family's look](docs/guides/family-look.md) and shown in the demo's [family-look](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) page:

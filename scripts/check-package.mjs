@@ -106,6 +106,13 @@ const PARTS = [
   assert.ok(pure.wideCss().includes('[data-wide="on"] .kazoku-stage'));`,
   },
   {
+    name: "detail-view", tag: "kazoku-detail-view", cls: "DetailViewElement", define: "defineDetailView",
+    pure: ["tabsOf", "chooseTab", "nextTab", "stepOf", "keepsKey", "subjectSize", "squareIn", "COLLAPSED_PX", "PHONE_MAX_WIDTH_PX", "SUBJECT_PROPERTIES", "WORDS", "wordsFor", "languageOf", "TAG", "EVENT_CLOSE", "EVENT_STEP", "EVENT_TAB", "EVENT_CHANGE"],
+    run: `assert.equal(pure.nextTab(["a", "b", "c"], "c", "ArrowRight"), "a");
+  assert.equal(pure.stepOf("ArrowLeft", { previous: true, next: false }), -1);
+  assert.equal(pure.subjectSize(390, 72, 1000), 72);`,
+  },
+  {
     name: "page-frame", tag: "kazoku-page-header", cls: "PageHeaderElement", define: "definePageFrame", also: [{ tag: "kazoku-page-credits", cls: "PageCreditsElement" }, { tag: "kazoku-page-footer", cls: "PageFooterElement" }],
     pure: ["pageTitle", "pickText", "escapeHtml", "pageHeadHtml", "applyPageMeta", "watchPageMeta", "pageHeaderHtml", "pageCreditsHtml", "pageFooterHtml", "creditsText", "pageProblems", "samePage", "WORDS", "wordsFor", "languageOf", "TAG", "CREDITS_TAG", "FOOTER_TAG"],
     run: `assert.equal(pure.pageTitle({ name: "Hoshi Stars", what: "The 88 constellations" }), "Hoshi Stars: The 88 constellations");

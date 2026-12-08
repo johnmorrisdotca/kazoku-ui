@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kazoku UI: detail view</title>
+  <meta name="description" content="A full-screen view of one item: its drawing as large as the screen allows, the player under it, and the name, the tabs and the sections beside it or under it." />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    .items { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; list-style: none; margin: 12px 0; padding: 0; }
+    .items button { width: 100%; min-height: 48px; display: grid; gap: 4px; justify-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+    .items svg, .shape { width: 56px; height: 56px; }
+    kazoku-detail-view { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--line); --kazoku-accent: var(--accent); }
+    kazoku-detail-view .shape { width: var(--kazoku-subject-size, 240px); height: var(--kazoku-subject-size, 240px); display: block; }
+    kazoku-detail-view [slot="player"] { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    kazoku-detail-view [slot="player"] button { min-height: 48px; min-width: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+    kazoku-detail-view [slot="tab"] { min-height: 90vh; }
+    kazoku-detail-view [slot="tab"] p { margin: 0 0 10px; }
+    kazoku-detail-view [slot="title"] { margin: 0; }
+    .mark { display: inline-block; padding: 2px 10px; border: 1px dashed var(--line); border-radius: 999px; font-size: 0.8rem; color: var(--muted); }
+    .shape .a { fill: var(--face-a); }
+    .shape .b { fill: var(--face-b); }
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Kazoku UI <span class="sub" data-say="title">detail view</span></h1>
+    <div class="tools">
+      <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
+      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+    </div>
+    <kazoku-page-header name="Kazoku UI" what="detail view" what-ja="詳細ビュー" description="A full-screen view of one item: its drawing as large as the screen allows, the player under it, and the name, the tabs and the sections beside it or under it." description-ja="一つのものを画面いっぱいに見せるビューです。絵を画面が許す限り大きくし、その下に操作、横か下に名前、タブ、各項目を置きます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  </header>
+  <p class="intro nav"><a href="index.html" data-say="back">The view controls</a></p>
+  <p class="intro" data-say="intro">Pick one. The drawing fills the screen's height, the player sits under it, and the tabs hold the rest. ← and → move to the next one, Esc or Close comes back, and the address keeps the one that is open.</p>
+  <ul class="items" id="items" data-testid="items"></ul>
+  <kazoku-detail-view id="detail" has-prev has-next data-testid="detail">
+    <svg slot="subject" class="shape" id="shape" viewBox="0 0 100 100" role="img" data-testid="shape"></svg>
+    <div slot="player" data-testid="player"><button type="button" id="play" data-testid="play"></button><button type="button" id="turn" data-testid="turn"></button></div>
+    <h2 slot="title" id="name" data-testid="name"></h2>
+    <p slot="subtitle" id="other" data-testid="other"></p>
+    <span slot="badge" class="mark" id="mark" data-testid="mark"></span>
+    <section slot="tab" data-tab="about" data-label="About" data-label-ja="概要" data-testid="tab-about"><p id="about"></p></section>
+    <section slot="tab" data-tab="draw" data-label="Draw" data-label-ja="描く" data-testid="tab-draw"><p id="draw"></p></section>
+    <section slot="tab" data-tab="similar" data-label="Similar" data-label-ja="似たもの" data-testid="tab-similar"><p id="similar"></p></section>
+    <section slot="tab" data-tab="use" data-label="Use" data-label-ja="使う" data-testid="tab-use"><p id="use"></p></section>
+  </kazoku-detail-view>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page draws its own shapes and uses no outside data." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の図形を描き、外部のデータは使っていません。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="detail.js"></script>
+</body>
+</html>
