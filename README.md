@@ -157,6 +157,9 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 | `@johnmorrisdotca/kazoku-ui/language-picker` | The language codes, each language's own name, which one to start in, how one is applied. Imports on a server. |
 | `@johnmorrisdotca/kazoku-ui/language-picker/element` | The `LanguagePickerElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/language-picker/define` | Registers `<kazoku-language-picker>` (once, and only if the tag is free). |
+| `@johnmorrisdotca/kazoku-ui/ruby` | Writes escaped HTML with furigana from a supplied reading or split. Imports on a server. |
+| `@johnmorrisdotca/kazoku-ui/ruby/element` | The `RubyElement` class (needs a browser). |
+| `@johnmorrisdotca/kazoku-ui/ruby/define` | Registers `<kazoku-ruby>` when the tag is free. |
 | `@johnmorrisdotca/kazoku-ui/save-image` | The formats, the file name, the size and the functions that render and download a canvas, an SVG or an element as PNG or SVG. Imports on a server. |
 | `@johnmorrisdotca/kazoku-ui/save-image/element` | The `SaveImageElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/save-image/define` | Registers `<kazoku-save-image>` (once, and only if the tag is free). |
@@ -494,6 +497,7 @@ One part, one subpath; the pure code, the element and the registration are three
 | [Theme switch](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/theme-switch.md) | Light, Dark and Auto |
 | [A settings menu](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/menu.md) | One button for the page's own controls |
 | [Language picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/language-picker.md) | Each language in its own name |
+| [Furigana](docs/guides/ruby.md) | Kana readings above kanji names and labels |
 | [Address state](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/address-state.md) | Choices kept in the link |
 | [Save image](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/save-image.md) | A canvas, an SVG or an element as a picture |
 | [Print layout](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md) | Printable sheets, a poster over pages, a QR code, Print / save PDF |

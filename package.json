@@ -222,6 +222,21 @@
       "import": "./dist/time-scrubber/define.js",
       "default": "./dist/time-scrubber/define.js"
     },
+    "./ruby": {
+      "types": "./dist/ruby/index.d.ts",
+      "import": "./dist/ruby/index.js",
+      "default": "./dist/ruby/index.js"
+    },
+    "./ruby/element": {
+      "types": "./dist/ruby/element.d.ts",
+      "import": "./dist/ruby/element.js",
+      "default": "./dist/ruby/element.js"
+    },
+    "./ruby/define": {
+      "types": "./dist/ruby/define.d.ts",
+      "import": "./dist/ruby/define.js",
+      "default": "./dist/ruby/define.js"
+    },
     "./address-state": {
       "types": "./dist/address-state/index.d.ts",
       "import": "./dist/address-state/index.js",

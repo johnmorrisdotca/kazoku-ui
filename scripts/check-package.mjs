@@ -191,6 +191,11 @@ const PARTS = [
   assert.equal(pure.valueText(pure.parseDate("2026-11-17"), "month", "en"), "November 2026");
   assert.equal(pure.fieldText(pure.stepBy(pure.parseDate("2026-01-31"), "month", 1), "en"), "2026-02-28");`,
   },
+  {
+    name: "ruby", tag: "kazoku-ruby", cls: "RubyElement", define: "defineRuby",
+    pure: ["ruby", "TAG"],
+    run: `assert.equal(pure.ruby("家紋", "かもん"), "<ruby>家紋<rt>かもん</rt></ruby>");`,
+  },
 ];
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const windows = process.platform === "win32";

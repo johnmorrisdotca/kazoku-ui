@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "ruby"];
 ```
 
 ### Part
@@ -3380,6 +3380,89 @@ import { defineTimeScrubber } from '@johnmorrisdotca/kazoku-ui/time-scrubber/def
 
 ```ts
 function defineTimeScrubber(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby`
+
+2 values and 1 type.
+
+```js
+import { ruby, TAG } from '@johnmorrisdotca/kazoku-ui/ruby';
+```
+
+### ruby
+
+*function*. Escapes text and adds furigana using the supplied split or the whole reading.
+
+```ts
+function ruby(text: string, reading?: string | null, parts?: readonly RubyPart[]): string;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-ruby";
+```
+
+### RubyPart
+
+*interface*. A piece of the written text with its reading, or null when the split is unknown.
+
+```ts
+interface RubyPart {
+    readonly char: string;
+    readonly reading: string | null;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby/element`
+
+2 values and 0 types.
+
+```js
+import { RubyElement, TAG } from '@johnmorrisdotca/kazoku-ui/ruby/element';
+```
+
+### RubyElement
+
+*class*. Inline Japanese text with furigana. Attributes are `text` and `reading`.
+
+```ts
+class RubyElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    /** Optional split of the text into pieces with readings. */
+    get parts(): readonly RubyPart[];
+    set parts(parts: readonly RubyPart[]);
+    connectedCallback(): void;
+    attributeChangedCallback(): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-ruby";
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby/define`
+
+1 value and 0 types.
+
+```js
+import { defineRuby } from '@johnmorrisdotca/kazoku-ui/ruby/define';
+```
+
+### defineRuby
+
+*function*. Registers the ruby element. Returns false when the tag is already taken.
+
+```ts
+function defineRuby(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/address-state`
@@ -10073,7 +10156,7 @@ import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMIL
 *constant*. The packages, in the order the footer lists them.
 
 ```ts
-const FAMILY: readonly FamilyMember[];
+const FAMILY: FamilyMember[];
 ```
 
 ### FAMILY_CLOTHS
@@ -10081,7 +10164,7 @@ const FAMILY: readonly FamilyMember[];
 *constant*. The table cloths of the header's patches.
 
 ```ts
-const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: string }>>;
+const FAMILY_CLOTHS: Record<string, { felt: string; deep: string; ink: string }>;
 ```
 
 ### FAMILY_EMBED_BUILDER_WORDS
@@ -10089,7 +10172,7 @@ const FAMILY_CLOTHS: Readonly<Record<string, { felt: string; deep: string; ink: 
 *constant*. The words of the family embed builder, in both languages.
 
 ```ts
-const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_EMBED_BUILDER_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### FAMILY_GROUPS
@@ -10097,7 +10180,7 @@ const FAMILY_EMBED_BUILDER_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWord
 *constant*. The footer's groups of packages.
 
 ```ts
-const FAMILY_GROUPS: readonly FamilyGroup[];
+const FAMILY_GROUPS: FamilyGroup[];
 ```
 
 ### FAMILY_NOT_ON_NPM
@@ -10105,7 +10188,7 @@ const FAMILY_GROUPS: readonly FamilyGroup[];
 *constant*. The ids of packages that are not on npm yet.
 
 ```ts
-const FAMILY_NOT_ON_NPM: readonly string[];
+const FAMILY_NOT_ON_NPM: string[];
 ```
 
 ### FAMILY_PITCH
@@ -10113,7 +10196,7 @@ const FAMILY_NOT_ON_NPM: readonly string[];
 *constant*. One English line on each package.
 
 ```ts
-const FAMILY_PITCH: Readonly<Record<string, string>>;
+const FAMILY_PITCH: Record<string, string>;
 ```
 
 ### FAMILY_PITCH_JA
@@ -10121,7 +10204,7 @@ const FAMILY_PITCH: Readonly<Record<string, string>>;
 *constant*. One Japanese line on each package.
 
 ```ts
-const FAMILY_PITCH_JA: Readonly<Record<string, string>>;
+const FAMILY_PITCH_JA: Record<string, string>;
 ```
 
 ### FAMILY_SCRIPT
@@ -10145,7 +10228,7 @@ const FAMILY_TEMPLATE_VERSION: string;
 *constant*. The words the shared header and footer say themselves, in both languages.
 
 ```ts
-const FAMILY_WORDS: Readonly<{ en: FamilyWordTable; ja: FamilyWordTable }>;
+const FAMILY_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 ```
 
 ### familyEmbedBuilder
