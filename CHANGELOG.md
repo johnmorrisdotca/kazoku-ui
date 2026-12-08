@@ -6,6 +6,8 @@
 
 - **Recent searches** for an existing search input. `<kazoku-recent-searches>` remembers submitted queries on the device, filters them as the reader types, and provides keyboard replay, individual removal and Clear all. See the [recent searches guide](docs/guides/recent-searches.md).
 
+- **Furigana for kanji names and labels** (KAZOKU-UI-163). The `/ruby` helper and `<kazoku-ruby>` element use the supplied per-character readings when the split is complete and the whole reading otherwise. See the [English guide](docs/guides/ruby.md) and [Japanese guide](docs/guides/ja/ruby.md).
+
 ## [1.2.0] - 2026-12-09
 
 - **The family's look is one part of kazoku-ui, and no package copies a shared file any more.** New subpaths, each documented in the new guide [The family's look](docs/guides/family-look.md) and shown in the demo's [family-look](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) page:

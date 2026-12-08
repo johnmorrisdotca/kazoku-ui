@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby"];
 ```
 
 ### Part
@@ -3591,6 +3591,89 @@ import { defineTimeScrubber } from '@johnmorrisdotca/kazoku-ui/time-scrubber/def
 
 ```ts
 function defineTimeScrubber(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby`
+
+2 values and 1 type.
+
+```js
+import { ruby, TAG } from '@johnmorrisdotca/kazoku-ui/ruby';
+```
+
+### ruby
+
+*function*. Escapes text and adds furigana using the supplied split or the whole reading.
+
+```ts
+function ruby(text: string, reading?: string | null, parts?: readonly RubyPart[]): string;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-ruby";
+```
+
+### RubyPart
+
+*interface*. A piece of the written text with its reading, or null when the split is unknown.
+
+```ts
+interface RubyPart {
+    readonly char: string;
+    readonly reading: string | null;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby/element`
+
+2 values and 0 types.
+
+```js
+import { RubyElement, TAG } from '@johnmorrisdotca/kazoku-ui/ruby/element';
+```
+
+### RubyElement
+
+*class*. Inline Japanese text with furigana. Attributes are `text` and `reading`.
+
+```ts
+class RubyElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    /** Optional split of the text into pieces with readings. */
+    get parts(): readonly RubyPart[];
+    set parts(parts: readonly RubyPart[]);
+    connectedCallback(): void;
+    attributeChangedCallback(): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-ruby";
+```
+
+## `@johnmorrisdotca/kazoku-ui/ruby/define`
+
+1 value and 0 types.
+
+```js
+import { defineRuby } from '@johnmorrisdotca/kazoku-ui/ruby/define';
+```
+
+### defineRuby
+
+*function*. Registers the ruby element. Returns false when the tag is already taken.
+
+```ts
+function defineRuby(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/address-state`

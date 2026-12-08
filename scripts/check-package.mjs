@@ -204,6 +204,11 @@ const PARTS = [
     run: `assert.equal(pure.DEFAULT_MAX, 10);
   assert.deepEqual(pure.rememberSearch(["Moon", "Mars"], "mars"), ["mars", "Moon"]);`,
   },
+  {
+    name: "ruby", tag: "kazoku-ruby", cls: "RubyElement", define: "defineRuby",
+    pure: ["ruby", "TAG"],
+    run: `assert.equal(pure.ruby("家紋", "かもん"), "<ruby>家紋<rt>かもん</rt></ruby>");`,
+  },
 ];
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const windows = process.platform === "win32";
