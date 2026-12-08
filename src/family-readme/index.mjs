@@ -10,11 +10,59 @@
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
 // Which package is reading is package.json's name, so each README says "is one of N" about itself, N being the length of FAMILY.
-import { FAMILY, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_PITCH, familyRepo, familySite } from "../family-template/index.mjs";
+import { FAMILY, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, familyRepo, familySite } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
 export const FAMILY_BLOCK_END = "<!-- family:end -->";
+
+// A few words on each package for the README block, which has to stay short: every README carries it, and a README has a size budget.
+// The longer line on each package is FAMILY_PITCH, in the footer's tips.
+const TAGLINES = {
+  korokoro: "dice and their odds",
+  kyuubu: "a turning cube, 2×2 to 7×7",
+  hitotsu: "a colour-card shedding game",
+  toranpu: "playing cards and solitaires",
+  tane: "seeded random numbers",
+  narabe: "abstract board games, one engine",
+  tenka: "world conquest on a real map",
+  kumimoji: "a crossword tile race",
+  tsunagi: "a line-joining logic puzzle",
+  jarajara: "mahjong tiles as SVG",
+  suido: "a pipe puzzle",
+  domino: "dominoes and Mexican Train",
+  kotoba: "word lists and word-game rules",
+  sugoroku: "backgammon and its variants",
+  kazu: "Sudoku and other number puzzles",
+  meikyuu: "mazes on many grids",
+  hikidashi: "small Japanese text tools",
+  "chikyu-earth": "a line-drawn globe",
+  chizu: "maps of the world and its regions",
+  "hako-devices": "computers, phones and consoles, drawn",
+  "hoshi-stars": "stars, constellations and sky maps",
+  bushu: "find a kanji by its parts",
+  tobiishi: "peg solitaire",
+  jirai: "minesweeper with no guessing",
+  gunjin: "hidden-rank strategy games",
+  karakuri: "eight hyper-casual puzzles",
+  houseki: "gem matching puzzles",
+  "address-plus": "addresses in seven countries",
+  hata: "flags as SVG",
+  kuni: "countries and their regions",
+  "kamon-crests": "Japanese family crests as SVG",
+  nanori: "Japanese names for test data",
+  "uchusen-rockets": "rockets as drawings and 3D",
+  "wakusei-planets": "the Sun, planets and moons",
+  "rest-in-pieces": "seeded test data and REST APIs",
+  "kyogijo-stadiums": "sports venues drawn to scale",
+  "taisen-brackets": "tournament brackets as SVG",
+  "dougu-sports": "sports emblems and gear as SVG",
+  "senshu-jerseys": "sports jerseys and kits as SVG",
+  "fuda-cards": "collectible card frames",
+  jisho: "Japanese words and kanji",
+  "meigen-sports": "sports quotations and history",
+  "koyomi-calendars": "calendar icons and months as SVG",
+};
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five"];
 const numberWord = (n) => {
@@ -32,9 +80,9 @@ export function familyReadmeBlock(id) {
     "",
     ...group.members.map((memberId) => {
       const one = FAMILY.find((entry) => entry.id === memberId);
-      const pitch = FAMILY_PITCH[one.id];
-      if (pitch === undefined) throw new Error(`${one.id} has no line in FAMILY_PITCH`);
-      return `- [${one.name}](${familyRepo(one.id)}) (${one.kana}): ${pitch}. [Demo](${familySite(one.id)}).${FAMILY_NOT_ON_NPM.includes(one.id) ? " Not on npm yet." : ""}`;
+      const tagline = TAGLINES[one.id];
+      if (tagline === undefined) throw new Error(`${one.id} has no line in TAGLINES (src/family-readme/index.mjs)`);
+      return `- [${one.name}](${familyRepo(one.id)}) (${one.kana}), [demo](${familySite(one.id)}): ${tagline}.${FAMILY_NOT_ON_NPM.includes(one.id) ? " Not on npm yet." : ""}`;
     }),
     "",
   ]);

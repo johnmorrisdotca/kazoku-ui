@@ -72,6 +72,11 @@ nav a { text-decoration: none; color: inherit; border: 1px solid var(--rule); bo
 nav a:hover { border-color: var(--ink); }
 nav a[aria-current="page"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 nav kazoku-menu { display: inline-flex; align-items: center; }
+/* Until the Menu's script has run, keep its place and show none of its links, so nothing below moves when it does. Without script the links stay. */
+@media (scripting: enabled) {
+  kazoku-menu:not(:defined) { display: inline-block; min-height: 48px; min-width: 6rem; }
+  kazoku-menu:not(:defined) > * { display: none; }
+}
 /* The Menu's rows: a small label, then the control. */
 .fam-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .fam-menu-label { min-width: 6.5rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

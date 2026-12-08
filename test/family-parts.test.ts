@@ -63,6 +63,13 @@ test("the README block is written from the list, found again, and replaced betwe
   assert.equal(readme.withFamilyBlock("# No markers\n", "hata"), null);
 });
 
+test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
+  const block = readme.familyReadmeBlock("hata");
+  assert.ok(block.length < 7500, `the block is ${block.length} characters`);
+  assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
+  assert.equal(block.match(/\[demo\]\(/g)?.length, template.FAMILY.length, "one demo link each");
+});
+
 test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {
   const css = readFileSync(style.familyCssPath(), "utf8");
   assert.match(css, /^\/\*\n \* family\.css: the one look/);

@@ -65,7 +65,7 @@ A new package is added to the list **here**, once, in the release that follows. 
 
 ## The README block
 
-`kazoku-family-readme` rewrites the block between `<!-- family:start -->` and `<!-- family:end -->` under a README's "The family" heading, from the same list; `--check` fails when the block is not the one it would write. `familyReadmeBlock(id)` is the block, `withFamilyBlock(readme, id)` puts it in a README text (or returns `null` with no markers), `familyBlockOf(readme)` reads it back, and `FAMILY_BLOCK_START` and `FAMILY_BLOCK_END` are its markers.
+`kazoku-family-readme` rewrites the block between `<!-- family:start -->` and `<!-- family:end -->` under a README's "The family" heading, from the same list; `--check` fails when the block is not the one it would write. `familyReadmeBlock(id)` is the block, `withFamilyBlock(readme, id)` puts it in a README text (or returns `null` with no markers), `familyBlockOf(readme)` reads it back, and `FAMILY_BLOCK_START` and `FAMILY_BLOCK_END` are its markers. The block is kept short (about 7,000 characters, held by a test) because a README has a size budget: each package gets its two links, its kana and a few words, not the longer `FAMILY_PITCH` line.
 
 ## The documentation site
 

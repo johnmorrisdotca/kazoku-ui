@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-09
+
+- **The Menu keeps its place until its script runs.** In `family.css`, a `<kazoku-menu>` that is not yet defined takes a 48 px box and hides its children (when scripting is on), so a slow script no longer shows the links inline and then moves the page; a page without script still shows them. A header test holds it in three browsers.
+- **The README's family block is about a quarter shorter** (about 7,000 characters, from about 9,600): each package keeps its repository link, its demo link and its kana, with a few words in place of the longer line. The longer `FAMILY_PITCH` is unchanged and still feeds the footer's tips. Packages get the new block the next time they run `kazoku-family-readme`.
+
 ## [1.3.0] - 2026-12-09
 
 - **The family list is checked against npm.** `familyMissing(names)` and `FAMILY_NOT_SITES` come from `@johnmorrisdotca/kazoku-ui/family-template`; `pnpm check` runs `scripts/check-family-list.mjs`, which fails when a package published under `@johnmorrisdotca` is missing from `FAMILY`. The count in each footer and README is `FAMILY.length`.

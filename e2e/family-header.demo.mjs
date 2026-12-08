@@ -19,16 +19,19 @@ import "./dist/theme-switch/define.js";
 globalThis.familyLanguage({ id: "hata", words: ${JSON.stringify(WORDS)} });
 document.documentElement.dataset.ready = "true";`;
 
-async function open(page, query = "") {
+async function open(page, query = "", { hold = null, wait = "load" } = {}) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const at = (name) => (url) => url.pathname.endsWith(`/${name}`);
   await page.route(at("family-header-test.html"), (route) => route.fulfill({ contentType: "text/html", body: html }));
   await page.route(at("family.css"), (route) => route.fulfill({ contentType: "text/css", body: CSS }));
-  await page.route(at("family-header-page.js"), (route) => route.fulfill({ contentType: "text/javascript", body: script }));
-  await page.goto(`/family-header-test.html${query}`);
-  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  await page.route(at("family-header-page.js"), async (route) => {
+    if (hold !== null) await hold;
+    await route.fulfill({ contentType: "text/javascript", body: script });
+  });
+  await page.goto(`/family-header-test.html${query}`, { waitUntil: wait });
+  if (wait === "load") await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
   return errors;
 }
 
@@ -84,4 +87,26 @@ test("the Menu closes when the focus leaves it, and says メニュー in Japanes
   await expect(menu(page).locator("#panel")).toBeVisible();
   await page.locator("footer a").first().focus();
   await expect(menu(page).locator("#panel")).toBeHidden();
+});
+
+test("the Menu keeps its place and shows no links while its script is slow", async ({ page }) => {
+  let release = () => {};
+  await open(page, "", { hold: new Promise((done) => (release = done)), wait: "commit" });
+  await page.waitForSelector("kazoku-menu.fam-menu button[data-cloth=green]", { state: "attached" });
+  expect(await menu(page).evaluate((element) => element.matches(":defined"))).toBe(false);
+  await expect(menu(page).locator("button[data-cloth=green]")).toBeHidden();
+  const before = await menu(page).boundingBox();
+  release();
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  const after = await menu(page).boundingBox();
+  expect(Math.abs((after?.height ?? 0) - (before?.height ?? 0))).toBeLessThanOrEqual(1);
+});
+
+test.describe("without script", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the Menu's links are still on the page", async ({ page }) => {
+    await open(page, "", { wait: "domcontentloaded" });
+    await expect(menu(page).locator("button[data-cloth=green]")).toBeVisible();
+  });
 });
