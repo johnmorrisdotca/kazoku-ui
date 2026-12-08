@@ -91,8 +91,8 @@ function words() {
   bar.setAttribute("lang", document.documentElement.lang);
   const credits = document.querySelector("kazoku-page-credits");
   const own = scene.credits();
-  credits?.setAttribute("credits", ["Kazoku UI is MIT-licensed, by John Morris.", ...own.map((c) => c.text), "The 3D drawing uses three.js (MIT licence)."].join(" "));
-  credits?.setAttribute("credits-ja", ["Kazoku UIは、John MorrisによるMITライセンスのパッケージです。", ...own.map((c) => c.textJa ?? c.text), "3Dの描画にはthree.js（MITライセンス）を使っています。"].join(""));
+  credits?.setAttribute("credits", ["Kazoku UI is MIT-licensed.", ...own.map((c) => c.text), "The 3D drawing uses three.js (MIT licence)."].join(" "));
+  credits?.setAttribute("credits-ja", ["Kazoku UIは、MITライセンスのパッケージです。", ...own.map((c) => c.textJa ?? c.text), "3Dの描画にはthree.js（MITライセンス）を使っています。"].join(""));
   showClock();
   showStats();
 }

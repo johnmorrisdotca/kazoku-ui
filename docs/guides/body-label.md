@@ -7,7 +7,7 @@ description: Write a body's name on its globe so it turns with it, in Michroma, 
 
 `@johnmorrisdotca/kazoku-ui/body-label` writes a body's name on its own globe, as a film puts a large title over the thing it names: the letters lie on the surface and turn with the body, and the surface shows through them. wakusei-planets' bodies and chikyu-earth's Earth both use it, so the look is the same across the family. three.js is your page's own: you pass it in, and nothing here imports it.
 
-The family's default is John's pick: **Michroma, painted, at half strength, the name once, turning with the body, on the equator**.
+The family's default is: **Michroma, painted, at half strength, the name once, turning with the body, on the equator**.
 
 ```ts no-check
 import * as THREE from "three";
