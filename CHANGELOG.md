@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-09
+
 - **The family's look is one part of kazoku-ui, and no package copies a shared file any more.** New subpaths, each documented in the new guide [The family's look](docs/guides/family-look.md) and shown in the demo's [family-look](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) page:
   - `@johnmorrisdotca/kazoku-ui/family.css`: the demo-site stylesheet, from the newest copy (the Menu rows, the current-page tab, the unselectable buttons), with the older two-button `.lang` chooser kept for a header written before the Menu; and `@johnmorrisdotca/kazoku-ui/family-style` (`familyCssPath`, `copyFamilyCss`, `buildFamilyParts`), with the commands `kazoku-family-css` and `kazoku-parts`.
   - `@johnmorrisdotca/kazoku-ui/family-template`: the header, footer, `<head>` lines, the list of the family and the help and cloth script, from `templates/family-template.mjs`, with Nanori added to the list. `familyHeader` takes a new `settings` option: rows of a package's own, inside the Menu's settings.
