@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kazoku UI: Recent searches</title>
+  <meta name="description" content="Search a small tree catalogue and use earlier queries from your search history." />
+  <link rel="stylesheet" href="./dist/family.css" />
+  <link rel="stylesheet" href="./recent-searches.css" />
+  <script type="module" src="frame.js"></script>
+  <script type="module" src="./recent-searches.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 data-say="title">Tree catalogue</h1>
+      <nav>
+        <kazoku-language-picker languages="en ja" lang="en" address></kazoku-language-picker>
+        <kazoku-theme-switch></kazoku-theme-switch>
+      </nav>
+    </header>
+    <kazoku-page-header name="Kazoku UI" what="Recent searches" what-ja="最近の検索" description="Search a small tree catalogue and use earlier queries from your search history." description-ja="小さな樹木目録を検索し、以前の検索語句を履歴から選べます。" meta></kazoku-page-header>
+    <form id="search" role="search">
+      <label for="query" data-say="label">Tree name</label>
+      <div class="search-row">
+        <div>
+          <input class="fam-field" type="search" id="query" autocomplete="off" enterkeyhint="search" required />
+          <kazoku-recent-searches for="query" store-key="kazoku-demo-recent-searches"></kazoku-recent-searches>
+        </div>
+        <button class="fam-button" type="submit" data-say="search">Search</button>
+      </div>
+    </form>
+    <section aria-labelledby="results-title">
+      <h2 id="results-title" data-say="results">Results</h2>
+      <output id="results" for="query"></output>
+    </section>
+    <kazoku-page-credits credits="The demo uses its own list of trees." credits-ja="デモでは独自の樹木一覧を使っています。"></kazoku-page-credits>
+  </main>
+</body>
+</html>
