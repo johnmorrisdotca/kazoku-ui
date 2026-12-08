@@ -74,6 +74,7 @@ export const FAMILY = [
   { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
   { id: "jisho", name: "Jisho", kana: "辞書" },
   { id: "kotoba", name: "Kotoba", kana: "言葉" },
+  { id: "nanori", name: "Nanori", kana: "名乗り" },
   { id: "chikyu-earth", name: "Chikyu Earth", kana: "地球" },
   { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
   { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
@@ -90,7 +91,6 @@ export const FAMILY = [
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
-  { id: "nanori", name: "Nanori", kana: "名乗り" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
 ];
 

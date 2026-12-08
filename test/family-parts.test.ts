@@ -81,3 +81,8 @@ test("familyMissing names a published package the list lacks, and excuses the li
   assert.deepEqual(familyMissing(["@johnmorrisdotca/kazoku-ui", "@johnmorrisdotca/nanori"]), []);
   assert.deepEqual(familyMissing(["@johnmorrisdotca/nanori", "@johnmorrisdotca/new-thing"]), ["new-thing"]);
 });
+
+test("FAMILY lists the packages in the order of its groups", () => {
+  const { FAMILY_GROUPS } = template as unknown as { FAMILY_GROUPS: { members: string[] }[] };
+  assert.deepEqual(FAMILY_GROUPS.flatMap((group) => group.members), template.FAMILY.map((one) => one.id));
+});
