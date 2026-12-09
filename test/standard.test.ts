@@ -87,6 +87,7 @@ test("each item, taken away, is named, and only it", () => {
     "usage-tested": (files) => (files["examples/a.html"] = null),
     "usage-in-ci": (files) => (files[".github/workflows/ci.yml"] = "- run: pnpm check"),
     "data-door": (files) => (files["src/data-door.ts"] = readFileSync(new URL("../templates/data-door.ts", import.meta.url), "utf8") + "\n// changed"),
+    "software-gl": (files) => (files["playwright.config.mjs"] = 'const gl = { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };'),
     "playwright-image": (files) => (files[".github/workflows/ci.yml"] = (files[".github/workflows/ci.yml"] ?? "").replace("v1.64.1", "v1.63.0")),
     "script-tag": (files) => (files["README.md"] = README.replace(/jsdelivr/g, "cdn")),
     esm: (files) => (files["README.md"] = README.replace(/import \{ sample \} from "@johnmorrisdotca\/sample-pkg";/, "")),
@@ -100,6 +101,15 @@ test("each item, taken away, is named, and only it", () => {
   };
   assert.deepEqual(Object.keys(breaks).sort(), Object.keys(standard.ITEMS).sort(), "a test for every item of the list");
   for (const [item, change] of Object.entries(breaks)) assert.deepEqual(missing(change), [item], item);
+});
+
+test("software drawing: the kit's list or a list with the rasterization switch passes, a copy of the four old arguments is named with its file", () => {
+  const four = '"--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"';
+  assert.deepEqual(missing((files) => (files["playwright.config.mjs"] = `import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing"; const gl = [...SOFTWARE_GL_ARGS]; // ${four}`)), []);
+  assert.deepEqual(missing((files) => (files["test/e2e/support.mjs"] = `const args = [${four}, "--disable-gpu-rasterization"];`)), []);
+  assert.deepEqual(missing((files) => (files["e2e/freeze.demo.ts"] = `const args = [${four}];`)), ["software-gl"]);
+  assert.match(standard.standardOf(make((files) => (files["test/e2e/support.mjs"] = `const args = [${four}];`))).missing[0]?.say ?? "", /test[\\/]e2e[\\/]support\.mjs/);
+  assert.deepEqual(missing((files) => (files["scripts/shots.ts"] = `const args = [${four}];`)), [], "a script that is not a test is not read");
 });
 
 test("from kazoku-ui 1.2 the family's files and the docs site are the part's: no copy passes, a copy left behind or an older kazoku-ui is named", () => {

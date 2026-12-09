@@ -8,7 +8,7 @@
 //
 //   "family": { "notApplicable": { "angular": "a data package with no element", "embed": "no view to frame" } }
 //
-// The items: demo, pages, homepage, embed, embed-panel, page-frame, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, playwright-image, and the README's (or a guide's) usage for script-tag,
+// The items: demo, pages, homepage, embed, embed-panel, page-frame, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, and the README's (or a guide's) usage for script-tag,
 // esm, bundlers, react, vue, svelte, angular, iframe and typescript.
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -55,6 +55,7 @@ export const ITEMS = {
   "usage-tested": "every example run by a test: a test:usage script in package.json and an examples/ folder",
   "usage-in-ci": "that test run in CI (.github/workflows/ci.yml names test:usage)",
   "data-door": "src/data-door.ts, when the package has one, is kazoku-ui's templates/data-door.ts unchanged (a package without it takes outside data in no way yet)",
+  "software-gl": "every Playwright config and e2e file that starts Chromium with software drawing (names swiftshader) takes the list from kazoku-ui's SOFTWARE_GL_ARGS (@johnmorrisdotca/kazoku-ui/testing), not a copy of the four old arguments: without --disable-gpu-rasterization the browser's first frames stall for seconds",
   "playwright-image": "every workflow that runs in Microsoft's Playwright image (mcr.microsoft.com/playwright:vX.Y.Z) names the version of @playwright/test the lockfile has, whose browsers the image carries",
   ...Object.fromEntries(Object.entries(USAGE).map(([id, one]) => [id, `the README or a guide shows ${one.label}`])),
 };
@@ -170,6 +171,15 @@ export function standardOf(root = ".") {
 
   const door = at(root, "src", "data-door.ts");
   need("data-door", !existsSync(door) || createHash("sha256").update(read(door)).digest("hex") === DATA_DOOR_SHA256, "src/data-door.ts differs from kazoku-ui's templates/data-door.ts: copy the template again, unchanged (the data door is the same file in every package)");
+
+  // A copy of the four old software-drawing arguments leaves the page's own pictures on the emulated GPU, which stalls the first frames of a page for seconds (KAZOKU-UI-93, 170).
+  const sources = (dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true, withFileTypes: true }).filter((one) => one.isFile() && /\.(?:[cm]?[jt]s)$/.test(one.name)).map((one) => join(one.parentPath ?? one.path, one.name)) : []);
+  const drawing = [...readdirSync(root).filter((name) => /^playwright\.config\.[cm]?[jt]s$/.test(name)).map((name) => at(root, name)), ...sources(at(root, "e2e")), ...sources(at(root, "test", "e2e"))];
+  const copies4 = drawing.filter((file) => {
+    const text = read(file);
+    return /enable-unsafe-swiftshader/.test(text) && !/disable-gpu-rasterization|kazoku-ui\/(?:dist\/)?testing/.test(text);
+  });
+  need("software-gl", copies4.length === 0, `take the software-drawing arguments from kazoku-ui: import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing" in ${copies4.map((file) => file.slice(root.length).replace(/^[\\/]/, "")).join(", ")} instead of listing them`);
 
   // A workflow that runs in Microsoft's Playwright image gets that version's browsers only: an image older or newer than
   // the lockfile's @playwright/test fails with "Executable doesn't exist" before a test runs. Only .github/workflows is

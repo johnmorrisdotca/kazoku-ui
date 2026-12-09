@@ -396,15 +396,17 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
     async "wheel-zoom"() {
       const at = await centre();
       for (const key of ["Control", "Meta", "Alt"]) {
-        await put({ zoom: 2 });
+        await put({ zoom: 2, yaw: 30, tilt: 10 });
         await page.mouse.move(at.x, at.y);
         await held([key], () => page.mouse.wheel(0, -120));
         const closer = await until((s) => s.zoom > 2.05);
         if (closer.zoom <= 2.05) throw new Error(`${key} and the wheel up did not zoom in (zoom ${closer.zoom})`);
-        await put({ zoom: 2 });
+        if (Math.abs(closer.yaw - 30) > 1e-6 || Math.abs(closer.tilt - 10) > 1e-6) throw new Error(`${key} and the wheel up turned the view as it zoomed (yaw 30 to ${closer.yaw}, tilt 10 to ${closer.tilt}): zooming leaves the angle alone`);
+        await put({ zoom: 2, yaw: 30, tilt: 10 });
         await held([key], () => page.mouse.wheel(0, 120));
         const further = await until((s) => s.zoom < 1.95);
         if (further.zoom >= 1.95) throw new Error(`${key} and the wheel down did not zoom out (zoom ${further.zoom})`);
+        if (Math.abs(further.yaw - 30) > 1e-6 || Math.abs(further.tilt - 10) > 1e-6) throw new Error(`${key} and the wheel down turned the view as it zoomed (yaw 30 to ${further.yaw}, tilt 10 to ${further.tilt}): zooming leaves the angle alone`);
       }
       if (!immersive) return;
       await put({ zoom: 2 });
