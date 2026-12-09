@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **The page header and the view controls keep their least height until their script runs** (KAZOKU-UI-169). In `family.css`, with scripting on, an undefined `<kazoku-page-header>` takes 48 px (72 px at 640 px wide or less) and an undefined `<kazoku-view-controls>` takes 108 px (148 px at 640 px wide or less), the least they have once defined. A bar with `layout="horizontal"` takes the height its own width gives it once defined (220 px up to 439 px wide, 168 px up to 1039 px, 116 px above), by a container query. A test holds the script at three widths in two browsers and measures that nothing below moves. A package that kept its own copy of this (fuda-cards, hako-devices) deletes it.
+- **A page's first frames no longer stall for seconds in a test, once a package takes `SOFTWARE_GL_ARGS`** (KAZOKU-UI-170). The auto-turn that "began 2 seconds late" was not skipped by the controls: with a copy of the four old arguments (no `--disable-gpu-rasterization`) the first render of a card stalled the page for about 2 seconds, and nothing can draw then. The check-standard list has a new item, `software-gl`, that names a config or e2e file with such a copy (fuda-cards, hako-devices, senshu-jerseys and uchusen-rockets had one).
+- **Zooming leaves the angle alone, held by the gesture check** (KAZOKU-UI-171). `checkGestures`' wheel-zoom now starts from a turned and tipped view and fails if Ctrl, Command or Alt with the wheel changes the yaw or the tilt. The 1.4 degrees seen in senshu-jerseys was the turn that the pointer's arrival started, before the test paused it. Alt with the wheel zooms in Chromium and WebKit under Playwright (KAZOKU-UI-172), and the docs keep the gesture.
+
 ## [1.3.2] - 2026-12-09
 
 - **The footer says "© John Morris" again.** `familyFooter` puts it back after the licence link, as the family template had it before 1.3.0.
