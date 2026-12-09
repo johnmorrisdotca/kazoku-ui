@@ -111,32 +111,37 @@ test.describe("without script", () => {
   });
 });
 
-test("the page header and the view controls keep their least height while their script is slow, so nothing below them moves", async ({ page }) => {
-  const frame = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frame test</title><link rel="stylesheet" href="family.css" /></head>
-<body><main><kazoku-page-header name="Frame test" what="a page"></kazoku-page-header><kazoku-view-controls></kazoku-view-controls><p id="below">Below.</p></main>
+for (const width of [1280, 800, 390]) {
+  test(`the page header and the view controls keep their least height while their script is slow, so nothing below them moves (${width}px wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const frame = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frame test</title><link rel="stylesheet" href="family.css" /></head>
+<body><main><kazoku-page-header name="Frame test" what="a page"></kazoku-page-header><kazoku-view-controls></kazoku-view-controls><kazoku-view-controls layout="horizontal"></kazoku-view-controls><p id="below">Below.</p></main>
 <script type="module" src="frame-page.js"></script></body></html>`;
-  let release = () => {};
-  const held = new Promise((done) => (release = done));
-  const at = (name) => (url) => url.pathname.endsWith(`/${name}`);
-  await page.route(at("frame-test.html"), (route) => route.fulfill({ contentType: "text/html", body: frame }));
-  await page.route(at("family.css"), (route) => route.fulfill({ contentType: "text/css", body: CSS }));
-  await page.route(at("frame-page.js"), async (route) => {
-    await held;
-    await route.fulfill({ contentType: "text/javascript", body: 'import "./dist/page-frame/define.js"; import "./dist/view-controls/define.js"; document.documentElement.dataset.ready = "true";' });
+    let release = () => {};
+    const held = new Promise((done) => (release = done));
+    const at = (name) => (url) => url.pathname.endsWith(`/${name}`);
+    await page.route(at("frame-test.html"), (route) => route.fulfill({ contentType: "text/html", body: frame }));
+    await page.route(at("family.css"), (route) => route.fulfill({ contentType: "text/css", body: CSS }));
+    await page.route(at("frame-page.js"), async (route) => {
+      await held;
+      await route.fulfill({ contentType: "text/javascript", body: 'import "./dist/page-frame/define.js"; import "./dist/view-controls/define.js"; document.documentElement.dataset.ready = "true";' });
+    });
+    await page.goto("/frame-test.html", { waitUntil: "commit" });
+    await page.waitForSelector("#below", { state: "attached" });
+    expect(await page.locator("kazoku-page-header").evaluate((el) => el.matches(":defined"))).toBe(false);
+    const read = () =>
+      page.evaluate(() => {
+        const high = (el) => el.getBoundingClientRect().height;
+        return { header: high(document.querySelector("kazoku-page-header")), bar: high(document.querySelector("kazoku-view-controls:not([layout])")), horizontal: high(document.querySelector('kazoku-view-controls[layout="horizontal"]')), below: document.getElementById("below").getBoundingClientRect().top };
+      });
+    const before = await read();
+    release();
+    await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+    await page.waitForTimeout(300);
+    const after = await read();
+    expect(Math.abs(after.header - before.header), "the header kept its height").toBeLessThanOrEqual(1);
+    expect(Math.abs(after.bar - before.bar), "the bar kept its height").toBeLessThanOrEqual(1);
+    expect(Math.abs(after.horizontal - before.horizontal), "the horizontal bar kept its height").toBeLessThanOrEqual(1);
+    expect(Math.abs(after.below - before.below), "what is below did not move").toBeLessThanOrEqual(1);
   });
-  await page.goto("/frame-test.html", { waitUntil: "commit" });
-  await page.waitForSelector("#below", { state: "attached" });
-  expect(await page.locator("kazoku-page-header").evaluate((el) => el.matches(":defined"))).toBe(false);
-  const top = (selector) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().top);
-  const heights = () => page.evaluate(() => ({ header: document.querySelector("kazoku-page-header").getBoundingClientRect().height, bar: document.querySelector("kazoku-view-controls").getBoundingClientRect().height }));
-  const before = await heights();
-  const belowBefore = await top("#below");
-  release();
-  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
-  await page.waitForTimeout(300);
-  const after = await heights();
-  const belowAfter = await top("#below");
-  expect(Math.abs(after.header - before.header), "the header kept its height").toBeLessThanOrEqual(1);
-  expect(Math.abs(after.bar - before.bar), "the bar kept its height").toBeLessThanOrEqual(1);
-  expect(Math.abs(belowAfter - belowBefore), "what is below did not move").toBeLessThanOrEqual(1);
-});
+}

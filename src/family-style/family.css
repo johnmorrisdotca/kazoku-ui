@@ -77,14 +77,22 @@ nav kazoku-menu { display: inline-flex; align-items: center; }
   kazoku-menu:not(:defined) { display: inline-block; min-height: 48px; min-width: 6rem; }
   kazoku-menu:not(:defined) > * { display: none; }
 }
-/* The page header and the view controls keep the least height they have once defined (48px, and 72px on a narrow window; 108px, and 148px on a narrow window), so nothing below them moves when their script arrives. */
+/* The page header and the view controls keep the least height they have once defined, so nothing below them moves when their script arrives: the header 48px (72px at 640px wide or less), and the bar 108px (148px at 640px wide or less). A bar with layout="horizontal" has the heights its own width gives it: 220px up to 439px wide, 168px up to 1039px, 116px above. */
 @media (scripting: enabled) {
   kazoku-page-header:where(:not(:defined)) { display: block; min-height: 48px; }
   kazoku-view-controls:where(:not(:defined)) { display: block; min-height: 108px; }
+  kazoku-view-controls:where(:not(:defined))[layout="horizontal"] { container-type: inline-size; min-height: 0; }
+  kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { content: ""; display: block; height: 168px; }
 }
 @media (scripting: enabled) and (max-width: 640px) {
   kazoku-page-header:where(:not(:defined)) { min-height: 72px; }
   kazoku-view-controls:where(:not(:defined)) { min-height: 148px; }
+}
+@container (max-width: 439px) {
+  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: 220px; } }
+}
+@container (min-width: 1040px) {
+  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: 116px; } }
 }
 /* The Menu's rows: a small label, then the control. */
 .fam-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
