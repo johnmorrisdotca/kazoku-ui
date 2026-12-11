@@ -474,6 +474,8 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
             detach(v, true);
           }
           const mine = ++token;
+          clearTimeout(idleTimer);
+          idleTimer = undefined;
           if (focused !== undefined && focused !== v) detach(focused);
           focused = v;
           v.wantsLive = true;
@@ -484,6 +486,11 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
           token += 1;
           detach(v);
           focused = undefined;
+          // Nothing is live now: the context goes after `releaseMs` unless a view takes the focus before then.
+          idleTimer = setTimeout(() => {
+            idleTimer = undefined;
+            if (focused === undefined) releaseGL();
+          }, releaseMs);
         },
         invalidate() {
           if (v.live) scheduler.invalidate(v.job);

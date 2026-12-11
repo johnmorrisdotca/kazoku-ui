@@ -66,7 +66,7 @@ export interface SharedRendererOptions<T extends ThreeLike = ThreeLike> {
   stillBytes?: number;
   /** Milliseconds an unused shared asset is kept (1000). */
   lingerMs?: number;
-  /** Milliseconds out of sight, in a hidden tab, after which the context is let go and the views show stills (30000). It comes back when the view does. */
+  /** Milliseconds out of sight, in a hidden tab, or with no view in focus (after `blur()`), after which the context is let go and the views show stills (30000). It comes back when a view takes the focus. */
   releaseMs?: number;
   /** Milliseconds a lost context is waited for before a new one is made (3000). A browser that never gives it back (iOS Safari under memory pressure) would leave the view black for good. A new context that cannot be made is tried again after twice as long, up to three times, then `onContext("unavailable")`. A rebuilt context is told as `"restored"`. */
   restoreMs?: number;

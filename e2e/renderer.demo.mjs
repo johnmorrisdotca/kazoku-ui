@@ -241,6 +241,27 @@ test("a lost context that cannot be made again is tried three times and then the
   expect(await live(page, 0)).toBe(false);
 });
 
+test("after blur with no view live the context is let go after a while, a focus in time keeps it, and a later focus makes it again", async ({ page }) => {
+  await ready(page, "?release=700");
+  await quiet(page);
+  expect(await live(page, 0)).toBe(true);
+  expect((await demo(page)).contexts).toBe(1);
+  await page.evaluate(() => window.kazokuDemo.views[0].blur());
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.kazokuDemo.views[0].focus());
+  await expect.poll(() => live(page, 0)).toBe(true);
+  await page.waitForTimeout(900);
+  expect(await live(page, 0), "a focus within the time keeps the view live").toBe(true);
+  expect((await demo(page)).contexts, "and the same context").toBe(1);
+  await page.evaluate(() => window.kazokuDemo.views[0].blur());
+  expect(await live(page, 0)).toBe(false);
+  expect((await demo(page)).canvas.pixels, "the context is still held at once").toBeGreaterThan(0);
+  await expect.poll(async () => (await demo(page)).canvas.pixels, "and let go after the time").toBe(0);
+  await page.evaluate(() => window.kazokuDemo.views[0].focus());
+  await expect.poll(() => live(page, 0)).toBe(true);
+  expect((await demo(page)).contexts).toBe(2);
+});
+
 test("out of sight no frame is asked for, and after a while the context is let go; back in sight it is made again", async ({ page }) => {
   await ready(page, "?release=700");
   await quiet(page);
