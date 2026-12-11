@@ -61,4 +61,4 @@ The stylesheet, header, footer, README block and documentation generator are not
 
 ## Tests
 
-`pnpm test` runs the unit tests with `node --test` on the TypeScript source. `pnpm test:package` packs the package as npm does, installs it in an empty project and imports every entry. `pnpm test:demo` builds the demo and plays it in Chromium and WebKit. `pnpm test:readme` runs every example in the README and the guides, in Node and in a browser, and `pnpm docs:check` holds the reference and the guides to the code.
+`pnpm test` runs the unit tests with Vitest on the TypeScript source. `pnpm test:coverage` also enforces the four coverage thresholds. `pnpm test:package` packs the package as npm does, installs it in an empty project and imports every entry. `pnpm test:demo` builds the demo and plays it in Chromium and WebKit, with screenshot and axe checks. `pnpm test:readme` runs every example in the README and the guides, in Node and in a browser, and `pnpm docs:check` holds the reference and the guides to the code.

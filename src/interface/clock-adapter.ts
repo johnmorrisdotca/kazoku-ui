@@ -30,7 +30,7 @@ export function createStandInClock(options: { time?: number | "now"; speed?: num
     }
   };
   const tell = (reason: BarClockChange["reason"]): void => {
-    listeners.forEach((fn) => fn({ time, speed, running: running && speed !== 0, reason }));
+    for (const listener of listeners) listener({ time, speed, running: running && speed !== 0, reason });
     schedule();
   };
   globalThis.document?.addEventListener("visibilitychange", () => {

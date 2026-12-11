@@ -90,7 +90,7 @@ test("the Menu closes when the focus leaves it, and says メニュー in Japanes
 });
 
 test("the Menu keeps its place and shows no links while its script is slow", async ({ page }) => {
-  let release = () => {};
+  let release = () => undefined;
   await open(page, "", { hold: new Promise((done) => (release = done)), wait: "commit" });
   await page.waitForSelector("kazoku-menu.fam-menu button[data-cloth=green]", { state: "attached" });
   expect(await menu(page).evaluate((element) => element.matches(":defined"))).toBe(false);
@@ -117,7 +117,7 @@ for (const width of [1280, 800, 390]) {
     const frame = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frame test</title><link rel="stylesheet" href="family.css" /></head>
 <body><main><kazoku-page-header name="Frame test" what="a page"></kazoku-page-header><kazoku-view-controls></kazoku-view-controls><kazoku-view-controls layout="horizontal"></kazoku-view-controls><p id="below">Below.</p></main>
 <script type="module" src="frame-page.js"></script></body></html>`;
-    let release = () => {};
+    let release = () => undefined;
     const held = new Promise((done) => (release = done));
     const at = (name) => (url) => url.pathname.endsWith(`/${name}`);
     await page.route(at("frame-test.html"), (route) => route.fulfill({ contentType: "text/html", body: frame }));

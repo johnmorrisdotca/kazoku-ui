@@ -103,7 +103,7 @@ export class LayersPanelElement extends InterfacePart {
       const parts: HTMLElement[] = [h(doc, "p", { class: "label", part: "heading", "data-heading": "" }), layers];
       if (this.#sources.length > 0) {
         const list = h(doc, "ul", { class: "grid one", part: "sources" }, this.#sources.map((source) => this.#row("source", source.info.id, "")));
-        this.#sources.forEach((source, at) => list.children[at]?.append(h(doc, "p", { class: "src", "data-src": "" })));
+        this.#sources.forEach((_, at) => { list.children[at]?.append(h(doc, "p", { class: "src", "data-src": "" })); });
         parts.push(h(doc, "div", { class: "sources" }, [h(doc, "p", { class: "label", "data-sources-heading": "" }), list]));
       }
       this.#box.replaceChildren(...parts);

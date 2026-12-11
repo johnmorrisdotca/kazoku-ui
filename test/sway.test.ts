@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { nextSwayGain, parseSway, swayOffset } from "../src/view-controls/sway.ts";
 import { type Clock, createViewController, type Sway, type ViewState } from "../src/view-controls/controller.ts";

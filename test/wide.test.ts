@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { applyWide, isTyping, parseWide, readWide, WIDE_ATTRIBUTE, wideCss, wideOf } from "../src/wide-layout/wide.ts";
 import { languageOf, WORDS, wordsFor } from "../src/wide-layout/words.ts";

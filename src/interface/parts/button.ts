@@ -48,7 +48,7 @@ export class ButtonElement extends InterfacePart {
     return STYLES;
   }
 
-  protected build(): void {}
+  protected build(): void { /* The control is installed when the element updates. */ }
 
   protected paint(): void {
     const doc = this.ownerDocument;
@@ -57,7 +57,7 @@ export class ButtonElement extends InterfacePart {
     if (this.#control === undefined || (this.#control.localName === "a") !== wantsLink) {
       this.#control = wantsLink ? h(doc, "a", { class: "b", part: "control" }, [h(doc, "slot")]) : h(doc, "button", { class: "b", type: "button", part: "control" }, [h(doc, "slot")]);
       this.root.append(this.#control);
-      this.root.querySelectorAll(".b").forEach((one) => one !== this.#control && one.remove());
+      for (const one of this.root.querySelectorAll(".b")) if (one !== this.#control) one.remove();
     }
     const control = this.#control;
     const icon = this.getAttribute("icon");

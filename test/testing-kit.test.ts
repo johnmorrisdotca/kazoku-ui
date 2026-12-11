@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { drainGpu, drawCounts, SOFTWARE_GL_ARGS, untilStill, type PageLike } from "../src/testing/index.ts";
 
 /** A page that runs the function in this process, against the fake document the test sets up. */

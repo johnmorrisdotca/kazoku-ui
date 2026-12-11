@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { cardProblems, formatValue, scientificParts, superscript, type ObjectCardData } from "../src/interface/card.ts";
 import { canStep, formatMoment, fromInputValue, speedWords, SPEED_LADDER, stepSpeed, toInputValue, zoneName } from "../src/interface/clock.ts";

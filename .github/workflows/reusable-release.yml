@@ -6,13 +6,13 @@ name: Reusable release
 #       uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@<a release tag>
 #
 # It publishes by npm trusted publishing: no token and no secret. The trusted-publisher entry on npmjs.com names the
-# CALLING workflow's file (the repo's own release.yml), not this one. Both the caller and this workflow need
-# `id-token: write`, and the caller needs `contents: write` to tag.
+# CALLING workflow's file (the repo's own release.yml), not this one. The caller grants
+# `actions: read` for the CI lookup, `contents: write` to tag, and `id-token: write` for publishing.
 on:
   workflow_call:
     inputs:
       node-version:
-        description: Node version for the checks and the publish (22.14 or later; trusted publishing needs it)
+        description: Node version for building and checking the package
         type: string
         default: "24"
       install-command:
@@ -27,21 +27,31 @@ on:
         type: string
         default: ""
       require-ci-workflow:
-        description: "The file name of the repo's CI workflow (for example `ci.yml`). When a successful run of it exists for this exact commit, the check and the freeze are skipped and the release builds, tags and publishes. A failed (or timed out) run with no green one refuses, as before: no package publishes a red commit. When no run has finished, one was cancelled, or the runs cannot be read, the check and the freeze still run. Empty (the default) always runs them. Reading the runs needs no permission on a public repository; a private one's caller must also grant `actions: read`."
+        description: "The file name of the repo's CI workflow (for example `ci.yml`). When a successful run of it exists for this exact commit, the check and the freeze are skipped and the release builds, tags and publishes. A failed (or timed out) run with no green one refuses, as before: no package publishes a red commit. When no run has finished, one was cancelled, or the runs cannot be read, the check and the freeze still run. Empty (the default) always runs them."
         type: string
         default: ""
       github-release:
         description: Also make a GitHub release with the packed tarball (notes from scripts/release-notes.mjs when the repo has it, else generated)
         type: boolean
         default: false
-permissions:
-  contents: write
-  id-token: write
+concurrency:
+  group: kazoku-ui-npm-release
+  cancel-in-progress: false
 jobs:
-  release:
+  build:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
-    # 120 minutes: twice the slowest release job seen (38 minutes for the whole job on 2026-11-12, an upper bound on its freeze) plus the 35-minute install worst case, rounded up. GitHub's own limit is 360.
+    # Twice the slowest release job (38 minutes) plus the 35-minute install worst case, rounded up.
     timeout-minutes: 120
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      tag-exists: ${{ steps.version.outputs.tag-exists }}
+      on-npm: ${{ steps.registry.outputs.on-npm }}
+      filename: ${{ steps.pack.outputs.filename }}
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - name: Only from main, or from a version tag
         run: |
@@ -66,7 +76,7 @@ jobs:
           # it always did: no package publishes a red commit. No run yet, one still going, a cancelled one, or runs that cannot be read: the check and the freeze run here.
           if [ "$CODE" != 200 ]; then
             echo "SKIP_REPEAT=no" >> "$GITHUB_ENV"
-            echo "Could not read the runs of $CI_WORKFLOW (HTTP $CODE). A private repository's release.yml needs actions: read in its permissions. The check and the freeze still run."
+            echo "Could not read the runs of $CI_WORKFLOW (HTTP $CODE). Check the workflow filename and the caller's actions: read permission. The check and the freeze still run."
             exit 0
           fi
           echo "The runs of $CI_WORKFLOW on $GITHUB_SHA:"
@@ -91,6 +101,8 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - name: The tag is the version in package.json
+        id: version
+        shell: bash
         run: |
           VERSION="$(node -p "require('./package.json').version")"
           NAME="$(node -p "require('./package.json').name")"
@@ -100,7 +112,8 @@ jobs:
             exit 1
           fi
           # a tag that already exists must be this commit (an annotated tag lists its commit last)
-          SHA="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f1)"
+          REFS="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          SHA="$(printf '%s\n' "$REFS" | tail -n 1 | cut -f1)"
           if [ -n "$SHA" ] && [ "$SHA" != "$GITHUB_SHA" ]; then
             echo "::error::$TAG already exists on another commit ($SHA); this is $GITHUB_SHA"
             exit 1
@@ -108,58 +121,138 @@ jobs:
           {
             echo "VERSION=$VERSION"
             echo "NAME=$NAME"
-            echo "TAG=$TAG"
-            echo "TAG_EXISTS=$([ -n "$SHA" ] && echo yes || echo no)"
           } >> "$GITHUB_ENV"
+          {
+            echo "tag=$TAG"
+            echo "tag-exists=$([ -n "$SHA" ] && echo yes || echo no)"
+          } >> "$GITHUB_OUTPUT"
       - name: Is this version already on npm?
+        id: registry
         run: |
           if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
-            echo "ON_NPM=yes" >> "$GITHUB_ENV"
+            echo "on-npm=yes" >> "$GITHUB_OUTPUT"
             echo "$NAME@$VERSION is already on npm: nothing to publish."
           else
-            echo "ON_NPM=no" >> "$GITHUB_ENV"
+            echo "on-npm=no" >> "$GITHUB_OUTPUT"
           fi
       - name: Install
-        if: env.ON_NPM == 'no'
+        if: steps.registry.outputs.on-npm == 'no'
         run: ${{ inputs.install-command }}
       - name: The repo's check
-        if: env.ON_NPM == 'no' && env.SKIP_REPEAT != 'yes'
+        if: steps.registry.outputs.on-npm == 'no' && env.SKIP_REPEAT != 'yes'
         run: ${{ inputs.check-command }}
       # dist is not in git, and the publish step ignores scripts, so a skipped check still has to build what the tarball ships.
       - name: Build the files the tarball ships
-        if: env.ON_NPM == 'no' && env.SKIP_REPEAT == 'yes'
+        if: steps.registry.outputs.on-npm == 'no' && env.SKIP_REPEAT == 'yes'
         run: pnpm build
       # Named by repository and tag, not by a path here: this workflow runs in the caller's checkout, which does not have this action.
       - name: Browsers for the freeze test
-        if: env.ON_NPM == 'no' && env.SKIP_REPEAT != 'yes' && inputs.freeze-command != ''
+        if: steps.registry.outputs.on-npm == 'no' && env.SKIP_REPEAT != 'yes' && inputs.freeze-command != ''
         uses: johnmorrisdotca/kazoku-ui/.github/actions/playwright@v0.41.0
         with:
           browsers: chromium
       - name: The freeze test (packages with live 3D)
-        if: env.ON_NPM == 'no' && env.SKIP_REPEAT != 'yes' && inputs.freeze-command != ''
+        if: steps.registry.outputs.on-npm == 'no' && env.SKIP_REPEAT != 'yes' && inputs.freeze-command != ''
         run: ${{ inputs.freeze-command }}
-      - name: Tag the commit, if the tag is missing
-        if: env.TAG_EXISTS == 'no'
+      - name: Pack the files that passed the checks
+        id: pack
+        if: steps.registry.outputs.on-npm == 'no'
+        shell: bash
+        env:
+          MAKE_NOTES: ${{ inputs.github-release }}
         run: |
-          git tag "$TAG" "$GITHUB_SHA"
-          git push origin "refs/tags/$TAG"
-      - name: Publish to npm by trusted publishing
-        if: env.ON_NPM == 'no'
+          mkdir "$RUNNER_TEMP/release"
+          FILENAME="$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release" --json | jq -er '.[0].filename')"
+          if [ "$MAKE_NOTES" = true ] && [ -f scripts/release-notes.mjs ]; then
+            if ! node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release/notes.md"; then
+              rm -f "$RUNNER_TEMP/release/notes.md"
+            fi
+          fi
+          cd "$RUNNER_TEMP/release"
+          {
+            echo "filename=$FILENAME"
+            echo "sha256=$(sha256sum "$FILENAME" | cut -d ' ' -f 1)"
+          } >> "$GITHUB_OUTPUT"
+      - name: Upload the packed release
+        id: upload
+        if: steps.registry.outputs.on-npm == 'no'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-package-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/release/${{ steps.pack.outputs.filename }}
+            ${{ runner.temp }}/release/notes.md
+          if-no-files-found: error
+          compression-level: 0
+  publish:
+    needs: build
+    if: needs.build.outputs.tag-exists == 'no' || needs.build.outputs.on-npm == 'no'
+    # This runner has no checkout, package install, build, tests or repository scripts.
+    permissions:
+      contents: write
+      id-token: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+      FILENAME: ${{ needs.build.outputs.filename }}
+    steps:
+      - name: Download the packed release
+        if: needs.build.outputs.on-npm == 'no'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ runner.temp }}/release
+          digest-mismatch: error
+      - name: Verify the packed release
+        if: needs.build.outputs.on-npm == 'no'
+        shell: bash
+        env:
+          SHA256: ${{ needs.build.outputs.sha256 }}
+        working-directory: ${{ runner.temp }}/release
         run: |
-          npm install -g npm@latest
-          npm pack --ignore-scripts
-          npm publish --access public --provenance --ignore-scripts
-      - name: Attach the tarball to a GitHub release
-        if: inputs.github-release && env.ON_NPM == 'no'
+          if [[ ! "$FILENAME" =~ ^[A-Za-z0-9._+-]+[.]tgz$ || ! -f "./$FILENAME" || -L "./$FILENAME" ]]; then
+            echo "::error::Expected an npm tarball in the release artifact"
+            exit 1
+          fi
+          ACTUAL="$(sha256sum "./$FILENAME" | cut -d ' ' -f 1)"
+          if [ "$ACTUAL" != "$SHA256" ]; then
+            echo "::error::The npm tarball does not match the build's SHA-256"
+            exit 1
+          fi
+      - name: Ensure the version tag is on this commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ./*.tgz --clobber
+          SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null || true)"
+          if [ -z "$SHA" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              --raw-field "ref=refs/tags/$TAG" --raw-field "sha=$GITHUB_SHA" >/dev/null
+          elif [ "$SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG already exists on another commit ($SHA); this is $GITHUB_SHA"
+            exit 1
+          fi
+      # This exact Node release ships npm 11.21.3 with trusted publishing support.
+      - if: needs.build.outputs.on-npm == 'no'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm by trusted publishing
+        if: needs.build.outputs.on-npm == 'no'
+        working-directory: ${{ runner.temp }}/release
+        run: npm publish "./$FILENAME" --access public --provenance --ignore-scripts
+      - name: Attach the tarball to a GitHub release
+        if: inputs.github-release && needs.build.outputs.on-npm == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "./$FILENAME" --clobber --repo "$GITHUB_REPOSITORY"
+          elif [ -f notes.md ]; then
+            gh release create "$TAG" "./$FILENAME" --title "$TAG" --notes-file notes.md --verify-tag --repo "$GITHUB_REPOSITORY"
           else
-            if [ -f scripts/release-notes.mjs ] && node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"; then
-              gh release create "$TAG" ./*.tgz --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
-            else
-              gh release create "$TAG" ./*.tgz --title "$TAG" --generate-notes --verify-tag
-            fi
+            gh release create "$TAG" "./$FILENAME" --title "$TAG" --generate-notes --verify-tag --repo "$GITHUB_REPOSITORY"
           fi

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { DEFAULT_MAX, filterSearches, parseHistory, parseMax, rememberSearch, removeSearch, WORDS } from "../src/recent-searches/index.ts";
 
 test("remember puts the latest spelling first, removes repeats and caps the history", () => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { actionsFit, actionsOf, announcement, chipsOf, isActionEnabled, planLines, stepIndex, toggleAnnouncement, type SearchGroup, type SearchPreview, type SearchRow } from "../src/search-box/model.ts";
 import { iconPaths, isSafeColor, isSafeImageUrl, isSafePath, MAX_ICON_TEXT, rowIconSpec, SEARCH_ICONS } from "../src/search-box/icons.ts";
@@ -420,7 +420,7 @@ function previewRig(options: { debounceMs?: number; staleMs?: number; cacheSize?
     for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.run(); }
   };
   const row = (id: string, extra: Partial<SearchRow> = {}): SearchRow => ({ id, label: id.toUpperCase(), ...extra });
-  return { loader, asked, shown, waits, stale, advance, row, setFallback: (next: typeof fallback) => void (fallback = next) };
+  return { loader, asked, shown, waits, stale, advance, row, setFallback: (next: typeof fallback) => { fallback = next; } };
 }
 
 test("moving through rows asks for the one the reader stops on, and not for any row passed", () => {

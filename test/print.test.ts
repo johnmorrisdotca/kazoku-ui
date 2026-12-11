@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { DEFAULT_MARGIN_MM, fitToPage, layoutOf, MIN_MARGIN_MM, PAGES, pageSize, printableSize } from "../src/print/pages.ts";
 import { printCss } from "../src/print/css.ts";
@@ -179,7 +179,9 @@ function decode(m: boolean[][]): string {
     for (let at = size - 7; out.length < n; at -= step) out.splice(1, 0, at);
     return out;
   })();
-  centres.forEach((cy, i) => centres.forEach((cx, j) => { if (!((i === 0 && j === 0) || (i === 0 && j === centres.length - 1) || (i === centres.length - 1 && j === 0))) mark(cx - 2, cy - 2, 5, 5); }));
+  for (const [i, cy] of centres.entries()) for (const [j, cx] of centres.entries()) {
+    if (!((i === 0 && j === 0) || (i === 0 && j === centres.length - 1) || (i === centres.length - 1 && j === 0))) mark(cx - 2, cy - 2, 5, 5);
+  }
   if (version >= 7) { mark(size - 11, 0, 3, 6); mark(0, size - 11, 6, 3); }
   const conditions = [(x: number, y: number) => (x + y) % 2 === 0, (_x: number, y: number) => y % 2 === 0, (x: number) => x % 3 === 0, (x: number, y: number) => (x + y) % 3 === 0, (x: number, y: number) => (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0, (x: number, y: number) => ((x * y) % 2) + ((x * y) % 3) === 0, (x: number, y: number) => (((x * y) % 2) + ((x * y) % 3)) % 2 === 0, (x: number, y: number) => (((x + y) % 2) + ((x * y) % 3)) % 2 === 0];
   const bits: number[] = [];
@@ -200,7 +202,7 @@ function decode(m: boolean[][]): string {
   const blocks = sizes.map(() => ({ data: [] as number[], ec: [] as number[] }));
   let at = 0;
   for (let i = 0; i < Math.max(d1, d2); i++) blocks.forEach((b, k) => { if (i < sizes[k]) b.data.push(codewords[at++]); });
-  for (let i = 0; i < ec; i++) blocks.forEach((b) => b.ec.push(codewords[at++]));
+  for (let i = 0; i < ec; i++) blocks.forEach((b) => { b.ec.push(codewords[at++]); });
   assert.equal(at, total + ec * sizes.length);
   for (const b of blocks) assert.deepEqual(errorCorrection(b.data, ec), b.ec, "a block's error correction holds");
   const data = blocks.flatMap((b) => b.data);

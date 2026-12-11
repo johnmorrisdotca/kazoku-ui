@@ -1,24 +1,28 @@
 // The shared release workflow's "CI has succeeded on this commit" step (the `require-ci-workflow` input): its shell is taken out of the
 // YAML and run with a stand-in `curl`. A green run sets SKIP_REPEAT=yes. A red run (failed or timed out) with no green one refuses. A missing, a cancelled, an unreadable or a still-running
 // answer sets SKIP_REPEAT=no, and the check and the freeze still run.
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const yaml = readFileSync(new URL("../.github/workflows/reusable-release.yml", import.meta.url), "utf8");
+const publishStart = yaml.indexOf("\n  publish:\n");
+const build = yaml.slice(yaml.indexOf("\n  build:\n"), publishStart);
+const publish = yaml.slice(publishStart);
 
 /** The step's `run:` block, with its indentation taken off. */
-function stepScript(): string {
-  const start = yaml.indexOf("      - name: CI has succeeded on this commit");
-  assert.ok(start >= 0, "the workflow has the step");
+function stepScript(name = "CI has succeeded on this commit"): string {
+  const start = yaml.indexOf(`      - name: ${name}\n`);
+  assert.ok(start >= 0, `the workflow has the step ${name}`);
   const rest = yaml.slice(start);
   const body = rest.slice(rest.indexOf("        run: |\n") + "        run: |\n".length);
   const end = body.search(/\n {6}- /);
   return body
-    .slice(0, end)
+    .slice(0, end < 0 ? undefined : end)
     .split("\n")
     .map((line) => line.replace(/^ {10}/, ""))
     .join("\n");
@@ -141,14 +145,81 @@ test("kazoku-ui's own release asks for it", () => {
   assert.match(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"), /require-ci-workflow: ci\.yml/);
 });
 
-test("the release job ends at 120 minutes", () => {
-  assert.match(yaml, /release:\n {4}runs-on: ubuntu-latest\n {4}# [^\n]+\n {4}timeout-minutes: 120\n/);
+test("the build and publish jobs have bounded timeouts", () => {
+  assert.match(build, /\n {4}timeout-minutes: 120\n/);
+  assert.match(publish, /\n {4}timeout-minutes: 15\n/);
 });
 
 test("the freeze test installs Chromium through the bounded action, not install --with-deps", () => {
   assert.doesNotMatch(yaml, /playwright install --with-deps/);
-  assert.match(yaml, /name: The repo's check\n {8}if: env\.ON_NPM == 'no' && env\.SKIP_REPEAT != 'yes'\n {8}run: \$\{\{ inputs\.check-command \}\}/);
-  assert.match(yaml, /name: Build the files the tarball ships\n {8}if: env\.ON_NPM == 'no' && env\.SKIP_REPEAT == 'yes'\n {8}run: pnpm build/);
-  assert.match(yaml, /name: Browsers for the freeze test\n {8}if: env\.ON_NPM == 'no' && env\.SKIP_REPEAT != 'yes' && inputs\.freeze-command != ''\n {8}uses: johnmorrisdotca\/kazoku-ui\/\.github\/actions\/playwright@v0\.41\.0\n {8}with:\n {10}browsers: chromium/);
-  assert.match(yaml, /name: The freeze test \(packages with live 3D\)\n {8}if: env\.ON_NPM == 'no' && env\.SKIP_REPEAT != 'yes' && inputs\.freeze-command != ''\n {8}run: \$\{\{ inputs\.freeze-command \}\}/);
+  assert.match(build, /name: The repo's check\n {8}if: steps\.registry\.outputs\.on-npm == 'no' && env\.SKIP_REPEAT != 'yes'\n {8}run: \$\{\{ inputs\.check-command \}\}/);
+  assert.match(build, /name: Build the files the tarball ships\n {8}if: steps\.registry\.outputs\.on-npm == 'no' && env\.SKIP_REPEAT == 'yes'\n {8}run: pnpm build/);
+  assert.match(build, /name: Browsers for the freeze test\n {8}if: steps\.registry\.outputs\.on-npm == 'no' && env\.SKIP_REPEAT != 'yes' && inputs\.freeze-command != ''\n {8}uses: johnmorrisdotca\/kazoku-ui\/\.github\/actions\/playwright@v0\.41\.0\n {8}with:\n {10}browsers: chromium/);
+  assert.match(build, /name: The freeze test \(packages with live 3D\)\n {8}if: steps\.registry\.outputs\.on-npm == 'no' && env\.SKIP_REPEAT != 'yes' && inputs\.freeze-command != ''\n {8}run: \$\{\{ inputs\.freeze-command \}\}/);
+});
+
+test("only the publisher can request an identity token, and it publishes the checked artifact", () => {
+  assert.match(build, /permissions:\n {6}actions: read\n {6}contents: read\n/);
+  assert.doesNotMatch(build, /id-token: write|npm publish /);
+  assert.match(build, /npm pack --ignore-scripts --pack-destination /);
+  assert.match(build, /artifact-id: \$\{\{ steps\.upload\.outputs\.artifact-id \}\}/);
+  assert.match(publish, /needs: build\n/);
+  assert.match(publish, /permissions:\n {6}contents: write\n {6}id-token: write\n/);
+  assert.match(publish, /artifact-ids: \$\{\{ needs\.build\.outputs\.artifact-id \}\}/);
+  assert.match(publish, /uses: actions\/setup-node@[a-f\d]{40} # v7/);
+  assert.match(publish, /node-version: '24\.24\.0'/);
+  assert.match(publish, /npm publish "\.\/\$FILENAME" --access public --provenance --ignore-scripts/);
+  assert.doesNotMatch(publish, /actions\/checkout|(?:npm|pnpm) (?:install|pack|check)|node scripts\//);
+});
+
+test("the publisher rejects a changed tarball and paths outside the artifact", () => {
+  const dir = mkdtempSync(join(tmpdir(), "reusable-release-artifact-"));
+  const file = "example-1.0.0.tgz";
+  const contents = "the artifact";
+  const sha = createHash("sha256").update(contents).digest("hex");
+  const verify = (filename: string) => spawnSync("bash", ["-e", "-o", "pipefail", "-c", stepScript("Verify the packed release")], {
+    cwd: dir,
+    encoding: "utf8",
+    env: { PATH: process.env.PATH, FILENAME: filename, SHA256: sha },
+  });
+  try {
+    writeFileSync(join(dir, file), contents);
+    assert.equal(verify(file).status, 0);
+    const unsafe = verify(`../${file}`);
+    assert.equal(unsafe.status, 1);
+    assert.match(unsafe.stdout, /Expected an npm tarball/);
+    writeFileSync(join(dir, file), "changed");
+    const mismatch = verify(file);
+    assert.equal(mismatch.status, 1);
+    assert.match(mismatch.stdout, /does not match the build's SHA-256/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the publisher can retry with the same tag and refuses a tag on a different commit", () => {
+  const gh = `
+    gh() {
+      case "$*" in
+        "api repos/example/package/commits/refs/tags/v1.0.0 --jq .sha")
+          [ -n "$EXISTING_SHA" ] && printf '%s\\n' "$EXISTING_SHA" ;;
+        "api --method POST repos/example/package/git/refs --raw-field ref=refs/tags/v1.0.0 --raw-field sha=abc123")
+          echo "created tag" >&2 ;;
+        *) exit 2 ;;
+      esac
+    }
+  `;
+  const ensureTag = (existing: string) => spawnSync("bash", ["-ec", gh + stepScript("Ensure the version tag is on this commit")], {
+    encoding: "utf8",
+    env: { GITHUB_REPOSITORY: "example/package", GITHUB_SHA: "abc123", TAG: "v1.0.0", EXISTING_SHA: existing },
+  });
+  const missing = ensureTag("");
+  assert.equal(missing.status, 0);
+  assert.match(missing.stderr, /created tag/);
+  const same = ensureTag("abc123");
+  assert.equal(same.status, 0);
+  assert.equal(same.stderr, "");
+  const different = ensureTag("other");
+  assert.equal(different.status, 1);
+  assert.match(different.stdout, /already exists on another commit/);
 });

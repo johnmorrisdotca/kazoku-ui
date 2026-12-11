@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { filenameFor, formatsFor, MAX_PIXELS, MAX_SIDE, parseFormats, pixelSize } from "../src/save-image/format.ts";
 import { WORDS, languageOf, wordsFor } from "../src/save-image/words.ts";

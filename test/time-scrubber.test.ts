@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { applyMove, clockText, fieldText, fractionOf, hasTime, HOUR_MS, isoDate, isoInstant, keyMove, MINUTE_MS, momentAt, parseDate, parseInstant, scaleOf, stepBy, ticksFor, utc, valueText, windowFor } from "../src/time-scrubber/scale.ts";
 import { WORDS, languageOf, wordsFor } from "../src/time-scrubber/words.ts";

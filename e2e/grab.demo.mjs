@@ -108,7 +108,7 @@ test("with free-pan a middle-button drag moves the view zoomed out as well as zo
   // the drag is proved to have run (the scene saw the middle button come up) before the pan is read
   await scene.evaluate((el) => {
     window.__ups = 0;
-    el.addEventListener("pointerup", (event) => event.button === 1 && (window.__ups += 1));
+    el.addEventListener("pointerup", (event) => { if (event.button === 1) window.__ups += 1; });
   });
   await middleDrag();
   await expect.poll(() => page.evaluate(() => window.__ups)).toBe(1);

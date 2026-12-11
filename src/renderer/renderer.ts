@@ -353,7 +353,9 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     const key = keyOf(v);
     let pending = shooting.get(key);
     if (pending === undefined) {
-      pending = (queue = queue.then(() => shoot(v)).catch(() => undefined)) as Promise<Still | undefined>;
+      const next = queue.then(() => shoot(v)).catch(() => undefined);
+      queue = next;
+      pending = next;
       shooting.set(key, pending);
       void pending.finally(() => shooting.delete(key));
     }

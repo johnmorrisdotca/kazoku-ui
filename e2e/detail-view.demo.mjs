@@ -110,12 +110,12 @@ test("on a phone, scrolling takes the subject up into a small sticky header and 
   test.skip(!phone(page), "a phone's one column");
   await open(page);
   const full = (await page.getByTestId("shape").boundingBox()).height;
-  await shell(page).evaluate((element) => void (element.scrollTop = 700));
+  await shell(page).evaluate((element) => { element.scrollTop = 700; });
   await expect.poll(async () => (await page.getByTestId("shape").boundingBox()).height).toBeLessThan(120);
   const small = await page.getByTestId("shape").boundingBox();
   expect(small.y).toBeGreaterThanOrEqual(0);
   expect(small.y + small.height).toBeLessThanOrEqual(page.viewportSize().height);
   await expect(page.getByRole("tab", { name: "About" })).toBeInViewport();
-  await shell(page).evaluate((element) => void (element.scrollTop = 0));
+  await shell(page).evaluate((element) => { element.scrollTop = 0; });
   await expect.poll(async () => (await page.getByTestId("shape").boundingBox()).height).toBeGreaterThan(full - 2);
 });

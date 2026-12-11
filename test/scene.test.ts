@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { createFamilyClock, type ClockSource } from "../src/clock/index.ts";
 import type { GLRenderer } from "../src/renderer/renderer.ts";
@@ -47,7 +47,7 @@ class FakeCamera implements CameraLike {
   lookAt(): void {
     this.looked = true;
   }
-  updateProjectionMatrix(): void {}
+  updateProjectionMatrix(): void { /* This fake has no projection. */ }
 }
 const three: SceneThree = { Scene: FakeScene, PerspectiveCamera: FakeCamera };
 
@@ -231,7 +231,9 @@ test("the focus is the floating origin: moving it re-bases every body, in float6
   scene.camera.focusOn("moon");
   built.update();
   assert.deepEqual(moon.at, [0, 0, 0]);
-  assert.ok(Math.abs((earth.bodies[0]?.root as FakeObject).at[0] + MOON_KM / 1737.4) < 1e-9);
+  const earthRoot = earth.bodies[0]?.root as FakeObject | undefined;
+  assert.ok(earthRoot);
+  assert.ok(Math.abs(earthRoot.at[0] + MOON_KM / 1737.4) < 1e-9);
   assert.equal(moon.size, 1, "the unit is the focus's radius");
   assert.throws(() => scene.camera.focusOn("pluto"), /no body called "pluto"/);
 });
@@ -325,8 +327,10 @@ test("a body the layer hid stays hidden in every pass", () => {
   const fake = fakeGL();
   built.update();
   built.render(fake.gl);
-  assert.ok(fake.log.every((pass) => !pass.visible.has(moonAndMars.bodies[0]?.root as FakeObject)));
-  assert.equal((moonAndMars.bodies[0]?.root as FakeObject).visible, false);
+  const moonRoot = moonAndMars.bodies[0]?.root as FakeObject | undefined;
+  assert.ok(moonRoot);
+  assert.ok(fake.log.every((pass) => !pass.visible.has(moonRoot)));
+  assert.equal(moonRoot.visible, false);
 });
 
 test("a renderer with no clearDepth draws everything once over the whole range", () => {

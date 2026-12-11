@@ -235,6 +235,6 @@ export function buildSheet(options: SheetOptions, doc: Document = document): HTM
     return sheet;
   }
   const bodies = options.pages?.length ? options.pages : [undefined];
-  bodies.forEach((body, i) => sheet.append(sheetPage(doc, options, words, body, i + 1, bodies.length)));
+  bodies.forEach((body, i) => { sheet.append(sheetPage(doc, options, words, body, i + 1, bodies.length)); });
   return sheet;
 }

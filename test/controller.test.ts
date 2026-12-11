@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { type Clock, createViewController, type ViewState } from "../src/view-controls/controller.ts";
 import { WORDS, languageOf, wordsFor } from "../src/view-controls/words.ts";

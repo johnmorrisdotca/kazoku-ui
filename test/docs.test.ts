@@ -1,7 +1,7 @@
 // The documentation check's reading of a guide's front matter (scripts/docs.mjs): as strict as YAML, so a guide that GitHub shows "Error in user YAML" above fails
 // `pnpm docs:check` here first. The same cases as the family's docs-site.mjs holds in each package that has a generated site.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 interface FrontMatter { data: Record<string, string> | null; body: string; problems: { line: number; text: string }[] }
 const { parseFrontMatter } = (await import(new URL("../scripts/docs.mjs", import.meta.url).href)) as { parseFrontMatter(text: string): FrontMatter };

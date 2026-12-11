@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // The search box's icons and preview pane on demo/search-preview.html. A wide popup draws the highlighted row's preview beside the list (arrow keys or a pointer); a narrow one opens it as a sheet from a Details action.
@@ -11,7 +11,6 @@ test.beforeEach(async ({ page, browserName }) => {
   }
 });
 
-const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const ready = async (page) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -365,7 +364,6 @@ test("the words are in Japanese, and the kept previews are not shown in the othe
 
 test("the open popup with a preview has no accessibility violations in light or dark", async ({ page }) => {
   await ready(page);
-  await page.addScriptTag({ path: axePath });
   await type(page, "mars");
   if (isPhone(page)) {
     await rows(page).first().locator("button[data-act=kazoku-preview]").click({ force: true });
@@ -376,7 +374,7 @@ test("the open popup with a preview has no accessibility violations in light or 
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
     await expect(host(page)).toHaveAttribute("data-scheme", theme);
-    const result = await page.evaluate(() => window.axe.run({ include: [["#pbox"]] }));
+    const result = await new AxeBuilder({ page }).include("#pbox").analyze();
     expect(result.passes.length, "axe ran on the box").toBeGreaterThan(5);
     expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), theme).toEqual([]);
   }
@@ -553,7 +551,7 @@ test("clearPreviews and a new loadPreview during a call end it and ask again; th
   await host(page).evaluate((el) => el.clearPreviews());
   await expect(page.locator("#paborts")).toHaveText("1");
   await expect(calls(page)).toHaveText("2");
-  const load = await host(page).evaluate((el) => (window.__load = el.loadPreview, 1));
+  const load = await host(page).evaluate((el) => { window.__load = el.loadPreview; return 1; });
   expect(load).toBe(1);
   await host(page).evaluate((el) => { el.loadPreview = window.__load; });
   await expect(page.locator("#paborts")).toHaveText("2");

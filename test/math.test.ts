@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { between, clamp, clampPan, type Camera, degreesPerPixel, dragRoll, DEFAULT_LIMITS, dragTurn, eulerFromQuat, pendulumTilt, pinchTo, quatFromEuler, quatIdentity, readLimits, spinLocal, tumbleRates, upVector, wheelZoomFactor, wrapYaw, zoomAbout } from "../src/view-controls/math.ts";
 

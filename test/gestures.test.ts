@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { expectTypeOf, test } from "vitest";
 import type { Page } from "@playwright/test";
 
 import { bestShift, checkGestures, GESTURE_NAMES, GESTURES, type GesturePage } from "../src/testing/gestures.ts";
 import { EVENT } from "../src/view-controls/index.ts";
 import { WORDS } from "../src/view-controls/words.ts";
 
-// Playwright's own `Page` must be what the check takes: this fails to type-check if it is not.
-export const takesPlaywright = (page: Page): Promise<unknown> => checkGestures(page, "#view");
-export const asPage: (page: Page) => GesturePage = (page) => page;
+test("the gesture check accepts a Playwright Page", () => {
+  expectTypeOf<Page>().toExtend<GesturePage>();
+  expectTypeOf<Page>().toExtend<Parameters<typeof checkGestures>[0]>();
+});
 
 test("the gesture check reads the same event the controls send", async () => {
   const { readFileSync } = await import("node:fs");

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { ruby } from "../src/ruby/index.ts";
 
 test("puts an unsplit reading over the whole word", () => {

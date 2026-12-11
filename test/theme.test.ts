@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { applyTheme, parseModes, parseTheme, readTheme, resolveTheme, themeOf, THEMES } from "../src/theme-switch/theme.ts";
 import { WORDS, languageOf, wordsFor } from "../src/theme-switch/words.ts";

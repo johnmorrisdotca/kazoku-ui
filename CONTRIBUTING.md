@@ -12,8 +12,8 @@ Thank you for helping. Ideas and fixes are welcome; write to john@johnmorris.ca 
 - **Labels in English and Japanese**, every key in both (a test holds that); Japanese is read by someone who reads Japanese before it ships.
 - **Docs pages are single-language.** The README and `docs/` are English; the page about the translations (`docs/labels.md`) may show both languages side by side.
 - **No marks.** No brand, league, federation or sponsor mark, and never SPX, SPXN or SPXIS marks.
-- **Test what you change.** Unit tests in `test/` (the maths, the address, the controller with a clock the test turns by hand), and the demo in a real browser in `e2e/`.
-- **Needs Node 22 or later**; the tests run the TypeScript source with `node --test`, which needs 22.18 or later.
+- **Test what you change.** Unit tests in `test/` use Vitest (the maths, the address, the controller with a clock the test turns by hand). Playwright runs the demo in `e2e/`, including screenshots and axe.
+- **Needs Node 22 or later**; the test kit runs TypeScript directly in subprocesses, which needs 22.18 or later.
 - **Ports.** This package owns local ports 8075 to 8099 and nothing outside them: the demo on 8075, the tests' on 8076, the picture script's on 8077. Check with `lsof -iTCP:<port> -sTCP:LISTEN` first, and stop a server by its process id, never by name.
 
 ## Versions and public API
@@ -38,9 +38,12 @@ One change per pull request. Say what changed and how you checked it, and add a 
 ## Commands
 
 ```sh
-pnpm check          # lint, types, tests, the build and the packed package
+pnpm check          # Biome lint, strict TypeScript, coverage, build and packed-package check
+pnpm test:coverage  # Vitest with line, branch, function and statement thresholds
 pnpm test:package   # pack it as npm does, install it in an empty project, import every entry
-pnpm test:demo      # build the demo and play it in Chromium and WebKit at a phone's width and a desk's
+pnpm test:demo      # Chromium and WebKit at phone and desk widths, screenshots and axe
 pnpm screenshots    # the README's hero picture, into docs/images
 pnpm dev            # the demo on http://127.0.0.1:8075/
 ```
+
+The four coverage thresholds in `vitest.config.mts` only rise. The screenshot baselines use Chromium in the Linux Playwright image named in CI. To update them, run `pnpm test:demo e2e/visual-accessibility.demo.mjs --update-snapshots` in that image with the assigned `TEST_PORT`. Review the changed PNGs along with the demo changes.

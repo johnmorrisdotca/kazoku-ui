@@ -16,6 +16,16 @@ When a repo is next touched, one agent per repo:
 2. Move what the old file said that is only true here (a data licence, a work log, a rule about what a part must never draw) under "This repo". Drop what the family part already says.
 3. Later, to take a change to the family rules, replace everything above the marker with the template's and leave the rest.
 
+## New and synced package tooling
+
+Use [the tooling template](../templates/tooling) when starting a repo or bringing its family files up to date. The package's existing test cases, build, run commands and port block determine how its configuration fits together.
+
+1. Use a released kazoku-ui version that exports `./biome.json`. Copy `templates/tooling/biome.template.json` to `biome.json` at the root and add only repo-specific Biome settings there. Merge `templates/tooling/package.json` into the package manifest. Keep the package's TypeScript config strict and run `tsc --noEmit` using the config that includes its tests.
+2. Merge `templates/tooling/pnpm-workspace.yaml` with the repo's workspace settings and add the lines from `templates/tooling/gitignore` to `.gitignore`. Add only packages whose install scripts the project needs to `onlyBuiltDependencies`. The template starts with an empty allowlist. Run `pnpm install` and commit `pnpm-lock.yaml`.
+3. Copy or merge `templates/tooling/vitest.config.mts`. Keep its coverage include paths broad enough to count untested source files. Run `pnpm test:coverage`, round each of lines, branches, functions and statements down to a whole number, and replace the four initial threshold values. Run the gate again. Thresholds only rise when coverage improves.
+4. Copy or merge `templates/tooling/playwright.config.mjs` and `templates/tooling/e2e/quality.demo.mjs` for packages with demos. Point `webServer.command` to the existing local server and set `TEST_PORT` to the repo's test port from its Facts before running Playwright. Keep the existing projects and serve each main demo. Set a readiness selector for each page, run `pnpm test:demo --update-snapshots` with the same Linux Chromium image used in CI, and commit the baseline PNGs beside the spec. Confirm screenshots and axe checks with an ordinary `pnpm test:demo`.
+5. Run `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, the build and any package check in `pnpm check`. Public repos run `pnpm test:demo` in their existing CI. Private repos with demos also run it in `pnpm check`. Keep other checks that the package already needs.
+
 ## Which repos would adopt it
 
 Every package repo on the `kazoku-ui` and `modules` boards and the two with their own board. None has been changed yet.

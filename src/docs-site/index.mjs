@@ -301,7 +301,7 @@ export function referenceOf(site) {
   const found = entryPointsOf(site);
   const entries = found.filter((entry) => entry.file !== undefined);
   const configFile = join(root, "tsconfig.json");
-  const parsed = existsSync(configFile) ? ts.getParsedCommandLineOfConfigFile(configFile, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} }) : null;
+  const parsed = existsSync(configFile) ? ts.getParsedCommandLineOfConfigFile(configFile, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined }) : null;
   const program = ts.createProgram(entries.map((entry) => entry.file), { ...(parsed?.options ?? { strict: true, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, allowImportingTsExtensions: true }), noEmit: true });
   const checker = program.getTypeChecker();
   const items = new Map();
@@ -460,20 +460,20 @@ export const parseFrontMatter = (text) => {
   if (!match) return { data: null, body: text, problems: [] };
   const data = {};
   const problems = [];
-  match[1].split("\n").forEach((rawLine, index) => {
+  for (const [index, rawLine] of match[1].split("\n").entries()) {
     const line = index + 2;
     const text = rawLine.replace(/\r$/, "");
-    if (text.trim() === "" || text[0] === "#") return;
-    if (/^ *\t/.test(text)) return void problems.push({ line, text: "is indented with a tab, which YAML does not allow: front matter is one `key: value` to a line, from the left edge." });
-    if (text[0] === " ") return void problems.push({ line, text: "is indented, so YAML reads it as part of the line above or as a mistake: front matter is one `key: value` to a line, from the left edge; keep the whole value on the key's line, in \"double quotes\"." });
+    if (text.trim() === "" || text[0] === "#") continue;
+    if (/^ *\t/.test(text)) { problems.push({ line, text: "is indented with a tab, which YAML does not allow: front matter is one `key: value` to a line, from the left edge." }); continue; }
+    if (text[0] === " ") { problems.push({ line, text: "is indented, so YAML reads it as part of the line above or as a mistake: front matter is one `key: value` to a line, from the left edge; keep the whole value on the key's line, in \"double quotes\"." }); continue; }
     const pair = /^([A-Za-z][\w-]*):( +|$)(.*)$/.exec(text);
-    if (!pair) return void problems.push({ line, text: "is not `key: value` (a key, a colon, a space, the value): YAML does not read it as a pair." });
+    if (!pair) { problems.push({ line, text: "is not `key: value` (a key, a colon, a space, the value): YAML does not read it as a pair." }); continue; }
     const [, key, , raw] = pair;
-    if (Object.hasOwn(data, key)) return void problems.push({ line, text: `has the key ${key} a second time.` });
+    if (Object.hasOwn(data, key)) { problems.push({ line, text: `has the key ${key} a second time.` }); continue; }
     const read = yamlValue(key, raw);
-    if (read.problem !== undefined) { problems.push({ line, text: read.problem }); data[key] = raw.trim(); return; }
+    if (read.problem !== undefined) { problems.push({ line, text: read.problem }); data[key] = raw.trim(); continue; }
     data[key] = read.text;
-  });
+  }
   return { data, body: text.slice(match[0].length), problems };
 };
 
@@ -785,13 +785,13 @@ export function docsProblems(root, model = modelOf(root)) {
 /** Every block to run: [{ id, origin, lang, flags, code }]. */
 function examplesOf(model) {
   const blocks = [];
-  for (const item of model.reference.items) item.examples.forEach((example, index) => blocks.push({ key: `item:${item.page}:${index}`, origin: `${item.file}:${item.line} ${item.name} @example ${index + 1}`, ...example }));
-  for (const guide of model.guides) fencesOf(guide.body).forEach((fence, index) => blocks.push({ key: `guide:${guide.file}:${index}`, origin: `${guide.file}:${fence.line}`, ...fence }));
+  for (const item of model.reference.items) item.examples.forEach((example, index) => { blocks.push({ key: `item:${item.page}:${index}`, origin: `${item.file}:${item.line} ${item.name} @example ${index + 1}`, ...example }); });
+  for (const guide of model.guides) fencesOf(guide.body).forEach((fence, index) => { blocks.push({ key: `guide:${guide.file}:${index}`, origin: `${guide.file}:${fence.line}`, ...fence }); });
   return blocks.filter((block) => RUNNABLE.has(block.lang) && !block.flags.includes("no-check"));
 }
 
 /** Run the examples. Resolves to Map(key → what it printed); rejects naming every block that failed. */
-export async function runExamples(model, { log = () => {} } = {}) {
+export async function runExamples(model, { log = () => undefined } = {}) {
   const { root } = model.site;
   if (!existsSync(join(root, "dist"))) throw new Error("dist/ is not built: run `pnpm build` first (`pnpm docs:site` does)");
   const work = join(root, ".docs-examples");

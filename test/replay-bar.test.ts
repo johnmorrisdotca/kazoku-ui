@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { addressKeys, DEFAULT_STEPS, flagOn, PLAY_KEY, REPEAT_KEY, SPEED_KEY } from "../src/replay-bar/state.ts";
 import { WORDS, languageOf, wordsFor } from "../src/replay-bar/words.ts";

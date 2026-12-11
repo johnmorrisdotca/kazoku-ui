@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { DEFAULT_STEPS, nearestStep, parseSpeed, parseSteps, speedText, speedValue, startStep, stepFrom } from "../src/speed-buttons/steps.ts";
 import { WORDS, languageOf, wordsFor } from "../src/speed-buttons/words.ts";

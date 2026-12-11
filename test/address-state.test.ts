@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mock, test } from "node:test";
+import { test, vi } from "vitest";
 
 import { applyParams, createAddressState, createAddressWriter, readParam, readParams, type AddressChange, type AddressHost } from "../src/address-state/address.ts";
 import { keepReadings, parseReadings, READINGS_KEY, READINGS_STORAGE_KEY, readingsParams, readReadings } from "../src/address-state/readings.ts";
@@ -62,7 +62,7 @@ test("a writer replaces the address in place, keeping the path and the hash, and
 });
 
 test("calls inside the delay are one write, made with the latest, and flush and cancel", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
     const { host, log } = page("/p");
     const writer = createAddressWriter({ delay: 250, host });
@@ -70,25 +70,25 @@ test("calls inside the delay are one write, made with the latest, and flush and 
     writer.write((search) => applyParams(search, { a: "2" }));
     writer.write((search) => applyParams(search, { a: "3" }));
     assert.deepEqual(log, []);
-    mock.timers.tick(249);
+    vi.advanceTimersByTime(249);
     assert.deepEqual(log, []);
-    mock.timers.tick(1);
+    vi.advanceTimersByTime(1);
     assert.deepEqual(log, ["/p?a=3"]);
     writer.write((search) => applyParams(search, { a: "4" }));
     writer.flush();
     assert.deepEqual(log, ["/p?a=3", "/p?a=4"]);
     writer.write((search) => applyParams(search, { a: "5" }));
     writer.cancel();
-    mock.timers.tick(1000);
+    vi.advanceTimersByTime(1000);
     assert.equal(log.length, 2);
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 
 test("an address that cannot be changed does not throw", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
-  const warn = mock.method(console, "warn", () => undefined);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   try {
     const { host } = page("/p");
     host.history.replaceState = () => {
@@ -96,15 +96,15 @@ test("an address that cannot be changed does not throw", () => {
     };
     const writer = createAddressWriter({ delay: 0, host });
     assert.doesNotThrow(() => writer.write((search) => applyParams(search, { a: "1" })));
-    assert.doesNotThrow(() => mock.timers.tick(1000));
+    assert.doesNotThrow(() => vi.advanceTimersByTime(1000));
   } finally {
-    warn.mock.restore();
-    mock.timers.reset();
+    warn.mockRestore();
+    vi.useRealTimers();
   }
 });
 
 test("a write the page refuses is kept and tried once more after a second, and a newer write in that second is the one tried", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
     const { host, log } = page("/p");
     const real = host.history.replaceState.bind(host.history);
@@ -118,27 +118,27 @@ test("a write the page refuses is kept and tried once more after a second, and a
     };
     const writer = createAddressWriter({ delay: 250, host });
     writer.write((search) => applyParams(search, { pace: "0.5" }));
-    mock.timers.tick(250);
+    vi.advanceTimersByTime(250);
     assert.deepEqual(log, [], "refused");
-    mock.timers.tick(999);
+    vi.advanceTimersByTime(999);
     assert.deepEqual(log, []);
-    mock.timers.tick(1);
+    vi.advanceTimersByTime(1);
     assert.deepEqual(log, ["/p?pace=0.5"], "tried again after a second");
     // refused again, then a newer choice inside the second: the newer one is written
     refusals = 1;
     writer.write((search) => applyParams(search, { pace: null }));
-    mock.timers.tick(250);
+    vi.advanceTimersByTime(250);
     writer.write((search) => applyParams(search, { pace: "2" }));
-    mock.timers.tick(1000);
+    vi.advanceTimersByTime(1000);
     assert.deepEqual(log, ["/p?pace=0.5", "/p?pace=2"]);
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 
 test("a page that refuses twice is left alone after one warning, with no timer kept", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
-  const warn = mock.method(console, "warn", () => undefined);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   try {
     const { host } = page("/p");
     let tries = 0;
@@ -148,26 +148,26 @@ test("a page that refuses twice is left alone after one warning, with no timer k
     };
     const writer = createAddressWriter({ delay: 250, host });
     writer.write((search) => applyParams(search, { a: "1" }));
-    mock.timers.tick(250);
-    mock.timers.tick(1000);
+    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(1000);
     assert.equal(tries, 2);
-    assert.equal(warn.mock.callCount(), 1);
-    mock.timers.tick(60_000);
+    assert.equal(warn.mock.calls.length, 1);
+    vi.advanceTimersByTime(60_000);
     assert.equal(tries, 2, "no timer left that tries again");
     // a later write is tried the same way, and the warning is not repeated
     writer.write((search) => applyParams(search, { a: "2" }));
-    mock.timers.tick(250);
-    mock.timers.tick(1000);
+    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(1000);
     assert.equal(tries, 4);
-    assert.equal(warn.mock.callCount(), 1);
+    assert.equal(warn.mock.calls.length, 1);
   } finally {
-    warn.mock.restore();
-    mock.timers.reset();
+    warn.mockRestore();
+    vi.useRealTimers();
   }
 });
 
 test("a state reads what is in the address, gives a default, and sees its own change at once", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
     const { host, log } = page("/p?size=l");
     const state = createAddressState({ host, defaults: { size: "m", dots: "0" } });
@@ -183,10 +183,10 @@ test("a state reads what is in the address, gives a default, and sees its own ch
     state.set("size", "m");
     assert.equal(state.get("size"), "m");
     assert.equal(state.has("size"), false);
-    mock.timers.tick(250);
+    vi.advanceTimersByTime(250);
     assert.deepEqual(log, ["/p?name=Ann"]);
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 
@@ -253,18 +253,18 @@ test("going back or forward is heard, once, as navigation", () => {
 });
 
 test("destroy writes what waits and stops listening", () => {
-  mock.timers.enable({ apis: ["setTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   try {
     const { host, log, listeners } = page("/p");
     const state = createAddressState({ host });
-    state.subscribe(() => {});
+    state.subscribe(() => undefined);
     state.set("a", "1");
     assert.deepEqual(log, []);
     state.destroy();
     assert.deepEqual(log, ["/p?a=1"]);
     assert.equal(listeners.size, 0);
   } finally {
-    mock.timers.reset();
+    vi.useRealTimers();
   }
 });
 

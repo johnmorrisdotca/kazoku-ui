@@ -124,7 +124,7 @@ export class SearchBoxElement extends HTMLElement {
       pressed: (group, id, action) => this.#flips.get(`${group}\u0000${id}\u0000${action}`),
       loadPreview: () => this.#loadPreview,
       delay: () => whole(this.getAttribute("preview-delay"), 150, 0),
-      say: (text) => void (this.#el("#status").textContent = text),
+      say: (text) => { this.#el("#status").textContent = text; },
       input: () => this.#input(),
       focusInput: () => {
         this.#refocus = true;
@@ -590,7 +590,8 @@ export class SearchBoxElement extends HTMLElement {
     const el = doc.createElement("div");
     el.setAttribute("role", "row");
     el.className = "row";
-    el.id = `r${(this.#uid += 1)}`;
+    this.#uid += 1;
+    el.id = `r${this.#uid}`;
     el.dataset.i = String(this.#nav.length);
     el.setAttribute("aria-selected", "false");
     // a narrowed list that goes on past what is drawn says where each row stands in the whole (the rows are drawn from the first, so the place is the row's number)
@@ -606,7 +607,8 @@ export class SearchBoxElement extends HTMLElement {
     main.className = "main";
     const text = doc.createElement("span");
     text.className = "label";
-    main.id = `m${(this.#uid += 1)}`;
+    this.#uid += 1;
+    main.id = `m${this.#uid}`;
     main.setAttribute("aria-selected", "false");
     const entry: NavEntry = { line, el, actions: [], buttons: [], main, cells: [], shown: 0 };
     if (line.type === "row") {
@@ -657,12 +659,14 @@ export class SearchBoxElement extends HTMLElement {
     const cell = doc.createElement("div");
     cell.setAttribute("role", "gridcell");
     cell.className = "cell";
-    cell.id = `c${(this.#uid += 1)}`;
+    this.#uid += 1;
+    cell.id = `c${this.#uid}`;
     cell.setAttribute("aria-selected", "false");
     const button = doc.createElement("button");
     button.type = "button";
     button.tabIndex = -1;
-    button.id = `a${(this.#uid += 1)}`;
+    this.#uid += 1;
+    button.id = `a${this.#uid}`;
     button.dataset.act = action.id;
     const paths = iconPaths(action.icon);
     if (paths) {
@@ -686,7 +690,8 @@ export class SearchBoxElement extends HTMLElement {
         button.title = action.title;
         const why = doc.createElement("span");
         why.hidden = true;
-        why.id = `d${(this.#uid += 1)}`;
+        this.#uid += 1;
+        why.id = `d${this.#uid}`;
         why.textContent = action.title;
         cell.append(why);
         button.setAttribute("aria-describedby", why.id);
@@ -800,7 +805,7 @@ export class SearchBoxElement extends HTMLElement {
         shown = actionsFit(room, widths, more.getBoundingClientRect().width, gap);
       }
       entry.shown = shown;
-      entry.cells.forEach((cell, c) => cell.toggleAttribute("data-ovf", c >= shown));
+      entry.cells.forEach((cell, c) => { cell.toggleAttribute("data-ovf", c >= shown); });
     }
     this.#mark();
   }
