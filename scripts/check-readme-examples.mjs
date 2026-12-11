@@ -20,7 +20,7 @@ import { acquireBrowserLock, SOFTWARE_GL_ARGS } from '../dist/testing/index.js';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
-/** A static server for the repository, on a port of this package's block (8400 to 8499). */
+/** A static server for the repository, on a port of this package's block (8075 to 8099). */
 const serve = (port) => createServer(async (req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]);
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(await readFile(resolve(root, `.${path}`))); } catch { res.writeHead(404).end(); }
@@ -86,7 +86,7 @@ for (const block of code) {
 // 2. HTML, in a browser.
 const html = blocks.filter((block) => block.language === 'html');
 if (html.length) {
-  const PORT = Number(process.env.README_PORT) || 8403;
+  const PORT = Number(process.env.README_PORT) || 8078;
   const imports = {};
   for (const [key, value] of Object.entries(pkg.exports)) {
     const target = typeof value === 'string' ? value : value.import ?? value.default;

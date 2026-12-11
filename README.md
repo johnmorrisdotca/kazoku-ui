@@ -534,7 +534,7 @@ pnpm test:readme    # every example of the README and the guides, run in Node an
 pnpm docs:api       # rewrite docs/API.md from the built declarations
 pnpm docs:check     # the reference is current, every guide has its Japanese page, every link and picture is there
 pnpm screenshots    # the pictures of the README and the guides (docs/images)
-pnpm dev            # the demo on http://127.0.0.1:8400/
+pnpm dev            # the demo on http://127.0.0.1:8075/
 ```
 
 ## Contributing
