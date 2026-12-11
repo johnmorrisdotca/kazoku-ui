@@ -26,8 +26,8 @@
   --radius: 16px;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. A page sets its own. */
-  --intro-room: 12.5rem; --intro-room-wide: 6.5rem;
+  /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. 10.5rem holds the longest family pitch and a name line at 320px wide; a page whose words run longer sets its own. */
+  --intro-room: 10.5rem; --intro-room-wide: 6.5rem;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

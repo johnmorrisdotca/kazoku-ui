@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Smaller header gap on a phone** (KAZOKU-UI-66). `family.css` reserves 10.5rem for the header's words below 700px wide instead of 12.5rem (the longest family pitch with a name line measures 162px at 320px wide), so the gap under the title is two rem smaller. A page can still set `--intro-room`.
 - **Help script leaves pictures alone** (KAZOKU-UI-21). The family template's Help script no longer asks for a frame on every change of the page: a change inside an svg, or anywhere that is not a help row or adds nothing marked, is ignored.
 - **Upright auto-turn** (KAZOKU-UI-160). A view can ask to stay the right way up while it turns by itself: `upright` on `<kazoku-view-controls>`, or `upright: true` for `createViewController` and `carryControls`. Angle and Tilt turn about one axis at a time, Tilt swings back at least 10 degrees before a pole, All turns the angle only, and nothing rolls unless the reader chose Roll. Off by default.
 - **`checkGestures` for a view whose Fit is not zoom 1** (KAZOKU-UI-158). The `startZoom` option says where the view fits; every zoom the check uses is a multiple of it, and the moves are made at 3 times it unless `zoom` says otherwise.

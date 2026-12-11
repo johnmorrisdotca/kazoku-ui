@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../src/family-template/index.mjs";
+import { FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../src/family-template/index.mjs";
 
 // The family's header (src/family-template and src/family-style/family.css) on a page made the way a package's site makes one:
 // the page links as pills, and one Menu that holds the language, the table cloth, the theme, Help, GitHub and npm.
@@ -172,4 +172,16 @@ test("the Help script leaves a picture's changes alone and still follows a help 
   });
   await expect(page.locator("#row .fam-help")).toHaveText("Pick one.");
   await expect(page.locator("#row button")).toHaveAttribute("title", "Pick one.");
+});
+
+test("the header's reserved room holds the longest family pitch on a narrow phone, and a short one leaves no bigger gap", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await open(page);
+  const longest = (pitches) => Object.values(pitches).sort((a, b) => b.length - a.length)[0];
+  const high = () => page.locator("header .intro").evaluate((el) => el.getBoundingClientRect().height);
+  const room = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 10.5);
+  for (const text of [longest(FAMILY_PITCH), longest(FAMILY_PITCH_JA), "A short line."]) {
+    await page.locator("header [data-say=pitch]").evaluate((el, words) => { el.textContent = words; }, text);
+    expect(await high(), text).toBe(room);
+  }
 });
