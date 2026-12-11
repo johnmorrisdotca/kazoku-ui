@@ -1,6 +1,6 @@
 // Takes the README's still pictures into docs/images as webp (made in the browser, so no tool beyond Chromium), light and dark: the hero (the demo at a desk's width, turned a little),
 // the layouts side by side (layouts.html at a desk's width) and the layouts on a phone (horizontal, vertical and compact, one under another).
-// It serves the demo on port 8402, or TEST_PORT, and stops the server it started. It needs the site built (`pnpm screenshots` builds first).
+// It serves the demo on port 8077, or TEST_PORT, and stops the server it started. It needs the site built (`pnpm screenshots` builds first).
 // IMAGES_OUT writes somewhere else than docs/images; PNG=1 writes png beside the webp (to look at them).
 // Then the family's thumbnail, dark thumbnail and icon (scripts/family-thumbnail.mjs, always in docs/images); `--thumbnail` takes only those three.
 // Chromium draws in software only (SwiftShader), never on the graphics card.
@@ -18,7 +18,7 @@ const onlyThumbnail = process.argv.includes("--thumbnail");
 const only = process.env.ONLY ? process.env.ONLY.split(",") : undefined;
 const out = process.env.IMAGES_OUT ?? `${root}docs/images`;
 mkdirSync(out, { recursive: true });
-const port = Number(process.env.TEST_PORT ?? 8402);
+const port = Number(process.env.TEST_PORT ?? 8077);
 const server = spawn(process.execPath, ["scripts/dev.mjs"], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
 try {
   await new Promise((resolve, reject) => {

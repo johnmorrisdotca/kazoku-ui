@@ -1,9 +1,9 @@
 // The demo's own tests: a real browser. `pnpm test:demo` builds the demo and runs them against scripts/dev.mjs.
-// This package's ports are 8400 to 8499: the demo on 8400, tests on 8401 unless TEST_PORT names another, the picture script on 8402.
+// This package's ports are 8075 to 8099: the demo on 8075, tests on 8076 unless TEST_PORT names another, the picture script on 8077.
 import { defineConfig, devices } from "@playwright/test";
 import { SOFTWARE_GL_ARGS } from "./dist/testing/index.js";
 
-const port = Number(process.env.TEST_PORT ?? 8401);
+const port = Number(process.env.TEST_PORT ?? 8076);
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true };
 const desk = { viewport: { width: 1280, height: 900 } };
 // Every page is drawn in software (SwiftShader for WebGL, the CPU for the page's own pictures), never on the machine's graphics card: a test run once panicked a Mac's graphics driver. The package's own list, built before the tests run.
