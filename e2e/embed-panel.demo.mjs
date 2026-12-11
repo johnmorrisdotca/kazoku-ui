@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { COUNT_SCRIPT, readCounts } from "../dist/testing/index.js";
 
@@ -242,6 +243,17 @@ test("the words follow the language: Japanese labels, English back again", async
   await page.locator('[data-testid="language"] button', { hasText: "English" }).click();
   await expect(page.locator(`${P} [part="copy"]`)).toHaveText("Copy code");
 });
+
+for (const [lang, name] of [["en", "Preview"], ["ja", "プレビュー"]]) {
+  test(`${lang}: the picture's box is a named group and axe finds no prohibited name`, async ({ page }) => {
+    await ready(page, `?lang=${lang}`);
+    const box = page.locator(`${P} [part="preview"]`);
+    await expect(box).toHaveAttribute("role", "group");
+    await expect(box).toHaveAttribute("aria-label", name);
+    const { violations } = await new AxeBuilder({ page }).include(P).withRules(["aria-prohibited-attr"]).analyze();
+    expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+  });
+}
 
 for (const scheme of ["light", "dark"]) {
   test(`${scheme}: the code, the picture's box and the Copy button have their own colours and can be read`, async ({ page }) => {

@@ -495,6 +495,7 @@ export class EmbedPanelElement extends HTMLElement {
     el["sizeGroup"]!.setAttribute("aria-label", words.size);
     el["sizeRow"]!.hidden = this.hasAttribute("no-size") || this.#sizes.length < 2;
     el["tabs"]!.setAttribute("aria-label", words.kinds);
+    el["preview"]!.setAttribute("role", "group");
     el["preview"]!.setAttribute("aria-label", words.preview);
     el["preview"]!.hidden = this.hasAttribute("no-preview");
     el["codebox"]!.setAttribute("role", "region");
