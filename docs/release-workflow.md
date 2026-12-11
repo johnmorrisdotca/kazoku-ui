@@ -25,13 +25,13 @@ Run by hand from main (Actions → Release → Run workflow), or by pushing a `v
 2. Checks that a pushed tag equals `v` plus `package.json`'s version, and that an existing `v<version>` tag is on this commit.
 3. Asks npm whether `name@version` is already published. If it is, it skips the install, the check and the publish.
 4. With `require-ci-workflow`, looks up that workflow's runs for this exact commit, on any branch. A successful run skips the check and the freeze. The release still builds, because the published files are not in git and the publish step ignores scripts. A failed (or timed out) run with no green one refuses, as before: no package publishes a red commit. When no run has finished, one was cancelled, or the runs cannot be read, the check and the freeze still run. With the input empty, they always run.
-5. Tags `v<version>` if the tag is missing (this also repairs a version that is on npm but untagged).
-6. `npm publish --access public --provenance --ignore-scripts` by trusted publishing: no token, no secret.
-7. With `github-release: true`, makes a GitHub release with the packed tarball (notes from the repo's `scripts/release-notes.mjs` when it has one, else generated).
+5. The build job packs the checked files with scripts disabled and uploads the tarball as an artifact. If requested, it prepares notes with the repo's `scripts/release-notes.mjs`. The build job has read access to the code and CI runs.
+6. The publish job downloads the artifact by ID and verifies the tarball's SHA-256. It tags `v<version>` if the tag is missing, including when npm already has the version.
+7. The publish job runs `npm publish <tarball> --access public --provenance --ignore-scripts` by trusted publishing. It uses the npm CLI bundled with Node 24.24.0 (npm 11.21.3) and holds the release's OIDC permission. With `github-release: true`, it attaches the same tarball to a GitHub release and uses the prepared notes or GitHub's generated notes. [Node.js release](https://nodejs.org/en/blog/release/v24.24.0)
 
-The job ends at 120 minutes. GitHub's own limit is 360. 120 is twice the slowest release job seen (38 minutes for the whole job on 2026-11-12, an upper bound on its freeze) plus the 35-minute install worst case, rounded up, so the check, the install, the freeze and the publish fit, and a hang still ends.
+The workflow runs one release at a time per repository. The build job has a 120-minute limit. That covers twice the slowest release job seen (38 minutes for the whole job on 2026-11-12, an upper bound on its freeze) plus the 35-minute install worst case, rounded up. The publish job has a separate 15-minute limit.
 
-A rerun of a half-done release is safe: each step looks at what is already there.
+A rerun keeps a tag already on this commit. Rerun the full workflow to check npm again and skip a version it already has.
 
 ## Calling it
 
@@ -42,22 +42,23 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 permissions:
+  actions: read     # to look up CI runs
   contents: write   # to tag
   id-token: write   # trusted publishing; the called workflow needs it too
 jobs:
   release:
-    uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@v0.7.2
+    uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@<release-tag>
     with:
       check-command: pnpm check   # the default
 ```
 
 | Input | Default | |
 |---|---|---|
-| `node-version` | `24` | 22.14 or later. |
+| `node-version` | `24` | Node version for the build job. The publish job pins its own version. |
 | `install-command` | `pnpm install --frozen-lockfile` | |
 | `check-command` | `pnpm check` | Must pass before anything is published. |
 | `freeze-command` | empty | A package with live 3D sets its freeze test here (`pnpm test:freeze`). Chromium is installed first by `.github/actions/playwright` at tag `v0.41.0` (two tries, each cut off, and a failure that says it is the download or the package mirror). The test then runs before anything is published. Every package with WebGL sets it. |
-| `require-ci-workflow` | empty | The file name of the repo's CI workflow (`ci.yml`). When a successful run of it exists for this exact commit (any branch; a green rerun beats an earlier red one), the check and the freeze are skipped. The release still builds what the tarball ships. A failed (or timed out) run with no green one refuses, as before: no package publishes a red commit. When no run has finished, one was cancelled, or the runs cannot be read, the check and the freeze run. Empty always runs them. It reads the runs through the REST API; that needs no permission on a public repository, and a private one's `release.yml` also grants `actions: read`. |
+| `require-ci-workflow` | empty | The file name of the repo's CI workflow (`ci.yml`). A successful run for this exact commit on any branch skips the check and the freeze. The release still builds what the tarball ships. A green rerun supersedes an earlier failure or timeout. A failure or timeout without a green run stops the release. When no run has finished, one was cancelled, or the runs cannot be read, the check and the freeze still run. Empty always runs them. The build job uses the caller's `actions: read` permission for its REST API lookup. |
 | `github-release` | `false` | Also make a GitHub release with the tarball. |
 
 It expects pnpm with a `packageManager` field in `package.json` (the `pnpm/action-setup` step reads it). A repo on npm needs a variant; ask before copying.
