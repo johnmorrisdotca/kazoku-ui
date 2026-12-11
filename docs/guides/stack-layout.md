@@ -2,7 +2,7 @@
 title: Stack layout
 section: how-to
 order: 32
-description: Where the cards of a stack lie, from neat to messy, the same every time for the same seed. Numbers only: it draws nothing.
+description: "Where the cards of a stack lie, from neat to messy, the same every time for the same seed. Numbers only: it draws nothing."
 ---
 
 `@johnmorrisdotca/kazoku-ui/stack-layout` gives each card of a stack a place: how far it is nudged across and down, in card widths, and how far it is turned, in degrees. It is plain numbers, with no DOM, so a page, a canvas or a 3D scene can use it.
