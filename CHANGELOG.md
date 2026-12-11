@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **Help script leaves pictures alone** (KAZOKU-UI-21). The family template's Help script no longer asks for a frame on every change of the page: a change inside an svg, or anywhere that is not a help row or adds nothing marked, is ignored.
 - **Upright auto-turn** (KAZOKU-UI-160). A view can ask to stay the right way up while it turns by itself: `upright` on `<kazoku-view-controls>`, or `upright: true` for `createViewController` and `carryControls`. Angle and Tilt turn about one axis at a time, Tilt swings back at least 10 degrees before a pole, All turns the angle only, and nothing rolls unless the reader chose Roll. Off by default.
 - **`checkGestures` for a view whose Fit is not zoom 1** (KAZOKU-UI-158). The `startZoom` option says where the view fits; every zoom the check uses is a multiple of it, and the moves are made at 3 times it unless `zoom` says otherwise.
 - **hako-devices pitch in Japanese** (KAZOKU-UI-56). The footer line says スマートフォン for phones (電話 read as a landline) and 3Dビュー for 3D views; `FAMILY_TEMPLATE_VERSION` is 2026-12-12.

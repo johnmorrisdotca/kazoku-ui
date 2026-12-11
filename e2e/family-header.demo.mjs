@@ -145,3 +145,31 @@ for (const width of [1280, 800, 390]) {
     expect(Math.abs(after.below - before.below), "what is below did not move").toBeLessThanOrEqual(1);
   });
 }
+
+test("the Help script leaves a picture's changes alone and still follows a help row", async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    document.querySelector("main").insertAdjacentHTML("beforeend", '<div id="row" data-help-en="Pick one."><button type="button">One</button></div><svg id="picture" width="40" height="40"></svg>');
+  });
+  await expect(page.locator("#row .fam-help")).toHaveText("Pick one.");
+  await page.evaluate(async () => {
+    const wait = () => new Promise((done) => setTimeout(done, 0));
+    window.__frames = 0;
+    const request = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (callback) => {
+      window.__frames += 1;
+      return request(callback);
+    };
+    const picture = document.querySelector("#picture");
+    for (let i = 0; i < 30; i += 1) {
+      picture.replaceChildren(document.createElementNS("http://www.w3.org/2000/svg", "circle"));
+      await wait();
+    }
+  });
+  expect(await page.evaluate(() => window.__frames), "a picture that rebuilds its nodes asks for no frame").toBe(0);
+  await page.evaluate(() => {
+    document.querySelector("#row").innerHTML = '<button type="button">Two</button>';
+  });
+  await expect(page.locator("#row .fam-help")).toHaveText("Pick one.");
+  await expect(page.locator("#row button")).toHaveAttribute("title", "Pick one.");
+});

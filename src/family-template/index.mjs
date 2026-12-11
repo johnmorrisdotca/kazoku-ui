@@ -394,8 +394,21 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
     });
   };
   var pending = false;
-  new MutationObserver(function () {
-    if (pending) return;
+  var MARKED = "[data-help-en],[data-help-ja],[data-tip-en],[data-tip-ja]";
+  var isLine = function (node) { return node.nodeType === 1 && node.classList.contains("fam-help"); };
+  // A change matters when it happens inside a help row (its line or a button may be gone or new), or adds something marked.
+  // A picture that rebuilds its nodes every frame, an svg above all, matters to none of them.
+  var matters = function (records) {
+    return records.some(function (record) {
+      var target = record.target;
+      if (target.closest("svg") !== null) return false;
+      var added = Array.prototype.slice.call(record.addedNodes);
+      if (nearestRow(target) !== null) return record.removedNodes.length > 0 || !added.every(isLine);
+      return added.some(function (node) { return node.nodeType === 1 && (node.matches(MARKED) || node.querySelector(MARKED) !== null); });
+    });
+  };
+  new MutationObserver(function (records) {
+    if (pending || !matters(records)) return;
     pending = true;
     requestAnimationFrame(function () { pending = false; refresh(); });
   }).observe(document.body, { childList: true, subtree: true });
