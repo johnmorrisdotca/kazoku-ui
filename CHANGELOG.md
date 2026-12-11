@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **Shared development tooling** (KAZOKU-UI-177). Family packages can extend `@johnmorrisdotca/kazoku-ui/biome.json`. The family template includes Biome, Vitest coverage floors, Playwright screenshots and axe checks, and pnpm release-age and install-script settings.
+- **Isolated release publishing** (KAZOKU-UI-176). The reusable release workflow checks and packs the package in a read-only job. A separate job verifies the transferred tarball and publishes it to npm using the bundled npm version from a pinned Node release.
 
 ## [1.3.3] - 2026-12-09
 

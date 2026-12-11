@@ -289,6 +289,7 @@ process.stdout.write(run("node", ["check.mjs"], project));
 
 // Use the exported Biome config from the same installed package the family template will use.
 copyFileSync(join(root, "templates/tooling/biome.template.json"), join(project, "biome.json"));
+copyFileSync(join(root, "templates/tooling/gitignore"), join(project, ".gitignore"));
 const biome = join(root, "node_modules", "@biomejs", "biome", "bin", "biome");
 writeFileSync(join(project, "lint-smoke.ts"), 'export const value: string = "kazoku-ui";\n');
 process.stdout.write(run("node", [biome, "lint", "lint-smoke.ts"], project));
