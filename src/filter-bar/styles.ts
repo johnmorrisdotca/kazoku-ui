@@ -8,8 +8,9 @@ export const STYLES = `${BASE_STYLES}
 .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .chip { position: relative; }
 @media (pointer: fine) { .chip-button { min-height: 36px; } }
+.chip-button { gap: 0; }
 .chip-name { font-weight: 600; }
-.chip-value { font-weight: 500; }
+.chip-value { font-weight: 500; margin-left: 0.3em; }
 .chip.on .chip-button, .opener.on { border-color: var(--_accent); }
 .opener { display: none; }
 .badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--_ink); color: var(--_surface); font-size: 0.75rem; }
