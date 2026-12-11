@@ -115,3 +115,25 @@ test("a path that reaches nothing, and an element with no controller, are told w
     await assert.rejects(checkGestures(page, "#own", { controller: "ownView" }), /no controller to set the view with/);
   });
 });
+
+// The wheel-zoom gesture seeds an angle, then compares the wheel's result with the angle the view accepted: a flat view reads back 0 and a turnable one reads back what was put in.
+const wheelZoomOn = async (accepts: (next: Partial<Fake>) => Partial<Fake>, wheelTurns = 0): Promise<void> => {
+  await withFakePage(async (page, g) => {
+    const state: Fake = { zoom: 1, yaw: 0, tilt: 0, roll: 0, panX: 0, panY: 0 };
+    g.ownView = { state, set: (next: Partial<Fake>) => { Object.assign(state, accepts(next)); }, pause: () => undefined };
+    const mouse = page.mouse as unknown as { move(): Promise<void>; wheel(x: number, y: number): Promise<void> };
+    mouse.move = async () => undefined;
+    mouse.wheel = async (_x, y) => { state.zoom *= y < 0 ? 1.4 : 1 / 1.4; state.yaw += wheelTurns; };
+    await checkGestures(page, "#own", { controller: "ownView", timeout: 50, lacks: everyGestureBut("wheel-zoom") });
+  });
+};
+
+test("wheel-zoom passes on a turnable view and on a flat one that holds the angle at zero", async () => {
+  await wheelZoomOn((next) => next);
+  await wheelZoomOn((next) => ({ ...next, yaw: 0, tilt: 0 }));
+});
+
+test("wheel-zoom still fails a view whose wheel turns it, flat or turnable", async () => {
+  await assert.rejects(wheelZoomOn((next) => next, 5), /turned the view as it zoomed \(yaw 30 to 35/);
+  await assert.rejects(wheelZoomOn((next) => ({ ...next, yaw: 0, tilt: 0 }), 5), /turned the view as it zoomed \(yaw 0 to 5/);
+});
