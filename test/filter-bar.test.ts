@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { chipText, cleanValue, cleanValues, countActive, fill, groupLabel, optionLabel, parseAddressValues, readAddress, sameValue, toggleValue, writeAddress, type FilterGroup, type FilterOption } from "../src/filter-bar/model.ts";
+import { chipLabel, chipText, cleanValue, cleanValues, countActive, fill, groupLabel, optionLabel, parseAddressValues, readAddress, sameValue, toggleValue, writeAddress, type FilterGroup, type FilterOption } from "../src/filter-bar/model.ts";
 import { WORDS, languageOf, wordsFor } from "../src/filter-bar/words.ts";
 
 const months = [
@@ -91,4 +91,15 @@ test("the labels are in both languages, every key in both", () => {
   assert.equal(wordsFor("en", { filters: "Narrow down" }).filters, "Narrow down");
   assert.equal(fill(WORDS.en.show, 12), "Show 12");
   assert.equal(fill(WORDS.ja.show, 12), "12件を表示");
+});
+
+test("a chip takes the group's short name when it has one, in each language, and the group's name when it has not", () => {
+  const short: FilterGroup = { id: "month", label: "Best month", labelJa: "見ごろの月", chipLabel: "Month", options: months };
+  assert.equal(chipLabel(short, "en"), "Month");
+  assert.equal(chipLabel(short, "ja"), "見ごろの月", "no short Japanese name: the group's Japanese name, never the English short one");
+  assert.equal(chipLabel({ ...short, chipLabelJa: "月" }, "ja"), "月");
+  assert.equal(groupLabel(short, "en"), "Best month", "the sheet and the menu keep the full name");
+  assert.equal(chipLabel(month, "en"), "Month");
+  assert.equal(chipLabel(month, "ja"), "月");
+  assert.equal(chipLabel({ ...month, labelJa: undefined }, "ja"), "Month");
 });

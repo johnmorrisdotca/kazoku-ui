@@ -6,7 +6,7 @@ import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, languageFor, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { EVENT, TAG } from "./index.ts";
-import { chipText, cleanValue, countActive, fill, groupLabel, optionLabel, readAddress, sameValue, toggleValue, writeAddress, type FilterGroup, type FilterValue } from "./model.ts";
+import { chipLabel, chipText, cleanValue, countActive, fill, groupLabel, optionLabel, readAddress, sameValue, toggleValue, writeAddress, type FilterGroup, type FilterValue } from "./model.ts";
 import { STYLES } from "./styles.ts";
 import { type FilterWords, wordsFor } from "./words.ts";
 
@@ -19,7 +19,7 @@ export interface FilterChangeDetail {
 }
 
 /**
- * Properties: `groups` (`[{ id, label, labelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true), `value` (`{ [groupId]: string[] }`), `resultCount`
+ * Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desk chip only, the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
  * (the number on the sheet's "Show N" button) and `words` (your own labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so
  * `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part never filters or draws the page's list.
  */
@@ -198,7 +198,7 @@ export class FilterBarElement extends HTMLElement {
     button.setAttribute("aria-controls", id);
     const colon = this.#el("span", "", ": ");
     colon.setAttribute("aria-hidden", "true");
-    button.append(this.#el("span", "chip-name", groupLabel(group, language)), colon, this.#el("span", "chip-value"));
+    button.append(this.#el("span", "chip-name", chipLabel(group, language)), colon, this.#el("span", "chip-value"));
     const menu = this.#el("div", `menu${group.options.length > 6 ? " grid" : ""}`);
     menu.id = id;
     menu.hidden = true;

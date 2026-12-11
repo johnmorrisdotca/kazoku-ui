@@ -3947,10 +3947,18 @@ function defineRuby(registry?: CustomElementRegistry): boolean;
 
 ## `@johnmorrisdotca/kazoku-ui/filter-bar`
 
-13 values and 5 types.
+14 values and 5 types.
 
 ```js
-import { chipText, cleanValue, countActive, EVENT, groupLabel, languageOf, optionLabel, readAddress, TAG, toggleValue, WORDS, wordsFor, writeAddress } from '@johnmorrisdotca/kazoku-ui/filter-bar';
+import { chipLabel, chipText, cleanValue, countActive, EVENT, groupLabel, languageOf, optionLabel, readAddress, TAG, toggleValue, WORDS, wordsFor, writeAddress } from '@johnmorrisdotca/kazoku-ui/filter-bar';
+```
+
+### chipLabel
+
+*constant*. The name on the group's chip in the reader's language: its short one where it has one, else the group's name.
+
+```ts
+const chipLabel: (group: FilterGroup, language: Language) => string;
 ```
 
 ### chipText
@@ -4062,13 +4070,15 @@ function writeAddress(search: string, groups: readonly FilterGroup[], value: Rea
 
 ### FilterGroup
 
-*interface*. One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true.
+*interface*. One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the chip on a desk, where the full `label` is too wide; the phone's sheet and the menu keep the full one.
 
 ```ts
 interface FilterGroup {
     id: string;
     label: string;
     labelJa?: string;
+    chipLabel?: string;
+    chipLabelJa?: string;
     options: readonly FilterOption[];
     multiple?: boolean;
 }
@@ -4145,7 +4155,7 @@ const EVENT = "kazoku-filterchange";
 
 ### FilterBarElement
 
-*class*. Properties: `groups` (`[{ id, label, labelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true), `value` (`{ [groupId]: string[] }`), `resultCount`
+*class*. Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desk chip only, the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
 
 ```ts
 class FilterBarElement extends HTMLElement {

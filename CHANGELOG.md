@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- **`checkGestures`' wheel-zoom reads the angle the view accepted** (KAZOKU-UI-187, KAZOKU-UI-186). The check seeds a yaw and a tilt, reads back what the view holds, and fails only if the wheel changes that. A flat `<kazoku-view-controls flat>` (which holds the angle at 0) passes with `lacks: { turn, roll, "key-turn" }`, a turnable one still fails if zooming turns it; both are tested.
+- **The embed panel's picture box has a role** (KAZOKU-UI-184). `[part="preview"]` is a `group` named "Preview" / プレビュー, so axe's `aria-prohibited-attr` no longer flags a name on a role-less div.
+- **The turn speed buttons' names hold the text on them** (KAZOKU-UI-183). A speed button reads "30 s: The view turns once in 30 seconds" (Japanese is unchanged: 30秒で1周します already holds 30秒), and the small "One turn in 30 s" button takes its name from its text, so axe's `label-content-name-mismatch` passes in both languages.
+- **The docs-site browser test waits for the Menu** (KAZOKU-UI-182). `templates/docs-site.demo.mjs`' `openMenu` waits for the Menu's opener when the header has the Menu element, so a Menu that upgrades after navigation is no longer skipped (a page whose parts are not built goes on after the wait). Packages take the new file and its hash at their next sync.
+- **Muted text is 4.5:1 in the light palette** (KAZOKU-UI-180). `family.css`'s light `--muted` is `#666a63` (4.81:1 on the page, it was `#6b6f68`, 4.47:1). A test holds every palette to 4.5:1 on the page and the surface, and the family-look page is checked with axe in the light scheme.
+- **`chipLabel` and `chipLabelJa` on a filter-bar group** (KAZOKU-UI-185). A shorter name used only on the desk chip; the phone's sheet and the menu keep `label`. `chipLabel(group, language)` is exported from `/filter-bar`.
+
 ## [1.5.0] - 2026-12-12
 
 - **A filter bar** (KAZOKU-UI-92). `<kazoku-filter-bar>` (`@johnmorrisdotca/kazoku-ui/filter-bar`, with `/element` and `/define`) is the filters of a list. On a desk each filter is a chip that shows its choice (`Month: any`, `Month: Jan`, `Month: 2 chosen`) and opens a menu of ticks that follows the menu-button pattern; on a phone one Filters button with a badge opens a bottom sheet with every filter as a row of toggle buttons, Show N, Clear all and Close. The page sets `groups`, `value` and `resultCount`, and hears `kazoku-filterchange` (`{ value }`); with `address` the choices are kept one key for each group id, values joined with commas. English and Japanese labels, a demo page `filters.html`, and guides in both languages.

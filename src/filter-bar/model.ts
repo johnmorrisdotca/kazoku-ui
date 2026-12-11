@@ -9,11 +9,13 @@ export interface FilterOption {
   labelJa?: string;
 }
 
-/** One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. */
+/** One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the chip on a desk, where the full `label` is too wide; the phone's sheet and the menu keep the full one. */
 export interface FilterGroup {
   id: string;
   label: string;
   labelJa?: string;
+  chipLabel?: string;
+  chipLabelJa?: string;
   options: readonly FilterOption[];
   multiple?: boolean;
 }
@@ -23,6 +25,9 @@ export type FilterValue = Record<string, string[]>;
 
 /** The group's name in the reader's language: the Japanese one where there is one, else the English. */
 export const groupLabel = (group: FilterGroup, language: Language): string => (language === "ja" ? group.labelJa || group.label : group.label);
+
+/** The name on the group's chip in the reader's language: its short one where it has one, else the group's name. */
+export const chipLabel = (group: FilterGroup, language: Language): string => (language === "ja" ? group.chipLabelJa || groupLabel(group, language) : group.chipLabel || group.label);
 
 /** The option's name in the reader's language: the Japanese one where there is one, else the English. */
 export const optionLabel = (option: FilterOption, language: Language): string => (language === "ja" ? option.labelJa || option.label : option.label);

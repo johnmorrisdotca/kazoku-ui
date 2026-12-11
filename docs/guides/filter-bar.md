@@ -48,7 +48,7 @@ At 700 px wide or less the chips give way to one Filters button. It carries a ba
 
 ## Groups and the value
 
-A group is `{ id, label, labelJa?, options: [{ value, label, labelJa? }], multiple? }`. A group takes one choice unless `multiple` is true; ticking the chosen option of a single group again leaves none. An option's `value` is what the event and the address carry, so it holds no comma. A group without a Japanese name shows its English one.
+A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }`. `chipLabel` and `chipLabelJa` are a shorter name for the chip on a desk, for a group whose full name is too wide there (`Best month` on the sheet, `Month` on the chip); the phone's sheet and the menu keep `label`, and a group without them shows `label` on its chip. A group takes one choice unless `multiple` is true; ticking the chosen option of a single group again leaves none. An option's `value` is what the event and the address carry, so it holds no comma. A group without a Japanese name shows its English one.
 
 The `value` is an object with the values chosen in each group, `{ month: ["jan", "feb"], kind: [] }`, always in the order of the options. Setting `value` (or `groups`) takes only what the groups allow, draws the bar and reports the change. A page that opens with a choice sets `value` before `groups`.
 

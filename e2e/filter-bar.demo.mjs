@@ -331,3 +331,16 @@ test("a page's own strings are text, never markup", async ({ page }) => {
   expect(await page.evaluate(() => window.pwned)).toBeUndefined();
   expect(await bar(page).locator("img, b").count()).toBe(0);
 });
+
+test("a group's chipLabel is the name on the chip only: the sheet's row and the menu keep the full name, in both languages", async ({ page }) => {
+  await ready(page, DESK);
+  const groups = [{ id: "month", label: "Best month", labelJa: "見ごろの月", chipLabel: "Month", chipLabelJa: "月", options: [{ value: "jan", label: "Jan", labelJa: "1月" }] }, { id: "kind", label: "Kind", options: [{ value: "a", label: "A" }] }];
+  await bar(page).evaluate((el, set) => { el.groups = set; }, groups);
+  await expect(bar(page).locator(".chip-button")).toHaveText(["Month: any", "Kind: any"]);
+  await expect(menu(page, "month")).toHaveAttribute("aria-label", "Best month");
+  await expect(bar(page).locator('.row-name')).toHaveText(["Best month", "Kind"]);
+  await page.evaluate(() => document.documentElement.setAttribute("lang", "ja"));
+  await expect(bar(page).locator(".chip-button")).toHaveText(["月: 指定なし", "Kind: 指定なし"]);
+  await expect(menu(page, "month")).toHaveAttribute("aria-label", "見ごろの月");
+  await expect(bar(page).locator(".row-name")).toHaveText(["見ごろの月", "Kind"]);
+});
