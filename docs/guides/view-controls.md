@@ -170,9 +170,9 @@ The controller does all of it, so a page that binds `<kazoku-view-controls>` (or
 
 A view that makes its own controller (`createViewController(...).bind(view)`) and has no bar and no `carryControls` has nothing for the check to read on its element: no event, no `controller`, no `state`. Give the check the page's controller with the `controller` option, as a path from `window` (`"earth.controller"`, or an object that holds it as `controller`). The check then reads `controller.state` after each gesture and sets the view with `controller.set`, so the page needs no `kazoku-viewchange` event; without events there is no change reason to check, and every other check, the picture too, is the same. A page keeps its controller out of reach in a closure, so for a test expose it as a property of `window` (the demo's `own-controller.html` sets `window.ownView`). The option is explicit and never a guess: with no bar, no `controls` and no `controller`, the check reads the view's own element as before, and says what to give it when that has no controller. Pages with a bar are unchanged.
 
-A view that intentionally has no turn or roll, such as a flat map, says so, with the reason; nothing is skipped silently. `GESTURES` lists the names, `GESTURE_NAMES` their order, and `bestShift` is the picture check's search.
 A view whose Fit is not zoom 1 (for example one with `zoom-max` 0.8, so that the default start of 1 is above its nearest zoom) tells the check where it fits with `startZoom`: `checkGestures(page, "#earth", { controller: "views.earth", startZoom: 0.4 })`. Every zoom the check puts the view at, and every change of zoom it expects, is a multiple of `startZoom`, so the zoom range needs room above it: a top of at least 2.2 times `startZoom`. The moves are made at 3 times `startZoom` unless `zoom` says otherwise.
 
+A view that intentionally has no turn or roll, such as a flat map, says so, with the reason; nothing is skipped silently. `GESTURES` lists the names, `GESTURE_NAMES` their order, and `bestShift` is the picture check's search.
 
 ```js no-run
 import { checkGestures } from "@johnmorrisdotca/kazoku-ui/testing";

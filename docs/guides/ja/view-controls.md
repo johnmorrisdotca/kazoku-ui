@@ -172,9 +172,9 @@ controls.setFitScale(0.4); // the scale the scene is drawn at when it fits
 
 ページに`<kazoku-view-controls>`も`carryControls`もなく、ビューが自分でコントローラー（`createViewController(...).bind(view)`）を作って結ぶ場合、要素にはイベントも`controller`も`state`もないため、チェックが読めるものがありません。その場合は`controller`オプションに、ページのコントローラーを`window`からのパスで渡します（`"earth.controller"`のような、コントローラー自身のパスか、コントローラーを`controller`として持つオブジェクトのパス）。チェックは操作のたびに`controller.state`を読み、`controller.set`でビューを設定するので、ページが`kazoku-viewchange`イベントを送る必要はありません。イベントがないため変更の理由は確かめませんが、絵の確認を含むほかの確認は、バーのあるページと同じです。ページはコントローラーをクロージャーの中にしまっていて外から届かないことが多いので、テストのために`window`のプロパティとして公開してください（デモの`own-controller.html`は`window.ownView`に置いています）。このオプションは明示的に指定するもので、推測はしません。バーも`controls`も`controller`もない場合は、これまでどおりビュー自身の要素を読み、そこにコントローラーがなければ、何を渡すべきかを知らせます。バーのあるページは変わりません。
 
-平らな地図のように、回転やロールがないビューは、その理由を書いて申告します。黙って飛ばすことはできません。`GESTURES`は名前の一覧、`GESTURE_NAMES`はその順番、`bestShift`は絵の確認で使う探索です。
 全体表示がズーム1ではないビュー（たとえば`zoom-max`が0.8で、既定の開始ズームである1が上限を超えてしまうビュー）では、`startZoom`で全体表示のズームをチェックに伝えます。`checkGestures(page, "#earth", { controller: "views.earth", startZoom: 0.4 })`のように渡します。チェックがビューを設定するズームも、期待するズームの変化も、すべて`startZoom`の倍数です。そのため、ズームの範囲は、上限を`startZoom`の2.2倍以上にします。移動は、`zoom`で指定しないかぎり、`startZoom`の3倍のズームで行います。
 
+平らな地図のように、回転やロールがないビューは、その理由を書いて申告します。黙って飛ばすことはできません。`GESTURES`は名前の一覧、`GESTURE_NAMES`はその順番、`bestShift`は絵の確認で使う探索です。
 
 ```js no-run
 import { checkGestures } from "@johnmorrisdotca/kazoku-ui/testing";
