@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Pages deploys in its own job** (KAZOKU-UI-159). `pages.yml` builds and uploads the site in one job and deploys it in a second job that needs the first, so `deploy-pages` no longer looks for the artifact before it is listed.
+
 ## [1.4.0] - 2026-12-11
 
 - **Shared development tooling** (KAZOKU-UI-177). Family packages can extend `@johnmorrisdotca/kazoku-ui/biome.json`. The family template includes Biome, Vitest coverage floors, Playwright screenshots and axe checks, and pnpm release-age and install-script settings.
