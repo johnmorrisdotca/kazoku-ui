@@ -402,6 +402,11 @@
       "import": "./dist/clock/index.js",
       "default": "./dist/clock/index.js"
     },
+    "./stack-layout": {
+      "types": "./dist/stack-layout/index.d.ts",
+      "import": "./dist/stack-layout/index.js",
+      "default": "./dist/stack-layout/index.js"
+    },
     "./pan-zoom": {
       "types": "./dist/pan-zoom/index.d.ts",
       "import": "./dist/pan-zoom/index.js",

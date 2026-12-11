@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby"];
 ```
 
 ### Part
@@ -8025,6 +8025,64 @@ interface FamilyClockOptions {
     source?: ClockSource;
     /** Most often a `"tick"` is sent, in milliseconds (250, which is 4 a second). */
     tickMs?: number;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/stack-layout`
+
+2 values and 2 types.
+
+```js
+import { seededRandom, stackLayout } from '@johnmorrisdotca/kazoku-ui/stack-layout';
+```
+
+### seededRandom
+
+*function*. A stream of numbers in [0, 1) fixed by a seed (mulberry32).
+
+```ts
+function seededRandom(seed: number): () => number;
+```
+
+### stackLayout
+
+*function*. The places of the cards of a stack of `count`, bottom first: the cards under the top one (at most `depth` of them), and the top card's own place last when `top` is set.
+
+```ts
+function stackLayout(count: number, options?: StackLayoutOptions): StackPlace[];
+```
+
+### StackLayoutOptions
+
+*interface*
+
+```ts
+interface StackLayoutOptions {
+    /** From 0 (squared up) to 1 (very messy). 0.3 unless said. */
+    messiness?: number;
+    /** The stack's own seed: the same seed lays the same stack the same way. 1 unless said. */
+    seed?: number;
+    /** How many cards under the top one are laid out at most, so a stack of 52 costs no more than one of 11. 10 unless said. */
+    depth?: number;
+    /** Whether the list ends with the top card's own place. False (the default) lists only the cards under it, for a top card that is live and lies square. */
+    top?: boolean;
+    /** For a stack drawn without a real thickness: how many card widths each card below the top sits further down (and 0.6 of that across), so a neat stack still shows its edge. 0 (the default) adds nothing. */
+    edge?: number;
+}
+```
+
+### StackPlace
+
+*interface*. Where one card lies.
+
+```ts
+interface StackPlace {
+    /** Across, in card widths from where a square card lies. */
+    x: number;
+    /** Down, in card widths. */
+    y: number;
+    /** Turn in degrees. */
+    rotate: number;
 }
 ```
 
