@@ -233,3 +233,26 @@ for (const name of ["page-frame.html", "index.html"]) {
     expect(await page.evaluate(() => window.visualViewport?.scale ?? 1)).toBe(1);
   });
 }
+
+test("the frame's own links take http, https and relative addresses only", async ({ page }) => {
+  await ready(page, "index.html");
+  const links = await page.evaluate(async () => {
+    await import("/dist/page-frame/define.js");
+    const host = document.createElement("div");
+    host.innerHTML = [
+      '<kazoku-page-credits id="bad" href="javascript:alert(1)"></kazoku-page-credits>',
+      '<kazoku-page-credits id="good" href="credits.html"></kazoku-page-credits>',
+      '<kazoku-page-footer id="footer" variant="page" href=" JavaScript:alert(1)" cite-href="data:text/html,x" sheets-href="https://example.com/sheets"></kazoku-page-footer>',
+      '<kazoku-page-header id="head" name="N" what="W" home="javascript:alert(1)" sheets="vbscript:x"></kazoku-page-header>',
+    ].join("");
+    document.body.append(host);
+    await new Promise((done) => setTimeout(done, 100));
+    const hrefs = (id) => [...document.getElementById(id).shadowRoot.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    return { bad: hrefs("bad"), good: hrefs("good"), footer: hrefs("footer"), head: hrefs("head") };
+  });
+  expect(links.bad, "a javascript: address makes no link").toEqual([]);
+  expect(links.good).toEqual(["credits.html"]);
+  expect(links.footer.filter((href) => /^(javascript|data):/i.test(href ?? ""))).toEqual([]);
+  expect(links.footer).toContain("https://example.com/sheets");
+  expect(links.head.filter((href) => /^(javascript|vbscript):/i.test(href ?? ""))).toEqual([]);
+});

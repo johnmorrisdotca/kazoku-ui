@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **The page frame links only http, https and relative addresses** (KAZOKU-UI-125). `<kazoku-page-credits href>`, `<kazoku-page-footer>`'s `href`, `cite-href`, `sheets-href` and `package-href`, and `<kazoku-page-header>`'s `home` and `sheets` make no link for a `javascript:`, `data:` or other address, as the credit pieces already did.
 - **`stack-layout`: a seeded stack of cards** (KAZOKU-UI-10). `stackLayout(count, { messiness, seed, depth, top, edge })` gives each card of a stack its nudge and turn, from neat to messy, the same for the same seed, and a card put on top moves none of those under it. It reproduces toranpu's `pileLayout` (`top: true, edge: 0.012`) and fuda-cards' `stackLayout` (the defaults) number for number, so both can import it. Numbers only, no DOM.
 - **`blur({ freeze: true })`** (KAZOKU-UI-26). A renderer view can keep the frame it was showing as its picture when it lets go: the frame is drawn once more and read from the canvas in the same task, so no other picture shows between the live view and its still and no scene is built again. The next `focus()` drops it.
 - **The renderer lets the context go after a blur** (KAZOKU-UI-27). With no view in focus after `blur()`, the shared renderer releases its WebGL context after `releaseMs` (30 s), as it does for a view out of sight; a `focus()` before then keeps it, and a later one makes it again.

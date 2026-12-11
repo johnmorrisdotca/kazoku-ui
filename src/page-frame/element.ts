@@ -2,7 +2,7 @@
 // link and, when the package has them, a Sheets link; it sits inside the page's own top bar and is not a bar of its own. The credit line is this page's data credits, or one link
 // to them, above the family footer. An embed form of the credit line is the credit only, small. They read the page's `lang` (the language picker writes it on <html>) and say their
 // words again when it changes. They draw nothing of the page; they only ask the browser to treat a tap as a press (`touch-action: manipulation` on the document), so a quick second tap on a button does not zoom an iPhone's page.
-import { type CreditPart, creditNodes, creditText, parseCreditParts } from "../shared/credit-parts.ts";
+import { type CreditPart, creditNodes, creditText, parseCreditParts, safeHref } from "../shared/credit-parts.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { samePage } from "./link.ts";
@@ -118,8 +118,10 @@ export class PageHeaderElement extends HTMLElement {
     nav.setAttribute("aria-label", words.site);
     const here = this.ownerDocument.location?.href ?? "";
     const link = (href: string, label: string): void => {
+      const safe = safeHref(href, this.ownerDocument.baseURI);
+      if (safe === null) return;
       const a = this.ownerDocument.createElement("a");
-      a.href = href;
+      a.href = safe;
       a.textContent = label;
       a.setAttribute("part", "link");
       if (samePage(href, here)) a.setAttribute("aria-current", "page");
@@ -207,7 +209,7 @@ export class PageCreditsElement extends HTMLElement {
     const pieces = this.#pieces?.[language] ?? this.#pieces?.en ?? parseCreditParts(attributeIn(this, "credit-parts", language) || null);
     const linked = pieces !== null && creditText(pieces).trim() !== "";
     const credits = linked ? creditText(pieces).trim() : attributeIn(this, "credits", language).trim();
-    const href = this.getAttribute("href");
+    const href = safeHref(this.getAttribute("href"), this.ownerDocument.baseURI);
     let box = this.#root.querySelector<HTMLElement>(".box");
     if (box === null) {
       box = this.ownerDocument.createElement("section");

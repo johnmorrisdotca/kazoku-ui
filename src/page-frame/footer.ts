@@ -2,6 +2,7 @@
 // On a reading page it is the footer: "Drawn with <package>", "Sources for every number on this page: data and credits", "How to cite", "Sheets to print", and a link home.
 // It reads from a package's `credits()` (the data door's shape), so the line names the sources the page really drew from. It draws nothing of the page.
 import { adoptStyles } from "../shared/adopt.ts";
+import { safeHref } from "../shared/credit-parts.ts";
 import { creditsText, type DoorCredit } from "../shared/door.ts";
 import { followLanguage, languageFor } from "../shared/language.ts";
 import { kui, SIZES } from "../interface/tokens.ts";
@@ -94,9 +95,10 @@ export class PageFooterElement extends HTMLElement {
     const words = wordsFor(language, this.#words);
     const href = this.getAttribute("href");
     const link = (to: string | null, text: string): HTMLAnchorElement | null => {
-      if (to === null || to === "") return null;
+      const safe = safeHref(to, doc.baseURI);
+      if (safe === null) return null;
       const a = doc.createElement("a");
-      a.href = to;
+      a.href = safe;
       a.textContent = text;
       a.setAttribute("part", "link");
       return a;
