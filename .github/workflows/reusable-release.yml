@@ -224,7 +224,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null || true)"
+          SHA="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$TAG" --jq .sha 2>/dev/null)" || SHA=""
           if [ -z "$SHA" ]; then
             gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
               --raw-field "ref=refs/tags/$TAG" --raw-field "sha=$GITHUB_SHA" >/dev/null

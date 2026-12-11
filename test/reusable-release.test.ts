@@ -202,7 +202,7 @@ test("the publisher can retry with the same tag and refuses a tag on a different
     gh() {
       case "$*" in
         "api repos/example/package/commits/refs/tags/v1.0.0 --jq .sha")
-          [ -n "$EXISTING_SHA" ] && printf '%s\\n' "$EXISTING_SHA" ;;
+          if [ -n "$EXISTING_SHA" ]; then printf '%s\\n' "$EXISTING_SHA"; else echo '{"message":"No commit found for SHA: refs/tags/v1.0.0","status":"422"}'; exit 1; fi ;;
         "api --method POST repos/example/package/git/refs --raw-field ref=refs/tags/v1.0.0 --raw-field sha=abc123")
           echo "created tag" >&2 ;;
         *) exit 2 ;;
