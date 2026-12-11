@@ -61,13 +61,13 @@ const defaults = { part: "view-controls" };
 for (const part of Object.values(PARTS)) for (const s of part.settings) defaults[`${part.tag}.${s.key}`] = s.value;
 const address = createAddressState({ defaults, delay: 0 });
 const part = () => PARTS[address.get("part")] ?? PARTS["view-controls"];
-const valueOf = (setting) => address.get(`${part().tag}.${setting.key}`) ?? setting.value;
+const settingValue = (setting) => address.get(`${part().tag}.${setting.key}`) ?? setting.value;
 const wordOf = (word) => (word in SAY.en ? say(word) : word);
 
 function attributesOf() {
   const list = [];
   for (const s of part().settings) for (const make of [s.attr, s.attr2]) {
-    const pair = make?.(valueOf(s));
+    const pair = make?.(settingValue(s));
     if (pair) list.push(pair);
   }
   return list;
@@ -104,7 +104,7 @@ function drawOptions() {
       button.type = "button";
       button.dataset.value = value;
       button.textContent = wordOf(word);
-      button.setAttribute("aria-pressed", String(valueOf(s) === value));
+      button.setAttribute("aria-pressed", String(settingValue(s) === value));
       button.addEventListener("click", () => address.set(`${part().tag}.${s.key}`, value));
       return button;
     }));
@@ -138,7 +138,7 @@ function drawStage() {
     });
     stage.replaceChildren(scene, tag);
   } else if (p.tag === "kazoku-save-image") {
-    const target = valueOf(p.settings[0]);
+    const target = settingValue(p.settings[0]);
     const holder = document.createElement("div");
     if (target === "canvas") {
       holder.innerHTML = `<canvas id="art" width="300" height="180" role="img" aria-label="A canvas"></canvas>`;
@@ -157,7 +157,7 @@ function drawCode() {
   const p = part();
   const attrs = attributesOf();
   const open = `<${p.tag}${attrs.length ? ` ${attrText(attrs)}` : ""}></${p.tag}>`;
-  const scene = p.tag === "kazoku-view-controls" ? `<div id="scene" tabindex="0">…your scene…</div>\n` : p.tag === "kazoku-save-image" ? (valueOf(p.settings[0]) === "canvas" ? `<canvas id="art" width="300" height="180"></canvas>\n` : `<svg id="art" viewBox="0 0 150 210">…</svg>\n`) : "";
+  const scene = p.tag === "kazoku-view-controls" ? `<div id="scene" tabindex="0">…your scene…</div>\n` : p.tag === "kazoku-save-image" ? (settingValue(p.settings[0]) === "canvas" ? `<canvas id="art" width="300" height="180"></canvas>\n` : `<svg id="art" viewBox="0 0 150 210">…</svg>\n`) : "";
   const withFor = p.tag === "kazoku-view-controls" ? open.replace(`<${p.tag}`, `<${p.tag} for="scene"`) : open;
   const listen = p.tag === "kazoku-view-controls" ? `\n  document.querySelector("${p.tag}").addEventListener("kazoku-viewchange", (event) => draw(event.detail));` : p.tag === "kazoku-theme-switch" ? `\n  document.addEventListener("kazoku-themechange", ({ detail }) => console.log(detail.choice));` : p.tag === "kazoku-language-picker" ? `\n  document.addEventListener("kazoku-languagechange", ({ detail }) => say(detail.lang));` : "";
   $("code").textContent = `${scene}${withFor}\n<script type="module">\n  import "@johnmorrisdotca/kazoku-ui/${p.define}";${listen}\n</script>`;

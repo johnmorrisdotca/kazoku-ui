@@ -11208,3 +11208,15 @@ interface FrontMatterProblem {
   text: string;
 }
 ```
+
+## `@johnmorrisdotca/kazoku-ui/biome.json`
+
+Family packages extend these shared settings in their own Biome config.
+
+```json
+{
+  "extends": [
+    "@johnmorrisdotca/kazoku-ui/biome.json"
+  ]
+}
+```

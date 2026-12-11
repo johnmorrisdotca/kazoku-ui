@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { applyLanguage, DEFAULT_LANGUAGES, languageName, matchLanguage, normaliseCode, parseLanguages, startingLanguage } from "../src/language-picker/languages.ts";
 import { WORDS, languageOf, wordsFor } from "../src/language-picker/words.ts";

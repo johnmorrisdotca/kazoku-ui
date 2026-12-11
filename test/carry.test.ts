@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { carryControls } from "../src/view-controls/carry.ts";
 import type { Clock } from "../src/view-controls/controller.ts";

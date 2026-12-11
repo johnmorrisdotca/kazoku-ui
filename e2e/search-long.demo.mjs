@@ -20,7 +20,7 @@ const narrow = async (page, text) => {
   await expect(rows(page).first()).toBeVisible();
 };
 const drawn = (page) => rows(page).count();
-const scrollEnd = (page) => panel(page).evaluate((el) => void (el.scrollTop = el.scrollHeight));
+const scrollEnd = (page) => panel(page).evaluate((el) => { el.scrollTop = el.scrollHeight; });
 
 test("narrowed to ten thousand, a window is drawn, the count line says so, and each row knows its place in the whole", async ({ page }) => {
   const errors = await ready(page);

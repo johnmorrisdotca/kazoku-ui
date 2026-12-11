@@ -1,0 +1,17 @@
+{
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "lint": "biome lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:demo": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.64.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -3,7 +3,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, beforeEach, test } from "node:test";
+import { afterAll, beforeAll, beforeEach, test } from "vitest";
 import { pathToFileURL } from "node:url";
 import { acquireBrowserLock, browserLockStatus, browserQueueStatus, clearBrowserLock, orderBrowserQueue, setBrowserPriority, withBrowserLock } from "../src/testing/index.ts";
 import { describeRun, joinQueue, readPriority, readQueue, type BrowserQueueTicket } from "../src/testing/queue.ts";
@@ -25,7 +25,7 @@ const env = (): NodeJS.ProcessEnv => {
   return clean;
 };
 
-before(() => {
+beforeAll(() => {
   process.env.HOME = home;
   process.env.XDG_CACHE_HOME = join(home, ".cache");
   delete process.env.CI;
@@ -39,7 +39,7 @@ beforeEach(() => {
   rmSync(join(home, "Library"), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
 });
 
-after(() => {
+afterAll(() => {
   for (const child of children) child.kill("SIGKILL");
   process.env = saved;
   rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });

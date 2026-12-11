@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { clockAddress, createClockSlot, createFamilyClock, readClockAddress, type ClockChange, type ClockSource } from "../src/clock/index.ts";
 

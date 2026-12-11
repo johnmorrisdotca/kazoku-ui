@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { LAYOUTS, parseLayout } from "../src/view-controls/levels.ts";
 import { zoomAtPosition, zoomMarks, zoomPosition, zoomSnap, zoomStep, zoomToMark } from "../src/view-controls/zoomScale.ts";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { DEFAULT_KINDS, DEFAULT_SIZES, filterItems, groupsOf, nearestSize, parseKinds, parseSizes, type PickItem } from "../src/embed-panel/choices.ts";
 import { EMBED_KINDS, embedSnippet, type SnippetSpec } from "../src/embed-panel/snippets.ts";

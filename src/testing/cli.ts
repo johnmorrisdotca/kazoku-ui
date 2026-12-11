@@ -16,15 +16,18 @@ function show(): number {
   const image = slots.filter((slot) => slot.kind === "image");
   const held = (slot: (typeof slots)[number], label: string): void => {
     const { holder, stale, heldMinutes, file } = slot;
-    if (!holder) return console.log(`${label} is free (${file})`);
+    if (!holder) {
+      console.log(`${label} is free (${file})`);
+      return;
+    }
     const why = stale ? ` (stale: its pid is gone or it is over three hours old; the next run takes it over, or run: kazoku-browser-lock clear)` : "";
     console.log(`${label} is held by ${describeRun(holder)}, pid ${holder.pid}, for ${heldMinutes} min${why}\n  command: ${holder.command}\n  folder: ${holder.cwd}\n  file: ${file}`);
   };
-  native.forEach((slot, index) => held(slot, native.length === 1 ? "the browser" : `native slot ${index + 1} of ${native.length}`));
+  for (const [index, slot] of native.entries()) held(slot, native.length === 1 ? "the browser" : `native slot ${index + 1} of ${native.length}`);
   if (configured.image === 0 && image.length === 0) console.log(`image slots: none set up on this machine (${slotsFile()}; for example {"native": 1, "image": 4})`);
   else {
     console.log(`image slots: ${image.filter((slot) => slot.holder).length} of ${Math.max(configured.image, image.length)} in use (runs in the CI image, ${slotsFile()})`);
-    image.forEach((slot, index) => held(slot, `image slot ${index + 1}`));
+    for (const [index, slot] of image.entries()) held(slot, `image slot ${index + 1}`);
   }
   const kinds = [["native", priority], ["image", imagePriority]] as const;
   for (const [kind, first] of kinds) {

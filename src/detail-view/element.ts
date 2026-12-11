@@ -332,7 +332,10 @@ export class DetailViewElement extends HTMLElement {
       const px = subjectSize(stage.offsetHeight, COLLAPSED_PX, this.#part(".shell").scrollTop);
       this.style.setProperty("--_visible", `${px}px`);
     };
-    if (view === null) return run();
+    if (view === null) {
+      run();
+      return;
+    }
     this.#scrollFrame = view.requestAnimationFrame(run);
   }
 

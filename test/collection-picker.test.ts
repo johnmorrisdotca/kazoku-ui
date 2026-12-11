@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { addId, indexItems, moveId, removeId, searchItems, SUGGEST_LIMIT } from "../src/collection-picker/items.ts";
 import { WORDS, languageOf, wordsFor } from "../src/collection-picker/words.ts";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { formatAddress, parseAddress, parseKeys, type AddressChoices } from "../src/view-controls/address.ts";
 import { PACE_FACTOR, PACES, parseAxis, parseDirection, parseLevel, parsePace, zoomText } from "../src/view-controls/levels.ts";

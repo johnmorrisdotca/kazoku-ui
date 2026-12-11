@@ -183,7 +183,8 @@ function roomOf(host: AddressHost): Room {
         }
       },
     };
-    rooms.set(host, (room = made));
+    room = made;
+    rooms.set(host, room);
   }
   return room;
 }

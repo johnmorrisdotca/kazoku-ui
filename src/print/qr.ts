@@ -171,10 +171,10 @@ export function qrMatrix(text: string, options: QrOptions = {}): boolean[][] {
     }
   }
   const centres = alignmentCentres(version);
-  centres.forEach((cy, i) => centres.forEach((cx, j) => {
-    if ((i === 0 && j === 0) || (i === 0 && j === centres.length - 1) || (i === centres.length - 1 && j === 0)) return;
+  for (const [i, cy] of centres.entries()) for (const [j, cx] of centres.entries()) {
+    if ((i === 0 && j === 0) || (i === 0 && j === centres.length - 1) || (i === centres.length - 1 && j === 0)) continue;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
-  }));
+  }
   const drawFormat = (mask: number): void => {
     const bits = formatBits(mask);
     const bit = (i: number): boolean => ((bits >>> i) & 1) !== 0;

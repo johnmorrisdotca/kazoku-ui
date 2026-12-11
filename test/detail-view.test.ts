@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { chooseTab, COLLAPSED_PX, keepsKey, nextTab, squareIn, stepOf, subjectSize, tabsOf } from "../src/detail-view/detail.ts";
 import { languageOf, WORDS, wordsFor } from "../src/detail-view/words.ts";

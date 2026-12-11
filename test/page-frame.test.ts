@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { pageProblems } from "../src/page-frame/check.ts";
 import { pageCreditsHtml, pageHeaderHtml } from "../src/page-frame/html.ts";

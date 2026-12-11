@@ -409,7 +409,7 @@ Gzipped, unbundled. View controls: the element and its definition about 9.3 KB, 
 
 ## Checks
 
-`pnpm check` (lint, types, 122 unit tests of the maths, the address, the controller and the package, the build and the packed package), and `pnpm test:demo` (the demo in Chromium and WebKit at a phone's width and a desk's: the controls in the first screen, a toggle during Auto-turn leaves the angle advancing, the frame loop counted at `requestAnimationFrame` (nothing out of sight or hidden, one callback a page frame otherwise, a moved element too), the zoom readout against the state after every way of zooming, the speed button adding no row, each layout's controls, rows and sizes (compact one row on a phone, turning adding no row), the zoom slider by keys, mouse and touch, its marks for several ranges and always the true zoom, the layouts page, a button or link inside the view still clicks while a drag turns it, the opening zoom and fit scale, zoom about the pointer, zoom about an anchor (`?anchor=pin`), Arrow Up either way (`?key-tilt=wheel`), `?stop-turn`, `?tilt-step=1`, pan when zoomed, touch, the address, the labels, reduced motion, the controls styled under a strict `style-src` with no violation, `demo/csp.html`, the theme switch and the language picker in each browser and size, the address state, back and forward and no history added, on `demo/address.html`, and the save buttons: each file read back from disk, on `demo/save-image.html`, and the shared 3D renderer on `demo/renderer.html`: one WebGL context over fifty focus changes, nothing drawn or requested at rest, the GPU objects and heap flat, the canvas within budget at 5K, context loss, out of sight, the stills' byte budget, and three.js fetched only when a view goes live).
+`pnpm check` runs Biome lint, strict TypeScript, Vitest with coverage floors, the build and the packed-package check. `pnpm test:demo` runs Playwright screenshot and axe checks alongside the demo in Chromium and WebKit at a phone's width and a desk's: the controls in the first screen, a toggle during Auto-turn leaves the angle advancing, the frame loop counted at `requestAnimationFrame` (nothing out of sight or hidden, one callback a page frame otherwise, a moved element too), the zoom readout against the state after every way of zooming, the speed button adding no row, each layout's controls, rows and sizes (compact one row on a phone, turning adding no row), the zoom slider by keys, mouse and touch, its marks for several ranges and always the true zoom, the layouts page, a button or link inside the view still clicks while a drag turns it, the opening zoom and fit scale, zoom about the pointer, zoom about an anchor (`?anchor=pin`), Arrow Up either way (`?key-tilt=wheel`), `?stop-turn`, `?tilt-step=1`, pan when zoomed, touch, the address, the labels, reduced motion, the controls styled under a strict `style-src` with no violation, `demo/csp.html`, the theme switch and the language picker in each browser and size, the address state, back and forward and no history added, on `demo/address.html`, and the save buttons: each file read back from disk, on `demo/save-image.html`, and the shared 3D renderer on `demo/renderer.html`: one WebGL context over fifty focus changes, nothing drawn or requested at rest, the GPU objects and heap flat, the canvas within budget at 5K, context loss, out of sight, the stills' byte budget, and three.js fetched only when a view goes live.
 
 ## Theming
 
@@ -527,15 +527,18 @@ Each guide has a Japanese page of the same name in [docs/guides/ja](https://gith
 ## Development
 
 ```sh
-pnpm check          # lint, types, tests, the build and the packed package
+pnpm check          # Biome lint, strict TypeScript, coverage, build and packed-package check
+pnpm test:coverage  # Vitest coverage, with four thresholds that only rise
 pnpm test:package   # pack it as npm does, install it in an empty project, import every entry
-pnpm test:demo      # build the demo and play it in Chromium and WebKit
+pnpm test:demo      # Chromium and WebKit, with screenshots and axe checks
 pnpm test:readme    # every example of the README and the guides, run in Node and in a browser
 pnpm docs:api       # rewrite docs/API.md from the built declarations
 pnpm docs:check     # the reference is current, every guide has its Japanese page, every link and picture is there
 pnpm screenshots    # the pictures of the README and the guides (docs/images)
 pnpm dev            # the demo on http://127.0.0.1:8075/
 ```
+
+The shared Biome config is available as `@johnmorrisdotca/kazoku-ui/biome.json`. Family packages extend it in their own config and keep the repo-specific settings there. The [family tooling template](docs/agents-template.md#new-and-synced-package-tooling) shows how to set up or sync a repo.
 
 ## Contributing
 

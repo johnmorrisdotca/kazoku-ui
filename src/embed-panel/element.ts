@@ -285,7 +285,7 @@ export class EmbedPanelElement extends HTMLElement {
   #upgrade(): void {
     const self = this as unknown as Record<string, unknown>;
     for (const name of ["kinds", "sizes", "items", "renderItem", "labels", "words", "generate", "preview", "credits", "note", "kind", "size", "value", "openHref", "docsHref"]) {
-      if (Object.prototype.hasOwnProperty.call(this, name)) {
+      if (Object.hasOwn(this, name)) {
         const value = self[name];
         delete self[name];
         self[name] = value;

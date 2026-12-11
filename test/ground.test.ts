@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 type Window = [number, number, number, number];
 const ground = (await import(new URL("../templates/e2e-ground.mjs", import.meta.url).href)) as {

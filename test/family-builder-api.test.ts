@@ -28,10 +28,10 @@ const builder = familyEmbedBuilder({
     },
   },
 }) as {
-  fromAddress(address: string, options: typeof options): Setup;
-  toAddress(maker: string, options: typeof options, settings: Settings): string;
+  fromAddress(address: string, definitions: typeof options): Setup;
+  toAddress(maker: string, definitions: typeof options, settings: Settings): string;
   restoreState(address: string, initial: Record<string, Settings>): Setup;
-  codeFor(maker: string, format: string, options: typeof options, settings: Settings): string | null;
+  codeFor(maker: string, format: string, definitions: typeof options, settings: Settings): string | null;
 };
 
 test("a copied builder address keeps required defaults and escapes captions", () => {

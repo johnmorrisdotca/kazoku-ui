@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { addressKeys, frameOf, namedPlace, OPEN_KEY, parsePlace, parseVariant, PLACE_KEY, settle } from "../src/options-window/place.ts";
 import { gestureHelp, languageOf, WORDS, wordsFor } from "../src/options-window/words.ts";

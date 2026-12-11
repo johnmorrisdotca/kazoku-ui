@@ -48,7 +48,7 @@ for (const layout of LAYOUTS) {
       if (process.env.KZ_WIDE_FONT) await page.locator(BAR).evaluate((el) => { const sheet = new globalThis.CSSStyleSheet(); sheet.replaceSync(":host { font-family: Verdana, sans-serif !important; }"); for (const root of [el.shadowRoot, ...[...el.shadowRoot.querySelectorAll("kazoku-speed-buttons")].map((n) => n.shadowRoot)]) root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet]; });
       const press = (name) => page.locator(`${BAR} [data-b="${name}"]`).click();
       const steps = [
-        ["still", async () => {}],
+        ["still", async () => undefined],
         ["turning", () => press("play")],
         ["zoomed", async () => { await press("play"); await press("in"); await press("in"); }],
         ["with More pressed", () => press("more")],

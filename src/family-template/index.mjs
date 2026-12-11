@@ -214,7 +214,7 @@ export const FAMILY_WORDS = {
   ja: { family: "ファミリー：", licence: "MIT", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
 };
 
-const escape = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const member = (id) => {
   const found = FAMILY.find((one) => one.id === id);
   if (found === undefined) throw new Error(`${id} is not in the family`);
@@ -232,11 +232,11 @@ export function familyHead({ id, title, description, ogTitle, ogDescription }) {
   return [
     `<meta charset="utf-8" />`,
     `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`,
-    `<title>${escape(title)}</title>`,
-    `<meta name="description" content="${escape(description)}" />`,
+    `<title>${escapeHtml(title)}</title>`,
+    `<meta name="description" content="${escapeHtml(description)}" />`,
     `<meta name="theme-color" content="#2f5d4a" />`,
-    `<meta property="og:title" content="${escape(ogTitle ?? title)}" />`,
-    `<meta property="og:description" content="${escape(ogDescription ?? description)}" />`,
+    `<meta property="og:title" content="${escapeHtml(ogTitle ?? title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(ogDescription ?? description)}" />`,
   ].join("\n    ");
 }
 
@@ -251,7 +251,7 @@ const linkIsCurrent = (link, current) => current !== "" && (linkPath(link.href) 
  * @param { { href: string, say: string, also?: readonly string[] } } link
  * @param { string } current
  */
-const headerAnchor = (link, current) => `<a href="${escape(link.href)}" data-say="${escape(link.say)}"${linkIsCurrent(link, current) ? ` aria-current="page"` : ""}></a>`;
+const headerAnchor = (link, current) => `<a href="${escapeHtml(link.href)}" data-say="${escapeHtml(link.say)}"${linkIsCurrent(link, current) ? ` aria-current="page"` : ""}></a>`;
 
 /** One labelled row of the Menu: a small label (data-say) and the control beside it. */
 const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-menu-label" data-say="${say}"></span>${control}</div>`;
@@ -300,7 +300,7 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
 ${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-menu which="menu" class="fam-menu">
             ${menuRow("menu_language", `<kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>`)}
             ${menuRow("cloth", cloth)}
-${settings.map((row) => `            ${menuRow(escape(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
+${settings.map((row) => `            ${menuRow(escapeHtml(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
             <div class="fam-menu-row fam-menu-links"><button type="button" class="fam-button" data-help-switch aria-pressed="false" data-say="help" data-say-title="helpTip" style="min-width:68px"></button><a href="${repo(id)}">GitHub</a>${onNpm ? `<a href="${npm(id)}">npm</a>` : ""}</div>
           </kazoku-menu>
         </nav>
@@ -319,10 +319,10 @@ export function familyFooter({ id }) {
   const groups = FAMILY_GROUPS.map((group) => {
     const links = group.members.map((memberId) => {
       const one = member(memberId);
-      const pitch = FAMILY_PITCH_JA[one.id] === undefined ? "" : ` data-tip-en="${escape(FAMILY_PITCH[one.id])}" data-tip-ja="${escape(FAMILY_PITCH_JA[one.id])}"`;
-      return `<a href="${site(one.id)}"${one.id === id ? ` aria-current="page"` : ""}${pitch}>${escape(one.name)}</a>`;
+      const pitch = FAMILY_PITCH_JA[one.id] === undefined ? "" : ` data-tip-en="${escapeHtml(FAMILY_PITCH[one.id])}" data-tip-ja="${escapeHtml(FAMILY_PITCH_JA[one.id])}"`;
+      return `<a href="${site(one.id)}"${one.id === id ? ` aria-current="page"` : ""}${pitch}>${escapeHtml(one.name)}</a>`;
     }).join("");
-    return `<span class="family-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;flex:1 1 100%;min-width:0"><strong data-say="family_${group.id}">${escape(group.en)}</strong>${links}</span>`;
+    return `<span class="family-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;flex:1 1 100%;min-width:0"><strong data-say="family_${group.id}">${escapeHtml(group.en)}</strong>${links}</span>`;
   }).join("");
   const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
   return `<footer>
@@ -569,7 +569,7 @@ export function familyEmbedBuilder(config) {
   };
   const quote = (text) => JSON.stringify(String(text)).replaceAll("<", "\\u003c");
   const plain = (value) => typeof value === "string" ? quote(value) : String(value);
-  const escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const escapeHtml = (value) => String(value).replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   const specFor = (maker) => {
     if (!Object.hasOwn(makers, maker)) throw new Error(`Unknown embed maker: ${maker}`);
     return makers[maker];
@@ -610,7 +610,7 @@ export function familyEmbedBuilder(config) {
     }
     return out;
   }
-  const attr = ([name, value]) => value === "" ? ` ${name}` : ` ${name}="${escape(value)}"`;
+  const attr = ([name, value]) => value === "" ? ` ${name}` : ` ${name}="${escapeHtml(value)}"`;
   const tagOf = (spec, attributes, indent = "") => {
     const text = `<${spec.tag}${attributes.map(attr).join("")}></${spec.tag}>`;
     if (text.length + indent.length <= 80 || attributes.length < 3) return text;
@@ -647,7 +647,7 @@ export function familyEmbedBuilder(config) {
     if (format === "element" || format === "html") return `<script type="module" src="${cdn}"></script>\n${tag}`;
     if (format === "image") {
       const src = spec.image?.(settings);
-      return src ? `<img src="${escape(src)}" alt="${escape(settings.label ?? titleFor(settings))}" />` : null;
+      return src ? `<img src="${escapeHtml(src)}" alt="${escapeHtml(settings.label ?? titleFor(settings))}" />` : null;
     }
     if (format === "iframe" || format === "url") {
       const address = embedAddress(list, settings, maker);
@@ -656,7 +656,7 @@ export function familyEmbedBuilder(config) {
       if (format === "url") return src;
       const width = frameSide(maker, settings);
       const height = typeof spec.height === "function" ? spec.height(settings) : spec.height ?? width;
-      return `<iframe src="${escape(src)}" title="${escape(titleFor(settings))}" width="${width}" height="${height}" style="border:0;max-width:100%" loading="lazy"></iframe>`;
+      return `<iframe src="${escapeHtml(src)}" title="${escapeHtml(titleFor(settings))}" width="${width}" height="${height}" style="border:0;max-width:100%" loading="lazy"></iframe>`;
     }
     if (format === "react") {
       const props = attrs.map(([name, value]) => {
@@ -755,7 +755,7 @@ export function familyEmbedBuilder(config) {
     const spec = () => makerList[maker];
     /** Whether a choice is there for the way of making a preview chosen. */
     const applies = (option) => option.names[spec().names] !== undefined || (spec().element !== undefined && option.names[spec().element] !== undefined);
-    const valueOf = (option) => settings[option.id] ?? option.default;
+    const optionValue = (option) => settings[option.id] ?? option.default;
     const unit = (option) => config.unit?.(option) ?? option.unit ?? "";
 
     function drawPreview() {
@@ -948,12 +948,12 @@ export function familyEmbedBuilder(config) {
         main.className = "fam-button";
         main.id = `opt-${option.id}`;
         const draw = () => {
-          main.setAttribute("aria-pressed", String(Boolean(valueOf(option))));
-          main.textContent = `${name}${page.lang === "ja" ? "：" : ": "}${say(valueOf(option) ? "on" : "off")}`;
+          main.setAttribute("aria-pressed", String(Boolean(optionValue(option))));
+          main.textContent = `${name}${page.lang === "ja" ? "：" : ": "}${say(optionValue(option) ? "on" : "off")}`;
         };
         draw();
         main.addEventListener("click", () => {
-          setValue(option, !valueOf(option));
+          setValue(option, !optionValue(option));
           draw();
         });
         box.append(main, helpFor(option));
@@ -969,7 +969,7 @@ export function familyEmbedBuilder(config) {
           item.textContent = displayChoice(option, page.lang, value);
           main.append(item);
         }
-        main.value = String(valueOf(option) ?? "");
+        main.value = String(optionValue(option) ?? "");
         main.addEventListener("change", () => setValue(option, main.value));
         box.append(labelFor(option, main), main, helpFor(option));
         return box;
@@ -1011,7 +1011,7 @@ export function familyEmbedBuilder(config) {
         const range = globalThis.document.createElement("input");
         range.type = "range";
         Object.assign(range, { min, max, step });
-        range.value = String(valueOf(option) ?? min);
+        range.value = String(optionValue(option) ?? min);
         range.setAttribute("aria-label", name);
         range.addEventListener("input", () => {
           number.value = range.value;

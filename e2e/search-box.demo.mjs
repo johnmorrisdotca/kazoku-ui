@@ -1,4 +1,4 @@
-import { createRequire } from "node:module";
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // The search box on demo/search-box.html: a reader types, narrows, moves with the keyboard, and picks. Every wait is on the page's state, never on a timer.
@@ -10,7 +10,6 @@ test.beforeEach(async ({ page, browserName }) => {
   }
 });
 
-const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const ready = async (page) => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -617,7 +616,6 @@ test("Tab goes from the box through the kind chips and out; the buttons on the r
 
 test("the open popup, with a row and an action active, has no accessibility violations in light or dark", async ({ page }) => {
   await ready(page);
-  await page.addScriptTag({ path: axePath });
   await type(page, "mar");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("ArrowRight");
@@ -626,7 +624,7 @@ test("the open popup, with a row and an action active, has no accessibility viol
   for (const theme of ["light", "dark"]) {
     await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
     await expect(page.locator("kazoku-search-box")).toHaveAttribute("data-scheme", theme);
-    const result = await page.evaluate(() => window.axe.run({ include: [["kazoku-search-box"]] }));
+    const result = await new AxeBuilder({ page }).include("kazoku-search-box").analyze();
     expect(result.passes.length, "axe ran on the box").toBeGreaterThan(5);
     expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`), theme).toEqual([]);
   }

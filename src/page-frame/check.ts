@@ -1,5 +1,5 @@
 // A check a package runs over the HTML its build wrote (site/*.html), or over its page sources: does the page say what it is, and carry the header and the credit line?
-// It reads text and needs no DOM, so it runs in `node --test`.
+// It reads text and needs no DOM, so it runs in the unit tests.
 
 /** What a page must have. An embed page (made for someone else's site) needs the credit line only. */
 export interface PageCheckOptions {

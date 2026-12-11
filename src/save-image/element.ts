@@ -159,7 +159,7 @@ export class SaveImageElement extends HTMLElement {
       const status = this.#root.querySelector(".vh");
       if (status !== null) status.textContent = text;
       globalThis.clearTimeout(this.#clear);
-      this.#clear = globalThis.setTimeout(() => status !== null && (status.textContent = ""), 3000);
+      this.#clear = globalThis.setTimeout(() => { if (status !== null) status.textContent = ""; }, 3000);
     };
     try {
       if (this.#target === undefined) this.#resolveTarget();

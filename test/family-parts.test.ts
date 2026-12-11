@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 
 type Link = { href: string; say: string; group?: string; also?: string[] };
 const template = (await import(new URL("../src/family-template/index.mjs", import.meta.url).href)) as {

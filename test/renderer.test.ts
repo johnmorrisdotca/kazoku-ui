@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { createAssetCache, disposeDeep, type Timers } from "../src/renderer/cache.ts";
 import { MAX_PIXELS, MAX_SIDE, MAX_STILL_SIDE, pixelRatioFor, stillAskedFor, stillKeyFor, stillSideFor, type StillNode } from "../src/renderer/pixels.ts";

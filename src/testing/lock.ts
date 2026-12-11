@@ -145,7 +145,7 @@ const minutesSince = (iso: string, now = Date.now()): number => Math.max(0, Math
  */
 export async function acquireBrowserLock(options: BrowserLockOptions = {}): Promise<BrowserLock> {
   const { pollMs = 500, reportMs = 60_000, maxAgeMs = THREE_HOURS, kind = "native", log = (line: string) => void process.stderr.write(`${line}\n`) } = options;
-  if (skipped()) return { release() {} };
+  if (skipped()) return { release() { /* The run holds no lock. */ } };
   if (kind === "image" && browserSlots().image < 1) {
     throw new Error(`this machine has no slots for runs in the CI image; set them in ${slotsFile()}, for example {"native": 1, "image": 4}`);
   }
@@ -153,7 +153,7 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
   if (inherited) {
     for (const slot of [...slotsOf("native"), ...slotsOf("image")]) {
       const current = readHolder(slot.file);
-      if (current && current.token === inherited && holderKind(current) === kind && alive(current.pid)) return { release() {} };
+      if (current && current.token === inherited && holderKind(current) === kind && alive(current.pid)) return { release() { /* The parent process owns the lock. */ } };
     }
   }
   mkdirSync(lockDir(), { recursive: true });
@@ -394,7 +394,7 @@ export function browserQueueStatus(options: Pick<BrowserLockOptions, "maxAgeMs">
     const line = readQueue({ clean: false, kind, now, ...(running ? { alive: running } : {}) });
     const first = readPriority(kind);
     const oldest = orderBrowserQueue(line, null)[0];
-    line.forEach((ticket, index) => queue.push({ place: index + 1, kind, ticket, waitedMinutes: minutesSince(ticket.queuedAt, now), byPriority: index === 0 && first !== null && ticket.token !== oldest?.token }));
+    for (const [index, ticket] of line.entries()) queue.push({ place: index + 1, kind, ticket, waitedMinutes: minutesSince(ticket.queuedAt, now), byPriority: index === 0 && first !== null && ticket.token !== oldest?.token });
   }
   const heldMinutes = base.holder ? minutesSince(base.holder.startedAt, now) : null;
   const warnings: string[] = [];

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 
 interface Result {
   id: string;
@@ -79,7 +79,7 @@ test("each item, taken away, is named, and only it", () => {
     pages: (files) => (files[".github/workflows/pages.yml"] = null),
     homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", scripts: { "test:usage": "x" } })),
     embed: (files) => (files["demo/embed.html"] = null),
-    "embed-panel": (files) => ((files["demo/index.html"] = FRAMED), (files["demo/builder.html"] = FRAMED)),
+    "embed-panel": (files) => { files["demo/index.html"] = FRAMED; files["demo/builder.html"] = FRAMED; },
     "page-frame": (files) => (files["demo/builder.html"] = `<!doctype html><kazoku-embed-panel kinds="html"></kazoku-embed-panel>`),
     "family-files": (files) => (files["scripts/family-template.mjs"] = 'export const FAMILY = [{ id: "other" }];'),
     "docs-site": (files) => (files["scripts/docs-site.mjs"] = null),
@@ -118,9 +118,9 @@ test("from kazoku-ui 1.2 the family's files and the docs site are the part's: no
     for (const file of ["scripts/family-template.mjs", "scripts/family-readme.mjs", "demo/family.css", "scripts/docs-site.mjs"]) files[file] = null;
   };
   assert.deepEqual(missing(onPart), []);
-  assert.deepEqual(missing((files) => (onPart(files), (files["demo/family.css"] = "/* a copy */"))), ["family-files"]);
-  assert.deepEqual(missing((files) => (onPart(files), (files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^1.1.0")))), ["family-files", "docs-site"]);
-  assert.deepEqual(missing((files) => (onPart(files), (files["package.json"] = (files["package.json"] ?? "").replace("kazoku-docs-site build", "node build")))), ["docs-site"]);
+  assert.deepEqual(missing((files) => { onPart(files); files["demo/family.css"] = "/* a copy */"; }), ["family-files"]);
+  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^1.1.0"); }), ["family-files", "docs-site"]);
+  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("kazoku-docs-site build", "node build"); }), ["docs-site"]);
 });
 
 test("the data door: a copy of the template passes, no copy is not asked for, a changed copy is named, and the recorded hash is the template's", () => {

@@ -74,7 +74,10 @@ export const starLayer = () => {
   const count = 1500;
   const positions = new Float32Array(count * 3);
   let seed = 12345;
-  const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
   for (let i = 0; i < count; i += 1) {
     const y = 2 * random() - 1;
     const angle = 2 * Math.PI * random();

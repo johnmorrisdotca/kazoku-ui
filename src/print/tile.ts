@@ -53,7 +53,7 @@ export function tilePoster(options: PosterOptions): PosterPlan {
   const xs = starts(widthMm, window.widthMm, overlapMm);
   const ys = starts(heightMm, window.heightMm, overlapMm);
   const tiles: Tile[] = [];
-  ys.forEach((yMm, row) => xs.forEach((xMm, column) => tiles.push({
+  for (const [row, yMm] of ys.entries()) for (const [column, xMm] of xs.entries()) tiles.push({
     index: row * xs.length + column + 1,
     column,
     row,
@@ -61,7 +61,7 @@ export function tilePoster(options: PosterOptions): PosterPlan {
     yMm,
     overlapRightMm: column < xs.length - 1 ? round(xMm + window.widthMm - xs[column + 1]) : 0,
     overlapBottomMm: row < ys.length - 1 ? round(yMm + window.heightMm - ys[row + 1]) : 0,
-  })));
+  });
   return { columns: xs.length, rows: ys.length, pages: tiles.length, windowMm: { widthMm: window.widthMm, heightMm: window.heightMm }, tiles };
 }
 

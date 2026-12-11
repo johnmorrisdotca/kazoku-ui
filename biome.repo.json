@@ -1,0 +1,88 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": [
+    "./biome.json"
+  ],
+  "files": {
+    "includes": [
+      "**",
+      "!!dist",
+      "!!site",
+      "!!coverage",
+      "!!test-results",
+      "!!playwright-report",
+      "!!scripts/family-thumbnail.mjs"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": [
+        "scripts/**/*.mjs",
+        "e2e/**/*.mjs",
+        "templates/**/*.mjs",
+        "playwright.config.mjs"
+      ],
+      "javascript": {
+        "globals": [
+          "document",
+          "console",
+          "Image",
+          "HTMLElement",
+          "FileReader",
+          "WheelEvent",
+          "customElements",
+          "fetch",
+          "setTimeout",
+          "PointerEvent",
+          "process",
+          "Buffer",
+          "history",
+          "location",
+          "navigator",
+          "URL",
+          "getComputedStyle",
+          "window"
+        ]
+      }
+    },
+    {
+      "includes": [
+        "demo/**/*.js"
+      ],
+      "javascript": {
+        "globals": [
+          "document",
+          "console",
+          "MutationObserver",
+          "HTMLElement",
+          "window",
+          "setInterval",
+          "matchMedia",
+          "customElements",
+          "URLSearchParams",
+          "requestAnimationFrame",
+          "Blob",
+          "history",
+          "location",
+          "navigator",
+          "IntersectionObserver",
+          "URL",
+          "Image"
+        ]
+      }
+    },
+    {
+      "includes": [
+        "demo/**/*.html"
+      ],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noNoninteractiveTabindex": "warn",
+            "useSemanticElements": "warn"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -457,13 +457,15 @@
       "types": "./dist/docs-site/index.d.mts",
       "import": "./dist/docs-site/index.mjs",
       "default": "./dist/docs-site/index.mjs"
-    }
+    },
+    "./biome.json": "./biome.json"
   },
   "files": [
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "biome.json"
   ],
   "engines": {
     "node": ">=22"
@@ -494,11 +496,12 @@
   },
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node -e \"require('node:fs').cpSync('src/body-label/fonts', 'dist/body-label/fonts', { recursive: true })\" && node scripts/copy-parts.mjs",
-    "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.check.json",
-    "test": "node --test test/*.test.ts",
+    "lint": "biome lint --config-path=biome.repo.json",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:package": "pnpm build && node scripts/check-package.mjs && node scripts/check-family-list.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && node scripts/check-package.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-package.mjs",
     "prepublishOnly": "pnpm check",
     "dev": "pnpm build && node scripts/dev.mjs",
     "site": "pnpm build && node scripts/site.mjs",
@@ -511,23 +514,23 @@
     "test:readme": "pnpm build && node scripts/check-readme-examples.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.10",
     "@fontsource/ibm-plex-mono": "5.3.0",
     "@fontsource/ibm-plex-sans": "5.3.0",
     "@fontsource/ibm-plex-sans-jp": "5.3.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.0.0",
-    "axe-core": "4.10.2",
+    "@vitest/coverage-v8": "5.1.2",
     "esbuild": "^0.28.0",
-    "eslint": "^9.0.0",
     "marked": "^18.0.0",
     "pagefind": "^1.5.2",
     "three": "0.186.1",
     "typescript": "^5.9.0",
-    "typescript-eslint": "^8.0.0"
+    "vitest": "5.1.2"
   },
   "publishConfig": {
     "access": "public"
   },
-  "packageManager": "pnpm@10.11.0"
+  "packageManager": "pnpm@10.34.10"
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 
 import { createPanZoomController, wheelFactor, zoomAbout, type PanZoomReason, type PanZoomView } from "../src/pan-zoom/index.ts";
 
@@ -13,8 +13,8 @@ function fakeElement() {
     getBoundingClientRect: () => ({ left: 100, top: 50, width: 400, height: 200 }),
     addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
     removeEventListener: (type: string) => handlers.delete(type),
-    setPointerCapture: () => {},
-    releasePointerCapture: () => {},
+    setPointerCapture: () => undefined,
+    releasePointerCapture: () => undefined,
   };
   const fire = (type: string, event: Record<string, unknown> = {}): { defaultPrevented: boolean } => {
     const full = { defaultPrevented: false, preventDefault() { full.defaultPrevented = true; }, ...event };

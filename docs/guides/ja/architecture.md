@@ -63,4 +63,4 @@ Kazoku UIは、実行時の依存のない、ESモジュールにコンパイル
 
 ## テスト
 
-`pnpm test`は、TypeScriptのソースを`node --test`で動かす単体テストを実行します。`pnpm test:package`は、npmと同じようにパッケージをパックし、空のプロジェクトにインストールして、すべてのエントリーをインポートします。`pnpm test:demo`は、デモをビルドして、ChromiumとWebKitで動かします。`pnpm test:readme`は、READMEとガイドのすべての例を、Nodeとブラウザーで実行し、`pnpm docs:check`は、リファレンスとガイドがコードと食い違っていないかを検査します。
+`pnpm test`は、TypeScriptのソースを`Vitest`で動かす単体テストを実行します。`pnpm test:package`は、npmと同じようにパッケージをパックし、空のプロジェクトにインストールして、すべてのエントリーをインポートします。`pnpm test:demo`は、デモをビルドして、ChromiumとWebKitで動かします。`pnpm test:readme`は、READMEとガイドのすべての例を、Nodeとブラウザーで実行し、`pnpm docs:check`は、リファレンスとガイドがコードと食い違っていないかを検査します。

@@ -3,7 +3,7 @@ import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { after, before, beforeEach, test } from "node:test";
+import { afterAll, beforeAll, beforeEach, test } from "vitest";
 import { pathToFileURL } from "node:url";
 import { ciImageArgs, ciImageSteps, parseCiImageArgs, removeOrphanContainers } from "../src/testing/ci-image.ts";
 import { acquireBrowserLock, browserQueueStatus, browserSlotStatuses, browserSlots, ciImagePlan, clearBrowserLock, playwrightVersion } from "../src/testing/index.ts";
@@ -29,7 +29,7 @@ const slots = (native: number, image: number): void => {
   writeFileSync(config, JSON.stringify({ native, image }));
 };
 
-before(() => {
+beforeAll(() => {
   process.env.HOME = home;
   process.env.XDG_CACHE_HOME = join(home, ".cache");
   for (const key of ["CI", "KAZOKU_BROWSER_LOCK", "KAZOKU_BROWSER_LOCK_DIR", "KAZOKU_BROWSER_SLOTS_FILE"]) delete process.env[key];
@@ -40,7 +40,7 @@ beforeEach(() => {
   rmSync(join(home, "Library"), { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   rmSync(join(home, ".config"), { recursive: true, force: true });
 });
-after(() => {
+afterAll(() => {
   for (const child of children) child.kill("SIGKILL");
   process.env = saved;
   rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
@@ -306,7 +306,8 @@ test("the plan: image, fences, install and build as CI does, and Playwright's ow
   assert.equal(plan.image, `mcr.microsoft.com/playwright:v${playwrightVersion(lockfile)}-noble`);
   assert.deepEqual(plan.steps, ["pnpm install --frozen-lockfile --store-dir /cache/pnpm-store", "pnpm site"], "this package's site script builds first, so `pnpm build` is not run twice");
   assert.deepEqual(plan.args, ["test", "e2e/a.demo.mjs", "--project=chromium-desk", "--workers=2"]);
-  assert.match(plan.script, /npm install -g .*pnpm@10\.11\.0/);
+  const { packageManager } = JSON.parse(readFileSync(join(repo, "package.json"), "utf8"));
+  assert.ok(plan.script.includes(`npm install -g --cache /cache/npm ${packageManager}`));
   assert.match(plan.script, /pnpm exec playwright "\$@"/);
   assert.throws(() => ciImagePlan({ repo, args: [], cpus: 0 }), /--cpus/);
   assert.throws(() => ciImagePlan({ repo, args: [], memory: "lots" }), /--memory/);

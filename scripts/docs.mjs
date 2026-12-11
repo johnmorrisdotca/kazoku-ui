@@ -68,6 +68,10 @@ export function apiText() {
       out.push(`### ${item.name}`, '', `*${item.kind}*${item.summary ? `. ${item.summary.split('\n')[0]}` : ''}`, '', '```ts', item.text, '```', '');
     }
   }
+  if (pkg.exports?.['./biome.json']) {
+    const importPath = `${pkg.name}/biome.json`;
+    out.push(`## \`${importPath}\``, '', 'Family packages extend these shared settings in their own Biome config.', '', '```json', JSON.stringify({ extends: [importPath] }, null, 2), '```', '');
+  }
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
 }
 
@@ -109,20 +113,20 @@ export const parseFrontMatter = (text) => {
   if (!match) return { data: null, body: text, problems: [] };
   const data = {};
   const problems = [];
-  match[1].split("\n").forEach((rawLine, index) => {
+  for (const [index, rawLine] of match[1].split("\n").entries()) {
     const line = index + 2;
     const text = rawLine.replace(/\r$/, "");
-    if (text.trim() === "" || text[0] === "#") return;
-    if (/^ *\t/.test(text)) return void problems.push({ line, text: "is indented with a tab, which YAML does not allow: front matter is one `key: value` to a line, from the left edge." });
-    if (text[0] === " ") return void problems.push({ line, text: "is indented, so YAML reads it as part of the line above or as a mistake: front matter is one `key: value` to a line, from the left edge; keep the whole value on the key's line, in \"double quotes\"." });
+    if (text.trim() === "" || text[0] === "#") continue;
+    if (/^ *\t/.test(text)) { problems.push({ line, text: "is indented with a tab, which YAML does not allow: front matter is one `key: value` to a line, from the left edge." }); continue; }
+    if (text[0] === " ") { problems.push({ line, text: "is indented, so YAML reads it as part of the line above or as a mistake: front matter is one `key: value` to a line, from the left edge; keep the whole value on the key's line, in \"double quotes\"." }); continue; }
     const pair = /^([A-Za-z][\w-]*):( +|$)(.*)$/.exec(text);
-    if (!pair) return void problems.push({ line, text: "is not `key: value` (a key, a colon, a space, the value): YAML does not read it as a pair." });
+    if (!pair) { problems.push({ line, text: "is not `key: value` (a key, a colon, a space, the value): YAML does not read it as a pair." }); continue; }
     const [, key, , raw] = pair;
-    if (Object.hasOwn(data, key)) return void problems.push({ line, text: `has the key ${key} a second time.` });
+    if (Object.hasOwn(data, key)) { problems.push({ line, text: `has the key ${key} a second time.` }); continue; }
     const read = yamlValue(key, raw);
-    if (read.problem !== undefined) { problems.push({ line, text: read.problem }); data[key] = raw.trim(); return; }
+    if (read.problem !== undefined) { problems.push({ line, text: read.problem }); data[key] = raw.trim(); continue; }
     data[key] = read.text;
-  });
+  }
   return { data, body: text.slice(match[0].length), problems };
 };
 

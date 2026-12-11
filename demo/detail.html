@@ -37,8 +37,10 @@
   <p class="intro" data-say="intro">Pick one. The drawing fills the screen's height, the player sits under it, and the tabs hold the rest. ← and → move to the next one, Esc or Close comes back, and the address keeps the one that is open.</p>
   <ul class="items" id="items" data-testid="items"></ul>
   <kazoku-detail-view id="detail" has-prev has-next data-testid="detail">
+    <!-- biome-ignore lint/a11y/noSvgWithoutTitle: The demo gives the chosen subject its accessible label when it opens. -->
     <svg slot="subject" class="shape" id="shape" viewBox="0 0 100 100" role="img" data-testid="shape"></svg>
     <div slot="player" data-testid="player"><button type="button" id="play" data-testid="play"></button><button type="button" id="turn" data-testid="turn"></button></div>
+    <!-- biome-ignore lint/a11y/useHeadingContent: The demo fills this heading with the chosen subject before showing it. -->
     <h2 slot="title" id="name" data-testid="name"></h2>
     <p slot="subtitle" id="other" data-testid="other"></p>
     <span slot="badge" class="mark" id="mark" data-testid="mark"></span>
