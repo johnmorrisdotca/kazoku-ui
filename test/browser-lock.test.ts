@@ -55,10 +55,10 @@ function run(body: string, extra: NodeJS.ProcessEnv = {}, cwd?: string) {
   const done = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => child.on("exit", (code, signal) => resolve({ code, signal })));
   const printed = (text: string, ms = 10_000) =>
     new Promise<void>((resolve, reject) => {
-      const started = Date.now();
+      const started = performance.now();
       const look = (): void => {
         if (out.includes(text)) resolve();
-        else if (Date.now() - started > ms) reject(new Error(`never printed ${JSON.stringify(text)}; got ${JSON.stringify(out)}`));
+        else if (performance.now() - started > ms) reject(new Error(`never printed ${JSON.stringify(text)}; got ${JSON.stringify(out)}`));
         else setTimeout(look, 20);
       };
       look();
@@ -69,12 +69,23 @@ function run(body: string, extra: NodeJS.ProcessEnv = {}, cwd?: string) {
 const holding = (ms: number) => `const l = await lock.acquireBrowserLock(); console.log("held"); await new Promise((r) => setTimeout(r, ${ms})); l.release(); console.log("let go");`;
 
 test("a second process waits for the first and then runs", async () => {
-  const first = run(holding(1200));
+  const release = join(cache, "release-first");
+  const first = run(`
+    import { existsSync } from "node:fs";
+    const l = await lock.acquireBrowserLock();
+    console.log("held");
+    while (!existsSync(${JSON.stringify(release)})) await new Promise((r) => setTimeout(r, 20));
+    l.release();
+    console.log("let go");
+  `);
   await first.printed("held");
   const second = run(`await lock.acquireBrowserLock({ pollMs: 50, reportMs: 100, log: console.log }); console.log("ran");`);
+  await second.printed("waiting for the browser:");
+  assert.doesNotMatch(second.output(), /^ran$/m, "the first still owns the lock");
+  writeFileSync(release, "");
+  await first.printed("let go");
   await second.printed("ran");
   assert.match(second.output(), new RegExp(`waiting for the browser: 1st in line, holder .+ for \\d+ min\\nran`));
-  assert.ok(first.output().includes("let go"), "the first let go before the second ran");
   await Promise.all([first.done, second.done]);
   assert.equal(existsSync(file), false, "released at the end");
 });
@@ -200,9 +211,9 @@ const folder = (name: string): string => {
 };
 const tickets = (): number => (existsSync(queueDir) ? readdirSync(queueDir).filter((name) => name.endsWith(".json")).length : 0);
 const until = async (ok: () => boolean, ms = 10_000): Promise<void> => {
-  const started = Date.now();
+  const started = performance.now();
   while (!ok()) {
-    if (Date.now() - started > ms) throw new Error("timed out waiting for the queue");
+    if (performance.now() - started > ms) throw new Error("timed out waiting for the queue");
     await new Promise((r) => setTimeout(r, 20));
   }
 };

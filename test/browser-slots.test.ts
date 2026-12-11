@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { afterAll, beforeAll, beforeEach, test } from "vitest";
 import { pathToFileURL } from "node:url";
 import { ciImageArgs, ciImageSteps, parseCiImageArgs, removeOrphanContainers } from "../src/testing/ci-image.ts";
@@ -55,10 +55,10 @@ function run(body: string, cwd?: string, extra: NodeJS.ProcessEnv = {}) {
   const done = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => child.on("exit", (code, signal) => resolve({ code, signal })));
   const printed = (text: string, ms = 10_000) =>
     new Promise<void>((resolve, reject) => {
-      const started = Date.now();
+      const started = performance.now();
       const look = (): void => {
         if (out.includes(text)) resolve();
-        else if (Date.now() - started > ms) reject(new Error(`never printed ${JSON.stringify(text)}; got ${JSON.stringify(out)}`));
+        else if (performance.now() - started > ms) reject(new Error(`never printed ${JSON.stringify(text)}; got ${JSON.stringify(out)}`));
         else setTimeout(look, 20);
       };
       look();
@@ -75,9 +75,9 @@ const holder = (kind: "native" | "image", name: string) => run(`const l = await 
 /** A run that waits for a slot of `kind`, says "got-slot" when it has one and lets it go at once. */
 const waiter = (kind: "native" | "image", name: string) => run(`const l = await lock.acquireBrowserLock({ kind: ${JSON.stringify(kind)}, pollMs: 20, reportMs: 100, log: console.log }); console.log("got-slot"); l.release();`, folder(name));
 const until = async (ok: () => boolean, ms = 10_000): Promise<void> => {
-  const started = Date.now();
+  const started = performance.now();
   while (!ok()) {
-    if (Date.now() - started > ms) throw new Error("timed out");
+    if (performance.now() - started > ms) throw new Error("timed out");
     await new Promise((r) => setTimeout(r, 20));
   }
 };
@@ -511,18 +511,14 @@ test("kazoku-ci-image leaves .env files and ignored files out of the copy, in a 
 test("kazoku-ci-image stops, and says so, when the tar of the repo fails, rather than run on half a copy", async () => {
   slots(1, 1);
   const { bin, log } = fakeDocker();
-  const repo = fakeRepo();
-  writeFileSync(join(repo, "locked.txt"), "x");
-  chmodSync(join(repo, "locked.txt"), 0o000);
-  try {
-    const result = await command(["--", "test"], { KAZOKU_DOCKER: bin }, repo, imageCli);
-    assert.equal(result.code, 1, result.out);
-    assert.match(result.out, /could not copy the repo into the container: tar failed/);
-    assert.doesNotMatch(readFileSync(log, "utf8"), /^start /m, "the container never started");
-    assert.match(readFileSync(log, "utf8"), /^rm -f -v kazoku-ci-/m, "and was removed");
-  } finally {
-    chmodSync(join(repo, "locked.txt"), 0o644);
-  }
+  const binDir = dirname(bin);
+  writeFileSync(join(binDir, "tar"), "#!/bin/sh\necho 'cannot read a source file' >&2\nexit 1\n", { mode: 0o755 });
+  const result = await command(["--", "test"], { KAZOKU_DOCKER: bin, PATH: `${binDir}${delimiter}${process.env.PATH ?? ""}` }, fakeRepo(), imageCli);
+  assert.equal(result.code, 1, result.out);
+  assert.match(result.out, /could not copy the repo into the container: tar failed: cannot read a source file/);
+  const calls = readFileSync(log, "utf8");
+  assert.doesNotMatch(calls, /^(?:cp|start) /m, "no partial archive was copied and the container never started");
+  assert.match(calls, /^rm -f -v kazoku-ci-/m, "and was removed");
 });
 
 test("two runs of one repo copy their results to folders of their own", async () => {
