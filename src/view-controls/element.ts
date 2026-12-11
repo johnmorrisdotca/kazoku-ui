@@ -537,7 +537,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#writing = false;
   }
 
-  /** How long one turn of the view takes at `pace`, as a button shows it ("30 s", "2 min") and as a screen reader says it, in the bar's language. */
+  /** How long one turn of the view takes at `pace`, as a button shows it ("30 s", "2 min") and as a screen reader says it, in the bar's language. The spoken name holds the shown text as a word of its own ("30 s" is not found inside "30 seconds"); in Japanese the spoken text already holds it ("30秒" in "30秒で1周します"). */
   #turnTime(pace: number): { text: string; label: string } {
     const words = this.#labels;
     const seconds = turnSeconds(Number(this.getAttribute("speed")) || TURN_SPEED, pace);
@@ -546,7 +546,8 @@ export class ViewControlsElement extends HTMLElement {
     const text = (minutes ? words.minutes : words.seconds).replace("{n}", n);
     const one = n === "1";
     const long = (minutes ? (one ? words.minuteLong : words.minutesLong) : one ? words.secondLong : words.secondsLong).replace("{n}", n);
-    return { text, label: words.turnEvery.replace("{t}", long) };
+    const said = words.turnEvery.replace("{t}", long);
+    return { text, label: this.#language === "ja" ? said : `${text}: ${said}` };
   }
 
   /**
@@ -796,7 +797,6 @@ export class ViewControlsElement extends HTMLElement {
     if (speeds.value !== this.#pace) speeds.value = this.#pace;
     const pace = this.#turnTime(this.#pace);
     write(q('[data-o="pace"]'), pace.text);
-    say(q('[data-b="pace-now"]'), pace.label);
     const way = this.#activeWay();
     q<HTMLButtonElement>('[data-b="turn-left"]').setAttribute("aria-pressed", String(way === "left"));
     q<HTMLButtonElement>('[data-b="turn-right"]').setAttribute("aria-pressed", String(way === "right"));

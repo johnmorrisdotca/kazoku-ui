@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // The controls' two levels, the zoom readout and the auto-turn speed, in a real browser at a phone's width and a desk's.
@@ -131,8 +132,8 @@ test("the turn speeds say how long one turn of the view takes, change the turn's
   expect(await rate()).toBe(12);
   await expect(page.locator(`${BAR} kazoku-speed-buttons button`)).toHaveText(["4 min", "2 min", "1 min", "30 s"]);
   await expect(speed(page, 1)).toHaveAttribute("aria-pressed", "true");
-  await expect(speed(page, 1)).toHaveAttribute("aria-label", "The view turns once in 30 seconds");
-  await expect(speed(page, 0.25)).toHaveAttribute("aria-label", "The view turns once in 2 minutes");
+  await expect(speed(page, 1)).toHaveAttribute("aria-label", "30 s: The view turns once in 30 seconds");
+  await expect(speed(page, 0.25)).toHaveAttribute("aria-label", "2 min: The view turns once in 2 minutes");
   await button(page, "play").click();
   await speed(page, 0.5).click();
   expect(await rate()).toBe(6);
@@ -561,28 +562,45 @@ test("basic shows one small speed button only while it turns; it steps through t
   await expect(now).toBeVisible();
   expect(await shown(page)).toEqual(["yaw", "axis-angle", "axis-tilt", "axis-roll", "axis-all", "pace-now", "play", "out", "level", "in", "fit", "more"]);
   await expect(now).toHaveText("One turn in30 s");
-  await expect(now).toHaveAttribute("aria-label", "The view turns once in 30 seconds");
+  await expect(now).toHaveAccessibleName("One turn in 30 s");
   // from the page's own speed a press goes round to the slowest, then up again
   await now.click();
-  await expect(now).toHaveAttribute("aria-label", "The view turns once in 4 minutes");
+  await expect(now).toHaveAccessibleName("One turn in 4 min");
   expect(await speed()).toBe(1.5);
   expect((await stateOf(page)).turning).toBe(true);
   await addressCheck(warnings, () => expect(page).toHaveURL(/pace=0\.125/));
   await now.click();
-  await expect(now).toHaveAttribute("aria-label", "The view turns once in 2 minutes");
+  await expect(now).toHaveAccessibleName("One turn in 2 min");
   expect(await speed()).toBe(3);
   await now.click();
-  await expect(now).toHaveAttribute("aria-label", "The view turns once in 1 minute");
+  await expect(now).toHaveAccessibleName("One turn in 1 min");
   await expect(now).toHaveText("One turn in1 min");
   expect(await speed()).toBe(6);
   await addressCheck(warnings, () => expect(page).toHaveURL(/pace=0\.5/));
   await now.click();
-  await expect(now).toHaveAttribute("aria-label", "The view turns once in 30 seconds");
+  await expect(now).toHaveAccessibleName("One turn in 30 s");
   await addressCheck(warnings, () => expect(page).not.toHaveURL(/pace=/));
   await button(page, "play").click();
   await expect(now).toBeHidden();
   expect(await speed()).toBe(12);
 });
+
+for (const [lang, names] of [["en", ["30 s: The view turns once in 30 seconds", "One turn in 30 s"]], ["ja", ["30秒で1周します", "1周 30秒"]]]) {
+  test(`${lang}: the turn speed buttons' names hold the text on them, so axe finds no label that differs from its text`, async ({ page }) => {
+    await ready(page, `?controls=advanced&lang=${lang}`);
+    await expect(speed(page, 1)).toHaveAttribute("aria-label", names[0]);
+    const shownText = await speed(page, 1).innerText();
+    expect(names[0]).toContain(shownText);
+    await button(page, "play").click();
+    await page.evaluate((tag) => document.querySelector(tag).setAttribute("controls", "basic"), BAR);
+    await expect(button(page, "pace-now")).toBeVisible();
+    await expect(button(page, "pace-now")).toHaveAccessibleName(names[1]);
+    await page.evaluate((tag) => document.querySelector(tag).setAttribute("controls", "advanced"), BAR);
+    const { passes, violations } = await new AxeBuilder({ page }).include(BAR).withRules(["label-content-name-mismatch"]).analyze();
+    expect(passes.find((rule) => rule.id === "label-content-name-mismatch")?.nodes.length, "the rule looked at the speed buttons").toBeGreaterThanOrEqual(4);
+    expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
+  });
+}
 
 test("a speed chosen just before the bar is taken off the page and put back is still kept in the address", async ({ page }) => {
   await ready(page);
@@ -604,10 +622,10 @@ test("a speed chosen just before the bar is taken off the page and put back is s
 test("a page opened on a speed shows it as soon as it turns, and a page's own speed attribute still works", async ({ page }) => {
   await ready(page, "?pace=0.25");
   await button(page, "play").click();
-  await expect(button(page, "pace-now")).toHaveAttribute("aria-label", "The view turns once in 2 minutes");
+  await expect(button(page, "pace-now")).toHaveAccessibleName("One turn in 2 min");
   await page.evaluate((tag) => document.querySelector(tag).setAttribute("speed", "6"), BAR);
   expect(await page.evaluate((tag) => document.querySelector(tag).controller.speed, BAR)).toBe(1.5);
-  await expect(button(page, "pace-now")).toHaveAttribute("aria-label", "The view turns once in 4 minutes");
+  await expect(button(page, "pace-now")).toHaveAccessibleName("One turn in 4 min");
 });
 
 test("advanced has the four turn speeds and not the small button, and a flat view has neither", async ({ page }) => {
