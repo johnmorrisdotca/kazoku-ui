@@ -8,6 +8,7 @@ const demos = [
   { name: "view-controls", path: "/?lang=en&theme=light", ready: "kazoku-view-controls .bar" },
   { name: "layouts", path: "/layouts.html?lang=en&theme=light", ready: ".layouts kazoku-view-controls .bar" },
   { name: "search", path: "/search-box.html?lang=en&theme=light", ready: "kazoku-search-box input" },
+  { name: "choice", path: "/choice.html?lang=en&theme=light", ready: "kazoku-choice-buttons [role=radio]" },
 ];
 
 for (const demo of demos) {

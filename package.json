@@ -72,7 +72,10 @@
     "grouped-search",
     "time-scrubber",
     "date-slider",
-    "date-field"
+    "date-field",
+    "choice-buttons",
+    "radio-group",
+    "segmented-control"
   ],
   "homepage": "https://johnmorrisdotca.github.io/kazoku-ui/",
   "repository": {
@@ -102,7 +105,8 @@
     "./dist/collection-picker/define.js",
     "./dist/menu/define.js",
     "./dist/search-box/define.js",
-    "./dist/recent-searches/define.js"
+    "./dist/recent-searches/define.js",
+    "./dist/choice-buttons/define.js"
   ],
   "bin": {
     "kazoku-ci-image": "./dist/testing/ci-image-cli.js",
@@ -241,6 +245,21 @@
       "types": "./dist/time-scrubber/define.d.ts",
       "import": "./dist/time-scrubber/define.js",
       "default": "./dist/time-scrubber/define.js"
+    },
+    "./choice-buttons": {
+      "types": "./dist/choice-buttons/index.d.ts",
+      "import": "./dist/choice-buttons/index.js",
+      "default": "./dist/choice-buttons/index.js"
+    },
+    "./choice-buttons/element": {
+      "types": "./dist/choice-buttons/element.d.ts",
+      "import": "./dist/choice-buttons/element.js",
+      "default": "./dist/choice-buttons/element.js"
+    },
+    "./choice-buttons/define": {
+      "types": "./dist/choice-buttons/define.d.ts",
+      "import": "./dist/choice-buttons/define.js",
+      "default": "./dist/choice-buttons/define.js"
     },
     "./ruby": {
       "types": "./dist/ruby/index.d.ts",

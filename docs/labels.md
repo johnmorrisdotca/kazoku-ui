@@ -76,6 +76,14 @@ One label. The languages themselves are never translated: each is written in its
 
 The buttons themselves say their numbers (`0.5×`, `1×`, `2×`), which need no translation.
 
+## Choice buttons
+
+| Key | English | 日本語 | Reading and meaning |
+|---|---|---|---|
+| `group` | Choice | 選択 | sentaku, choice (the group's name; a `label` attribute replaces it) |
+
+The options say whatever the page gives them: the text of each `<option>` in English and its `data-label-ja` in Japanese.
+
 ## Replay bar
 
 | Key | English | 日本語 | Reading and meaning |

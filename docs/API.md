@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons"];
 ```
 
 ### Part
@@ -3595,6 +3595,271 @@ import { defineTimeScrubber } from '@johnmorrisdotca/kazoku-ui/time-scrubber/def
 
 ```ts
 function defineTimeScrubber(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/choice-buttons`
+
+14 values and 5 types.
+
+```js
+import { CHOICE_ADDRESS_KEY, choiceFromSelect, EVENT, labelOf, languageOf, LAYOUTS, moveChoice, parseLayout, parseOptions, pickValue, startValue, TAG, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/choice-buttons';
+```
+
+### CHOICE_ADDRESS_KEY
+
+*constant*. The address key the buttons keep their choice under, unless `address-key` (or the element's `name`) names another.
+
+```ts
+const CHOICE_ADDRESS_KEY = "choice";
+```
+
+### choiceFromSelect
+
+*function*. Replaces a <select> with `<kazoku-choice-buttons>` and returns the element. Each `<option>` becomes a button (the text is the English label and `data-label-ja` the Japanese one); an option with
+
+```ts
+function choiceFromSelect(select: HTMLSelectElement, options?: ChoiceFromSelectOptions): HTMLElement;
+```
+
+### EVENT
+
+*constant*. What the element's event is called, and its tag.
+
+```ts
+const EVENT = "kazoku-choicechange";
+```
+
+### labelOf
+
+*constant*. What a button says in a language: the Japanese label for `ja` where there is one, else the English.
+
+```ts
+const labelOf: (option: ChoiceOption, language: "en" | "ja") => string;
+```
+
+### languageOf
+
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+
+```ts
+const languageOf: (lang: string | null | undefined) => Language;
+```
+
+### LAYOUTS
+
+*constant*. The two layouts: the picture beside the label (`row`, the default) or over it (`tiles`).
+
+```ts
+const LAYOUTS: readonly ["row", "tiles"];
+```
+
+### moveChoice
+
+*function*. The value a key moves the choice to, as a group of radio buttons does: Arrow Right and Arrow Down the next, Arrow Left and Arrow Up the one before (both going round at the
+
+```ts
+function moveChoice(key: string, values: readonly string[], current: string): string | undefined;
+```
+
+### parseLayout
+
+*constant*. `tiles` where the text says so, else `row`.
+
+```ts
+const parseLayout: (text: string | null | undefined) => Layout;
+```
+
+### parseOptions
+
+*function*. The options in a list: each needs a value that is text and not empty, and a label (the value when there is none). A value that came before is skipped. Anything else in the list is ignored.
+
+```ts
+function parseOptions(list: readonly unknown[] | null | undefined): ChoiceOption[];
+```
+
+### pickValue
+
+*constant*. The value an address or attribute says, if it is one of the options; `undefined` when it is not (or there is none).
+
+```ts
+const pickValue: (text: string | null | undefined, options: readonly ChoiceOption[]) => string | undefined;
+```
+
+### startValue
+
+*constant*. The value the buttons start on: the one `text` names if it is an option, else the first option's. Empty text when there are no options.
+
+```ts
+const startValue: (text: string | null | undefined, options: readonly ChoiceOption[]) => string;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-choice-buttons";
+```
+
+### WORDS
+
+*constant*
+
+```ts
+const WORDS: Record<Language, ChoiceWords>;
+```
+
+### wordsFor
+
+*constant*
+
+```ts
+const wordsFor: (language: Language, overrides?: Partial<ChoiceWords>) => ChoiceWords;
+```
+
+### ChoiceFromSelectOptions
+
+*interface*
+
+```ts
+interface ChoiceFromSelectOptions {
+    /** SVG markup by option value. The page owns the markup; see the guide. */
+    icons?: Record<string, string>;
+    /** `row` (the default) or `tiles`. */
+    layout?: Layout;
+    /** Keep the choice in the address: `true` for the select's `name` (or `choice`), or the key to use. */
+    address?: boolean | string;
+    /** The group's name. By default the select's `aria-label`, else the text of its <label>, else "Choice" or 選択. */
+    label?: string;
+    /** `en` or `ja` for these buttons; by default they follow the page. */
+    lang?: string;
+}
+```
+
+### ChoiceOption
+
+*interface*. One button: what it stands for and what it says.
+
+```ts
+interface ChoiceOption {
+    /** What the page hears and the address keeps. Never empty. */
+    value: string;
+    /** The English label (and the fallback for any other language). */
+    label: string;
+    /** The Japanese label; the English one is used where this is missing. */
+    labelJa?: string;
+    /** An SVG fragment drawn over or beside the label. The page owns this markup; see the guide. */
+    icon?: string;
+}
+```
+
+### ChoiceWords
+
+*interface*
+
+```ts
+interface ChoiceWords {
+    /** The name of the group of buttons, said by a screen reader and shown above them, when the page gives none. */
+    group: string;
+}
+```
+
+### Language
+
+*type*
+
+```ts
+type Language = "en" | "ja";
+```
+
+### Layout
+
+*type*
+
+```ts
+type Layout = (typeof LAYOUTS)[number];
+```
+
+## `@johnmorrisdotca/kazoku-ui/choice-buttons/element`
+
+3 values and 1 type.
+
+```js
+import { ChoiceButtonsElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/choice-buttons/element';
+```
+
+### ChoiceButtonsElement
+
+*class*. Attributes: `value` (the one that is on; the start, and it follows the reader's choice; the first option's if left out), `label` (the group's name, shown above the buttons and read by a screen
+
+```ts
+class ChoiceButtonsElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    constructor();
+    /** The value of the button that is on. Setting it to a value that is not an option does nothing. */
+    get value(): string;
+    set value(next: string);
+    /** The options, as `{ value, label, labelJa?, icon? }`. Setting a list replaces the child `<option>` elements; setting `null` brings them back. The choice stays if it is still an option, else it is the first. */
+    get options(): readonly ChoiceOption[];
+    set options(list: readonly ChoiceOption[] | null);
+    /**
+     * Pictures by value, as SVG markup: `{ "2d": "<svg viewBox=...>...</svg>" }`. The markup is parsed as an SVG fragment and its nodes are imported (never `innerHTML`); scripts, `foreignObject`, event
+     * handlers and `javascript:` links are dropped. The page owns the markup: give only SVG it wrote itself. An `icon` on an option wins over this.
+     */
+    get icons(): Readonly<Record<string, string>>;
+    set icons(icons: Record<string, string> | null);
+    /** Your own label over the language's, for example `{ group: "View" }`. */
+    set words(words: Partial<ChoiceWords>);
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(name: string, _old: string | null, value: string | null): void;
+}
+```
+
+### EVENT
+
+*constant*. What the element's event is called, and its tag.
+
+```ts
+const EVENT = "kazoku-choicechange";
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-choice-buttons";
+```
+
+### ChoiceChangeDetail
+
+*interface*. What the `kazoku-choicechange` event carries in `detail`.
+
+```ts
+interface ChoiceChangeDetail {
+    /** The value now: one of the options'. */
+    value: string;
+    /** `init` (once, when it comes up), `user` (a button or a key) or `set` (the `value` property or attribute, or options that no longer hold the choice). */
+    reason: "init" | "user" | "set";
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/choice-buttons/define`
+
+1 value and 0 types.
+
+```js
+import { defineChoiceButtons } from '@johnmorrisdotca/kazoku-ui/choice-buttons/define';
+```
+
+### defineChoiceButtons
+
+*function*
+
+```ts
+function defineChoiceButtons(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/ruby`
