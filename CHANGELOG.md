@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **`blur({ freeze: true })`** (KAZOKU-UI-26). A renderer view can keep the frame it was showing as its picture when it lets go: the frame is drawn once more and read from the canvas in the same task, so no other picture shows between the live view and its still and no scene is built again. The next `focus()` drops it.
 - **The renderer lets the context go after a blur** (KAZOKU-UI-27). With no view in focus after `blur()`, the shared renderer releases its WebGL context after `releaseMs` (30 s), as it does for a view out of sight; a `focus()` before then keeps it, and a later one makes it again.
 - **`bodyRoom` for the print part** (KAZOKU-UI-77). `bodyRoom(options)` returns the width and height in millimetres of each page's body for the options a sheet will be built with, measured on an empty copy laid out out of sight, so a picture can be drawn to fit. The Name line now shrinks (to 24 mm, or 20 mm in the normal type) before a long title wraps, so the Name box stays beside the title. The print guide says how to size a picture to the body.
 - **Release notes from `scripts/release-notes.ts`** (KAZOKU-UI-7). The reusable release workflow takes the GitHub release's notes from `scripts/release-notes.mjs`, or from `scripts/release-notes.ts` when there is no `.mjs`, instead of generating them.

@@ -23,6 +23,8 @@ interface Internal {
   assets: AssetScope | undefined;
   live: boolean;
   wantsLive: boolean;
+  /** The key of the picture a `blur({ freeze: true })` made from the live frame, while the view shows it instead of the item's own still. */
+  frozenKey: string | undefined;
   disposed: boolean;
   seen: boolean;
   job: Job;
@@ -42,12 +44,15 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   /** The side a view's still is made at: the host's or its nearest ancestor's `data-still-size` (device pixels, long side), else the renderer's own. Read when the still is asked for, so a page may change it. */
   const sideOf = (v: Internal): number => stillSideFor(stillAskedFor(v.host), stillSize, limits);
   /** What a view's still is kept under: its item's key, with the size when it is not the renderer's own. */
-  const keyOf = (v: Internal): string => stillKeyFor(v.item.key, sideOf(v), stillSize);
+  const keyOf = (v: Internal): string => v.frozenKey ?? stillKeyFor(v.item.key, sideOf(v), stillSize);
   const byKey = (key: string): Internal[] => [...views].filter((v) => keyOf(v) === key);
   const stills = createStillCache({
     ...(options.stillBytes === undefined ? {} : { maxBytes: options.stillBytes }),
     onEvict: (key) => {
-      for (const v of byKey(key)) if (v.img !== null && !v.live) v.img.removeAttribute("src");
+      for (const v of byKey(key)) {
+        if (v.frozenKey === key) v.frozenKey = undefined;
+        if (v.img !== null && !v.live) v.img.removeAttribute("src");
+      }
     },
   });
   const counts = { contexts: 0, draws: 0, snapshots: 0 };
@@ -58,6 +63,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   let creating: Promise<GLRenderer> | undefined;
   let focused: Internal | undefined;
   let token = 0;
+  let frozenCount = 0;
   let lost = false;
   let rebuilding = false;
   let lostPause = false;
@@ -239,6 +245,9 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
       scope.release();
       return false;
     }
+    const frozen = v.frozenKey;
+    v.frozenKey = undefined;
+    if (frozen !== undefined) stills.delete(frozen);
     v.scene = scene;
     v.assets = scope;
     v.live = true;
@@ -415,6 +424,26 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     }
   }
 
+  /** Draw the live view once and keep that frame as the view's picture, read from the canvas in this same task (the buffer is cleared once the task ends), so the host never shows another picture. */
+  function freeze(v: Internal): void {
+    const scene = v.scene;
+    if (!v.live || scene === undefined || gl === undefined || canvas === undefined || lost) return;
+    try {
+      if (scene.render === undefined) gl.render(scene.scene, scene.camera);
+      else scene.render(gl);
+      const width = canvas.width;
+      const height = canvas.height;
+      const url = canvas.toDataURL("image/png");
+      const key = `${keyOf(v)}\u0000frozen:${++frozenCount}`;
+      if (v.frozenKey !== undefined) stills.delete(v.frozenKey);
+      v.frozenKey = undefined;
+      stills.set(key, { url, width, height, bytes: width * height * 4 });
+      v.frozenKey = key;
+    } catch {
+      /* the picture the view had stays */
+    }
+  }
+
   // --- views ---------------------------------------------------------------------------------------------------------------------------------------------
 
   const renderer: SharedRenderer<T> = {
@@ -438,6 +467,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
         assets: undefined,
         live: false,
         wantsLive: false,
+        frozenKey: undefined,
         disposed: false,
         seen: false,
         watchers: { resize: undefined, sight: undefined },
@@ -481,9 +511,10 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
           v.wantsLive = true;
           return goLive(v, mine);
         },
-        blur() {
+        blur(blurOptions = {}) {
           if (focused !== v) return;
           token += 1;
+          if (blurOptions.freeze === true) freeze(v);
           detach(v);
           focused = undefined;
           // Nothing is live now: the context goes after `releaseMs` unless a view takes the focus before then.

@@ -9851,7 +9851,7 @@ interface SharedRendererOptions<T extends ThreeLike = ThreeLike> {
     stillBytes?: number;
     /** Milliseconds an unused shared asset is kept (1000). */
     lingerMs?: number;
-    /** Milliseconds out of sight, in a hidden tab, after which the context is let go and the views show stills (30000). It comes back when the view does. */
+    /** Milliseconds out of sight, in a hidden tab, or with no view in focus (after `blur()`), after which the context is let go and the views show stills (30000). It comes back when a view takes the focus. */
     releaseMs?: number;
     /** Milliseconds a lost context is waited for before a new one is made (3000). A browser that never gives it back (iOS Safari under memory pressure) would leave the view black for good. A new context that cannot be made is tried again after twice as long, up to three times, then `onContext("unavailable")`. A rebuilt context is told as `"restored"`. */
     restoreMs?: number;
@@ -9959,8 +9959,10 @@ interface View {
     readonly scene: Scene3D | undefined;
     /** Take the renderer. The view that had it goes back to its still. Resolves true when this view is live, false if another took it meanwhile or WebGL is not available. */
     focus(): Promise<boolean>;
-    /** Give the renderer back (the view shows its still). */
-    blur(): void;
+    /** Give the renderer back (the view shows its still). With `freeze: true` the view's picture is the frame it was showing: it is drawn once more and read from the canvas in the same task, so no other picture shows in between and no scene is built again. Until the view takes the focus again it shows that frame (it may be let go, like any still, when the pictures outgrow `stillBytes`, and the view then shows its item's own still). */
+    blur(options?: {
+        freeze?: boolean;
+    }): void;
     /** Draw this view at the next frame. Call it when the camera or the scene changed; nothing is drawn without it. */
     invalidate(): void;
     /** Make the view's still if there is none (one at a time, from the same renderer) and show it. Call it when the view comes into sight. */

@@ -62,7 +62,7 @@ controls.addEventListener("kazoku-viewchange", (e) => { view.scene.pose(e.detail
 ## API
 
 - `createSharedRenderer({ load, maxPixels, maxSide, maxRatio, stillSize, stillBytes, lingerMs, releaseMs, restoreMs, antialias, onContext, clock, document, assets, scheduler })`.
-- `renderer.view(host, item, { still })` returns a view: `focus()`, `blur()`, `invalidate()`, `showStill()`, `dispose()`, `live`, `scene`, `host`, `item`.
+- `renderer.view(host, item, { still })` returns a view: `focus()`, `blur()` (`blur({ freeze: true })` keeps the frame the view was showing as its picture: drawn once more and read from the canvas in the same task, so no other picture shows in between and no scene is built again), `invalidate()`, `showStill()`, `dispose()`, `live`, `scene`, `host`, `item`.
 - `renderer.focused`, `renderer.stats` (`contexts`, `draws`, `snapshots`, `live`, `lost`, `canvas`, `frames`, `assets`, `stills`), `renderer.assets`, `renderer.stills`, `renderer.scheduler`, `renderer.dispose()`.
 - An item is `{ key, build({ three, assets, width, height }) }` returning `{ scene, camera, update?, resize?, dispose? }`; `update(dt, now)` returns true while something moves, and the view is then drawn again at the next frame the 30 a second cap allows.
 - The parts alone, with no DOM: `createScheduler`, `createAssetCache`, `createStillCache`, `pixelRatioFor`, `disposeDeep`.

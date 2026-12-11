@@ -94,8 +94,8 @@ export interface View {
   readonly scene: Scene3D | undefined;
   /** Take the renderer. The view that had it goes back to its still. Resolves true when this view is live, false if another took it meanwhile or WebGL is not available. */
   focus(): Promise<boolean>;
-  /** Give the renderer back (the view shows its still). */
-  blur(): void;
+  /** Give the renderer back (the view shows its still). With `freeze: true` the view's picture is the frame it was showing: it is drawn once more and read from the canvas in the same task, so no other picture shows in between and no scene is built again. Until the view takes the focus again it shows that frame (it may be let go, like any still, when the pictures outgrow `stillBytes`, and the view then shows its item's own still). */
+  blur(options?: { freeze?: boolean }): void;
   /** Draw this view at the next frame. Call it when the camera or the scene changed; nothing is drawn without it. */
   invalidate(): void;
   /** Make the view's still if there is none (one at a time, from the same renderer) and show it. Call it when the view comes into sight. */

@@ -241,6 +241,33 @@ test("a lost context that cannot be made again is tried three times and then the
   expect(await live(page, 0)).toBe(false);
 });
 
+test("blur with freeze keeps the live frame as the view's picture in the same task, with no new scene, and a focus takes it away again", async ({ page }) => {
+  await ready(page);
+  await quiet(page);
+  await page.evaluate(() => window.kazokuDemo.controls.play());
+  await page.waitForTimeout(400);
+  const stillsBefore = (await demo(page)).stills.count;
+  const frozen = await page.evaluate(() => {
+    const { renderer, views } = window.kazokuDemo;
+    const before = renderer.stats;
+    const img = views[0].host.querySelector("img.kazoku-still");
+    views[0].blur({ freeze: true });
+    const after = renderer.stats;
+    return { src: img.getAttribute("src").slice(0, 22), bytes: img.getAttribute("src").length, shown: img.style.visibility, snapshots: after.snapshots - before.snapshots, stills: after.stills.count - before.stills.count, live: views[0].live };
+  });
+  expect(frozen.src, "the picture is the canvas's own frame, there at once").toBe("data:image/png;base64,");
+  expect(frozen.bytes, "and it has the drawing in it, not a blank frame").toBeGreaterThan(1500);
+  expect(frozen.shown).toBe("");
+  expect(frozen.live).toBe(false);
+  expect(frozen.snapshots, "no still was shot from a new scene").toBe(0);
+  expect(frozen.stills).toBe(1);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.kazokuDemo.views[0].host.querySelector("img.kazoku-still").getAttribute("src").slice(0, 5)), "nothing replaced it").toBe("data:");
+  await page.evaluate(() => window.kazokuDemo.views[0].focus());
+  await expect.poll(() => live(page, 0)).toBe(true);
+  expect((await demo(page)).stills.count, "the frozen picture is let go when the view is live again").toBe(stillsBefore);
+});
+
 test("after blur with no view live the context is let go after a while, a focus in time keeps it, and a later focus makes it again", async ({ page }) => {
   await ready(page, "?release=700");
   await quiet(page);
