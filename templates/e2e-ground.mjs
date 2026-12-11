@@ -170,6 +170,36 @@ export async function movedBy(page, view, act, options = {}) {
 }
 
 /**
+ * Do `act`, then say how far a named part of the page moved on the screen: the middle of its box, in CSS pixels, `{ x, y }`, taken once the box has stopped changing (two readings in a row, each after
+ * two frames of the page, agree and differ from the first). For a view that turns about its own middle, such as a turntable floor, whose ground at the middle does not move: follow a part off
+ * the axis (the nearest corner, a marker, an element the page keeps at a fixed place on the object). The part must be on screen and at rest before `act`.
+ * @param {import("@playwright/test").Page} page
+ * @param {import("@playwright/test").Locator} part
+ * @param {() => Promise<void>} act
+ * @param {{ ready?: () => Promise<unknown>, timeout?: number }} [options]
+ */
+export async function partMovedBy(page, part, act, options = {}) {
+  const centre = async () => {
+    const box = await part.boundingBox();
+    if (box === null) throw new Error("the part has no box on the screen");
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const same = (a, b) => Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01;
+  const start = await centre();
+  await act();
+  const until = Date.now() + (options.timeout ?? 5000);
+  let last = null;
+  for (;;) {
+    await frames(page);
+    await options.ready?.();
+    const now = await centre();
+    if (last !== null && same(now, last) && !same(now, start)) return { x: now.x - start.x, y: now.y - start.y };
+    if (Date.now() > until) return { x: now.x - start.x, y: now.y - start.y };
+    last = now;
+  }
+}
+
+/**
  * The drag rule: the ground follows the hand. Drag right and it moves right, drag up and it moves up, the right and up arrow keys agree, and (with `autoTurn`) Auto-turn goes the way
  * the object really turns. The view is put back after each step. Fails with a message that says what moved and where.
  * @param {import("@playwright/test").Page} page

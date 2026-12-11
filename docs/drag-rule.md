@@ -49,6 +49,7 @@ test("the globe follows the hand", async ({ page }) => {
 | `checkFollowsTheHand(page, { view, picture, window, controls, min, settle, keys, autoTurn, distance })` | A drag right moves the ground right and not up or down, a drag up moves it up and not sideways, Arrow Right and Arrow Up agree, and with `autoTurn: "right"` (or `"left"`) Auto-turn moves the ground that way. The view is put back after each step. |
 | `checkExactGrab(page, { view, picture, radius, tolerance, aim, span, window })` | A drag of a few pixels, started on the aim point (the middle of the picture), moves the ground there by as many pixels, sideways and up, within `tolerance` (0.2) of the drag. |
 | `movedBy(page, view, act)`, `groundShift(page, before, after)`, `dragBy(page, target, dx, dy, at)` | The parts, for a check of your own: how far the ground moved while `act` ran; the best shift between two PNGs; a real drag from the middle of an element (or from `at`, shares of its width and height). |
+| `partMovedBy(page, part, act, { ready, timeout })` | How far a named part of the page moved on the screen while `act` ran: the middle of its box, `{ x, y }` in CSS pixels, once it has stopped moving. For a view that turns about its own middle (see below). |
 | `settledPicture(page, view, { before, ready, settle, timeout })`, `windowAround(aim, span)`, `frames(page, count)` | A picture of the view once it has stopped changing; the patch of a picture around a point; a wait for the page's frames. |
 | `bestShift(before, after, w, h, reach)` | The finder itself, on grey values; it runs in Node and has its own unit test. |
 
@@ -57,6 +58,18 @@ test("the globe follows the hand", async ({ page }) => {
 The second picture is taken when the view has **stopped changing**, not after a fixed time. After each act the helper waits two frames of the page, takes a picture, and takes another after two more frames; when two in a row are the same, and the first of them differs from the one before the act (a view that has not drawn the change yet looks like the one before), that is the picture. It gives up at `timeout` (5000 ms) and uses the last one, so a view that never moves fails with "moved 0,0" instead of hanging. A view that cannot rest (Auto-turn left running, a clock that ticks) never settles: stop it first. The view is put back after each step the same way, so the next picture starts from rest. Before 0.23 the helper waited a fixed 600 ms, and a view whose frame took longer (software drawing on a busy machine) was photographed half drawn.
 
 Two options for a package that needs them, on both checks: `ready`, a function returning a promise that the package gives (for example, wait for its own frame counter or a `kazoku-viewchange` it has drawn), awaited before each picture; and `settle`, now a least wait in milliseconds before looking (none by default, where it was 600 ms).
+
+### Which views the picture check fits
+
+The picture check follows the ground at the middle of the picture, so it fits a view whose ground moves there when the hand moves it: a globe, a flat map, a WebGL canvas with texture in the middle. It does not fit a view that turns about its own middle, such as a turntable or a floor drawn with a CSS `matrix3d`: the ground at the middle does not travel, and the finder answers 0,0 or noise whatever `window` is given. Check such a view by a part off the axis instead: name an element that stays at a fixed place on the object (a marker, the nearest corner) and read where it went.
+
+```js
+import { dragBy, partMovedBy } from "./ground.mjs";
+
+const moved = await partMovedBy(page, page.locator("#nearest-corner"), () => dragBy(page, page.locator("#stadium"), 60, 0));
+expect(moved.x).toBeGreaterThan(8); // a drag right takes the part right
+expect(Math.abs(moved.y)).toBeLessThan(4);
+```
 
 ### Aim
 
