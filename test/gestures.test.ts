@@ -95,6 +95,19 @@ test("the controller option takes an object that holds the controller, and a con
   });
 });
 
+test("startZoom checks a view whose zoom tops out below the default start: the keys zoom from there, and without it the check starts above the top", async () => {
+  await withFakePage(async (page, g) => {
+    const state: Fake = { zoom: 0.4, yaw: 0, tilt: 0, roll: 0, panX: 0, panY: 0 };
+    g.ownView = { state, set: (next: Partial<Fake>) => { Object.assign(state, next, { zoom: Math.min(0.8, next.zoom ?? 0.4) }); }, pause: () => undefined };
+    (page as unknown as { keyboard: { press(key: string): Promise<void> } }).keyboard.press = async (key) => { state.zoom = Math.min(0.8, key === "Equal" ? state.zoom * 1.4 : state.zoom / 1.4); };
+    const options = { controller: "ownView", timeout: 50, lacks: everyGestureBut("key-zoom") };
+    await assert.rejects(checkGestures(page, "#own", options), /\+ did not zoom in/);
+    const report = await checkGestures(page, "#own", { ...options, startZoom: 0.4 });
+    assert.deepEqual(report.filter((r) => r.result === "checked").map((r) => r.gesture), ["key-zoom"]);
+    await assert.rejects(checkGestures(page, "#own", { ...options, startZoom: 0 }), /startZoom is a positive zoom/);
+  });
+});
+
 test("a path that reaches nothing, and an element with no controller, are told what to give", async () => {
   await withFakePage(async (page, g) => {
     await assert.rejects(checkGestures(page, "#own", { controller: "nowhere.at.all" }), /window\.nowhere\.at\.all is not a controller/);

@@ -82,8 +82,13 @@ export interface GestureOptions {
   ready?: () => Promise<unknown>;
   /** The longest wait, in ms, for the view or its picture to come to rest (5000). */
   timeout?: number;
-  /** The zoom the moves are made at (3). */
+  /** The zoom the moves are made at (3 times `startZoom`). */
   zoom?: number;
+  /**
+   * The zoom at which the view fits: what Fit and Home return it to, and where a plain gesture starts (1). Give it for a view whose Fit is not zoom 1, for example a view with `zoom-max` 0.8 and a start of 0.4.
+   * Every zoom the check puts the view at, and every distance it expects the zoom to travel, is a multiple of it, so the zoom needs room above `startZoom`: its top is at least `2.2 * startZoom`.
+   */
+  startZoom?: number;
   /** The view is immersive: a plain wheel zooms about the pointer, and a finger drag tips as well as turns. Shift and the wheel still moves. A test then does not name `wheel-pan` as lacked. */
   immersive?: boolean;
 }
@@ -211,7 +216,9 @@ async function grey(page: GesturePage, png: Uint8Array): Promise<{ w: number; h:
  * @param options See `GestureOptions`.
  */
 export async function checkGestures(page: GesturePage, view: string, options: GestureOptions = {}): Promise<GestureReport[]> {
-  const { controls: asked, controller: path, picture = view, lacks = {}, window, ready, timeout = 5000, zoom = 3, immersive = false } = options;
+  const { controls: asked, controller: path, picture = view, lacks = {}, window, ready, timeout = 5000, startZoom = 1, immersive = false } = options;
+  const zoom = options.zoom ?? 3 * startZoom;
+  if (!(startZoom > 0)) throw new Error("checkGestures: startZoom is a positive zoom");
   for (const [name, reason] of Object.entries(lacks)) {
     if (name !== "picture" && !(name in GESTURES)) throw new Error(`checkGestures: "${name}" is not a gesture (${GESTURE_NAMES.join(", ")}, or "picture")`);
     if (typeof reason !== "string" || reason.trim() === "") throw new Error(`checkGestures: say why the view lacks "${name}"`);
@@ -239,7 +246,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
     return both.last;
   };
   const put = async (next: Partial<Seen>): Promise<void> => {
-    await page.evaluate((v) => (globalThis as unknown as { __kazokuGestures: Watch }).__kazokuGestures.set(v), { yaw: 0, tilt: 0, roll: 0, zoom: 1, panX: 0, panY: 0, ...next });
+    await page.evaluate((v) => (globalThis as unknown as { __kazokuGestures: Watch }).__kazokuGestures.set(v), { yaw: 0, tilt: 0, roll: 0, zoom: startZoom, panX: 0, panY: 0, ...next });
     await frames(page);
     await ready?.();
   };
@@ -343,7 +350,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
       await drag(80, 0);
       const now = await until((s) => Math.abs(s.yaw) > 5);
       if (Math.abs(now.yaw) <= 5) throw new Error(`a drag did not turn the view (yaw ${now.yaw})`);
-      if (now.roll !== 0 || now.panX !== 0 || now.panY !== 0 || now.zoom !== 1) throw new Error(`a drag turned the view and also changed something else (${JSON.stringify(now)})`);
+      if (now.roll !== 0 || now.panX !== 0 || now.panY !== 0 || Math.abs(now.zoom - startZoom) > 1e-6 * startZoom) throw new Error(`a drag turned the view and also changed something else (${JSON.stringify(now)})`);
       // Zoomed in, a plain drag turns too (it never moves the view: the middle button, Ctrl or Command, Space and the wheel do that).
       await put({ zoom });
       const was = await read();
@@ -387,45 +394,45 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
       await put({});
       await target.focus();
       await page.keyboard.press("Equal");
-      const closer = await until((s) => s.zoom > 1.1);
-      if (closer.zoom <= 1.1) throw new Error(`+ did not zoom in (zoom ${closer.zoom}; give the view a tabindex so it takes the keys)`);
+      const closer = await until((s) => s.zoom > 1.1 * startZoom);
+      if (closer.zoom <= 1.1 * startZoom) throw new Error(`+ did not zoom in (zoom ${closer.zoom}; give the view a tabindex so it takes the keys)`);
       await page.keyboard.press("Minus");
-      const back = await until((s) => s.zoom < closer.zoom - 0.05);
-      if (back.zoom >= closer.zoom - 0.05) throw new Error(`- did not zoom out (zoom ${closer.zoom} to ${back.zoom})`);
+      const back = await until((s) => s.zoom < closer.zoom - 0.05 * startZoom);
+      if (back.zoom >= closer.zoom - 0.05 * startZoom) throw new Error(`- did not zoom out (zoom ${closer.zoom} to ${back.zoom})`);
     },
     async "wheel-zoom"() {
       const at = await centre();
       for (const key of ["Control", "Meta", "Alt"]) {
-        await put({ zoom: 2, yaw: 30, tilt: 10 });
+        await put({ zoom: 2 * startZoom, yaw: 30, tilt: 10 });
         await page.mouse.move(at.x, at.y);
         await held([key], () => page.mouse.wheel(0, -120));
-        const closer = await until((s) => s.zoom > 2.05);
-        if (closer.zoom <= 2.05) throw new Error(`${key} and the wheel up did not zoom in (zoom ${closer.zoom})`);
+        const closer = await until((s) => s.zoom > 2.05 * startZoom);
+        if (closer.zoom <= 2.05 * startZoom) throw new Error(`${key} and the wheel up did not zoom in (zoom ${closer.zoom})`);
         if (Math.abs(closer.yaw - 30) > 1e-6 || Math.abs(closer.tilt - 10) > 1e-6) throw new Error(`${key} and the wheel up turned the view as it zoomed (yaw 30 to ${closer.yaw}, tilt 10 to ${closer.tilt}): zooming leaves the angle alone`);
-        await put({ zoom: 2, yaw: 30, tilt: 10 });
+        await put({ zoom: 2 * startZoom, yaw: 30, tilt: 10 });
         await held([key], () => page.mouse.wheel(0, 120));
-        const further = await until((s) => s.zoom < 1.95);
-        if (further.zoom >= 1.95) throw new Error(`${key} and the wheel down did not zoom out (zoom ${further.zoom})`);
+        const further = await until((s) => s.zoom < 1.95 * startZoom);
+        if (further.zoom >= 1.95 * startZoom) throw new Error(`${key} and the wheel down did not zoom out (zoom ${further.zoom})`);
         if (Math.abs(further.yaw - 30) > 1e-6 || Math.abs(further.tilt - 10) > 1e-6) throw new Error(`${key} and the wheel down turned the view as it zoomed (yaw 30 to ${further.yaw}, tilt 10 to ${further.tilt}): zooming leaves the angle alone`);
       }
       if (!immersive) return;
-      await put({ zoom: 2 });
+      await put({ zoom: 2 * startZoom });
       await page.mouse.move(at.x, at.y);
       await page.mouse.wheel(0, -120);
-      const plain = await until((s) => s.zoom > 2.05);
-      if (plain.zoom <= 2.05) throw new Error(`a plain wheel did not zoom in (zoom ${plain.zoom})`);
+      const plain = await until((s) => s.zoom > 2.05 * startZoom);
+      if (plain.zoom <= 2.05 * startZoom) throw new Error(`a plain wheel did not zoom in (zoom ${plain.zoom})`);
     },
     async "pinch-zoom"() {
       const at = await centre();
       const pair = (gap: number): [{ x: number; y: number }, { x: number; y: number }] => [{ x: at.x - gap / 2, y: at.y }, { x: at.x + gap / 2, y: at.y }];
-      await put({ zoom: 1.5 });
+      await put({ zoom: 1.5 * startZoom });
       await fingers(pair(60), pair(140));
-      const closer = await until((s) => s.zoom > 1.8);
-      if (closer.zoom <= 1.8) throw new Error(`two fingers moving apart did not zoom in (zoom ${closer.zoom})`);
-      await put({ zoom: 2 });
+      const closer = await until((s) => s.zoom > 1.8 * startZoom);
+      if (closer.zoom <= 1.8 * startZoom) throw new Error(`two fingers moving apart did not zoom in (zoom ${closer.zoom})`);
+      await put({ zoom: 2 * startZoom });
       await fingers(pair(140), pair(60));
-      const further = await until((s) => s.zoom < 1.7);
-      if (further.zoom >= 1.7) throw new Error(`two fingers moving together did not zoom out (zoom ${further.zoom})`);
+      const further = await until((s) => s.zoom < 1.7 * startZoom);
+      if (further.zoom >= 1.7 * startZoom) throw new Error(`two fingers moving together did not zoom out (zoom ${further.zoom})`);
     },
     async "wheel-pan"() {
       const at = await centre();
@@ -480,14 +487,14 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
       await put({ zoom, panX: 30, panY: 20 });
       await page.mouse.move(at.x, at.y);
       await page.mouse.dblclick(at.x, at.y);
-      const fitted = await until((s) => s.zoom <= 1.01);
-      if (fitted.zoom > 1.01) throw new Error(`a double-click on a zoomed view did not fit it (zoom ${fitted.zoom})`);
+      const fitted = await until((s) => s.zoom <= 1.01 * startZoom);
+      if (fitted.zoom > 1.01 * startZoom) throw new Error(`a double-click on a zoomed view did not fit it (zoom ${fitted.zoom})`);
       if (fitted.panX !== 0 || fitted.panY !== 0) throw new Error(`a double-click fitted the view off centre (pan ${fitted.panX},${fitted.panY})`);
       await put({ zoom, panX: 30, panY: 20 });
       await target.focus();
       await page.keyboard.press("Home");
-      const home = await until((s) => s.zoom <= 1.01);
-      if (home.zoom > 1.01 || home.panX !== 0 || home.panY !== 0) throw new Error(`Home did not fit the view (${JSON.stringify(home)})`);
+      const home = await until((s) => s.zoom <= 1.01 * startZoom);
+      if (home.zoom > 1.01 * startZoom || home.panX !== 0 || home.panY !== 0) throw new Error(`Home did not fit the view (${JSON.stringify(home)})`);
     },
   };
 

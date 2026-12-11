@@ -10508,12 +10508,17 @@ interface GestureOptions {
     ready?: () => Promise<unknown>;
     /** The longest wait, in ms, for the view or its picture to come to rest (5000). */
     timeout?: number;
-    /** The zoom the moves are made at (3). */
+    /** The zoom the moves are made at (3 times `startZoom`). */
     zoom?: number;
     /** The view is immersive: a plain wheel zooms about the pointer, and a finger drag tips as well as turns. Shift and the wheel still moves. A test then does not name `wheel-pan` as lacked. */
     immersive?: boolean;
 }
 ```
+    /**
+     * The zoom at which the view fits: what Fit and Home return it to, and where a plain gesture starts (1). Give it for a view whose Fit is not zoom 1, for example a view with `zoom-max` 0.8 and a start of 0.4.
+     * Every zoom the check puts the view at, and every distance it expects the zoom to travel, is a multiple of it, so the zoom needs room above `startZoom`: its top is at least `2.2 * startZoom`.
+     */
+    startZoom?: number;
 
 ### GesturePage
 

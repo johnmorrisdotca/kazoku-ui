@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **`checkGestures` for a view whose Fit is not zoom 1** (KAZOKU-UI-158). The `startZoom` option says where the view fits; every zoom the check uses is a multiple of it, and the moves are made at 3 times it unless `zoom` says otherwise.
 - **hako-devices pitch in Japanese** (KAZOKU-UI-56). The footer line says スマートフォン for phones (電話 read as a landline) and 3Dビュー for 3D views; `FAMILY_TEMPLATE_VERSION` is 2026-12-12.
 - **Pages deploys in its own job** (KAZOKU-UI-159). `pages.yml` builds and uploads the site in one job and deploys it in a second job that needs the first, so `deploy-pages` no longer looks for the artifact before it is listed.
 
