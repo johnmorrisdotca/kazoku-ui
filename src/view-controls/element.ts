@@ -44,7 +44,7 @@ const THUMB = 28;
  * or dark), `overlay` (sit over the bottom of a positioned parent), `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving; it is not the angle, and a still view asks for no frame).
  */
 export class ViewControlsElement extends HTMLElement {
-  static observedAttributes = ["for", "lang", "yaw", "tilt", "roll", "zoom", "fit-scale", "ignore", "anchor", "key-tilt", "stop-turn", "double-press", "immersive", "tilt-step", "grab-radius", "object-size", "free-pan", "sway", "speed", "direction", "tilt-direction", "roll-direction", "axis", "pace", "paces", "controls", "layout", "flat", "tilt-max", "roll-max", "zoom-min", "zoom-max", "address-keys"];
+  static observedAttributes = ["for", "lang", "yaw", "tilt", "roll", "zoom", "fit-scale", "ignore", "anchor", "key-tilt", "stop-turn", "upright", "double-press", "immersive", "tilt-step", "grab-radius", "object-size", "free-pan", "sway", "speed", "direction", "tilt-direction", "roll-direction", "axis", "pace", "paces", "controls", "layout", "flat", "tilt-max", "roll-max", "zoom-min", "zoom-max", "address-keys"];
 
   #root: ShadowRoot;
   #controller: ViewController | undefined;
@@ -213,7 +213,7 @@ export class ViewControlsElement extends HTMLElement {
     if (axis !== undefined) this.#writeAttribute("axis", axis === "angle" ? null : axis);
     this.#speed();
     c.ignore = this.getAttribute("ignore") ?? DEFAULT_IGNORE;
-    for (const name of ["key-tilt", "stop-turn", "double-press", "immersive", "tilt-step", "grab-radius", "object-size", "free-pan", "sway"]) this.#option(name);
+    for (const name of ["key-tilt", "stop-turn", "upright", "double-press", "immersive", "tilt-step", "grab-radius", "object-size", "free-pan", "sway"]) this.#option(name);
     if (this.hasAttribute("anchor")) this.#option("anchor");
     const fitScale = Number(this.getAttribute("fit-scale"));
     if (this.hasAttribute("fit-scale")) c.setFitScale(fitScale);
@@ -268,7 +268,7 @@ export class ViewControlsElement extends HTMLElement {
     } else if (name === "zoom") c.setStartZoom(this.#startZoom());
     else if (name === "fit-scale") c.setFitScale(Number(value));
     else if (name === "ignore") c.ignore = value ?? DEFAULT_IGNORE;
-    else if (name === "anchor" || name === "key-tilt" || name === "stop-turn" || name === "double-press" || name === "immersive" || name === "tilt-step" || name === "grab-radius" || name === "object-size" || name === "sway") this.#option(name);
+    else if (name === "anchor" || name === "key-tilt" || name === "stop-turn" || name === "upright" || name === "double-press" || name === "immersive" || name === "tilt-step" || name === "grab-radius" || name === "object-size" || name === "sway") this.#option(name);
     else if (name === "free-pan") {
       this.#option(name);
       if (this.#ready) this.#show();
@@ -328,6 +328,7 @@ export class ViewControlsElement extends HTMLElement {
       c.anchor = x !== undefined && y !== undefined && Number.isFinite(x) && Number.isFinite(y) ? { x, y } : undefined;
     } else if (name === "key-tilt") c.keyTilt = value === "wheel" ? "wheel" : "drag";
     else if (name === "stop-turn") c.stopTurn = value !== null;
+    else if (name === "upright") c.upright = value !== null;
     else if (name === "double-press") c.doublePress = (value ?? "").trim().toLowerCase() !== "off";
     else if (name === "immersive") this.#applyImmersive();
     else if (name === "tilt-step") c.tiltStep = Number(value) > 0 && Number.isFinite(Number(value)) ? Number(value) : 0;

@@ -44,6 +44,8 @@ export interface ViewControllerOptions {
   anchor?: Point;
   /** Which way Arrow Up tips the view: `"drag"` (the default, as a drag up) or `"wheel"` (the other way, as the wheel turned up tipped it before 0.13.0; the wheel moves now). */
   keyTilt?: KeyTilt;
+  /** Keep the view upright while it turns by itself: Angle and Tilt turn about one axis at a time, Tilt swings back at least 10 degrees before a pole (80 degrees at the most, whatever `limits.tiltMax` is), All turns the angle only, and the roll changes only when Roll is the chosen axis. False (the default) lets Tilt roll over a pole when `limits.tiltMax` is 90 or more, and All tumble. */
+  upright?: boolean;
   /** True to stop the automatic turn when the reader presses the view, uses the wheel on it or presses a key it handles. False (the default) lets it carry on. Buttons and sliders never stop it. */
   stopTurn?: boolean;
   /** A double press zooms to 2× about that point, and the next one back to 1×. False switches it off. True (the default) fires `kazoku-doublepress` first; a page that calls `preventDefault` does its own zoom. */
@@ -78,6 +80,8 @@ export interface ViewController {
   speed: number;
   /** Which axis `play` turns. `angle` is yaw. `all` tumbles on three axes. */
   turnAxis: TurnAxis;
+  /** Keep the view upright while it turns by itself (see `ViewControllerOptions.upright`). Can be changed at any time. */
+  upright: boolean;
   /** Tilt's own direction while `turnAxis` is `all` (and the sign of `speed` while it is `tilt`). 1 or -1. */
   tiltSign: number;
   /** Roll's own direction. 1 or -1. */

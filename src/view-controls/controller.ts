@@ -15,6 +15,8 @@ export const DEFAULT_IGNORE = "button, a, input, select, textarea, label, [data-
 
 /** How long a move to the middle takes. */
 const CENTRE_MS = 250;
+/** The most an upright view tips by itself, 10 degrees short of the pole. */
+const UPRIGHT_TILT = 80;
 
 const HANDLED_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "0", "Home"];
 
@@ -127,6 +129,9 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   let freePan = options.freePan;
   let immersiveOn = options.immersive ?? false;
 
+  /** How far Tilt swings by itself: the limit, or with an upright view at most 80 degrees, so it eases back before the pole. */
+  const tiltReach = (): number => (controller.upright ? Math.min(limits.tiltMax, UPRIGHT_TILT) : limits.tiltMax);
+
   const take = (next: Camera): void => {
     if (!stepping) stopCentre();
     const rollMax = limits.rollMax;
@@ -140,7 +145,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     state.panX = held.panX;
     state.panY = held.panY;
     pose();
-    tiltPhase = Math.asin(clamp(state.tilt / (limits.tiltMax || 1), -1, 1));
+    tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
   };
 
   const centre = (): Point => {
@@ -185,7 +190,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
 
   /** Tilt within the limit swings back. At 90 degrees or more it rolls over on the quaternion, so the up axis never flips. */
   const stepTilt = (dt: number, rate: number): void => {
-    if (limits.tiltMax >= 90) {
+    if (limits.tiltMax >= 90 && !controller.upright) {
       state.orientation = spinLocal(state.orientation, 0, rate * dt, 0);
       const euler = eulerFromQuat(state.orientation);
       state.yaw = euler.yaw;
@@ -194,7 +199,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       return;
     }
     tiltPhase += (rate * dt * Math.PI) / 180;
-    state.tilt = pendulumTilt(tiltPhase, limits.tiltMax);
+    state.tilt = pendulumTilt(tiltPhase, tiltReach());
     pose();
   };
 
@@ -205,6 +210,11 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   };
 
   const stepAll = (dt: number): void => {
+    if (controller.upright) {
+      state.yaw = wrapYaw(state.yaw + controller.speed * dt);
+      pose();
+      return;
+    }
     const signs = { yaw: controller.speed, tilt: controller.tiltSign, roll: controller.rollSign };
     const rates = tumbleRates(turned, Math.abs(controller.speed), signs);
     if (limits.tiltMax >= 90) {
@@ -227,6 +237,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     turnable: options.turnable ?? true,
     speed: options.speed ?? TURN_SPEED,
     turnAxis: options.turnAxis ?? "angle",
+    upright: options.upright ?? false,
     tiltSign: 1,
     rollSign: 1,
     limits,

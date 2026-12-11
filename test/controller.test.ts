@@ -1005,3 +1005,40 @@ test("with freePan the wheel, a pinch and the zoom keys move a zoomed-out view, 
     assert.deepEqual([bad.view.state.panX, bad.view.state.panY], [0, 0], `freePan ${share} does not move a zoomed-out view`);
   }
 });
+
+test("an upright view turns Tilt back before the pole, rolls only when Roll is chosen, and keeps All to the angle", () => {
+  const run = (extra: Parameters<typeof make>[0], seconds: number) => {
+    const { view, clock } = make({ speed: 60, limits: { tiltMax: 90 }, initial: { yaw: 2, tilt: 75, roll: 0 }, ...extra });
+    view.play();
+    clock.step(16);
+    let highest = 0;
+    for (let i = 0; i < seconds * 10; i += 1) {
+      clock.step(100);
+      highest = Math.max(highest, Math.abs(view.state.tilt));
+    }
+    return { view, highest };
+  };
+  const tilting = run({ turnAxis: "tilt", upright: true }, 12);
+  assert.ok(tilting.highest <= 80 + 1e-9, `tilt stayed 10 degrees from the pole (${tilting.highest})`);
+  assert.ok(tilting.highest > 75);
+  assert.equal(tilting.view.state.roll, 0);
+  assert.equal(tilting.view.state.yaw, 2);
+  const tumbling = run({ turnAxis: "all", upright: true }, 5);
+  assert.equal(tumbling.view.state.roll, 0);
+  assert.equal(tumbling.view.state.tilt, 75);
+  assert.notEqual(tumbling.view.state.yaw, 2);
+  const rolling = run({ turnAxis: "roll", upright: true }, 2);
+  assert.notEqual(rolling.view.state.roll, 0);
+  assert.equal(rolling.view.state.tilt, 75);
+  const angle = run({ upright: true }, 5);
+  assert.equal(angle.view.state.roll, 0);
+  assert.equal(angle.view.state.tilt, 75);
+});
+
+test("without upright, Tilt still rolls over the pole as it did", () => {
+  const { view, clock } = make({ speed: 60, turnAxis: "tilt", limits: { tiltMax: 90 }, initial: { yaw: 2, tilt: 75, roll: 0 } });
+  view.play();
+  clock.step(16);
+  for (let i = 0; i < 40; i += 1) clock.step(100);
+  assert.notEqual(view.state.roll, 0);
+});
