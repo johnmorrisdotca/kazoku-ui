@@ -131,7 +131,7 @@ test("the name and the labels are English or Japanese, following the page", asyn
 
 test("light and dark: the one that is on is filled in the page's colours, by the device and by the page's data-theme", async ({ page }) => {
   const on = (id) => tid(page, id).locator('[aria-checked="true"]').evaluate((b) => { const s = getComputedStyle(b); return [s.backgroundColor, s.color]; });
-  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await ready(page);
   const light = await on("view");
   await page.emulateMedia({ colorScheme: "dark" });
