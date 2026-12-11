@@ -18,7 +18,7 @@
 /* 1. Colours and type. Light by default, dark when the device asks, and either one forced by data-theme on <html>. */
 :root {
   color-scheme: light dark;
-  --page: #f4efe4; --ink: #1f2320; --muted: #6b6f68; --rule: #ddd6c6;
+  --page: #f4efe4; --ink: #1f2320; --muted: #666a63; --rule: #ddd6c6;
   --surface: #fbf8f1;
   --felt: #2f5d4a; --felt-deep: #1f4135; --felt-ink: #f3efe4;
   --accent: #b5452c; --accent-ink: #fff; --good: #2f7a4f; --bad: #b5452c;

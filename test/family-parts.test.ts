@@ -97,3 +97,23 @@ test("FAMILY lists the packages in the order of its groups", () => {
   const { FAMILY_GROUPS } = template as unknown as { FAMILY_GROUPS: { members: string[] }[] };
   assert.deepEqual(FAMILY_GROUPS.flatMap((group) => group.members), template.FAMILY.map((one) => one.id));
 });
+
+// The family's light text colours are read as WCAG's contrast ratio against the grounds they sit on, so the light palette cannot slip below AA for normal text.
+const ratio = (a: string, b: string): number => {
+  const light = (hex: string): number => {
+    const [r, g, bl] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+test("family.css's muted text is at least 4.5:1 on the page and the surface, in the light palette and the dark", () => {
+  const css = readFileSync(style.familyCssPath(), "utf8");
+  const palettes = [...css.matchAll(/--page: (#[0-9a-f]{6}); --ink: #[0-9a-f]{6}; --muted: (#[0-9a-f]{6});[^}]*?--surface: (#[0-9a-f]{6});/g)];
+  assert.equal(palettes.length, 3, "the light palette and the dark one twice");
+  for (const [, page, muted, surface] of palettes) {
+    assert.ok(ratio(muted!, page!) >= 4.5, `${muted} on ${page} is ${ratio(muted!, page!).toFixed(2)}`);
+    assert.ok(ratio(muted!, surface!) >= 4.5, `${muted} on ${surface} is ${ratio(muted!, surface!).toFixed(2)}`);
+  }
+});

@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // demo/family-look.html: family.css, the page tabs, the Resources list, and the Menu with a row of the page's own.
@@ -23,4 +24,13 @@ test("family.css styles the page, and the header holds tabs, Resources and the M
   await menu.locator("[data-testid=own-row] button", { hasText: "Wood" }).click();
   await expect(menu.locator("[data-testid=own-row] button", { hasText: "Wood" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);
+});
+
+test("the light palette's text has enough contrast", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "axe's colour check is run in Chromium");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/family-look.html");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
+  expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 });
