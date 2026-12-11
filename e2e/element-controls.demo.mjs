@@ -82,6 +82,19 @@ test("two fingers pinch it", async ({ page }) => {
   expect((await read(page, "plain")).zoom).toBeLessThan(1);
 });
 
+test("a two-finger pinch from the browser's own touch input reaches a view at Fit, which only lets the page pan up and down", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium takes touch input from the test");
+  await ready(page);
+  const mid = await centreOf(page, "plain");
+  expect(await view(page, "plain").evaluate((el) => getComputedStyle(el).touchAction), "at Fit the page may still scroll").toBe("pan-y");
+  const client = await page.context().newCDPSession(page);
+  const send = (type, points) => client.send("Input.dispatchTouchEvent", { type, touchPoints: points.map((x, id) => ({ x: mid.x + x, y: mid.y, id: id + 1 })) });
+  await send("touchStart", [-30, 30]);
+  for (let gap = 38; gap <= 126; gap += 8) await send("touchMove", [-gap, gap]);
+  await send("touchEnd", []);
+  await expect.poll(async () => (await read(page, "plain")).zoom).toBeGreaterThan(2);
+});
+
 test("the keys zoom and turn it once it has the focus, and 0 puts it back", async ({ page }) => {
   await ready(page);
   await press(page, "plain", "+", 3);
