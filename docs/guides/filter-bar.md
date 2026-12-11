@@ -2,7 +2,7 @@
 title: Filter bar
 section: how-to
 order: 33
-description: The filters of a list: a chip for each filter on a desk, one Filters button with a bottom sheet on a phone, the choices kept in the address, English and Japanese.
+description: "The filters of a list: a chip for each filter on a desk, one Filters button with a bottom sheet on a phone, the choices kept in the address, English and Japanese."
 ---
 
 `<kazoku-filter-bar>` is the row of filters over a list. It filters nothing itself: the page gives it the groups, hears `kazoku-filterchange` and shows what matches.
