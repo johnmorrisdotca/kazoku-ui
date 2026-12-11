@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-12
+
 - **`checkGestures`' wheel-zoom reads the angle the view accepted** (KAZOKU-UI-187, KAZOKU-UI-186). The check seeds a yaw and a tilt, reads back what the view holds, and fails only if the wheel changes that. A flat `<kazoku-view-controls flat>` (which holds the angle at 0) passes with `lacks: { turn, roll, "key-turn" }`, a turnable one still fails if zooming turns it; both are tested.
 - **The embed panel's picture box has a role** (KAZOKU-UI-184). `[part="preview"]` is a `group` named "Preview" / プレビュー, so axe's `aria-prohibited-attr` no longer flags a name on a role-less div.
 - **The turn speed buttons' names hold the text on them** (KAZOKU-UI-183). A speed button reads "30 s: The view turns once in 30 seconds" (Japanese is unchanged: 30秒で1周します already holds 30秒), and the small "One turn in 30 s" button takes its name from its text, so axe's `label-content-name-mismatch` passes in both languages.
