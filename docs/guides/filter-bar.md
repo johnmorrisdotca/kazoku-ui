@@ -16,6 +16,7 @@ description: "The filters of a list: a chip for each filter on a desk, one Filte
 
 <script type="module">
   const bar = document.getElementById("bar");
+  const showMatches = (chosen) => document.querySelectorAll("li").length; // your page draws its list and says how many match
   bar.groups = [
     { id: "month", label: "Month", labelJa: "月", multiple: true, options: [{ value: "jan", label: "Jan", labelJa: "1月" }, { value: "feb", label: "Feb", labelJa: "2月" }] },
     { id: "kind", label: "Kind", labelJa: "種類", options: [{ value: "animal", label: "Animal", labelJa: "動物" }, { value: "person", label: "Person", labelJa: "人" }] },
