@@ -24,7 +24,6 @@ const ready = async (page, size, query = "") => {
 const decoded = (page) => decodeURIComponent(new URL(page.url()).search);
 // A modal dialog lets Tab leave for the browser itself, but never for the page behind it: the focus is on the bar or on nothing.
 const pageUntouched = (page) => page.evaluate(() => document.activeElement === document.body || document.activeElement?.dataset.testid === "bar");
-const focusInside = (page, selector) => bar(page).evaluate((el, query) => el.shadowRoot.activeElement?.matches(query) === true, selector);
 
 test("on a desk each filter is a chip that says its choice, and the Filters button is hidden", async ({ page }) => {
   const errors = await ready(page, DESK);
