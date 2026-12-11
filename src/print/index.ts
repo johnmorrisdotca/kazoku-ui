@@ -5,6 +5,7 @@ export { cutMarks, tilePoster, type PosterOptions, type PosterPlan, type Segment
 export { MAX_BYTES, qrMatrix, qrSvg, type QrOptions, type QrSvgOptions } from "./qr.ts";
 export { TYPE_PRESETS, type TypePreset } from "./type.ts";
 export { printCss, ROOT_ATTRIBUTE, ROOT_CLASS } from "./css.ts";
+export { bodyRoom } from "./room.ts";
 export { buildSheet, isoDate, LAYOUT_ATTRIBUTES, type PageNumber, type Poster, type SheetInfo, type SheetOptions, type TileFooter } from "./sheet.ts";
 export { layoutFromSheet, openPrintView, printSheet, type PrintOptions, type PrintView } from "./view.ts";
 export { languageOf, pageOf, WORDS, wordsFor, type Language, type PrintWords } from "./words.ts";

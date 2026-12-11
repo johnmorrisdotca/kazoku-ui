@@ -127,6 +127,19 @@ console.log(fit.orientation, fit.widthMm, fit.heightMm);
 
 `fitToPage({ page, widthMm, heightMm, orientation, marginMm })`は、絵の形を変えずに、用紙の印刷できる範囲に合わせて拡大や縮小をします。答えは、`orientation`（向き）、拡大・縮小したあとの`widthMm`と`heightMm`、`scale`（ページより小さい絵なら1より大きくなります）、そして`offsetXMm`と`offsetYMm`（印刷できる範囲の真ん中に置くためのずれ）です。`orientation`の初期値は`"auto"`で、絵が大きくなるほうの向きを選びます（正方形や同じ大きさのときは縦です）。`"portrait"`か`"landscape"`を渡すと、その向きのままです。この答えを`buildSheet`に渡すと、ポスターが1ページになります。`buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`。大きさのない絵や、範囲がなくなる余白は、`RangeError`になります。
 
+## 絵をページの本文に合わせる
+
+```js no-run
+import { bodyRoom, buildSheet } from "@johnmorrisdotca/kazoku-ui/print";
+
+const options = { page: "a4", title: "The planets", address: location.href };
+const [first] = bodyRoom(options);
+// 絵を、幅 first.widthMm、高さ first.heightMm で描いてから:
+const sheet = buildSheet({ ...options, pages: [picture] });
+```
+
+本文の大きさは決まっていません。タイトルが折り返すとヘッダーが高くなり、アドレスが折り返すとフッターが高くなります。タイトルが折り返すのは、長いタイトルのときと、子ども向けの文字で8文字以上の日本語のタイトルのときです。1ページ目には情報ボックスもあります。`bodyRoom(options)`は、`buildSheet`に渡すオプション（`page`、`orientation`、`marginMm`、`type`、`language`、`title`、`info`、`address`など）をそのまま受け取り、空のシートを画面の外にレイアウトして、各ページの本文の`widthMm`と`heightMm`を返します。返す数は`pages`の数と同じで、`pages`がなければ1つです。`pages`の中身は使いません。レイアウトを計算できるドキュメントが必要なので、サーバーではなくブラウザーで呼んでください。ポスターには本文がないので、空の一覧を返します。名前の線は、長いタイトルが折り返す前に縮みます（子ども向けの文字は24ミリまで、ふつうの文字は20ミリまで）。そのため、名前の線はタイトルの横に残ります。
+
 ## QRコード
 
 `qrMatrix(text)`は、このパッケージのために書いたQRコードの符号化で、依存はありません。バイトモード（UTF-8）、誤り訂正レベルM、バージョン1〜20で、`MAX_BYTES`（666）バイトまでです。マスクは、規格の4つの減点規則で選びます。結果は、真偽値の行で、`true`が黒です。`qrSvg(text, { quiet, dark, light })`は、モジュール単位のSVGの文字列を返します。まわりの余白は4です。長すぎる文字は`RangeError`になります。そのとき`buildSheet`は、アドレスを文字だけで印刷します。

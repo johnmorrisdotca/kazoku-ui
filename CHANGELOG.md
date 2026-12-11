@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **`bodyRoom` for the print part** (KAZOKU-UI-77). `bodyRoom(options)` returns the width and height in millimetres of each page's body for the options a sheet will be built with, measured on an empty copy laid out out of sight, so a picture can be drawn to fit. The Name line now shrinks (to 24 mm, or 20 mm in the normal type) before a long title wraps, so the Name box stays beside the title. The print guide says how to size a picture to the body.
 - **Release notes from `scripts/release-notes.ts`** (KAZOKU-UI-7). The reusable release workflow takes the GitHub release's notes from `scripts/release-notes.mjs`, or from `scripts/release-notes.ts` when there is no `.mjs`, instead of generating them.
 - **Smaller header gap on a phone** (KAZOKU-UI-66). `family.css` reserves 10.5rem for the header's words below 700px wide instead of 12.5rem (the longest family pitch with a name line measures 162px at 320px wide), so the gap under the title is two rem smaller. A page can still set `--intro-room`.
 - **Help script leaves pictures alone** (KAZOKU-UI-21). The family template's Help script no longer asks for a frame on every change of the page: a change inside an svg, or anywhere that is not a help row or adds nothing marked, is ignored.

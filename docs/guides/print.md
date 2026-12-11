@@ -125,6 +125,19 @@ console.log(fit.orientation, fit.widthMm, fit.heightMm);
 
 `fitToPage({ page, widthMm, heightMm, orientation, marginMm })` scales a picture to the printable area of a paper size, keeping its shape. It returns the `orientation`, the scaled `widthMm` and `heightMm`, the `scale` (it is more than 1 for a picture smaller than the page) and `offsetXMm` and `offsetYMm`, which centre the picture in the printable area. `orientation` is `"auto"` by default and takes the turn that makes the picture larger (a square or a tie stays tall); `"portrait"` or `"landscape"` keeps the turn you give. Pass the result to `buildSheet` and a poster is one page: `buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`. A picture of no size, or margins that leave no area, throw a `RangeError`.
 
+## Size a picture to the page body
+
+```js no-run
+import { bodyRoom, buildSheet } from "@johnmorrisdotca/kazoku-ui/print";
+
+const options = { page: "a4", title: "The planets", address: location.href };
+const [first] = bodyRoom(options);
+// Draw the picture first.widthMm wide and first.heightMm high, then:
+const sheet = buildSheet({ ...options, pages: [picture] });
+```
+
+The body is not a fixed size. The header grows when the title wraps (a long title, or a Japanese title of eight or more characters in the kid type), the footer grows when the address wraps, and page 1 has the info box. `bodyRoom(options)` takes the options you will pass to `buildSheet` (`page`, `orientation`, `marginMm`, `type`, `language`, `title`, `info`, `address` and the rest), lays an empty copy of the sheet out of sight, and returns the `widthMm` and `heightMm` of the body of each page, one for each of `pages` (one when there are none). `pages` itself is not used. It needs a document that is laid out, so call it in a browser, not on a server; a poster has no body and gives an empty list. The Name line shrinks (to 24 mm in the kid type, 20 mm in the normal type) before a long title wraps, so the box stays beside the title.
+
 ## The QR code
 
 `qrMatrix(text)` is a QR code encoder written for this package, with no dependency: byte mode (UTF-8), error-correction level M, versions 1 to 20, so up to `MAX_BYTES` (666) bytes, and the mask chosen by the standard's four penalty rules. It gives the modules as rows of booleans, `true` being dark. `qrSvg(text, { quiet, dark, light })` gives an SVG string, in modules, with a quiet zone of 4. Text too long throws a `RangeError`; `buildSheet` then prints the address as text only.

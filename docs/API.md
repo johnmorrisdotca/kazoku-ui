@@ -8850,10 +8850,18 @@ type Vec3Km = readonly [number, number, number];
 
 ## `@johnmorrisdotca/kazoku-ui/print`
 
-28 values and 23 types.
+29 values and 23 types.
 
 ```js
-import { buildSheet, cutMarks, DEFAULT_LAYOUT, DEFAULT_MARGIN_MM, fitToPage, isoDate, languageOf, LAYOUT_ATTRIBUTES, layoutFromSheet, layoutOf, MAX_BYTES, MIN_MARGIN_MM, openPrintView, PAGE_NAMES, pageOf, PAGES, pageSize, printableSize, printCss, printSheet, qrMatrix, qrSvg, ROOT_ATTRIBUTE, ROOT_CLASS, tilePoster, TYPE_PRESETS, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/print';
+import { bodyRoom, buildSheet, cutMarks, DEFAULT_LAYOUT, DEFAULT_MARGIN_MM, fitToPage, isoDate, languageOf, LAYOUT_ATTRIBUTES, layoutFromSheet, layoutOf, MAX_BYTES, MIN_MARGIN_MM, openPrintView, PAGE_NAMES, pageOf, PAGES, pageSize, printableSize, printCss, printSheet, qrMatrix, qrSvg, ROOT_ATTRIBUTE, ROOT_CLASS, tilePoster, TYPE_PRESETS, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/print';
+```
+
+### bodyRoom
+
+*function*. The width and height of `.kazoku-body` on each page `buildSheet(options)` would make (one for each of `options.pages`, or one), as the browser lays them out. The first page is shorter than the
+
+```ts
+function bodyRoom(options: SheetOptions, doc?: Document): PageSize[];
 ```
 
 ### buildSheet

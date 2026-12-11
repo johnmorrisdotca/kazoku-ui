@@ -254,3 +254,43 @@ test("fitToPage in the browser: a poster fitted to one A3 page prints as one til
   });
   expect(info).toEqual({ orientation: "landscape", tiles: 1 });
 });
+
+test("bodyRoom gives the size the body really has, for a short title, a long Japanese one and a long address, and the Name line stays beside the title", async ({ page }) => {
+  await ready(page);
+  const rows = await page.evaluate(async () => {
+    const { bodyRoom, buildSheet, printCss } = await import("/dist/print/index.js");
+    const mm = (px) => Math.round(((px * 25.4) / 96) * 100) / 100;
+    const out = [];
+    const address = "https://example.com/a/very/long/address/that/wraps?x=1&y=2&zzzzzzzzzzzzzzzzzzzz=3";
+    for (const options of [
+      { page: "a4", title: "The planets", language: "en" },
+      { page: "letter", title: "太陽系の惑星たち", language: "ja", address },
+      { page: "a4", title: "たいようけいのわくせいのひみつ", language: "ja", address, type: "normal", info: { region: "Earth", level: "1" } },
+      { page: "a3", orientation: "landscape", title: "Two pages", pages: [document.createElement("div"), document.createElement("div")] },
+    ]) {
+      const asked = bodyRoom(options);
+      const sheet = buildSheet({ ...options, pages: options.pages ?? [document.createElement("div")] });
+      const style = document.createElement("style");
+      style.textContent = printCss(options);
+      const holder = document.createElement("div");
+      holder.style.cssText = "position: fixed; left: -100000px; top: 0";
+      holder.append(style, sheet);
+      document.body.append(holder);
+      const real = [...sheet.querySelectorAll(".kazoku-body")].map((body) => ({ widthMm: mm(body.getBoundingClientRect().width), heightMm: mm(body.getBoundingClientRect().height) }));
+      const header = sheet.querySelector(".kazoku-header");
+      const box = sheet.querySelector(".kazoku-namebox").getBoundingClientRect();
+      const beside = box.top - header.getBoundingClientRect().top < 2 && box.right <= header.getBoundingClientRect().right + 1;
+      holder.remove();
+      out.push({ asked, real, beside, leftBehind: document.querySelectorAll("[aria-hidden=true][style*='-100000px']").length });
+    }
+    return out;
+  });
+  for (const row of rows) {
+    expect(row.asked).toEqual(row.real);
+    expect(row.beside, "the Name box is on the title's line and inside the page").toBe(true);
+    expect(row.leftBehind, "nothing is left in the page").toBe(0);
+  }
+  expect(rows[0].asked).toHaveLength(1);
+  expect(rows[3].asked).toHaveLength(2);
+  expect(rows[1].asked[0].heightMm).toBeLessThan(rows[0].asked[0].heightMm + 20);
+});
