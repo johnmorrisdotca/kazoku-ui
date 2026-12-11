@@ -32,7 +32,7 @@ The options are the child `<option>` elements: `value` is what the page hears an
 
 A small picture goes over or beside each label. It is decorative (`aria-hidden`), so the label is what a screen reader says. Pictures are SVG markup the page owns, given as `icon` on an option or by value in `element.icons`:
 
-```js
+```js no-run
 const view = document.querySelector("kazoku-choice-buttons");
 view.icons = {
   "2d": '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -62,7 +62,7 @@ The markup is parsed as an SVG fragment and its nodes are imported (never `inner
 
 `choiceFromSelect(select, options?)` puts the buttons where a `<select>` is and returns the element. Each `<option>` becomes a button; an option with no value (a "Choose…" placeholder), or a disabled or hidden one, is left out. The select stays in the page, hidden, so a form still sends it and the page's own code still reads it, and it is kept the same as the buttons: it gets `input` and `change` events when the reader chooses. Set `element.value`, or dispatch `change` on the select, to move the buttons from script. The options are `icons`, `layout`, `address` (`true` for the select's `name`, or the key), `label` and `lang`; the name defaults to the select's `aria-label`, else its `<label>`, which stays on screen. Import the `define` file first; the function throws if the tag is not registered.
 
-```js
+```js no-run
 import "@johnmorrisdotca/kazoku-ui/choice-buttons/define";
 import { choiceFromSelect } from "@johnmorrisdotca/kazoku-ui/choice-buttons";
 
