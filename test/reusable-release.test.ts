@@ -197,6 +197,41 @@ test("the publisher rejects a changed tarball and paths outside the artifact", (
   }
 });
 
+test("the notes come from scripts/release-notes.mjs, else scripts/release-notes.ts, else none, and only when a release is made", () => {
+  const notesAfter = (files: string[], makeNotes: string): string | null => {
+    const dir = mkdtempSync(join(tmpdir(), "reusable-release-notes-"));
+    mkdirSync(join(dir, "bin"));
+    mkdirSync(join(dir, "scripts"));
+    mkdirSync(join(dir, "temp"));
+    // npm pack writes the tarball it names; sha256sum is not on every machine this test runs on.
+    writeFileSync(join(dir, "bin", "npm"), '#!/bin/sh\n: > "$4/example-1.0.0.tgz"\necho \'[{"filename":"example-1.0.0.tgz"}]\'\n');
+    writeFileSync(join(dir, "bin", "sha256sum"), "#!/bin/sh\necho \"abc  $1\"\n");
+    chmodSync(join(dir, "bin", "npm"), 0o755);
+    chmodSync(join(dir, "bin", "sha256sum"), 0o755);
+    for (const file of files) writeFileSync(join(dir, "scripts", file), `console.log("from ${file} for " + process.argv[2]);\n`);
+    try {
+      const result = spawnSync("bash", ["-e", "-o", "pipefail", "-c", stepScript("Pack the files that passed the checks")], {
+        cwd: dir,
+        encoding: "utf8",
+        env: { PATH: `${join(dir, "bin")}:${process.env.PATH}`, MAKE_NOTES: makeNotes, VERSION: "1.0.0", RUNNER_TEMP: join(dir, "temp"), GITHUB_OUTPUT: join(dir, "output") },
+      });
+      assert.equal(result.status, 0, result.stderr);
+      try {
+        return readFileSync(join(dir, "temp", "release", "notes.md"), "utf8").trim();
+      } catch {
+        return null;
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  assert.equal(notesAfter(["release-notes.mjs"], "true"), "from release-notes.mjs for 1.0.0");
+  assert.equal(notesAfter(["release-notes.ts"], "true"), "from release-notes.ts for 1.0.0");
+  assert.equal(notesAfter(["release-notes.mjs", "release-notes.ts"], "true"), "from release-notes.mjs for 1.0.0");
+  assert.equal(notesAfter([], "true"), null);
+  assert.equal(notesAfter(["release-notes.ts"], "false"), null);
+});
+
 test("the publisher can retry with the same tag and refuses a tag on a different commit", () => {
   const gh = `
     gh() {

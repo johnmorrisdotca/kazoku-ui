@@ -31,7 +31,7 @@ on:
         type: string
         default: ""
       github-release:
-        description: Also make a GitHub release with the packed tarball (notes from scripts/release-notes.mjs when the repo has it, else generated)
+        description: Also make a GitHub release with the packed tarball (notes from scripts/release-notes.mjs or scripts/release-notes.ts when the repo has one, else generated)
         type: boolean
         default: false
 concurrency:
@@ -163,8 +163,15 @@ jobs:
         run: |
           mkdir "$RUNNER_TEMP/release"
           FILENAME="$(npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP/release" --json | jq -er '.[0].filename')"
-          if [ "$MAKE_NOTES" = true ] && [ -f scripts/release-notes.mjs ]; then
-            if ! node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release/notes.md"; then
+          NOTES_SCRIPT=""
+          for candidate in scripts/release-notes.mjs scripts/release-notes.ts; do
+            if [ -f "$candidate" ]; then
+              NOTES_SCRIPT="$candidate"
+              break
+            fi
+          done
+          if [ "$MAKE_NOTES" = true ] && [ -n "$NOTES_SCRIPT" ]; then
+            if ! node "$NOTES_SCRIPT" "$VERSION" > "$RUNNER_TEMP/release/notes.md"; then
               rm -f "$RUNNER_TEMP/release/notes.md"
             fi
           fi
