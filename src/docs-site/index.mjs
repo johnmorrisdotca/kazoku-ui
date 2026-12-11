@@ -119,6 +119,8 @@ export const DOCS_WORDS = {
     optional: "optional", kind_function: "function", kind_type: "type", kind_const: "constant", kind_class: "class", kind_namespace: "namespace", kind_enum: "enum",
     importLine: "Import it", alsoFrom: "Also exported from", viewSource: "View source", edit: "Edit on GitHub", madeFrom: "Made from the source of {name} {version}.",
     size: "{size} minified and gzipped, with everything it imports (measured with esbuild)",
+    sizeChunks: "{size} minified and gzipped for the entry file itself (measured with esbuild). It loads {count} more on demand: {total} together, the largest {largest}.",
+    sizeLazy: "+ {count} on demand",
     install: "Install", startHere: "Start here", homeTitle: "{name} documentation", onThisPage: "On this page", previous: "Previous", next: "Next",
     apiIndex: "Every export on one page", llms: "The docs for language models", allExports: "{n} exports",
     englishOnly: "", untranslated: "",
@@ -140,6 +142,8 @@ export const DOCS_WORDS = {
     optional: "省略可", kind_function: "関数", kind_type: "型", kind_const: "定数", kind_class: "クラス", kind_namespace: "名前空間", kind_enum: "列挙型",
     importLine: "インポート", alsoFrom: "ほかのエクスポート元", viewSource: "ソースを見る", edit: "GitHub で編集", madeFrom: "{name} {version} のソースから作成しました。",
     size: "最小化と gzip 圧縮をしたサイズは {size}（読み込むものをすべて含み、esbuild で計測）",
+    sizeChunks: "エントリーファイル単体で、最小化と gzip 圧縮後 {size}（esbuild で計測）です。必要に応じて読み込まれるファイルが {count}個あり、合計 {total}、最大 {largest}です。",
+    sizeLazy: "+ 遅延 {count}個",
     install: "インストール", startHere: "最初に読む", homeTitle: "{name} ドキュメント", onThisPage: "このページの内容", previous: "前へ", next: "次へ",
     apiIndex: "すべてのエクスポートを1ページで", llms: "言語モデル向けのドキュメント", allExports: "エクスポート {n}個",
     englishOnly: "リファレンスの説明と例は英語です。見出しと目次は日本語です。", untranslated: "このガイドはまだ日本語に訳されていないため、英語で表示しています。",
@@ -836,17 +840,24 @@ export async function runExamples(model, { log = () => undefined } = {}) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 9. The bundle sizes: each entry point bundled and minified with esbuild, then gzipped, as a reader's bundler would.
 
-/** { esbuild, entries: { ".": { minified, gzip }, … } } for the package in `root`. */
+/**
+ * { measured, entries: { ".": { minified, gzip, chunks? }, … } } for the package in `root`. Each entry is bundled with splitting, so `minified` and `gzip` are the entry file alone, what a page pays
+ * to load it; a file it loads on demand (`import()`) is a chunk, counted in `chunks`: `{ count, minified, gzip, largestGzip }`, present only when there are some.
+ */
 export async function measureBundles(root) {
   const site = packageOf(root);
   const esbuild = await import("esbuild");
   const entries = {};
   for (const entry of entryPointsOf(site).filter((one) => one.file !== undefined && one.runtime)) {
-    const built = await esbuild.build({ entryPoints: [entry.file], bundle: true, minify: true, format: "esm", platform: entry.platform, target: "es2020", write: false, logLevel: "silent", loader: { ".css": "text", ".svg": "text", ".txt": "text" }, mainFields: ["module", "main"] });
-    const bytes = built.outputFiles[0].contents;
-    entries[entry.key] = { minified: bytes.length, gzip: gzipSync(bytes, { level: 9 }).length };
+    const built = await esbuild.build({ entryPoints: [entry.file], bundle: true, splitting: true, outdir: "out", metafile: true, minify: true, format: "esm", platform: entry.platform, target: "es2020", write: false, logLevel: "silent", loader: { ".css": "text", ".svg": "text", ".txt": "text" }, mainFields: ["module", "main"] });
+    const own = Object.entries(built.metafile.outputs).find(([, output]) => output.entryPoint !== undefined)?.[0];
+    const files = built.outputFiles.map((file) => ({ own: file.path.endsWith(`/${own}`), bytes: file.contents }));
+    const main = files.find((file) => file.own) ?? files[0];
+    const lazy = files.filter((file) => file !== main).map((file) => ({ minified: file.bytes.length, gzip: gzipSync(file.bytes, { level: 9 }).length }));
+    entries[entry.key] = { minified: main.bytes.length, gzip: gzipSync(main.bytes, { level: 9 }).length };
+    if (lazy.length > 0) entries[entry.key].chunks = { count: lazy.length, minified: lazy.reduce((sum, one) => sum + one.minified, 0), gzip: lazy.reduce((sum, one) => sum + one.gzip, 0), largestGzip: Math.max(...lazy.map((one) => one.gzip)) };
   }
-  return { measured: `esbuild ${esbuild.version}, bundled, minified, ES2020, gzip level 9`, entries };
+  return { measured: `esbuild ${esbuild.version}, bundled with splitting, minified, ES2020, gzip level 9`, entries };
 }
 
 /** The README badge for the package's whole size, as the standard writes it. */
@@ -1345,7 +1356,7 @@ function entryPage(model, entry, lang) {
     `<p class="docs-crumbs" data-pagefind-ignore><span>${escapeHtml(words.reference)}</span></p>`,
     `<h1>${escapeHtml(entry.title[lang])}</h1>`,
     `<pre class="docs-signature"><code>${highlight(`import { … } from "${entry.importPath}";`, "ts")}</code></pre>`,
-    size ? `<p class="fam-fine">${escapeHtml(fill(words.size, { size: sizeText(size.gzip) }))}</p>` : "",
+    size ? `<p class="fam-fine">${escapeHtml(size.chunks ? fill(words.sizeChunks, { size: sizeText(size.gzip), count: size.chunks.count, total: sizeText(size.chunks.gzip), largest: sizeText(size.chunks.largestGzip) }) : fill(words.size, { size: sizeText(size.gzip) }))}</p>` : "",
     lang !== "en" && words.englishOnly ? `<p class="docs-note">${escapeHtml(words.englishOnly)}</p>` : "",
     entry.doc ? `<div${english}>${docMarkdown(model, page, entry.doc, { headingOffset: 1 })}</div>` : "",
     `<h2 id="exports">${escapeHtml(words.exports)}</h2>`,
@@ -1442,7 +1453,7 @@ function homePage(model, lang) {
     `<h2 id="start-here">${escapeHtml(words.startHere)}</h2>`,
     `<ul class="docs-cards">${guideCards("tutorial")}</ul>`,
     `<h2 id="reference">${escapeHtml(words.entryPoints)}</h2>`,
-    `<div class="fam-table-box"><table><thead><tr><th>${escapeHtml(words.importLine)}</th><th>${escapeHtml(words.summaryCol)}</th>${site.sizes ? `<th data-number="true">${escapeHtml(words.sizeCol)}</th>` : ""}</tr></thead><tbody>${model.reference.entries.map((entry) => `<tr><td><a href="${hrefFrom(from, pagePath(lang, `api/${entry.slug}/index.html`))}"><code>${escapeHtml(entry.importPath).replace(/\//g, "/<wbr>")}</code></a><br><span class="fam-muted">${escapeHtml(entry.title[lang])} · ${escapeHtml(fill(words.allExports, { n: entry.names.length }))}</span></td><td${lang === "en" ? "" : ` lang="en"`}>${docMarkdown(model, page, firstSentence(entry.doc || "")).replace(/^<p>|<\/p>\n?$/g, "")}</td>${site.sizes ? `<td data-number="true">${site.sizes.entries[entry.key] ? escapeHtml(sizeText(site.sizes.entries[entry.key].gzip)) : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`,
+    `<div class="fam-table-box"><table><thead><tr><th>${escapeHtml(words.importLine)}</th><th>${escapeHtml(words.summaryCol)}</th>${site.sizes ? `<th data-number="true">${escapeHtml(words.sizeCol)}</th>` : ""}</tr></thead><tbody>${model.reference.entries.map((entry) => `<tr><td><a href="${hrefFrom(from, pagePath(lang, `api/${entry.slug}/index.html`))}"><code>${escapeHtml(entry.importPath).replace(/\//g, "/<wbr>")}</code></a><br><span class="fam-muted">${escapeHtml(entry.title[lang])} · ${escapeHtml(fill(words.allExports, { n: entry.names.length }))}</span></td><td${lang === "en" ? "" : ` lang="en"`}>${docMarkdown(model, page, firstSentence(entry.doc || "")).replace(/^<p>|<\/p>\n?$/g, "")}</td>${site.sizes ? `<td data-number="true">${site.sizes.entries[entry.key] ? escapeHtml(sizeText(site.sizes.entries[entry.key].gzip) + (site.sizes.entries[entry.key].chunks ? ` ${fill(words.sizeLazy, { count: site.sizes.entries[entry.key].chunks.count })}` : "")) : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`,
     `<h2 id="guides">${escapeHtml(words.guides)}</h2>`,
     ...["how-to", "explanation", "troubleshooting", "upgrading"].map((section) => (model.english.some((guide) => guide.section === section) ? `<h3 id="${section}">${escapeHtml(words[section])}</h3><ul class="docs-cards">${guideCards(section)}</ul>` : "")),
     `<ul class="docs-cards">${card("changelog.html", words.changelog, fill(words.madeFrom, { name: site.pkg.name, version: site.pkg.version }))}${`<li><a href="${posix.relative(posix.dirname(`docs/${from}`), "api.html")}"><b>${escapeHtml(words.apiIndex)}</b><span>api.html</span></a></li>`}${`<li><a href="${posix.relative(posix.dirname(`docs/${from}`), "llms.txt")}"><b>${escapeHtml(words.llms)}</b><span>llms.txt · llms-full.txt</span></a></li>`}</ul>`,

@@ -125,11 +125,11 @@ export function docsProblems(root: string, model?: DocsModel): string[];
  */
 export function runExamples(model: DocsModel, options?: { log?: (line: string) => void }): Promise<Map<string, string>>;
 /**
- * Bundle and minify each entry point as a reader's bundler would, and gzip it.
+ * Bundle and minify each entry point as a reader's bundler would, with splitting, and gzip it: `minified` and `gzip` are the entry file alone, and what it loads on demand (`import()`) is counted in `chunks`.
  * @param root The package's folder.
  * @returns The sizes by entry point.
  */
-export function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number }> }>;
+export function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number; chunks?: { count: number; minified: number; gzip: number; largestGzip: number } }> }>;
 /**
  * The README badge for the package's whole size.
  * @param site The package, from `packageOf`.

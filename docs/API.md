@@ -11122,10 +11122,10 @@ function importLineOf(item: unknown): string;
 
 ### measureBundles
 
-*function*. Bundle and minify each entry point as a reader's bundler would, and gzip it.
+*function*. Bundle and minify each entry point as a reader's bundler would, with splitting, and gzip it: `minified` and `gzip` are the entry file alone, and what it loads on demand (`import()`) is counted in `chunks`.
 
 ```ts
-function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number }> }>;
+function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number; chunks?: { count: number; minified: number; gzip: number; largestGzip: number } }> }>;
 ```
 
 ### modelOf

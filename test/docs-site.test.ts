@@ -14,6 +14,8 @@ const docs = (await import(new URL("../src/docs-site/index.mjs", import.meta.url
   packageOf(root: string): { id: string; name: string; inFamily: boolean; job: string | null; headline: string };
   docsProblems(root: string): string[];
   slugOf(text: string): string;
+  measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number; chunks?: { count: number; minified: number; gzip: number; largestGzip: number } }> }>;
+  DOCS_WORDS: { en: Record<string, string>; ja: Record<string, string> };
 };
 
 test("the generator reads front matter as YAML does, and renders a run of tabbed blocks as one set of tabs", () => {
@@ -84,4 +86,31 @@ test("the docs build writes guides, links and machine-readable files, and refuse
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("the size of an entry is the entry file alone, and what it loads on demand is counted apart", async () => {
+  const root = mkdtempSync(join(tmpdir(), "docs-size-"));
+  try {
+    mkdirSync(join(root, "src"), { recursive: true });
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@example/lazy", version: "1.0.0", exports: { ".": "./dist/index.js", "./plain": "./dist/plain.js" } }));
+    const table = Array.from({ length: 400 }, (_, i) => `"row ${i} ${(i * 2654435761) % 99991}"`).join(",");
+    writeFileSync(join(root, "src", "index.ts"), 'export const load = () => import("./big.ts");\nexport const small = 1;\n');
+    writeFileSync(join(root, "src", "big.ts"), `export const rows = [${table}];\n`);
+    writeFileSync(join(root, "src", "plain.ts"), 'export const answer = 42;\n');
+    const { entries, measured } = await docs.measureBundles(root);
+    assert.match(measured, /splitting/);
+    const lazy = entries["."]!;
+    assert.ok(lazy.minified < 400, `the entry alone is small (${lazy.minified} bytes)`);
+    assert.equal(lazy.chunks?.count, 1);
+    assert.ok(lazy.chunks!.minified > 4000 && lazy.chunks!.gzip > 500, "the file loaded on demand is counted apart");
+    assert.equal(lazy.chunks!.largestGzip, lazy.chunks!.gzip);
+    assert.equal(entries["./plain"]!.chunks, undefined, "an entry that loads nothing on demand has no chunks");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("both languages have the words for an entry that loads files on demand", () => {
+  for (const language of ["en", "ja"] as const) for (const key of ["size", "sizeChunks", "sizeLazy"]) assert.ok(docs.DOCS_WORDS[language][key], `${language} ${key}`);
+  for (const key of ["{size}", "{count}", "{total}", "{largest}"]) for (const language of ["en", "ja"] as const) assert.ok(docs.DOCS_WORDS[language].sizeChunks!.includes(key), `${language} ${key}`);
 });
