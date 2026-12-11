@@ -75,7 +75,8 @@
     "date-field",
     "choice-buttons",
     "radio-group",
-    "segmented-control"
+    "segmented-control",
+    "filter-bar"
   ],
   "homepage": "https://johnmorrisdotca.github.io/kazoku-ui/",
   "repository": {
@@ -106,7 +107,8 @@
     "./dist/menu/define.js",
     "./dist/search-box/define.js",
     "./dist/recent-searches/define.js",
-    "./dist/choice-buttons/define.js"
+    "./dist/choice-buttons/define.js",
+    "./dist/filter-bar/define.js"
   ],
   "bin": {
     "kazoku-ci-image": "./dist/testing/ci-image-cli.js",
@@ -275,6 +277,21 @@
       "types": "./dist/ruby/define.d.ts",
       "import": "./dist/ruby/define.js",
       "default": "./dist/ruby/define.js"
+    },
+    "./filter-bar": {
+      "types": "./dist/filter-bar/index.d.ts",
+      "import": "./dist/filter-bar/index.js",
+      "default": "./dist/filter-bar/index.js"
+    },
+    "./filter-bar/element": {
+      "types": "./dist/filter-bar/element.d.ts",
+      "import": "./dist/filter-bar/element.js",
+      "default": "./dist/filter-bar/element.js"
+    },
+    "./filter-bar/define": {
+      "types": "./dist/filter-bar/define.d.ts",
+      "import": "./dist/filter-bar/define.js",
+      "default": "./dist/filter-bar/define.js"
     },
     "./address-state": {
       "types": "./dist/address-state/index.d.ts",

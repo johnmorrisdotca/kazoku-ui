@@ -222,6 +222,14 @@ const PARTS = [
   assert.deepEqual(pure.parseOptions([{ value: "2d", label: "2D" }, { value: "2d" }, { value: "" }]), [{ value: "2d", label: "2D" }]);
   assert.equal(pure.startValue("3d", [{ value: "2d", label: "2D" }]), "2d");`,
   },
+  {
+    name: "filter-bar", tag: "kazoku-filter-bar", cls: "FilterBarElement", define: "defineFilterBar",
+    pure: ["chipText", "cleanValue", "countActive", "readAddress", "toggleValue", "writeAddress", "WORDS", "wordsFor", "languageOf", "TAG", "EVENT"],
+    run: `const groups = [{ id: "month", label: "Month", options: [{ value: "jan", label: "Jan" }, { value: "feb", label: "Feb" }], multiple: true }];
+  assert.deepEqual(pure.readAddress(groups, "?month=feb,jan"), { month: ["jan", "feb"] });
+  assert.equal(pure.writeAddress("", groups, { month: ["jan", "feb"] }), "?month=jan%2Cfeb");
+  assert.equal(pure.chipText(groups[0], ["jan", "feb"], "en", pure.WORDS.en), "2 chosen");`,
+  },
 ];
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 const windows = process.platform === "win32";

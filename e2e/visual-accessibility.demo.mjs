@@ -9,6 +9,7 @@ const demos = [
   { name: "layouts", path: "/layouts.html?lang=en&theme=light", ready: ".layouts kazoku-view-controls .bar" },
   { name: "search", path: "/search-box.html?lang=en&theme=light", ready: "kazoku-search-box input" },
   { name: "choice", path: "/choice.html?lang=en&theme=light", ready: "kazoku-choice-buttons [role=radio]" },
+  { name: "filters", path: "/filters.html?lang=en&theme=light", ready: "kazoku-filter-bar .bar" },
 ];
 
 for (const demo of demos) {

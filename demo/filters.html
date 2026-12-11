@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kazoku UI: filter bar</title>
+  <meta name="description" content="The filters of a list: a chip for each on a desk, one Filters button and a sheet on a phone, the choices kept in the address." />
+  <link rel="stylesheet" href="demo.css" />
+  <link rel="stylesheet" href="filters.css" />
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Kazoku UI <span class="sub" data-say="title">filter bar</span></h1>
+    <div class="tools">
+      <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
+      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+    </div>
+    <kazoku-page-header name="Kazoku UI" what="filter bar" what-ja="絞り込みバー" description="The filters of a list: a chip for each on a desk, one Filters button and a sheet on a phone, the choices kept in the address." description-ja="一覧を絞り込むバーです。パソコンでは項目ごとのチップ、スマートフォンでは「絞り込み」ボタンとシートで選べます。選択はアドレスに残ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  </header>
+  <p class="intro" data-say="intro">Choose Month, Sky or Kind. On a narrow screen one Filters button opens a sheet. The page shows the list; the bar only reports the choices.</p>
+  <kazoku-filter-bar id="bar" address data-testid="bar"></kazoku-filter-bar>
+  <p id="count" role="status" data-testid="count"></p>
+  <ul class="stars" id="list" data-testid="list"></ul>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page uses its own short list of constellations." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の短い星座一覧を使っています。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="filters.js"></script>
+</body>
+</html>

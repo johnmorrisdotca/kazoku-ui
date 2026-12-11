@@ -62,6 +62,7 @@ console.log(zoomText(2.44)); // 2.4×
 - **Embed panel**: the family's one "Put it in your page" panel: a compact picker, a size, a tab for HTML, ES module, React, Vue, Angular, Svelte and iframe (and your own, such as an image), a live picture that always fits its box, Copy, the embed page, the docs and the credit line.
 - **Print layout**: printable sheets for any package on A4, US Letter, A3 or Tabloid, with safe margins, a header, an info box, a footer with a QR code, a poster tiled over pages with cut marks, large type for children, and a Print / save PDF button. No element, no PDF library.
 - **Address state**, with no element: choices kept in the link with `replaceState`.
+- **Filter bar** for a list: a chip for each filter on a desk, one Filters button and a bottom sheet on a phone, the choices kept in the address. [Guide](docs/guides/filter-bar.md)
 - **Recent searches** under an existing search input, with local history, keyboard replay and individual removal. [Guide](docs/guides/recent-searches.md)
 - **A shared 3D renderer** and its **freeze checks**: one WebGL context, shared assets, stills, a pixel budget.
 - **A family clock** and **a shared scene**: one moment, speed and play for every view, and one scene, camera and clock from many packages' layers on the one context.
@@ -162,6 +163,9 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 | `@johnmorrisdotca/kazoku-ui/ruby` | Writes escaped HTML with furigana from a supplied reading or split. Imports on a server. |
 | `@johnmorrisdotca/kazoku-ui/ruby/element` | The `RubyElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/ruby/define` | Registers `<kazoku-ruby>` when the tag is free. |
+| `@johnmorrisdotca/kazoku-ui/filter-bar` | Groups, choices, the address and labels of the filter bar. Imports on a server. |
+| `@johnmorrisdotca/kazoku-ui/filter-bar/element` | The `FilterBarElement` class (needs a browser). |
+| `@johnmorrisdotca/kazoku-ui/filter-bar/define` | Registers `<kazoku-filter-bar>` when the tag is free. |
 | `@johnmorrisdotca/kazoku-ui/save-image` | The formats, the file name, the size and the functions that render and download a canvas, an SVG or an element as PNG or SVG. Imports on a server. |
 | `@johnmorrisdotca/kazoku-ui/save-image/element` | The `SaveImageElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/save-image/define` | Registers `<kazoku-save-image>` (once, and only if the tag is free). |
@@ -515,6 +519,7 @@ One part, one subpath; the pure code, the element and the registration are three
 | [Print layout](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md) | Printable sheets, a poster over pages, a QR code, Print / save PDF |
 | [Collection picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/collection-picker.md) | Search a list, and a chosen list to add, remove and reorder |
 | [Search box](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/search-box.md) | One box for several kinds of result: groups, kind chips, an icon and actions on each row, and a preview of the highlighted result beside the list or in a sheet |
+| [Filter bar](docs/guides/filter-bar.md) | A chip for each filter on a desk, a Filters button and sheet on a phone, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/filters.html) |
 | [Recent searches](docs/guides/recent-searches.md) | A local history under a search input, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html) |
 | [Choice buttons](docs/guides/choice-buttons.md) | One group of buttons in place of a drop-down, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/choice.html); a 2D or 3D view choice is always buttons |
 | [Speed buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/speed-buttons.md) | 0.5×, 1×, 2× or your own steps, kept in an attribute and the address |

@@ -109,6 +109,19 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `minute` | Minute | 分 | fun, minute (instant ranges only) |
 | `invalid` | Enter a date such as 2026-11-17 | 日付を入力してください（例：2026-11-17） | hizuke o nyūryoku shite kudasai, please enter a date (for example) |
 
+## Filter bar
+
+| Key | English | 日本語 | Reading and meaning |
+|---|---|---|---|
+| `filters` | Filters | 絞り込み | shibori-komi, narrowing down (the bar's name, the phone's button and the sheet's title; a `label` attribute replaces it) |
+| `any` | any | 指定なし | shitei nashi, nothing specified (a chip with no choice: "Month: any") |
+| `chosen` | {n} chosen | {n}件選択中 | {n} ken sentaku-chū, {n} chosen (a chip with several choices) |
+| `show` | Show {n} | {n}件を表示 | {n} ken o hyōji, show {n} (the sheet's button; {n} is `resultCount`) |
+| `showResults` | Show results | 結果を表示 | kekka o hyōji, show the results (the same button when the page gives no count) |
+| `clear` | Clear all | すべて解除 | subete kaijo, release all (turns every filter off) |
+| `close` | Close | 閉じる | tojiru, close (closes the sheet) |
+| `active` | {n} on | {n}項目を指定中 | {n} kōmoku o shitei-chū, {n} items specified (said by a screen reader after the phone's button, for the filters that are on) |
+
 ## Options window
 
 | Key | English | 日本語 | Reading and meaning |

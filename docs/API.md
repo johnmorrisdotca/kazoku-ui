@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons", "filter-bar"];
 ```
 
 ### Part
@@ -3943,6 +3943,265 @@ import { defineRuby } from '@johnmorrisdotca/kazoku-ui/ruby/define';
 
 ```ts
 function defineRuby(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/filter-bar`
+
+13 values and 5 types.
+
+```js
+import { chipText, cleanValue, countActive, EVENT, groupLabel, languageOf, optionLabel, readAddress, TAG, toggleValue, WORDS, wordsFor, writeAddress } from '@johnmorrisdotca/kazoku-ui/filter-bar';
+```
+
+### chipText
+
+*function*. What a chip says of its choice: the one chosen, `words.chosen` with the count for several, or `any`.
+
+```ts
+function chipText(group: FilterGroup, chosen: readonly string[], language: Language, words: {
+    any: string;
+    chosen: string;
+}): string;
+```
+
+### cleanValue
+
+*function*. The value with every group present: unknown groups and values dropped, a group that is not `multiple` held to one. Always a new object.
+
+```ts
+function cleanValue(groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>> | null | undefined): FilterValue;
+```
+
+### countActive
+
+*constant*. How many groups have a choice: the number on the phone's button.
+
+```ts
+const countActive: (groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>>) => number;
+```
+
+### EVENT
+
+*constant*
+
+```ts
+const EVENT = "kazoku-filterchange";
+```
+
+### groupLabel
+
+*constant*. The group's name in the reader's language: the Japanese one where there is one, else the English.
+
+```ts
+const groupLabel: (group: FilterGroup, language: Language) => string;
+```
+
+### languageOf
+
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+
+```ts
+const languageOf: (lang: string | null | undefined) => Language;
+```
+
+### optionLabel
+
+*constant*. The option's name in the reader's language: the Japanese one where there is one, else the English.
+
+```ts
+const optionLabel: (option: FilterOption, language: Language) => string;
+```
+
+### readAddress
+
+*function*. The groups whose key the address holds (a key with nothing after it holds an empty choice), and what it says of each.
+
+```ts
+function readAddress(groups: readonly FilterGroup[], search: string): FilterValue;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-filter-bar";
+```
+
+### toggleValue
+
+*function*. The group's values after the reader ticks `option`: added, or taken off if it was on; for a group that is not `multiple` it replaces the choice, and ticking it again leaves none.
+
+```ts
+function toggleValue(group: FilterGroup, chosen: readonly string[], option: string): string[];
+```
+
+### WORDS
+
+*constant*
+
+```ts
+const WORDS: Record<Language, FilterWords>;
+```
+
+### wordsFor
+
+*constant*
+
+```ts
+const wordsFor: (language: Language, overrides?: Partial<FilterWords>) => FilterWords;
+```
+
+### writeAddress
+
+*function*. A search string with the value in it: one key for each group id, the values joined with commas, other parameters kept. A group at its start (`start`, the choice the page opened with)
+
+```ts
+function writeAddress(search: string, groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>>, start?: Readonly<Record<string, readonly string[] | undefined>>): string;
+```
+
+### FilterGroup
+
+*interface*. One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true.
+
+```ts
+interface FilterGroup {
+    id: string;
+    label: string;
+    labelJa?: string;
+    options: readonly FilterOption[];
+    multiple?: boolean;
+}
+```
+
+### FilterOption
+
+*interface*. One choice in a group. `value` is what the address and the event carry (no comma); `label` is what the reader sees, `labelJa` in Japanese.
+
+```ts
+interface FilterOption {
+    value: string;
+    label: string;
+    labelJa?: string;
+}
+```
+
+### FilterValue
+
+*type*. What is chosen: the chosen values of each group, by group id. A group with nothing chosen may be left out.
+
+```ts
+type FilterValue = Record<string, string[]>;
+```
+
+### FilterWords
+
+*interface*
+
+```ts
+interface FilterWords {
+    /** The name of the whole bar, the phone's button and the sheet's title. */
+    filters: string;
+    /** What a chip says when nothing is chosen: "Month: any". */
+    any: string;
+    /** What a chip says when more than one is chosen; `{n}` is the number. */
+    chosen: string;
+    /** The sheet's button that shows the results; `{n}` is the number the page gives as `resultCount`. */
+    show: string;
+    /** The same button when the page has not given a count. */
+    showResults: string;
+    /** The sheet's button that turns every filter off. */
+    clear: string;
+    /** The sheet's button that closes it. */
+    close: string;
+    /** What a screen reader adds to the phone's button for the filters that are on; `{n}` is the number. */
+    active: string;
+}
+```
+
+### Language
+
+*type*
+
+```ts
+type Language = "en" | "ja";
+```
+
+## `@johnmorrisdotca/kazoku-ui/filter-bar/element`
+
+3 values and 1 type.
+
+```js
+import { EVENT, FilterBarElement, TAG } from '@johnmorrisdotca/kazoku-ui/filter-bar/element';
+```
+
+### EVENT
+
+*constant*
+
+```ts
+const EVENT = "kazoku-filterchange";
+```
+
+### FilterBarElement
+
+*class*. Properties: `groups` (`[{ id, label, labelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true), `value` (`{ [groupId]: string[] }`), `resultCount`
+
+```ts
+class FilterBarElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    constructor();
+    /** The filters. Setting them draws the bar again and keeps the choices that still exist. */
+    get groups(): readonly FilterGroup[];
+    set groups(groups: readonly FilterGroup[]);
+    /** What is chosen, by group id. A copy: change it by setting it. Setting it takes what the groups allow, draws, keeps the address and reports a change. */
+    get value(): FilterValue;
+    set value(value: Readonly<Record<string, readonly string[] | undefined>>);
+    /** How many results the choices show now, for the sheet's "Show N" button; `undefined` gives a button with no number. */
+    get resultCount(): number | undefined;
+    set resultCount(count: number | undefined);
+    /** Your own labels over the language's. */
+    set words(words: Partial<FilterWords>);
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(name: string): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-filter-bar";
+```
+
+### FilterChangeDetail
+
+*interface*. What the `kazoku-filterchange` event carries in `detail`.
+
+```ts
+interface FilterChangeDetail {
+    /** What is chosen now, by group id: every group is there, with an empty list when nothing is chosen. */
+    value: FilterValue;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/filter-bar/define`
+
+1 value and 0 types.
+
+```js
+import { defineFilterBar } from '@johnmorrisdotca/kazoku-ui/filter-bar/define';
+```
+
+### defineFilterBar
+
+*function*
+
+```ts
+function defineFilterBar(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/address-state`

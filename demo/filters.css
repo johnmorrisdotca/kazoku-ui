@@ -1,0 +1,4 @@
+.stars { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.stars li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.stars .meta { color: var(--muted); font-size: 0.85rem; }
+#count { margin: 12px 0 0; color: var(--muted); }
