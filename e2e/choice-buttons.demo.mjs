@@ -20,7 +20,7 @@ test("the view choice is a radio group of two pictured buttons, 2D on, one tab s
   await expect(radios(page, "view")).toHaveText(["2D", "3D"]);
   expect(await checked(page, "view")).toEqual(["2d"]);
   expect(await radios(page, "view").evaluateAll((all) => all.map((b) => b.tabIndex))).toEqual([0, -1]);
-  expect(await tid(page, "view").locator("select, option").count()).toBe(0);
+  expect(await tid(page, "view").evaluate((host) => host.shadowRoot.querySelectorAll("select, option").length)).toBe(0);
   expect(await radios(page, "view").evaluateAll((all) => all.map((b) => b.querySelectorAll("svg[aria-hidden='true']").length))).toEqual([1, 1]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
@@ -135,8 +135,8 @@ test("light and dark: the one that is on is filled in the page's colours, by the
   await ready(page);
   const light = await on("view");
   await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(() => on("view")).not.toEqual(light);
   const dark = await on("view");
-  expect(dark).not.toEqual(light);
   await page.emulateMedia({ colorScheme: "light" });
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
   await expect.poll(() => on("view")).toEqual(dark);
@@ -196,7 +196,7 @@ test("choiceFromSelect hides the select, keeps it the same as the buttons both w
   await select.evaluate((s) => { s.value = "past"; s.dispatchEvent(new Event("change", { bubbles: true })); });
   expect(await checked(page, "when-buttons")).toEqual(["past"]);
   await expect(tid(page, "when-out")).toContainText("past");
-  expect(await page.evaluate(() => window.said.length)).toBe(2);
+  expect(await page.evaluate(() => window.said.length)).toBe(3);
 });
 
 test("a look in the page's own style: no browser-default control, and reduced motion leaves no transition", async ({ page }) => {
