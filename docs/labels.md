@@ -122,6 +122,28 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `close` | Close | 閉じる | tojiru, close (closes the sheet) |
 | `active` | {n} on | {n}項目を指定中 | {n} kōmoku o shitei-chū, {n} items specified (said by a screen reader after the phone's button, for the filters that are on) |
 
+## Favourites
+
+| Key | English | 日本語 | Reading and meaning |
+|---|---|---|---|
+| `title` | My favourites | お気に入り | o-ki-ni-iri, favourites (the panel's title) |
+| `search` | Search favourites | お気に入りを検索 | o-ki-ni-iri o kensaku, search favourites |
+| `empty` | No favourites yet. Press the heart on anything to keep it here. | お気に入りはまだありません。ハートを押すと、ここに残ります。 | the empty panel |
+| `noMatch` | No favourite matches. | 一致するお気に入りはありません。 | ichi-suru o-ki-ni-iri wa arimasen, nothing matches the search |
+| `note` | Note | メモ | memo, note (the note box's placeholder) |
+| `added` | Added | 追加した日 | tsuika-shita hi, the day added |
+| `exportAll` | Export | 書き出す | kaki-dasu, write out (downloads the file) |
+| `importFile` | Import | 読み込む | yomi-komu, read in (takes a file) |
+| `clearAll` | Remove all | すべて外す | subete hazusu, take all off |
+| `importBad` | That file is not a list of favourites. | このファイルは、お気に入りの一覧ではありません。 | said when an imported file cannot be read |
+| `save` | Add {title} to favourites | 「{title}」をお気に入りに追加 | the heart's name when it is not pressed |
+| `unsave` | Remove {title} from favourites | 「{title}」をお気に入りから外す | the heart's name when it is pressed |
+| `remove` | Remove {title} | 「{title}」を外す | a row's remove button |
+| `noteFor` | Note for {title} | 「{title}」のメモ | a row's note box |
+| `count` | {n} favourite(s) | {n}件 | {n} ken, {n} items |
+| `imported` | Imported {n} favourite(s). | {n}件を読み込みました。 | said after an import |
+| `removed` | Removed {title}. | 「{title}」を外しました。 | said after a remove |
+
 ## Options window
 
 | Key | English | 日本語 | Reading and meaning |

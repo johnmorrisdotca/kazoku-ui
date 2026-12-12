@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kazoku UI: favourites</title>
+  <meta name="description" content="A heart button for anything, and a My favourites panel: grouped by kind, searchable, with notes, kept on the device, exported and imported as JSON." />
+  <link rel="stylesheet" href="demo.css" />
+  <link rel="stylesheet" href="favourites.css" />
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Kazoku UI <span class="sub" data-say="title">favourites</span></h1>
+    <div class="tools">
+      <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
+      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+    </div>
+    <kazoku-page-header name="Kazoku UI" what="favourites" what-ja="お気に入り" description="A heart button for anything, and a My favourites panel: grouped by kind, searchable, with notes, kept on the device, exported and imported as JSON." description-ja="何にでも付けられるハートのボタンと、お気に入りの一覧です。種類ごとに分かれ、検索やメモができます。保存先は自分の端末で、JSONで書き出し・読み込みができます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  </header>
+  <p class="intro" data-say="intro">Press a heart to keep a thing. The list below is the same store: search it, add a note, remove one, or export the lot.</p>
+  <ul class="things" id="things" data-testid="things"></ul>
+  <kazoku-favourites id="panel" store-key="kazoku-demo-favourites" data-testid="panel"></kazoku-favourites>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page uses its own short list of planets, moons and stars." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の短い惑星・衛星・星の一覧を使っています。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="favourites.js"></script>
+</body>
+</html>

@@ -74,6 +74,7 @@
     "date-slider",
     "date-field",
     "choice-buttons",
+    "favourites",
     "radio-group",
     "segmented-control",
     "filter-bar"
@@ -108,7 +109,8 @@
     "./dist/search-box/define.js",
     "./dist/recent-searches/define.js",
     "./dist/choice-buttons/define.js",
-    "./dist/filter-bar/define.js"
+    "./dist/filter-bar/define.js",
+    "./dist/favourites/define.js"
   ],
   "bin": {
     "kazoku-ci-image": "./dist/testing/ci-image-cli.js",
@@ -262,6 +264,21 @@
       "types": "./dist/choice-buttons/define.d.ts",
       "import": "./dist/choice-buttons/define.js",
       "default": "./dist/choice-buttons/define.js"
+    },
+    "./favourites": {
+      "types": "./dist/favourites/index.d.ts",
+      "import": "./dist/favourites/index.js",
+      "default": "./dist/favourites/index.js"
+    },
+    "./favourites/element": {
+      "types": "./dist/favourites/element.d.ts",
+      "import": "./dist/favourites/element.js",
+      "default": "./dist/favourites/element.js"
+    },
+    "./favourites/define": {
+      "types": "./dist/favourites/define.d.ts",
+      "import": "./dist/favourites/define.js",
+      "default": "./dist/favourites/define.js"
     },
     "./ruby": {
       "types": "./dist/ruby/index.d.ts",

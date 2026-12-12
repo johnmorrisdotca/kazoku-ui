@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons", "filter-bar"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons", "filter-bar", "favourites"];
 ```
 
 ### Part
@@ -3893,6 +3893,432 @@ import { defineChoiceButtons } from '@johnmorrisdotca/kazoku-ui/choice-buttons/d
 
 ```ts
 function defineChoiceButtons(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/favourites`
+
+20 values and 9 types.
+
+```js
+import { BUTTON_TAG, createFavourites, DEFAULT_STORE_KEY, EVENT, favouriteId, favouritesFor, FILE_VERSION, filterFavourites, groupByKind, languageOf, mergeFavourites, parseFavourites, readFavourite, safeLink, stringifyFavourites, TAG, titleIn, visibleFavourites, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/favourites';
+```
+
+### BUTTON_TAG
+
+*constant*
+
+```ts
+const BUTTON_TAG = "kazoku-favourite-button";
+```
+
+### createFavourites
+
+*function*. A store on its own: one per call. Elements use `favouritesFor`, which shares one for each key.
+
+```ts
+function createFavourites(options?: FavouritesOptions): FavouritesStore;
+```
+
+### DEFAULT_STORE_KEY
+
+*constant*
+
+```ts
+const DEFAULT_STORE_KEY = "kazoku-favourites";
+```
+
+### EVENT
+
+*constant*. Sent by the button and the panel, bubbling and composed, after a favourite is saved, removed or given a note: `detail` is `{ id, saved, reason }`.
+
+```ts
+const EVENT = "kazoku-favouritechange";
+```
+
+### favouriteId
+
+*constant*. The id of a favourite: the package, the kind and a key, joined by colons (`favouriteId("hoshi", "star", "HR2491")` is `hoshi:star:HR2491`).
+
+```ts
+const favouriteId: (pkg: string, kind: string, key: string | number) => string;
+```
+
+### favouritesFor
+
+*function*. The one store for a key, shared by every button and panel of the page; another tab's change reaches it too.
+
+```ts
+function favouritesFor(key?: string): FavouritesStore;
+```
+
+### FILE_VERSION
+
+*constant*
+
+```ts
+const FILE_VERSION = 1;
+```
+
+### filterFavourites
+
+*function*. The ones whose title (either language), kind or note holds the words typed, every word. An empty query keeps all.
+
+```ts
+function filterFavourites(items: readonly Favourite[], query: string): Favourite[];
+```
+
+### groupByKind
+
+*function*. The ones in groups by kind, in the order the kinds first appear.
+
+```ts
+function groupByKind(items: readonly Favourite[]): {
+    kind: string;
+    items: Favourite[];
+}[];
+```
+
+### languageOf
+
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+
+```ts
+const languageOf: (lang: string | null | undefined) => Language;
+```
+
+### mergeFavourites
+
+*function*. Two lists in one: by id, the one changed later wins (the local one when the times are equal), so a removal made later than a save stays removed.
+
+```ts
+function mergeFavourites(local: readonly Favourite[], remote: readonly Favourite[]): Favourite[];
+```
+
+### parseFavourites
+
+*function*. The list in stored or exported JSON (`{ version, items }`, or a bare array), without what is invalid or repeated. A later copy of an id replaces an earlier one. Anything unreadable is an empty list.
+
+```ts
+function parseFavourites(json: string | null | undefined, now?: string): Favourite[];
+```
+
+### readFavourite
+
+*function*. One entry read from stored or imported data, or `undefined` when it has no id or no title. Nothing is trusted: every field is a string or taken as empty.
+
+```ts
+function readFavourite(value: unknown, now: string): Favourite | undefined;
+```
+
+### safeLink
+
+*function*. A link that is safe to put on a page: http, https or a relative address; anything else is empty.
+
+```ts
+function safeLink(href: string): string;
+```
+
+### stringifyFavourites
+
+*constant*. The list as JSON, with its version.
+
+```ts
+const stringifyFavourites: (items: readonly Favourite[]) => string;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-favourites";
+```
+
+### titleIn
+
+*constant*. The title to show in a language: the Japanese one when asked for and there is one.
+
+```ts
+const titleIn: (one: Pick<Favourite, "title" | "titleJa">, language: "en" | "ja") => string;
+```
+
+### visibleFavourites
+
+*constant*. The ones to show: not removed, newest saved first.
+
+```ts
+const visibleFavourites: (items: readonly Favourite[]) => Favourite[];
+```
+
+### WORDS
+
+*constant*
+
+```ts
+const WORDS: Record<Language, FavouritesWords>;
+```
+
+### wordsFor
+
+*constant*
+
+```ts
+const wordsFor: (language: Language) => FavouritesWords;
+```
+
+### Favourite
+
+*interface*. One saved thing. `id` is namespaced by package, `wakusei:body:mars`. A removed one stays in the list with `removed` set, so a sync can tell "removed here" from "never had it".
+
+```ts
+interface Favourite {
+    id: string;
+    /** The group it is listed under: `body`, `star`, `place`. */
+    kind: string;
+    title: string;
+    titleJa: string;
+    /** Where it opens: a link back to the right view of the demo. */
+    href: string;
+    note: string;
+    /** When it was saved, an ISO time. */
+    added: string;
+    /** The last change to it, an ISO time; a sync keeps the later of two. */
+    updated: string;
+    removed?: boolean;
+}
+```
+
+### FavouriteChange
+
+*type*
+
+```ts
+type FavouriteChange = {
+    reason: "add" | "remove" | "note" | "clear" | "import" | "sync" | "storage";
+    id?: string;
+};
+```
+
+### FavouriteInput
+
+*interface*. What a page gives to save one. `added`, `updated` and `note` are the store's.
+
+```ts
+interface FavouriteInput {
+    id: string;
+    kind?: string;
+    title: string;
+    titleJa?: string;
+    href?: string;
+    note?: string;
+}
+```
+
+### FavouritesFile
+
+*interface*. What is stored and exported.
+
+```ts
+interface FavouritesFile {
+    version: 1;
+    items: Favourite[];
+}
+```
+
+### FavouritesOptions
+
+*interface*
+
+```ts
+interface FavouritesOptions {
+    /** The localStorage key. `kazoku-favourites` by default; a package may keep its own list. */
+    key?: string;
+    /** Where the browser's copy lives; `localStorage` by default. A page that cannot keep it still works for the visit. */
+    storage?: Pick<Storage, "getItem" | "setItem"> | undefined;
+    now?: () => string;
+}
+```
+
+### FavouritesStore
+
+*interface*
+
+```ts
+interface FavouritesStore {
+    readonly key: string;
+    /** What to show: not removed, newest first. */
+    list(): Favourite[];
+    /** Everything held, removed ones too, which is what a sync sends. */
+    all(): Favourite[];
+    has(id: string): boolean;
+    get(id: string): Favourite | undefined;
+    add(input: FavouriteInput): Favourite;
+    remove(id: string): void;
+    /** Add it, or remove it when it is there. Returns whether it is a favourite now. */
+    toggle(input: FavouriteInput): boolean;
+    setNote(id: string, note: string): void;
+    clear(): void;
+    /** The list as JSON: `{ version: 1, items }`, without removed ones. */
+    exportJson(): string;
+    /** Take a list from JSON. `merge` (the default) keeps what is held and takes what is newer; `replace` is the file alone. Returns how many favourites the file had; 0 for text that is not a favourites file. */
+    importJson(json: string, mode?: "merge" | "replace"): number;
+    filter(query: string): Favourite[];
+    subscribe(listener: (change: FavouriteChange) => void): () => void;
+    /** Read the browser's copy again (another tab changed it). */
+    reload(): void;
+    setSync(adapter: SyncAdapter | undefined): void;
+    /** Pull, merge by the later change, keep the result here and push it. Resolves to how many favourites there are then. Rejects with the adapter's own error, and keeps the list as it was. */
+    sync(): Promise<number>;
+}
+```
+
+### FavouritesWords
+
+*interface*
+
+```ts
+interface FavouritesWords {
+    /** The panel's title. */
+    title: string;
+    search: string;
+    empty: string;
+    noMatch: string;
+    note: string;
+    added: string;
+    exportAll: string;
+    importFile: string;
+    clearAll: string;
+    importBad: string;
+    /** The button's name for a favourite called `title`, saved or not. */
+    save: (title: string) => string;
+    unsave: (title: string) => string;
+    remove: (title: string) => string;
+    noteFor: (title: string) => string;
+    count: (n: number) => string;
+    imported: (n: number) => string;
+    removed: (title: string) => string;
+}
+```
+
+### Language
+
+*type*
+
+```ts
+type Language = "en" | "ja";
+```
+
+### SyncAdapter
+
+*interface*. How a page saves the list to an account. `pull` returns what the account holds, `push` gets the merged list (removed ones included). The store calls them only from `sync()`.
+
+```ts
+interface SyncAdapter {
+    pull(): Promise<readonly Favourite[]>;
+    push(items: readonly Favourite[]): Promise<void>;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/favourites/element`
+
+5 values and 1 type.
+
+```js
+import { BUTTON_TAG, EVENT, FavouriteButtonElement, FavouritesElement, TAG } from '@johnmorrisdotca/kazoku-ui/favourites/element';
+```
+
+### BUTTON_TAG
+
+*constant*
+
+```ts
+const BUTTON_TAG = "kazoku-favourite-button";
+```
+
+### EVENT
+
+*constant*. Sent by the button and the panel, bubbling and composed, after a favourite is saved, removed or given a note: `detail` is `{ id, saved, reason }`.
+
+```ts
+const EVENT = "kazoku-favouritechange";
+```
+
+### FavouriteButtonElement
+
+*class*. The heart button for one thing: pressed when it is a favourite. Set `favourite-id`, `title` and, for the link back, `href` (the page's own address when left out).
+
+```ts
+class FavouriteButtonElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(): void;
+    /** Whether it is a favourite now. */
+    get saved(): boolean;
+    /** Save it, or take it out. Returns whether it is a favourite now. */
+    toggle(): boolean;
+}
+```
+
+### FavouritesElement
+
+*class*. The "My favourites" panel: what the store holds, grouped by kind, with a search, a note and a remove for each, and Export, Import and Remove all.
+
+```ts
+class FavouritesElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(): void;
+    /** What to call each kind in a heading: `{ body: { en: "Planets and moons", ja: "惑星と衛星" } }`. A kind with no entry is shown as it is written. */
+    get kindLabels(): Record<string, {
+        en: string;
+        ja?: string;
+    }>;
+    set kindLabels(value: Record<string, {
+        en: string;
+        ja?: string;
+    }>);
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-favourites";
+```
+
+### FavouriteChangeDetail
+
+*interface*
+
+```ts
+interface FavouriteChangeDetail {
+    id: string;
+    /** Whether it is a favourite now. */
+    saved: boolean;
+    reason: "add" | "remove" | "note" | "clear" | "import" | "sync" | "storage";
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/favourites/define`
+
+1 value and 0 types.
+
+```js
+import { defineFavourites } from '@johnmorrisdotca/kazoku-ui/favourites/define';
+```
+
+### defineFavourites
+
+*function*
+
+```ts
+function defineFavourites(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/ruby`
