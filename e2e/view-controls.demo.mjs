@@ -584,7 +584,8 @@ test("the wheel moves a zoomed view, Ctrl and the wheel zooms about the pointer,
   await page.mouse.move(at.x, at.y);
   const top = await page.evaluate(() => window.scrollY);
   await page.mouse.wheel(0, 120);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(top);
+  // WebKit on Linux scrolls a wheel turn over about nine frames and a busy runner can stall it between frames: wait for where it ends, not for it to start.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(top + 120);
   expect(await stateOf(page)).toMatchObject({ zoom: 1, panX: 0, panY: 0, yaw: 0, tilt: 0 });
   await button(page, "in").click();
   const zoomed = await stateOf(page);
