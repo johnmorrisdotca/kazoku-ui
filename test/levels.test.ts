@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 
 import { formatAddress, parseAddress, parseKeys, type AddressChoices } from "../src/view-controls/address.ts";
-import { PACE_FACTOR, PACES, parseAxis, parseDirection, parseLevel, parsePace, zoomText } from "../src/view-controls/levels.ts";
+import { PACE_FACTOR, PACES, parseAxis, parseDirection, parseLevel, parsePace, parseZooming, zoomText } from "../src/view-controls/levels.ts";
 import { WORDS } from "../src/view-controls/words.ts";
 
 const plain: AddressChoices = { yaw: 0, tilt: 0, zoom: 1 };
+
+test("a way of zooming is one of four words in any case, and anything else is always", () => {
+  assert.deepEqual(["always", "Focus", " buttons ", "NONE", "", null, undefined, "zoom"].map(parseZooming), ["always", "focus", "buttons", "none", "always", "always", "always", "always"]);
+});
 
 test("the zoom readout shows one decimal at most", () => {
   assert.deepEqual([1, 1.4, 2.4, 1.96, 5, 1.04].map(zoomText), ["1×", "1.4×", "2.4×", "2×", "5×", "1×"]);

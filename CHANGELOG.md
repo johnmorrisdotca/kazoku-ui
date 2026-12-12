@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- **`zooming`: how a reader may zoom** (KAZOKU-UI-48). `<kazoku-view-controls zooming>`, `carryControls` (the attribute or the `zooming` option) and the controller's `zooming` take `always` (the default), `focus` (the wheel is the page's until the view has the focus), `buttons` (the wheel and the pinch are the page's; the buttons, slider and keys still zoom) or `none` (no zoom by hand: no wheel, pinch, double press or plus and minus keys, and the zoom buttons, slider and readout are hidden). Turn, move, Fit and the page's own `set({ zoom })` are not affected. `parseZooming` and `ZOOMINGS` are exported from `/view-controls`.
+- **`check-standard` names an old pnpm and a missing cooldown** (KAZOKU-UI-176). `STANDARD_VERSION` 2026-12-12 adds `pnpm-version` (`packageManager` is `pnpm@10.34.10` or later) and `release-cooldown` (`pnpm-workspace.yaml` has `minimumReleaseAge` of 10080 or more and `strictDepBuilds: true`), so a package that copies the file and has not taken the family's pnpm settings is told so.
+- **The Biome preset's two setups are described and checked** (KAZOKU-UI-181). `docs/agents-template.md` says what `@johnmorrisdotca/kazoku-ui/biome.json` sets and how a repo runs lint only or lint plus format; the packed-package check lints with the template's config and formats with the formatter turned on.
+
 ## [1.6.0] - 2026-12-12
 
 - **`checkGestures`' wheel-zoom reads the angle the view accepted** (KAZOKU-UI-187, KAZOKU-UI-186). The check seeds a yaw and a tilt, reads back what the view holds, and fails only if the wheel changes that. A flat `<kazoku-view-controls flat>` (which holds the angle at 0) passes with `lacks: { turn, roll, "key-turn" }`, a turnable one still fails if zooming turns it; both are tested.

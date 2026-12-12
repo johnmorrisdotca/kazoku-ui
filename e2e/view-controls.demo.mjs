@@ -637,6 +637,45 @@ test("the wheel moves a zoomed view, Ctrl and the wheel zooms about the pointer,
   expect((await stateOf(page)).zoom).toBe(before.zoom);
 });
 
+test("zooming: none shows no zoom controls and leaves the wheel to the page, buttons keeps the buttons but not the wheel, focus waits for the focus", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => { document.body.style.minHeight = "400vh"; });
+  const zoomShown = () => page.locator(`${BAR} [data-g="zoom"]`).evaluate((el) => !el.hidden);
+  const at = await onScene(page);
+  const ctrlWheel = async (deltaY) => {
+    await page.mouse.move(at.x, at.y);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, deltaY);
+    await page.keyboard.up("Control");
+  };
+  await page.locator(BAR).evaluate((el) => el.setAttribute("zooming", "buttons"));
+  expect(await zoomShown()).toBe(true);
+  await button(page, "in").click();
+  const zoomed = (await stateOf(page)).zoom;
+  expect(zoomed).toBeGreaterThan(1);
+  await ctrlWheel(-80);
+  await page.waitForTimeout(150);
+  expect((await stateOf(page)).zoom, "buttons: the wheel does not zoom").toBe(zoomed);
+  const parked = await scrollSettled(page);
+  Object.assign(at, await onScene(page));
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.wheel(0, 60);
+  await expect.poll(() => page.evaluate(() => window.scrollY), "buttons: a plain wheel over a zoomed view scrolls the page").toBeGreaterThan(parked);
+  await page.locator(BAR).evaluate((el) => el.setAttribute("zooming", "none"));
+  expect(await zoomShown(), "none: no zoom buttons, slider or readout").toBe(false);
+  await page.locator(BAR).evaluate((el) => el.setAttribute("zooming", "always"));
+  expect(await zoomShown()).toBe(true);
+  await page.locator(BAR).evaluate((el) => { el.set({ zoom: 1 }); el.setAttribute("zooming", "focus"); });
+  await page.evaluate(() => { document.activeElement?.blur?.(); });
+  Object.assign(at, await onScene(page));
+  await ctrlWheel(-80);
+  await page.waitForTimeout(150);
+  expect((await stateOf(page)).zoom, "focus: no focus, no zoom").toBe(1);
+  await page.locator("#scene").focus();
+  await ctrlWheel(-80);
+  await expect.poll(async () => (await stateOf(page)).zoom, "focus: with the focus the wheel zooms").toBeGreaterThan(1);
+});
+
 test("stop-turn: a press, the wheel or a key stops the automatic turn, and without it they do not", async ({ page }) => {
   for (const query of ["", "?stop-turn"]) {
     const stops = query !== "";

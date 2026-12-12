@@ -1,5 +1,5 @@
 // The controller's types: the state it reports, what changed it, its options and its methods. Moved out of controller.ts as they were; controller.ts re-exports them, so nothing that imports them changes.
-import type { TurnAxis } from "./levels.ts";
+import type { TurnAxis, Zooming } from "./levels.ts";
 import type { Camera, Limits, Point, Quat, Size } from "./math.ts";
 import type { Sway } from "./sway.ts";
 
@@ -52,6 +52,8 @@ export interface ViewControllerOptions {
   doublePress?: boolean;
   /** A view that fills the screen. A plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling the page. Ctrl, Alt and Shift with the wheel stay as they are. False (the default) leaves the plain wheel as a move. */
   immersive?: boolean;
+  /** How a reader may zoom: `"always"` (the default), `"focus"` (the wheel only once the view has the focus), `"buttons"` (no wheel or pinch; the buttons and keys still zoom) or `"none"` (no zoom by hand at all). Turn, move and Fit are not affected. `set` and `zoomAt` called by the page still zoom. */
+  zooming?: Zooming;
   /** Round the tilt of a drag to a multiple of this many degrees; 0 (the default) leaves it unrounded, 1 gives whole degrees. */
   tiltStep?: number;
   /** Exact grab: the on-screen radius, in CSS pixels at Fit, of the globe or turnable piece, or `"fit"` for half the smaller side of the view. A drag then turns it by the angle that keeps the touched point under the pointer (`degreesPerPixel`), and at a zoom the radius grows with it. 0 (the default) keeps the fixed angle across the view. */
@@ -109,6 +111,13 @@ export interface ViewController {
    * controller.immersive = true;
    */
   immersive: boolean;
+  /**
+   * How a reader may zoom (see `ViewControllerOptions.zooming`). Can be changed at any time.
+   *
+   * @example
+   * controller.zooming = "none";
+   */
+  zooming: Zooming;
   tiltStep: number;
   /** Exact grab (see `ViewControllerOptions.grabRadius`). Can be changed at any time. */
   grabRadius: number | "fit";

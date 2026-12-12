@@ -50,6 +50,20 @@ export const parseAxis = (text: string | null | undefined): TurnAxis | undefined
   return word === "angle" || word === "tilt" || word === "roll" || word === "all" ? word : undefined;
 };
 
+/**
+ * How a reader may zoom the view, the `zooming` attribute. `always` is the default: the wheel with Ctrl, Command or Alt, a pinch, a double press, the buttons and the keys. `focus` keeps the wheel for the page until the view has the focus
+ * (a press on it, or Tab), and then it is `always`. `buttons` leaves the wheel and the pinch to the page and zooms by the buttons, the slider and the keys only. `none` has no zoom at all, and the zoom buttons, the slider and the readout are not shown.
+ */
+export type Zooming = "always" | "focus" | "buttons" | "none";
+
+export const ZOOMINGS: readonly Zooming[] = ["always", "focus", "buttons", "none"];
+
+/** A way of zooming from an attribute or the address, in any case and with spaces round it; anything else (or none) is `always`. */
+export const parseZooming = (text: string | null | undefined): Zooming => {
+  const word = text?.trim().toLowerCase();
+  return ZOOMINGS.find((zooming) => zooming === word) ?? "always";
+};
+
 /** The zoom as the readout shows it: `1×`, `2.4×`; below 1, two figures, so a small zoom never reads `0×`. */
 export const zoomText = (zoom: number): string => `${Number(zoom < 1 ? zoom.toPrecision(2) : zoom.toFixed(1))}×`;
 

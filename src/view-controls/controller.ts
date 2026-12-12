@@ -247,6 +247,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     stopTurn: options.stopTurn ?? false,
     sway: options.sway ?? "off",
     doublePress: options.doublePress ?? true,
+    zooming: options.zooming ?? "always",
     get immersive() {
       return immersiveOn;
     },
@@ -502,6 +503,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     };
     const onBlur = (): void => dropSpace();
 
+    /** A pinch or a double press may zoom: not under `buttons` or `none`. */
+    const zoomsByHand = (): boolean => controller.zooming === "always" || controller.zooming === "focus";
     const onDown = (e: PointerEvent): void => {
       if (e.pointerType === "mouse" && e.button > 2) return;
       if (ignored(e)) return;
@@ -514,7 +517,11 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       } catch {
         /* a pointer already gone */
       }
-      if (pointers.size === 2) {
+      if (pointers.size === 2 && !zoomsByHand()) {
+        // A second finger where the page does not let the reader zoom: no pinch, and the drag of the first finger stops.
+        gesture = undefined;
+        release();
+      } else if (pointers.size === 2) {
         const [a, b] = [...pointers.values()] as [Point, Point];
         gesture = { kind: "pinch", start: { distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, angle: Math.atan2(b.y - a.y, b.x - a.x), camera: shot() } };
         release();
@@ -579,7 +586,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       const moved = gesture?.kind !== "pinch" && gesture?.moved === true;
       if (menuOff && moved) menuUntil = e.timeStamp + 400;
       menuOff = false;
-      if (pointers.size === 1) {
+      if (pointers.size === 1 && wasPinch) {
         // One finger left of a pinch carries on as a drag from where it is.
         const [rest] = [...pointers.values()] as [Point];
         gesture = { kind: "pan", x: rest.x, y: rest.y, camera: camera(), moved: true };
@@ -595,7 +602,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         if (!wasPinch && !moved && e.type === "pointerup") {
           if (e.timeStamp - lastTap < 350 && Math.hypot(e.clientX - lastTapAt.x, e.clientY - lastTapAt.y) < 24) {
             lastTap = 0;
-            if (controller.doublePress) {
+            if (controller.doublePress && zoomsByHand()) {
               const next = state.zoom > ZOOMED ? 1 : 2;
               const told = new CustomEvent(DOUBLE_PRESS_EVENT, { bubbles: true, cancelable: true, detail: { x: e.clientX, y: e.clientY, zoom: state.zoom, next } });
               if (view.dispatchEvent(told)) controller.zoomAt(next, { x: e.clientX, y: e.clientY });
@@ -614,6 +621,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     // and the browser turns one the view leaves alone into a zoom of the whole page, so Ctrl or Command and the wheel is always the view's, at every zoom and at both ends of the range.
     let wheelTaken = Number.NEGATIVE_INFINITY;
     const onWheel = (e: WheelEvent): void => {
+      // The wheel is the page's: always under `buttons` and `none`, and under `focus` until the view has the focus.
+      if (!zoomsByHand() || (controller.zooming === "focus" && !view.matches(":focus-within"))) return;
       const pinch = e.ctrlKey || e.metaKey;
       if (pinch) e.preventDefault();
       const now = Number.isFinite(e.timeStamp) ? e.timeStamp : 0;
@@ -651,6 +660,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     let gestureZoom = 1;
     let gestureStarted = false;
     const onGesture = (e: Event): void => {
+      if (!zoomsByHand() || (controller.zooming === "focus" && !view.matches(":focus-within"))) return;
       e.preventDefault();
       if (e.type === "gesturestart") {
         gestureZoom = state.zoom;
@@ -678,8 +688,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         case "ArrowRight": turn(e.shiftKey ? { roll: (state.roll ?? 0) + step } : { yaw: state.yaw + step }); break;
         case "ArrowUp": turn({ tilt: state.tilt + up }); break;
         case "ArrowDown": turn({ tilt: state.tilt - up }); break;
-        case "+": case "=": controller.zoomBy(1.25); break;
-        case "-": case "_": controller.zoomBy(1 / 1.25); break;
+        case "+": case "=": if (controller.zooming === "none") return; controller.zoomBy(1.25); break;
+        case "-": case "_": if (controller.zooming === "none") return; controller.zoomBy(1 / 1.25); break;
         case "0": case "Home": controller.front(); controller.fit(); break;
         default: return;
       }

@@ -309,3 +309,30 @@ test("a property the element already has is left alone", () => {
   carry(rig);
   assert.equal((rig.element as unknown as { state: unknown }).state, "its own");
 });
+
+test("zooming comes from the option or the attribute (which wins)", () => {
+  const plain = carry(fakeElement());
+  assert.equal(plain.controller.zooming, "always");
+  plain.unbind();
+  const opted = carry(fakeElement(), { zooming: "buttons" });
+  assert.equal(opted.controller.zooming, "buttons");
+  opted.unbind();
+  const marked = carry(fakeElement({ zooming: " None " }), { zooming: "buttons" });
+  assert.equal(marked.controller.zooming, "none", "the attribute wins, in any case");
+  marked.unbind();
+  const odd = carry(fakeElement({ zooming: "sometimes" }));
+  assert.equal(odd.controller.zooming, "always", "a word it does not know is always");
+  odd.unbind();
+});
+
+test("a bar bound to a zooming=none element hears it, and a wheel on the element is left to the page", () => {
+  const rig = fakeElement({ zooming: "none", "data-kazoku-bar": "" });
+  const hands = carry(rig);
+  const heard = rig.events.at(-1)?.detail as { zooming?: string } | undefined;
+  assert.equal(heard?.zooming, "none");
+  hands.unbind();
+  const free = fakeElement({ zooming: "none" });
+  const own = carry(free);
+  assert.equal(free.wheel({ ctrlKey: true, deltaY: -100 }), false, "no zoom, no preventDefault: the page keeps the wheel");
+  own.unbind();
+});

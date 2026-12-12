@@ -28,10 +28,10 @@ type Part = (typeof PARTS)[number];
 
 ## `@johnmorrisdotca/kazoku-ui/view-controls`
 
-62 values and 25 types.
+64 values and 26 types.
 
 ```js
-import { between, carryControls, clamp, clampPan, COMMON_ZOOMS, createViewController, DEFAULT_IGNORE, DEFAULT_KEYS, DEFAULT_LIMITS, degreesPerPixel, DOUBLE_PRESS_EVENT, dragRoll, dragTurn, eulerFromQuat, EVENT, formatAddress, languageOf, LAYOUTS, LEVEL_STORAGE_KEY, MARK_GAP, PACE_FACTOR, PACES, PAN_STEP, parseAddress, parseAxis, parseKeys, parseLayout, parseLevel, parsePace, pendulumTilt, pinchTo, quatFromEuler, quatIdentity, rateSign, readLimits, SHOW_EVENT, SLIDER_STEP, SNAP_PX, spinLocal, TAG, TILT_ACROSS, tumbleRates, TURN_ACROSS, upVector, WHEEL_GESTURE_MS, wheelMove, wheelPanPixels, wheelZoomFactor, WIDE, WORDS, wordsFor, wrapYaw, ZOOM_STEP, zoomAbout, zoomAtPosition, ZOOMED, zoomMarks, zoomPosition, zoomSnap, zoomStep, zoomText, zoomToMark } from '@johnmorrisdotca/kazoku-ui/view-controls';
+import { between, carryControls, clamp, clampPan, COMMON_ZOOMS, createViewController, DEFAULT_IGNORE, DEFAULT_KEYS, DEFAULT_LIMITS, degreesPerPixel, DOUBLE_PRESS_EVENT, dragRoll, dragTurn, eulerFromQuat, EVENT, formatAddress, languageOf, LAYOUTS, LEVEL_STORAGE_KEY, MARK_GAP, PACE_FACTOR, PACES, PAN_STEP, parseAddress, parseAxis, parseKeys, parseLayout, parseLevel, parsePace, parseZooming, pendulumTilt, pinchTo, quatFromEuler, quatIdentity, rateSign, readLimits, SHOW_EVENT, SLIDER_STEP, SNAP_PX, spinLocal, TAG, TILT_ACROSS, tumbleRates, TURN_ACROSS, upVector, WHEEL_GESTURE_MS, wheelMove, wheelPanPixels, wheelZoomFactor, WIDE, WORDS, wordsFor, wrapYaw, ZOOM_STEP, zoomAbout, zoomAtPosition, ZOOMED, ZOOMINGS, zoomMarks, zoomPosition, zoomSnap, zoomStep, zoomText, zoomToMark } from '@johnmorrisdotca/kazoku-ui/view-controls';
 ```
 
 ### between
@@ -270,6 +270,14 @@ const parseLevel: (text: string | null | undefined) => Level | undefined;
 const parsePace: (text: string | null | undefined) => Pace | undefined;
 ```
 
+### parseZooming
+
+*constant*. A way of zooming from an attribute or the address, in any case and with spaces round it; anything else (or none) is `always`.
+
+```ts
+const parseZooming: (text: string | null | undefined) => Zooming;
+```
+
 ### pendulumTilt
 
 *constant*. Tilt swinging inside `amplitude` degrees. `phase` is radians of the swing. At the ends it comes back, so a limited tilt never rolls over.
@@ -496,6 +504,14 @@ function zoomAtPosition(at: number, min: number, max: number): number;
 
 ```ts
 const ZOOMED = 1.05;
+```
+
+### ZOOMINGS
+
+*constant*
+
+```ts
+const ZOOMINGS: readonly Zooming[];
 ```
 
 ### zoomMarks
@@ -843,6 +859,13 @@ interface ViewController {
      * controller.immersive = true;
      */
     immersive: boolean;
+    /**
+     * How a reader may zoom (see `ViewControllerOptions.zooming`). Can be changed at any time.
+     *
+     * @example
+     * controller.zooming = "none";
+     */
+    zooming: Zooming;
     tiltStep: number;
     /** Exact grab (see `ViewControllerOptions.grabRadius`). Can be changed at any time. */
     grabRadius: number | "fit";
@@ -917,6 +940,8 @@ interface ViewControllerOptions {
     doublePress?: boolean;
     /** A view that fills the screen. A plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling the page. Ctrl, Alt and Shift with the wheel stay as they are. False (the default) leaves the plain wheel as a move. */
     immersive?: boolean;
+    /** How a reader may zoom: `"always"` (the default), `"focus"` (the wheel only once the view has the focus), `"buttons"` (no wheel or pinch; the buttons and keys still zoom) or `"none"` (no zoom by hand at all). Turn, move and Fit are not affected. `set` and `zoomAt` called by the page still zoom. */
+    zooming?: Zooming;
     /** Round the tilt of a drag to a multiple of this many degrees; 0 (the default) leaves it unrounded, 1 gives whole degrees. */
     tiltStep?: number;
     /** Exact grab: the on-screen radius, in CSS pixels at Fit, of the globe or turnable piece, or `"fit"` for half the smaller side of the view. A drag then turns it by the angle that keeps the touched point under the pointer (`degreesPerPixel`), and at a zoom the radius grows with it. 0 (the default) keeps the fixed angle across the view. */
@@ -1006,6 +1031,14 @@ interface ViewWords {
     /** How the wheel, a pinch and Space move the view. Read out, not shown. */
     gestures: string;
 }
+```
+
+### Zooming
+
+*type*. How a reader may zoom the view, the `zooming` attribute. `always` is the default: the wheel with Ctrl, Command or Alt, a pinch, a double press, the buttons and the keys. `focus` keeps the wheel for the page until the view has the focus
+
+```ts
+type Zooming = "always" | "focus" | "buttons" | "none";
 ```
 
 ### ZoomMark

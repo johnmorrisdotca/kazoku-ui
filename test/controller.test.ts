@@ -217,6 +217,7 @@ test("a press on what is inside the view is left alone, a press on the view itse
 });
 
 const fakeBound = () => {
+  let focused = false;
   const listeners = new Map<string, (e: unknown) => void>();
   const docListeners = new Map<string, (e: unknown) => void>();
   const fakeView = {
@@ -226,6 +227,8 @@ const fakeBound = () => {
     removeEventListener: () => undefined,
     setPointerCapture: () => undefined,
     contains: () => false,
+    matches: () => focused,
+    dispatchEvent: () => true,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }),
     ownerDocument: {
       addEventListener: (type: string, fn: (e: unknown) => void) => docListeners.set(type, fn),
@@ -245,7 +248,8 @@ const fakeBound = () => {
     return stopped;
   };
   const menu = (timeStamp = 0) => { let stopped = false; listeners.get("contextmenu")?.({ timeStamp, preventDefault: () => { stopped = true; } }); return stopped; };
-  return { fakeView: fakeView as unknown as HTMLElement, key, wheel, press, move, release, enter, holdSpace, pointer, menu };
+  const focus = (on: boolean) => { focused = on; };
+  return { fakeView: fakeView as unknown as HTMLElement, focus, key, wheel, press, move, release, enter, holdSpace, pointer, menu };
 };
 
 test("the buttons and keys zoom about the anchor, which stays where it is on screen", () => {
@@ -1041,4 +1045,62 @@ test("without upright, Tilt still rolls over the pole as it did", () => {
   clock.step(16);
   for (let i = 0; i < 40; i += 1) clock.step(100);
   assert.notEqual(view.state.roll, 0);
+});
+
+test("zooming: always zooms by hand, buttons leaves the wheel and the pinch to the page, none zooms by no hand, focus waits for the focus", () => {
+  const ways = (zooming: "always" | "focus" | "buttons" | "none", focused = false) => {
+    const { view } = make({ zooming });
+    const hands = fakeBound();
+    hands.focus(focused);
+    view.bind(hands.fakeView);
+    const taken: boolean[] = [];
+    const wheel = (init: object) => { let stopped = false; hands.wheel({ timeStamp: 1000 + taken.length * 1000, preventDefault: () => { stopped = true; }, ...init }); taken.push(stopped); return stopped; };
+    const ctrl = wheel({ ctrlKey: true, deltaY: -100 });
+    const zoomAfterWheel = view.state.zoom;
+    view.set({ zoom: 1 });
+    hands.pointer("pointerdown", 1, 100, 150);
+    hands.pointer("pointerdown", 2, 200, 150);
+    hands.pointer("pointermove", 2, 300, 150);
+    const zoomAfterPinch = view.state.zoom;
+    hands.pointer("pointerup", 2, 300, 150);
+    hands.pointer("pointerup", 1, 100, 150);
+    view.set({ zoom: 1 });
+    hands.key("+");
+    const zoomAfterKey = view.state.zoom;
+    return { ctrl, zoomAfterWheel, zoomAfterPinch, zoomAfterKey };
+  };
+  const always = ways("always");
+  assert.equal(always.ctrl, true);
+  assert.ok(always.zoomAfterWheel > 1 && always.zoomAfterPinch > 1 && always.zoomAfterKey > 1);
+  const buttons = ways("buttons");
+  assert.equal(buttons.ctrl, false, "the wheel is the page's");
+  assert.equal(buttons.zoomAfterWheel, 1);
+  assert.equal(buttons.zoomAfterPinch, 1, "two fingers do not pinch");
+  assert.ok(buttons.zoomAfterKey > 1, "the keys still zoom");
+  const none = ways("none");
+  assert.deepEqual([none.ctrl, none.zoomAfterWheel, none.zoomAfterPinch, none.zoomAfterKey], [false, 1, 1, 1]);
+  const waiting = ways("focus");
+  assert.deepEqual([waiting.ctrl, waiting.zoomAfterWheel], [false, 1], "no focus yet: the wheel is the page's");
+  assert.ok(waiting.zoomAfterPinch > 1, "two fingers still pinch");
+  const focused = ways("focus", true);
+  assert.equal(focused.ctrl, true);
+  assert.ok(focused.zoomAfterWheel > 1 && focused.zoomAfterKey > 1);
+});
+
+test("zooming none leaves a double press, the page's own zoom and Fit alone, and zooming can change at any time", () => {
+  const { view } = make({ zooming: "none" });
+  const hands = fakeBound();
+  view.bind(hands.fakeView);
+  const tap = (at: number) => { hands.press(100, 100); hands.release({ clientX: 100, clientY: 100, timeStamp: at }); };
+  tap(1e9);
+  tap(1e9 + 100);
+  assert.equal(view.state.zoom, 1, "a double press does not zoom");
+  view.zoomAt(3);
+  assert.equal(view.state.zoom, 3, "the page's own call still zooms");
+  hands.key("0");
+  assert.equal(view.state.zoom, 1, "Fit still works");
+  view.zooming = "always";
+  tap(2e9);
+  tap(2e9 + 100);
+  assert.equal(view.state.zoom, 2);
 });

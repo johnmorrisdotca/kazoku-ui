@@ -1,5 +1,6 @@
 // A package's own custom element carries the view controls: the drag, the pinch, the wheel and the keys, with no bar. It touches the DOM only when called.
 import { type ChangeInfo, createViewController, type ViewController, type ViewControllerOptions, type ViewState } from "./controller.ts";
+import { parseZooming, type Zooming } from "./levels.ts";
 import { DEFAULT_LIMITS, type Limits, readLimits } from "./math.ts";
 
 /** A `<kazoku-view-controls for="...">` marks the view it is bound to with this attribute and says so with `BAR_EVENT`: the bar's hands are then the only ones, and the element's stand down until the bar goes. */
@@ -48,7 +49,7 @@ export interface ElementControls {
  * element.setAttribute("immersive", "");
  */
 export function carryControls(element: HTMLElement, options: CarryOptions): ElementControls {
-  const { on = true, limits, immersive, doublePress, ...rest } = options;
+  const { on = true, limits, immersive, doublePress, zooming, ...rest } = options;
   const base = { ...DEFAULT_LIMITS, ...limits };
   const get = (name: string): string | null => element.getAttribute(name);
   const immersiveNow = (): boolean => immersive === true || element.hasAttribute("immersive");
@@ -57,13 +58,17 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
     if (attr !== null) return attr.trim().toLowerCase() !== "off";
     return doublePress !== false;
   };
+  const zoomingNow = (): Zooming => {
+    const attr = get("zooming");
+    return attr !== null ? parseZooming(attr) : (zooming ?? "always");
+  };
   const { onChange } = rest;
   // The element's own hands send the bar's event too, unless a bar is bound (it sends the event for the view then).
   const tell = (state: ViewState, info: ChangeInfo): void => {
     onChange(state, info);
     if (!element.hasAttribute(BAR_MARK)) element.dispatchEvent(new CustomEvent(ELEMENT_CHANGE_EVENT, { detail: { ...state, ...info } }));
   };
-  const controller = createViewController({ ...rest, onChange: tell, immersive: immersiveNow(), doublePress: doublePressNow(), limits: readLimits(get, base) });
+  const controller = createViewController({ ...rest, onChange: tell, immersive: immersiveNow(), doublePress: doublePressNow(), zooming: zoomingNow(), limits: readLimits(get, base) });
   let off: (() => void) | undefined;
   let gaveTab = false;
   let gaveBlock = false;
@@ -83,10 +88,11 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
     Object.assign(controller.limits, readLimits(get, base));
     if (changed === "immersive") controller.immersive = immersiveNow();
     if (changed === "double-press") controller.doublePress = doublePressNow();
+    if (changed === "zooming") controller.zooming = zoomingNow();
     const { zoom } = controller.state;
     const { zoomMin, zoomMax } = controller.limits;
     if (zoom < zoomMin || zoom > zoomMax) controller.set({ zoom: Math.min(zoomMax, Math.max(zoomMin, zoom)) });
-    if (element.hasAttribute(BAR_MARK)) element.dispatchEvent(new CustomEvent<{ limits: Limits; immersive: boolean }>(CARRY_EVENT, { detail: { limits: readLimits(get, base), immersive: immersiveNow() } }));
+    if (element.hasAttribute(BAR_MARK)) element.dispatchEvent(new CustomEvent<{ limits: Limits; immersive: boolean; zooming: Zooming }>(CARRY_EVENT, { detail: { limits: readLimits(get, base), immersive: immersiveNow(), zooming: controller.zooming } }));
     const asked = get("controls");
     const wanted = asked === null ? on : asked !== "none";
     if (!wanted) hold(true);
@@ -110,7 +116,7 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
     if (names.length === 0) apply();
     else for (const name of names) apply(name);
   }) : undefined;
-  watch?.observe(element, { attributes: true, attributeFilter: ["controls", "immersive", "double-press", "zoom-min", "zoom-max", "tilt-max", "roll-max", BAR_MARK] });
+  watch?.observe(element, { attributes: true, attributeFilter: ["controls", "immersive", "double-press", "zooming", "zoom-min", "zoom-max", "tilt-max", "roll-max", BAR_MARK] });
   const onBar = (): void => apply();
   element.addEventListener(BAR_EVENT, onBar);
   apply();
