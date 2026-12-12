@@ -26,6 +26,15 @@ Use [the tooling template](../templates/tooling) when starting a repo or bringin
 4. Copy or merge `templates/tooling/playwright.config.mjs` and `templates/tooling/e2e/quality.demo.mjs` for packages with demos. Point `webServer.command` to the existing local server and set `TEST_PORT` to the repo's test port from its Facts before running Playwright. Keep the existing projects and serve each main demo. Set a readiness selector for each page, run `pnpm test:demo --update-snapshots` with the same Linux Chromium image used in CI, and commit the baseline PNGs beside the spec. Confirm screenshots and axe checks with an ordinary `pnpm test:demo`.
 5. Run `pnpm lint`, `pnpm typecheck`, `pnpm test:coverage`, the build and any package check in `pnpm check`. Public repos run `pnpm test:demo` in their existing CI. Private repos with demos also run it in `pnpm check`. Keep other checks that the package already needs.
 
+### Biome: lint only, or lint plus format
+
+`@johnmorrisdotca/kazoku-ui/biome.json` is the preset, and a repo's own `biome.json` extends it (`"extends": ["@johnmorrisdotca/kazoku-ui/biome.json"]`) and adds only what is true of that repo. It sets Biome's recommended rules and a list of further rules at `error`, and it keeps the formatter **off**, with the style a repo would turn on already set: two spaces, 140 columns, double quotes, semicolons, trailing commas everywhere. Two setups use it:
+
+- **Lint only** (the template's default): `biome.json` is the one `extends` line, `"lint": "biome lint"`. Files keep the layout they have, and no format check can fail a pull request.
+- **Lint plus format**: the repo's `biome.json` adds `"formatter": { "enabled": true }`, `"lint"` becomes `biome check`, and the commit that turns it on runs `biome format --write` over the repo in a commit of its own, so reviewers can skip it. A repo that would rewrite hundreds of files stays on lint only until someone has time for that commit.
+
+`scripts/check-package.mjs` proves both against the packed package on every `pnpm check`: it lints a file with the template's config, then turns the formatter on in a copy of it and checks that a formatted file passes `biome check` and a badly formatted one fails `biome format`. A repo's own family test that pins a description of the preset (a hashed copy of a style guide, for example) has to be updated from this section when it syncs.
+
 ## Which repos would adopt it
 
 Every package repo on the `kazoku-ui` and `modules` boards and the two with their own board. None has been changed yet.
