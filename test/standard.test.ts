@@ -30,7 +30,8 @@ Vite, webpack, React, Vue, Svelte, Angular and TypeScript: see the guides.
 `;
 const FRAMED = "<!doctype html><title>Sample: a page</title><kazoku-page-header what=\"a page\"></kazoku-page-header><kazoku-page-credits credits=\"Own data.\"></kazoku-page-credits>";
 const FILES: Record<string, string> = {
-  "package.json": JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, scripts: { "test:usage": "node scripts/check-usage.ts" } }),
+  "package.json": JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, packageManager: "pnpm@10.34.10", scripts: { "test:usage": "node scripts/check-usage.ts" } }),
+  "pnpm-workspace.yaml": "minimumReleaseAge: 10080\nminimumReleaseAgeExclude: ['@johnmorrisdotca/*']\nstrictDepBuilds: true\n",
   "README.md": README,
   "demo/index.html": `${FRAMED}<kazoku-embed-panel></kazoku-embed-panel>`,
   "demo/builder.html": `${FRAMED}<kazoku-embed-panel kinds="html"></kazoku-embed-panel>`,
@@ -77,7 +78,7 @@ test("each item, taken away, is named, and only it", () => {
   const breaks: Record<string, (files: Record<string, string | null>) => void> = {
     demo: (files) => (files["demo/index.html"] = null),
     pages: (files) => (files[".github/workflows/pages.yml"] = null),
-    homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", scripts: { "test:usage": "x" } })),
+    homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", scripts: { "test:usage": "x" } })),
     embed: (files) => (files["demo/embed.html"] = null),
     "embed-panel": (files) => { files["demo/index.html"] = FRAMED; files["demo/builder.html"] = FRAMED; },
     "page-frame": (files) => (files["demo/builder.html"] = `<!doctype html><kazoku-embed-panel kinds="html"></kazoku-embed-panel>`),
@@ -88,6 +89,8 @@ test("each item, taken away, is named, and only it", () => {
     "usage-in-ci": (files) => (files[".github/workflows/ci.yml"] = "- run: pnpm check"),
     "data-door": (files) => (files["src/data-door.ts"] = readFileSync(new URL("../templates/data-door.ts", import.meta.url), "utf8") + "\n// changed"),
     "software-gl": (files) => (files["playwright.config.mjs"] = 'const gl = { args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };'),
+    "pnpm-version": (files) => (files["package.json"] = (files["package.json"] ?? "").replace("pnpm@10.34.10", "pnpm@10.11.0")),
+    "release-cooldown": (files) => (files["pnpm-workspace.yaml"] = "strictDepBuilds: true\n"),
     "playwright-image": (files) => (files[".github/workflows/ci.yml"] = (files[".github/workflows/ci.yml"] ?? "").replace("v1.64.1", "v1.63.0")),
     "script-tag": (files) => (files["README.md"] = README.replace(/jsdelivr/g, "cdn")),
     esm: (files) => (files["README.md"] = README.replace(/import \{ sample \} from "@johnmorrisdotca\/sample-pkg";/, "")),
@@ -103,6 +106,25 @@ test("each item, taken away, is named, and only it", () => {
   for (const [item, change] of Object.entries(breaks)) assert.deepEqual(missing(change), [item], item);
 });
 
+test("pnpm: the family's version or a later one passes, an older, a missing or an unreadable one is named; the cooldown must be seven days and builds strict", () => {
+  const manager = (value: string | null) => (files: Record<string, string | null>) => {
+    const pkg = JSON.parse(files["package.json"] ?? "{}") as Record<string, unknown>;
+    if (value === null) delete pkg.packageManager;
+    else pkg.packageManager = value;
+    files["package.json"] = JSON.stringify(pkg);
+  };
+  for (const ok of ["pnpm@10.34.10", "pnpm@10.35.0", "pnpm@11.0.0", "pnpm@10.34.10+sha512.abc"]) assert.deepEqual(missing(manager(ok)), [], ok);
+  for (const bad of ["pnpm@10.34.9", "pnpm@9.15.0", "pnpm@10.11.0", "yarn@4.0.0", "pnpm"]) assert.deepEqual(missing(manager(bad)), ["pnpm-version"], bad);
+  assert.deepEqual(missing(manager(null)), ["pnpm-version"]);
+  const workspace = (text: string | null) => (files: Record<string, string | null>) => (files["pnpm-workspace.yaml"] = text);
+  assert.deepEqual(missing(workspace("# held\nminimumReleaseAge: 20000 # more\nstrictDepBuilds: true\nonlyBuiltDependencies: []\n")), []);
+  assert.deepEqual(missing(workspace("minimumReleaseAge: 1440\nstrictDepBuilds: true\n")), ["release-cooldown"]);
+  assert.deepEqual(missing(workspace("minimumReleaseAge: 10080\nstrictDepBuilds: false\n")), ["release-cooldown"]);
+  assert.deepEqual(missing(workspace("# minimumReleaseAge: 10080\nstrictDepBuilds: true\n")), ["release-cooldown"]);
+  assert.deepEqual(missing(workspace(null)), ["release-cooldown"]);
+  assert.match(standard.standardOf(make(workspace(null))).missing[0]?.say ?? "", /minimumReleaseAge: 10080/);
+});
+
 test("software drawing: the kit's list or a list with the rasterization switch passes, a copy of the four old arguments is named with its file", () => {
   const four = '"--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"';
   assert.deepEqual(missing((files) => (files["playwright.config.mjs"] = `import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing"; const gl = [...SOFTWARE_GL_ARGS]; // ${four}`)), []);
@@ -114,7 +136,7 @@ test("software drawing: the kit's list or a list with the rasterization switch p
 
 test("from kazoku-ui 1.2 the family's files and the docs site are the part's: no copy passes, a copy left behind or an older kazoku-ui is named", () => {
   const onPart = (files: Record<string, string | null>) => {
-    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, scripts: { "test:usage": "node scripts/check-usage.ts", "docs:site": "kazoku-docs-site build" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^1.2.0" } });
+    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "node scripts/check-usage.ts", "docs:site": "kazoku-docs-site build" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^1.2.0" } });
     for (const file of ["scripts/family-template.mjs", "scripts/family-readme.mjs", "demo/family.css", "scripts/docs-site.mjs"]) files[file] = null;
   };
   assert.deepEqual(missing(onPart), []);
@@ -180,11 +202,11 @@ test("the Playwright image: each workflow's tag matches every @playwright/test t
 test("an item that cannot apply is exempt when package.json says why, and not when it does not", () => {
   const exempt = (reason: string) => (files: Record<string, string | null>) => {
     files["README.md"] = README.replace("Angular and ", "");
-    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { angular: reason } } });
+    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { angular: reason } } });
   };
   assert.deepEqual(missing(exempt("a data package with no element to put in a template")), []);
   assert.deepEqual(missing(exempt("no")), ["angular"]);
-  const unknown = (files: Record<string, string | null>) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { nothing: "not an item on the list at all" } } }));
+  const unknown = (files: Record<string, string | null>) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { nothing: "not an item on the list at all" } } }));
   assert.deepEqual(missing(unknown), ["nothing"]);
 });
 

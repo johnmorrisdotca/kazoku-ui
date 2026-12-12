@@ -25,6 +25,8 @@ node scripts/check-standard.mjs        # prints what is missing, exit 1; or "ok"
 | `usage-in-ci` | `.github/workflows/ci.yml` runs `test:usage` |
 | `software-gl` | a Playwright config, or a file in `e2e/` or `test/e2e/`, that starts Chromium with software drawing (it names `swiftshader`) takes the list from `SOFTWARE_GL_ARGS` (`@johnmorrisdotca/kazoku-ui/testing`) or carries `--disable-gpu-rasterization`. A copy of the four old arguments leaves the page's own pictures on the emulated graphics card, and the first frames of a page then stall for seconds. |
 | `playwright-image` | every workflow in `.github/workflows` that runs in Microsoft's Playwright image (`mcr.microsoft.com/playwright:vX.Y.Z-noble`, or `-jammy` and the like) names the version of `@playwright/test` that `pnpm-lock.yaml` pins, for every importer and catalog that pins it, since the image carries only that version's browsers. Only `.github/workflows` is read, with its comments taken out; a tag that is not a whole version (`${{ }}`, `latest`, `v1.64`) is not checked. A mismatch fails here with the tag to write, keeping the workflow's own suffix, and names the importer; a lockfile entry that is no version (`link:`, `workspace:`) is said plainly. Without it, CI fails with "Executable doesn't exist" |
+| `pnpm-version` | `package.json`'s `packageManager` is `pnpm@10.34.10` or a later pnpm (older ones have published security advisories) |
+| `release-cooldown` | `pnpm-workspace.yaml` sets `minimumReleaseAge: 10080` (a release waits seven days before pnpm installs it) and `strictDepBuilds: true`; `templates/tooling/pnpm-workspace.yaml` is the file to copy |
 | `script-tag`, `esm`, `bundlers`, `react`, `vue`, `svelte`, `angular`, `iframe`, `typescript` | the README or a guide shows it, as a copy-paste example that the test runs |
 
 ## When an item cannot apply
@@ -56,6 +58,8 @@ The `page-frame` item (STANDARD_VERSION 2026-11-10) exists because a visitor lan
 ## The embed panel
 
 The `embed-panel` item (STANDARD_VERSION 2026-11-03) asks for the one shared panel, not a copy of it: a picker, a size, a tab for HTML, ES module, React, Vue, Angular, Svelte and iframe (and the package's own, such as an image), a live picture that fits its box, Copy with its name on it, Open the embed page, Read the docs and the credit line. [The guide](guides/embed-panel.md) says how; [the survey](embed-panel-survey.md) says which package's panel does each part best and what each package's panel has today, so that nothing a package has is lost when it adopts the shared one. A package that draws nothing still adopts it: `no-preview no-size` and the tabs that make sense. A package that has no demo page to put it in says so in `family.notApplicable`.
+
+The `pnpm-version` and `release-cooldown` items (STANDARD_VERSION 2026-12-12) hold the pnpm settings the family template carries: a package that has not taken them is named by `node scripts/check-standard.mjs` when it copies this file. The numbers are `MIN_PNPM` and `MIN_RELEASE_AGE` in the file; raise them there when the family moves.
 
 The `data-door` item (STANDARD_VERSION 2026-11-10b) is different from the rest: a package is not asked to have a data door, but a package that has `src/data-door.ts` must hold kazoku-ui's `templates/data-door.ts` unchanged, compared by its recorded SHA-256 (`DATA_DOOR_SHA256`, which a kazoku-ui test keeps equal to the template). [The guide](guides/data-door.md) says what the door is and how a package adopts it.
 

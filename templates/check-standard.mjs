@@ -8,7 +8,7 @@
 //
 //   "family": { "notApplicable": { "angular": "a data package with no element", "embed": "no view to frame" } }
 //
-// The items: demo, pages, homepage, embed, embed-panel, page-frame, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, and the README's (or a guide's) usage for script-tag,
+// The items: demo, pages, homepage, embed, embed-panel, page-frame, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
 // esm, bundlers, react, vue, svelte, angular, iframe and typescript.
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -18,7 +18,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** The day this file was last changed, in every repository at once. A test in each repository records the file's hash beside it. */
-export const STANDARD_VERSION = "2026-12-09";
+export const STANDARD_VERSION = "2026-12-12";
 
 const OWNER = "johnmorrisdotca";
 
@@ -27,6 +27,12 @@ const OWNER = "johnmorrisdotca";
  * line equal to the template, so changing the template means changing this line, and then every package's copy of both files.
  */
 export const DATA_DOOR_SHA256 = "b90af1f8e0f2ffc59485d5cc98995e54ee21fd98cd5ae027b90efe8c6673d5fa";
+
+/** The oldest pnpm a package may name in "packageManager": the one the family's template sets (the older ones have published security advisories). */
+export const MIN_PNPM = "10.34.10";
+
+/** The days a new release waits before pnpm installs it (minimumReleaseAge is in minutes: 7 days). */
+export const MIN_RELEASE_AGE = 10080;
 
 /** The usage every package's README (or a guide it links) shows, each as the words a reader would find it by. */
 export const USAGE = {
@@ -57,6 +63,8 @@ export const ITEMS = {
   "data-door": "src/data-door.ts, when the package has one, is kazoku-ui's templates/data-door.ts unchanged (a package without it takes outside data in no way yet)",
   "software-gl": "every Playwright config and e2e file that starts Chromium with software drawing (names swiftshader) takes the list from kazoku-ui's SOFTWARE_GL_ARGS (@johnmorrisdotca/kazoku-ui/testing), not a copy of the four old arguments: without --disable-gpu-rasterization the browser's first frames stall for seconds",
   "playwright-image": "every workflow that runs in Microsoft's Playwright image (mcr.microsoft.com/playwright:vX.Y.Z) names the version of @playwright/test the lockfile has, whose browsers the image carries",
+  "pnpm-version": `package.json's packageManager names pnpm ${MIN_PNPM} or later`,
+  "release-cooldown": "pnpm-workspace.yaml sets minimumReleaseAge to 10080 or more (a release waits seven days) and strictDepBuilds: true",
   ...Object.fromEntries(Object.entries(USAGE).map(([id, one]) => [id, `the README or a guide shows ${one.label}`])),
 };
 
@@ -202,6 +210,15 @@ export function standardOf(root = ".") {
     });
   });
   need("playwright-image", imageProblems.length === 0, [...new Set(imageProblems)].join("; "));
+
+  // A pnpm older than the family's has published advisories, and a dependency released minutes ago cannot be told from a poisoned one.
+  const pnpm = /^pnpm@(\d+)\.(\d+)\.(\d+)/.exec(String(pkg.packageManager ?? ""));
+  const wanted = MIN_PNPM.split(".").map(Number);
+  const behind = !pnpm || [1, 2, 3].map((one) => Number(pnpm[one])).reduce((order, part, index) => (order !== 0 ? order : Math.sign(part - wanted[index])), 0) < 0;
+  need("pnpm-version", !behind, `set "packageManager": "pnpm@${MIN_PNPM}" or later in package.json (now "${pkg.packageManager ?? "none"}")`);
+  const workspace = existsSync(at(root, "pnpm-workspace.yaml")) ? withoutComments(read(at(root, "pnpm-workspace.yaml"))) : "";
+  const age = Number(/^minimumReleaseAge:\s*(\d+)\s*$/m.exec(workspace)?.[1] ?? 0);
+  need("release-cooldown", age >= MIN_RELEASE_AGE && /^strictDepBuilds:\s*true\s*$/m.test(workspace), `put minimumReleaseAge: ${MIN_RELEASE_AGE}, minimumReleaseAgeExclude: ['@johnmorrisdotca/*'] and strictDepBuilds: true in pnpm-workspace.yaml (kazoku-ui's templates/tooling/pnpm-workspace.yaml)`);
 
   const words = [readme, ...guides.map((name) => read(at(root, "docs", "guides", name)))].join("\n");
   for (const [item, one] of Object.entries(USAGE)) need(item, one.find.test(words), `show ${one.label} in the README or a guide, as a copy-paste example that a test runs`);
