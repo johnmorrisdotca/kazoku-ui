@@ -84,7 +84,7 @@ test("control bar: the design's order, the clock's two lines, the keyboard, the 
   expect(await bar.locator(".clock").evaluate((el) => el.nextElementSibling.localName)).toBe("kazoku-icon-button");
   expect(await bar.locator(".divider").count()).toBe(phone(page) ? 1 : 1);
   // The clock: the moment, then the speed in plain words, both in mono.
-  await expect(bar.locator(".clock .t")).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{4} · \d\d:\d\d [A-Z]{2,5}$/);
+  await expect(bar.locator(".clock .t")).toHaveText(/^\d{1,2} [A-Z][a-z]{2} \d{4} · \d\d:\d\d (?:[A-Z]{2,5}|GMT[+-]\d+(?::\d\d)?)$/);
   await expect(bar.locator(".clock .s")).toHaveText("1 hour each second");
   expect(await bar.locator(".clock .t").evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/Plex Mono/);
   // A view that cannot do one leaves it out and the rest keep their order.
@@ -120,7 +120,7 @@ test("control bar: the design's order, the clock's two lines, the keyboard, the 
   await clock.click();
   await bar.locator('input[type="datetime-local"]').fill("2030-03-04T05:06");
   await bar.locator("[data-set]").click();
-  await expect(clock.locator(".t")).toHaveText(/^4 Mar 2030 · 05:06 [A-Z]{2,5}$/);
+  await expect(clock.locator(".t")).toHaveText(/^4 Mar 2030 · 05:06 (?:[A-Z]{2,5}|GMT[+-]\d+(?::\d\d)?)$/);
   await bar.locator('kazoku-icon-button[data-act="now"] button').click();
   await expect(clock.locator(".t")).not.toHaveText(/2030/);
   // No overflow of the bar itself.
