@@ -98,6 +98,8 @@ export interface View {
   blur(options?: { freeze?: boolean }): void;
   /** Draw this view at the next frame. Call it when the camera or the scene changed; nothing is drawn without it. */
   invalidate(): void;
+  /** The view as it is now as a PNG, drawn once on demand whether or not it is in sight (a view scrolled out of sight draws nothing by itself). A live view is drawn again on its canvas; one that is not live is drawn in a scene made for this alone, at the host's size and the page's pixel ratio inside the pixel budget. Resolves `undefined` when WebGL is not available or the context is lost. Call it for a capture such as `toPng`, instead of reading the host's picture. */
+  capture(): Promise<Blob | undefined>;
   /** Make the view's still if there is none (one at a time, from the same renderer) and show it. Call it when the view comes into sight. */
   showStill(): Promise<Still | undefined>;
   dispose(): void;

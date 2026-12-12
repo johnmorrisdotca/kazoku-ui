@@ -268,6 +268,33 @@ test("blur with freeze keeps the live frame as the view's picture in the same ta
   expect((await demo(page)).stills.count, "the frozen picture is let go when the view is live again").toBe(stillsBefore);
 });
 
+test("a capture draws the view on demand, scrolled out of sight or not live, and leaves the renderer as it was", async ({ page }) => {
+  await ready(page);
+  await quiet(page);
+  await page.evaluate(() => window.scrollTo(0, 3500));
+  await page.waitForTimeout(300);
+  const before = await demo(page);
+  const picture = (index) => page.evaluate(async (n) => {
+    const { views } = window.kazokuDemo;
+    const blob = await views[n].capture();
+    if (blob === undefined) return undefined;
+    const head = new Uint8Array(await blob.slice(0, 8).arrayBuffer());
+    return { type: blob.type, size: blob.size, png: [...head].join(",") };
+  }, index);
+  const png = "137,80,78,71,13,10,26,10";
+  const liveOne = await picture(0);
+  expect(liveOne?.png, "a live view, out of sight, is a PNG").toBe(png);
+  expect(liveOne?.size, "with its drawing in it, not a blank frame").toBeGreaterThan(1500);
+  const after = await demo(page);
+  expect(after.contexts, "no second context").toBe(before.contexts);
+  expect(after.snapshots, "a live view is read from its own canvas, no scene is built").toBe(before.snapshots);
+  const other = await picture(5);
+  expect(other?.png, "a view that is not live is a PNG too").toBe(png);
+  expect(other?.size).toBeGreaterThan(1500);
+  expect((await demo(page)).contexts).toBe(before.contexts);
+  expect(await live(page, 0), "the view that was live still is").toBe(true);
+});
+
 test("after blur with no view live the context is let go after a while, a focus in time keeps it, and a later focus makes it again", async ({ page }) => {
   await ready(page, "?release=700");
   await quiet(page);

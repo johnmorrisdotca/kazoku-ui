@@ -379,7 +379,21 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     const key = keyOf(v);
     const have = stills.get(key);
     if (have !== undefined) return have;
-    // A lost context is left for its owner to restore or rebuild; a still waits for it.
+    const host = measure(v.host);
+    const scale = sideOf(v) / Math.max(host.width, host.height);
+    const width = Math.max(1, Math.round(host.width * scale));
+    const height = Math.max(1, Math.round(host.height * scale));
+    const made = await snap(v, width, height);
+    if (made === undefined) return undefined;
+    const still: Still = { url: URL.createObjectURL(made), width, height, bytes: width * height * 4 };
+    stills.set(key, still);
+    counts.snapshots += 1;
+    return still;
+  }
+
+  /** The item drawn once, in a scene made for this alone, at `width` by `height` pixels, as a PNG; the canvas is put back as it was in the same task. */
+  async function snap(v: Internal, width: number, height: number): Promise<Blob | undefined> {
+    // A lost context is left for its owner to restore or rebuild; a picture waits for it.
     if (lost || rebuilding || v.disposed) return undefined;
     let renderer: GLRenderer;
     try {
@@ -389,10 +403,6 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
       return undefined;
     }
     if (lost) return undefined;
-    const host = measure(v.host);
-    const scale = sideOf(v) / Math.max(host.width, host.height);
-    const width = Math.max(1, Math.round(host.width * scale));
-    const height = Math.max(1, Math.round(host.height * scale));
     const scope = assets.scope();
     let scene: Scene3D | undefined;
     try {
@@ -410,18 +420,38 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
         applySize(focused);
         scheduler.invalidate(focused.job);
       }
-      const made = await blob;
-      if (made === null) return undefined;
-      const still: Still = { url: URL.createObjectURL(made), width, height, bytes: width * height * 4 };
-      stills.set(key, still);
-      counts.snapshots += 1;
-      return still;
+      return (await blob) ?? undefined;
     } catch {
       return undefined;
     } finally {
       scene?.dispose?.();
       scope.release();
     }
+  }
+
+  /**
+   * The view as it is now as a PNG, drawn on demand, in sight or not. A live view is drawn once more on the canvas it has (even when the renderer has paused it out of sight) and read in the same task;
+   * a view that is not live is drawn in a scene made for this alone, at the host's size and the page's pixel ratio inside the pixel budget.
+   */
+  async function capture(v: Internal): Promise<Blob | undefined> {
+    if (v.disposed || lost || rebuilding) return undefined;
+    const scene = v.scene;
+    if (v.live && scene !== undefined && gl !== undefined && canvas !== undefined) {
+      try {
+        applySize(v);
+        if (scene.render === undefined) gl.render(scene.scene, scene.camera);
+        else scene.render(gl);
+        const element = canvas;
+        return (await new Promise<Blob | null>((resolve) => element.toBlob(resolve, "image/png"))) ?? undefined;
+      } catch {
+        return undefined;
+      }
+    }
+    const host = measure(v.host);
+    const ratio = pixelRatioFor(host.width, host.height, globalThis.devicePixelRatio || 1, limits);
+    const next = queue.then(() => snap(v, Math.max(1, Math.floor(host.width * ratio)), Math.max(1, Math.floor(host.height * ratio)))).catch(() => undefined);
+    queue = next;
+    return next;
   }
 
   /** Draw the live view once and keep that frame as the view's picture, read from the canvas in this same task (the buffer is cleared once the task ends), so the host never shows another picture. */
@@ -527,6 +557,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
           if (v.live) scheduler.invalidate(v.job);
         },
         showStill: () => showStill(v),
+        capture: () => capture(v),
         dispose() {
           if (v.disposed) return;
           v.api.blur();
