@@ -27,20 +27,20 @@ export interface BarClock {
 /** The speeds Slower and Faster step through: real time, a minute, ten minutes, an hour, a day, a week, a month and a year each second. */
 export const SPEED_LADDER: readonly number[] = [1, 60, 600, 3600, 86400, 604800, 2629800, 31557600];
 
-const UNITS: readonly { seconds: number; en: [string, string]; ja: string }[] = [
-  { seconds: 31557600, en: ["year", "years"], ja: "年" },
-  { seconds: 2629800, en: ["month", "months"], ja: "か月" },
-  { seconds: 604800, en: ["week", "weeks"], ja: "週間" },
-  { seconds: 86400, en: ["day", "days"], ja: "日" },
-  { seconds: 3600, en: ["hour", "hours"], ja: "時間" },
-  { seconds: 60, en: ["minute", "minutes"], ja: "分" },
-  { seconds: 1, en: ["second", "seconds"], ja: "秒" },
+const UNITS: readonly { seconds: number; en: [string, string]; ja: string; fr: [string, string] }[] = [
+  { seconds: 31557600, en: ["year", "years"], ja: "年", fr: ["an", "ans"] },
+  { seconds: 2629800, en: ["month", "months"], ja: "か月", fr: ["mois", "mois"] },
+  { seconds: 604800, en: ["week", "weeks"], ja: "週間", fr: ["semaine", "semaines"] },
+  { seconds: 86400, en: ["day", "days"], ja: "日", fr: ["jour", "jours"] },
+  { seconds: 3600, en: ["hour", "hours"], ja: "時間", fr: ["heure", "heures"] },
+  { seconds: 60, en: ["minute", "minutes"], ja: "分", fr: ["minute", "minutes"] },
+  { seconds: 1, en: ["second", "seconds"], ja: "秒", fr: ["seconde", "secondes"] },
 ];
 
 const plain = (value: number): string => String(Number(value.toPrecision(3)));
 
 /**
- * A speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1秒で1時間".
+ * A speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1秒で1時間", in French "1 heure par seconde".
  * @param speed Moment seconds each real second.
  * @param running False reads "Paused" whatever the speed.
  * @example
@@ -51,11 +51,11 @@ export function speedWords(speed: number, language: Language, running: boolean, 
   const size = Math.abs(speed);
   let text: string;
   if (size === 1) text = words.realTime;
-  else if (size < 1) text = language === "ja" ? `実時間の${plain(size)}倍` : `${plain(size)}× real time`;
+  else if (size < 1) text = language === "ja" ? `実時間の${plain(size)}倍` : language === "fr" ? `${plain(size).replace(".", ",")}× le temps réel` : `${plain(size)}× real time`;
   else {
     const unit = UNITS.find((one) => size >= one.seconds) as (typeof UNITS)[number];
     const count = plain(size / unit.seconds);
-    text = language === "ja" ? `1秒で${count}${unit.ja}` : `${count} ${count === "1" ? unit.en[0] : unit.en[1]} each second`;
+    text = language === "ja" ? `1秒で${count}${unit.ja}` : language === "fr" ? `${count.replace(".", ",")} ${Number(count) < 2 ? unit.fr[0] : unit.fr[1]} par seconde` : `${count} ${count === "1" ? unit.en[0] : unit.en[1]} each second`;
   }
   return speed < 0 ? (language === "ja" ? `${text}、${words.backwards}` : `${text}, ${words.backwards}`) : text;
 }
@@ -94,6 +94,7 @@ export function canStep(speed: number, direction: 1 | -1, ladder: readonly numbe
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
 
 /** The calendar parts of a moment in UTC or in the reader's own zone. */
 function partsOf(ms: number, zone: "utc" | "local"): { year: number; month: number; day: number; hour: number; minute: number } {
@@ -116,7 +117,7 @@ const two = (n: number): string => String(n).padStart(2, "0");
 export function formatMoment(ms: number, language: Language, zone: "utc" | "local" = "local", withZone = false): string {
   if (!Number.isFinite(ms) || Number.isNaN(new Date(ms).getTime())) return "—";
   const p = partsOf(ms, zone);
-  const date = language === "ja" ? `${p.year}年${p.month + 1}月${p.day}日` : `${p.day} ${MONTHS[p.month]} ${p.year}`;
+  const date = language === "ja" ? `${p.year}年${p.month + 1}月${p.day}日` : language === "fr" ? `${p.day === 1 ? "1er" : p.day} ${MONTHS_FR[p.month]} ${p.year}` : `${p.day} ${MONTHS[p.month]} ${p.year}`;
   const name = withZone ? ` ${zoneName(ms, language, zone)}` : "";
   return `${date}${language === "ja" ? " " : " · "}${two(p.hour)}:${two(p.minute)}${name}`;
 }
@@ -129,7 +130,7 @@ export function formatMoment(ms: number, language: Language, zone: "utc" | "loca
 export function zoneName(ms: number, language: Language, zone: "utc" | "local" = "local"): string {
   if (zone === "utc") return "UTC";
   try {
-    const part = new Intl.DateTimeFormat(language === "ja" ? "ja-JP" : "en-US", { timeZoneName: "short" }).formatToParts(new Date(ms)).find((one) => one.type === "timeZoneName");
+    const part = new Intl.DateTimeFormat(language === "ja" ? "ja-JP" : language === "fr" ? "fr-CA" : "en-US", { timeZoneName: "short" }).formatToParts(new Date(ms)).find((one) => one.type === "timeZoneName");
     return part?.value ?? "";
   } catch {
     return "";

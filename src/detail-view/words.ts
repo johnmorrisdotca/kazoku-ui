@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that.
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
 export interface DetailViewWords {
   /** The close button: it returns to the list. */
   close: string;
@@ -10,14 +10,15 @@ export interface DetailViewWords {
   tabs: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, DetailViewWords> = {
   en: { close: "Close", previous: "Previous", next: "Next", tabs: "Sections" },
   ja: { close: "閉じる", previous: "前へ", next: "次へ", tabs: "項目" },
+  fr: { close: "Fermer", previous: "Précédent", next: "Suivant", tabs: "Sections" },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<DetailViewWords> = {}): DetailViewWords => ({ ...WORDS[language], ...overrides });

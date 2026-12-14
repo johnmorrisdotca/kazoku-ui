@@ -1,4 +1,4 @@
-// The words a printed sheet carries, in English and Japanese. Every key is in both; a test holds that. The Japanese is plain, everyday words, mostly hiragana, for children.
+// The words a printed sheet carries, in English, Japanese and French. Every key is in all three; a test holds that. The Japanese is plain, everyday words, mostly hiragana, for children.
 export interface PrintWords {
   /** The label before the underline a child writes a name on. */
   name: string;
@@ -20,7 +20,7 @@ export interface PrintWords {
   qr: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, PrintWords> = {
   en: {
@@ -31,10 +31,14 @@ export const WORDS: Record<Language, PrintWords> = {
     name: "なまえ：", region: "ちいき", flag: "はた", latitudeBand: "いどの おび", season: "きせつ", level: "レベル", language: "ことば", version: "バージョン", date: "ひづけ", address: "アドレス",
     page: "{n} / {total} ページ", glue: "のりしろ", cut: "すみの しるしに そって きります。となりの ページの のりしろに かさねて はります。", tileOf: "{row} だんめ、{column} れつめ", button: "いんさつ / PDFで ほぞん", qr: "アドレスの QRコード",
   },
+  fr: {
+    name: "Nom\u00a0:", region: "Région", flag: "Drapeau", latitudeBand: "Bande de latitude", season: "Saison", level: "Niveau", language: "Langue", version: "Version", date: "Date", address: "Adresse",
+    page: "Page {n} de {total}", glue: "Bande de collage", cut: "Découpez le long des repères aux coins. Collez chaque page sur la bande de collage de la page voisine.", tileOf: "Rangée {row}, colonne {column}", button: "Imprimer / enregistrer en PDF", qr: "Code QR de l'adresse",
+  },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<PrintWords> = {}): PrintWords => ({ ...WORDS[language], ...overrides });
 

@@ -75,12 +75,14 @@ test("the choice goes in the address under its key, leaves it at the start, and 
 
 test("the labels are in both languages, every key in each", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
   for (const language of ["en", "ja"] as const) {
     for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.trim() !== "", `${language}.${key} is empty`);
   }
   assert.equal(WORDS.en.group, "Choice");
   assert.equal(WORDS.ja.group, "選択");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("en", { group: "View" }).group, "View");
 });

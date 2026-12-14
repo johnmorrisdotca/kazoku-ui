@@ -4,7 +4,7 @@
 // It draws nothing of the item and never touches the address: a page that keeps `?open=` there answers the events.
 import { EVENT as LANGUAGE_EVENT } from "../language-picker/index.ts";
 import { adoptStyles } from "../shared/adopt.ts";
-import { followLanguage } from "../shared/language.ts";
+import { followLanguage, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { chooseTab, COLLAPSED_PX, EVENT_CHANGE, EVENT_CLOSE, EVENT_STEP, EVENT_TAB, keepsKey, nextTab, PHONE_MAX_WIDTH_PX, squareIn, stepOf, subjectSize, SUBJECT_PROPERTIES, TAG, tabsOf, type TabInfo } from "./index.ts";
 import { STYLES } from "./styles.ts";
@@ -140,7 +140,7 @@ export class DetailViewElement extends HTMLElement {
     return this.#root.querySelector<T>(selector) as T;
   }
 
-  #language(): "en" | "ja" {
+  #language(): Language {
     return languageOf(this.getAttribute("lang") ?? this.closest("[lang]")?.getAttribute("lang") ?? this.ownerDocument.documentElement.lang);
   }
 

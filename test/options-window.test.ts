@@ -46,9 +46,11 @@ test("a remembered place is a corner or a pair of pixels", () => {
 
 test("every label is in English and Japanese, and the gesture line is the view's", () => {
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
   assert.equal(languageOf("ja-JP"), "ja");
-  assert.equal(languageOf("fr"), "en");
+  assert.equal(languageOf("fr-CA"), "fr");
+  assert.equal(languageOf("de"), "en");
   assert.equal(wordsFor("en", { group: "Planet options" }).group, "Planet options");
   assert.equal(wordsFor("en", { group: "Planet options" }).collapse, "Collapse");
   assert.match(gestureHelp("en"), /Shift and a drag/);

@@ -94,8 +94,10 @@ test("the search needs every word, ignores case and accents, and also reads the 
 
 test("every label is in English and Japanese, and a tab says the family's word, else the page's, else its id", () => {
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("ja", { copy: "写す" }).copy, "写す");
   assert.equal(kindLabel("module", "en"), "ES module");

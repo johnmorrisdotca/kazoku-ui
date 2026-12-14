@@ -21,10 +21,12 @@ import { creditsText, JA_LICENCE_NAMES } from "../src/shared/door.ts";
 
 test("every word is in both languages, none empty, and every icon has a name", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
-  for (const language of ["en", "ja"] as const) for (const text of Object.values(WORDS[language])) assert.notEqual(text, "");
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const text of Object.values(WORDS[language])) assert.notEqual(text, "");
   for (const name of ICON_NAMES) if (name in WORDS.en) assert.ok((WORDS.en as unknown as Record<string, string>)[name]);
   assert.equal(wordsFor("en", { close: "Dismiss" }).close, "Dismiss");
   assert.deepEqual(Object.keys(FRAME_WORDS.en).sort(), Object.keys(FRAME_WORDS.ja).sort(), "the page frame's words, with the footer's, are in both too");
+  assert.deepEqual(Object.keys(FRAME_WORDS.fr).sort(), Object.keys(FRAME_WORDS.en).sort());
 });
 
 test("the tokens are the design's, and every text and icon colour keeps 4.5:1 on its grounds", () => {
@@ -47,7 +49,7 @@ test("no part loads a font or anything else from Google", () => {
 });
 
 test("the clock's words are plain, in both languages", () => {
-  const say = (speed: number, language: "en" | "ja", running = true): string => speedWords(speed, language, running, WORDS[language]);
+  const say = (speed: number, language: "en" | "ja" | "fr", running = true): string => speedWords(speed, language, running, WORDS[language]);
   assert.equal(say(3600, "en"), "1 hour each second");
   assert.equal(say(7200, "en"), "2 hours each second");
   assert.equal(say(600, "en"), "10 minutes each second");
@@ -60,6 +62,10 @@ test("the clock's words are plain, in both languages", () => {
   assert.equal(say(86400 * 2, "ja"), "1秒で2日");
   assert.equal(say(-60, "ja"), "1秒で1分、逆向き");
   assert.equal(say(1, "ja"), "実時間");
+  assert.equal(say(3600, "fr"), "1 heure par seconde");
+  assert.equal(say(86400 * 2, "fr"), "2 jours par seconde");
+  assert.equal(say(0.5, "fr"), "0,5× le temps réel");
+  assert.equal(say(-60, "fr"), "1 minute par seconde, à rebours");
 });
 
 test("Faster and Slower walk the ladder and keep the direction", () => {
@@ -78,6 +84,9 @@ test("the moment reads the way the design shows it, and goes to and from the pic
   const ms = Date.UTC(2026, 10, 10, 21, 14);
   assert.equal(formatMoment(ms, "en", "utc"), "10 Nov 2026 · 21:14");
   assert.equal(formatMoment(ms, "ja", "utc"), "2026年11月10日 21:14");
+  assert.equal(formatMoment(ms, "fr", "utc"), "10 nov. 2026 · 21:14");
+  assert.equal(formatMoment(Date.UTC(2026, 0, 1, 8, 5), "fr", "utc"), "1er janv. 2026 · 08:05");
+  assert.equal(zoneName(ms, "fr", "utc"), "UTC");
   assert.equal(formatMoment(Number.NaN, "en", "utc"), "—");
   assert.equal(formatMoment(ms, "en", "utc", true), "10 Nov 2026 · 21:14 UTC");
   assert.equal(zoneName(ms, "ja", "utc"), "UTC");
@@ -181,6 +190,8 @@ test("the layers panel lists outside sources only, and the terms are never hidde
   assert.equal(licenceText(CREDITS[0]!.source, WORDS.en), "Public domain");
   assert.equal(licenceText(CREDITS[0]!.source, WORDS.ja, "ja"), "パブリックドメイン", "a plain phrase is translated");
   assert.equal(licenceText(CREDITS[0]!.source, WORDS.en, "en"), "Public domain");
+  assert.equal(licenceText(CREDITS[0]!.source, WORDS.fr, "fr"), "Domaine public", "a plain phrase is translated");
+  assert.equal(licenceText(CREDITS[1]!.source, WORDS.fr, "fr"), "CC BY-NC 3.0 IGO (usage non commercial, partage dans les mêmes conditions)", "an identifier stays");
   assert.equal(licenceText(CREDITS[1]!.source, WORDS.ja, "ja"), "CC BY-NC 3.0 IGO（非営利のみ、同一条件で共有）");
   assert.equal(creditsText(CREDITS, "en", WORDS.en), "Yale (Public domain); Survey X (CC BY-NC 3.0 IGO (non-commercial, share-alike)).");
   assert.equal(creditsText([...CREDITS].reverse(), "ja", WORDS.ja).startsWith("イェール"), true, "the package's own data comes first");

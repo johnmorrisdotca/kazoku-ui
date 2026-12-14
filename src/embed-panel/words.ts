@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that.
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
 export interface PanelWords {
   /** The panel's heading, when it shows one (`heading` attribute). */
   title: string;
@@ -36,7 +36,7 @@ export interface PanelWords {
   kind_svg: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, PanelWords> = {
   en: {
@@ -95,10 +95,38 @@ export const WORDS: Record<Language, PanelWords> = {
     kind_url: "iframe URL",
     kind_svg: "SVG",
   },
+  fr: {
+    title: "Intégrez-le à votre page",
+    size: "Taille",
+    kinds: "Comment votre page est faite",
+    pick: "Quoi intégrer",
+    search: "Rechercher",
+    all: "Tous",
+    none: "Aucun résultat",
+    preview: "Aperçu",
+    code: "Code",
+    copy: "Copier le code",
+    copied: "Copié",
+    copyFail: "Sélectionnez le code et copiez-le à la main.",
+    open: "Ouvrir la page d'intégration",
+    docs: "Lire la documentation",
+    credits: "Crédit",
+    kind_html: "HTML",
+    kind_module: "Module ES",
+    kind_react: "React",
+    kind_vue: "Vue",
+    kind_angular: "Angular",
+    kind_svelte: "Svelte",
+    kind_iframe: "iframe",
+    kind_image: "Image",
+    kind_element: "Élément personnalisé",
+    kind_url: "URL d'iframe",
+    kind_svg: "SVG",
+  },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<PanelWords> = {}): PanelWords => ({ ...WORDS[language], ...overrides });
 

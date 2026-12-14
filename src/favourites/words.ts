@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that.
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
 export interface FavouritesWords {
   /** The panel's title. */
   title: string;
@@ -21,7 +21,7 @@ export interface FavouritesWords {
   removed: (title: string) => string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, FavouritesWords> = {
   en: {
@@ -62,9 +62,28 @@ export const WORDS: Record<Language, FavouritesWords> = {
     imported: (n) => `${n}件を読み込みました。`,
     removed: (title) => `「${title}」を外しました。`,
   },
+  fr: {
+    title: "Mes favoris",
+    search: "Rechercher dans les favoris",
+    empty: "Aucun favori pour l'instant. Appuyez sur le cœur d'un élément pour le garder ici.",
+    noMatch: "Aucun favori ne correspond.",
+    note: "Note",
+    added: "Ajouté le",
+    exportAll: "Exporter",
+    importFile: "Importer",
+    clearAll: "Tout retirer",
+    importBad: "Ce fichier n'est pas une liste de favoris.",
+    save: (title) => `Ajouter «\u00a0${title}\u00a0» aux favoris`,
+    unsave: (title) => `Retirer «\u00a0${title}\u00a0» des favoris`,
+    remove: (title) => `Retirer «\u00a0${title}\u00a0»`,
+    noteFor: (title) => `Note pour «\u00a0${title}\u00a0»`,
+    count: (n) => `${n} favori${n > 1 ? "s" : ""}`,
+    imported: (n) => `${n} favori${n > 1 ? "s importés" : " importé"}.`,
+    removed: (title) => `«\u00a0${title}\u00a0» a été retiré.`,
+  },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language): FavouritesWords => WORDS[language];

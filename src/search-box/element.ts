@@ -2,7 +2,7 @@
 // and each row can carry up to three actions. It holds no data and never fetches: it asks the source, drops any answer but the newest, and reports what the reader picks. A row may carry a small icon
 // and a preview; the highlighted row's preview is drawn beside the list on a wide screen and in a sheet on a narrow one, asked for only when the row is highlighted.
 import { adoptStyles } from "../shared/adopt.ts";
-import { followLanguage } from "../shared/language.ts";
+import { followLanguage, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { buildBox } from "./build.ts";
 import { chordMatches, chordsOf, editable, type Chord } from "./chords.ts";
@@ -288,7 +288,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#pc?.pane.setPressed({ group, id }, action, pressed);
   }
 
-  #lang(): "en" | "ja" {
+  #lang(): Language {
     return languageOf(this.getAttribute("lang") ?? this.ownerDocument.documentElement.lang);
   }
 
@@ -527,7 +527,7 @@ export class SearchBoxElement extends HTMLElement {
     const drawn = this.#drawnRows();
     el.hidden = group === undefined || drawn >= total;
     if (el.hidden) return;
-    const where = this.#lang() === "ja" ? "ja-JP" : "en-US";
+    const where = this.#lang() === "ja" ? "ja-JP" : this.#lang() === "fr" ? "fr-CA" : "en-US";
     el.textContent = this.#words().showing.replace("{n}", drawn.toLocaleString(where)).replace("{total}", total.toLocaleString(where));
   }
 

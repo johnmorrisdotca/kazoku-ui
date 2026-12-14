@@ -9,6 +9,7 @@ import type { Language } from "./language.ts";
 export interface Bilingual {
   en: string;
   ja: string;
+  fr?: string;
 }
 
 /** The data door's description of a source: its name, its credit line, its licence and its page. */
@@ -33,8 +34,11 @@ export interface DoorCredit {
 /** Licence names that are plain phrases, not identifiers, and so are translated: "Public domain" is パブリックドメイン. Identifiers such as "CC BY-NC 3.0 IGO" are names and stay as they are. The same table as the data door's template (`templates/data-door.ts`), which a test holds it to. */
 export const JA_LICENCE_NAMES: Readonly<Record<string, string>> = { "public domain": "パブリックドメイン", "published for use with credit": "出典を示せば利用可" };
 
-/** The licence's name in the language: in Japanese the source's own `nameJa` first, then a plain phrase translated; an identifier stays as it is. */
+const FR_LICENCE_NAMES: Readonly<Record<string, string>> = { "public domain": "Domaine public", "published for use with credit": "Publié pour utilisation avec mention de la source" };
+
+/** The licence's name in the language: in Japanese the source's own `nameJa` first, then a plain phrase translated; in French a plain phrase translated; an identifier stays as it is. */
 export function licenceName(info: DoorSourceInfo, language: Language = "en"): string {
+  if (language === "fr") return FR_LICENCE_NAMES[info.licence.name.trim().toLowerCase()] || info.licence.name;
   if (language !== "ja") return info.licence.name;
   return info.licence.nameJa?.trim() || JA_LICENCE_NAMES[info.licence.name.trim().toLowerCase()] || info.licence.name;
 }

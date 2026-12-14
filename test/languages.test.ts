@@ -62,7 +62,9 @@ test("a choice is written as lang", () => {
 
 test("every label is in English and Japanese", () => {
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(wordsFor("en", { group: "Pick" }).group, "Pick");
 });

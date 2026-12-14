@@ -1,5 +1,6 @@
 // The choice buttons' arithmetic: pure, so a server or a test can use it. A choice is a value (text) with a label in English and, if the page has one, in Japanese,
 // and a picture if the page gives it markup. The buttons are the options the page named; exactly one is on.
+import type { Language } from "../shared/language.ts";
 
 /** What the element's event is called, and its tag. */
 export const EVENT = "kazoku-choicechange";
@@ -45,7 +46,7 @@ export function parseOptions(list: readonly unknown[] | null | undefined): Choic
 }
 
 /** What a button says in a language: the Japanese label for `ja` where there is one, else the English. */
-export const labelOf = (option: ChoiceOption, language: "en" | "ja"): string => (language === "ja" && option.labelJa !== undefined ? option.labelJa : option.label);
+export const labelOf = (option: ChoiceOption, language: Language): string => (language === "ja" && option.labelJa !== undefined ? option.labelJa : option.label);
 
 /** The value an address or attribute says, if it is one of the options; `undefined` when it is not (or there is none). */
 export const pickValue = (text: string | null | undefined, options: readonly ChoiceOption[]): string | undefined => (text === null || text === undefined ? undefined : options.find((option) => option.value === text)?.value);

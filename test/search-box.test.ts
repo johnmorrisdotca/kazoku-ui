@@ -261,15 +261,17 @@ test("cancel drops the waiting request and aborts the one in flight, and a late 
 
 test("the labels are English or Japanese, every key is in both, and counts are phrased by language", () => {
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(languageOf(null), "en");
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
   assert.equal(wordsFor("en", { search: "Find" }).search, "Find");
   assert.equal(wordsFor("en", { search: "Find" }).empty, WORDS.en.empty);
   assert.equal(countPhrase(WORDS.en, 1), "1 result");
   assert.equal(countPhrase(WORDS.en, 12), "12 results");
   assert.equal(countPhrase(WORDS.ja, 12), "12件");
-  for (const language of ["en", "ja"] as const) assert.ok(WORDS[language].seeAll.includes("{n}"));
+  for (const language of ["en", "ja", "fr"] as const) assert.ok(WORDS[language].seeAll.includes("{n}"));
 });
 
 test("a toggle's change is said as the action, the row, then on or off, in each language", () => {

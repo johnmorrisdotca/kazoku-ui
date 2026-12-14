@@ -1,5 +1,5 @@
 import { adoptStyles } from "../shared/adopt.ts";
-import { followLanguage, languageFor } from "../shared/language.ts";
+import { followLanguage, languageFor, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { type Favourite, groupByKind, safeLink, titleIn } from "./model.ts";
 import { BUTTON_TAG, DEFAULT_STORE_KEY, EVENT, favouritesFor, TAG, WORDS } from "./index.ts";
@@ -68,7 +68,7 @@ export class FavouriteButtonElement extends HTMLElement {
     return favouritesFor(this.getAttribute("store-key") ?? DEFAULT_STORE_KEY);
   }
 
-  #title(language: "en" | "ja"): string {
+  #title(language: Language): string {
     return (language === "ja" ? this.getAttribute("title-ja") : null) || this.getAttribute("title") || this.#id;
   }
 
@@ -87,7 +87,7 @@ export class FavouritesElement extends HTMLElement {
 
   #root = this.attachShadow({ mode: "open" });
   #query = "";
-  #kindLabels: Record<string, { en: string; ja?: string }> = {};
+  #kindLabels: Record<string, { en: string; ja?: string; fr?: string }> = {};
   #stop: (() => void)[] = [];
   #mounted = false;
   #searchBox!: HTMLInputElement;
@@ -108,11 +108,11 @@ export class FavouritesElement extends HTMLElement {
   }
 
   /** What to call each kind in a heading: `{ body: { en: "Planets and moons", ja: "惑星と衛星" } }`. A kind with no entry is shown as it is written. */
-  get kindLabels(): Record<string, { en: string; ja?: string }> {
+  get kindLabels(): Record<string, { en: string; ja?: string; fr?: string }> {
     return this.#kindLabels;
   }
 
-  set kindLabels(value: Record<string, { en: string; ja?: string }>) {
+  set kindLabels(value: Record<string, { en: string; ja?: string; fr?: string }>) {
     this.#kindLabels = value;
     if (this.#mounted) this.#render();
   }
@@ -193,9 +193,9 @@ export class FavouritesElement extends HTMLElement {
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  #kindName(kind: string, language: "en" | "ja"): string {
+  #kindName(kind: string, language: Language): string {
     const label = this.#kindLabels[kind];
-    return (language === "ja" ? label?.ja : undefined) ?? label?.en ?? kind;
+    return (language === "ja" ? label?.ja : language === "fr" ? label?.fr : undefined) ?? label?.en ?? kind;
   }
 
   #render(): void {
@@ -221,7 +221,7 @@ export class FavouritesElement extends HTMLElement {
       empty.textContent = all.length === 0 ? words.empty : words.noMatch;
       nodes.push(empty);
     }
-    const date = new Intl.DateTimeFormat(language === "ja" ? "ja-JP" : "en-CA", { dateStyle: "medium" });
+    const date = new Intl.DateTimeFormat(language === "ja" ? "ja-JP" : language === "fr" ? "fr-CA" : "en-CA", { dateStyle: "medium" });
     for (const group of groupByKind(shown)) {
       const heading = this.ownerDocument.createElement("h3");
       heading.textContent = this.#kindName(group.kind, language);
@@ -232,7 +232,7 @@ export class FavouritesElement extends HTMLElement {
     this.#body.replaceChildren(...nodes);
   }
 
-  #row(one: Favourite, language: "en" | "ja", date: Intl.DateTimeFormat): HTMLElement {
+  #row(one: Favourite, language: Language, date: Intl.DateTimeFormat): HTMLElement {
     const words = WORDS[language];
     const title = titleIn(one, language);
     const item = this.ownerDocument.createElement("li");

@@ -16,8 +16,10 @@ const TEXTS: PageTexts = {
 
 test("every label is in both languages", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
-  for (const language of ["en", "ja"] as const) for (const text of Object.values(WORDS[language])) assert.notEqual(text, "");
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const text of Object.values(WORDS[language])) assert.notEqual(text, "");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(languageOf(null), "en");
   assert.equal(wordsFor("en", { home: "Start" }).home, "Start");
@@ -26,6 +28,7 @@ test("every label is in both languages", () => {
 test("the title is the name, then what the page shows, in the language's colon", () => {
   assert.equal(pageTitle(TEXTS.en), "Hoshi Stars: The 88 constellations");
   assert.equal(pageTitle(TEXTS.ja!, "ja"), "星 Hoshi Stars：88の星座");
+  assert.equal(pageTitle(TEXTS.en, "fr"), "Hoshi Stars\u00a0: The 88 constellations");
   assert.equal(pageTitle({ name: "Hoshi Stars", what: "" }), "Hoshi Stars");
   assert.equal(pickText({ en: TEXTS.en }, "ja"), TEXTS.en, "a language left out gets the English");
 });

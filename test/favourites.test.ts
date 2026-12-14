@@ -155,10 +155,12 @@ test("a link is safe only when it is http, https or relative", () => {
 
 test("every label is in both languages", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
   for (const key of Object.keys(WORDS.en) as (keyof typeof WORDS.en)[]) {
     const [en, ja] = [WORDS.en[key], WORDS.ja[key]] as unknown[];
     assert.equal(typeof en, typeof ja, key);
     const say = (word: unknown): unknown => (typeof word === "function" ? (word as (text: string) => string)("Mars") : word);
     assert.notEqual(say(en), say(ja), key);
+    assert.equal(typeof WORDS.fr[key], typeof en, key);
   }
 });

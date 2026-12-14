@@ -6,6 +6,7 @@ const keys = (words: MenuWords): string[] => Object.keys(words).sort();
 
 test("both languages name the same menus", () => {
   assert.deepEqual(keys(WORDS.en), keys(WORDS.ja));
+  assert.deepEqual(keys(WORDS.en), keys(WORDS.fr));
   assert.equal(WORDS.en.settings, "Settings");
   assert.equal(WORDS.ja.settings, "設定");
   assert.equal(WORDS.en.resources, "Resources");

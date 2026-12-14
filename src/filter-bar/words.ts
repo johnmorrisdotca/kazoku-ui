@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that.
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
 export interface FilterWords {
   /** The name of the whole bar, the phone's button and the sheet's title. */
   filters: string;
@@ -18,14 +18,15 @@ export interface FilterWords {
   active: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, FilterWords> = {
   en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} on" },
   ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中" },
+  fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}" },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<FilterWords> = {}): FilterWords => ({ ...WORDS[language], ...overrides });

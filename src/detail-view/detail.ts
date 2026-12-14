@@ -1,4 +1,6 @@
 // The detail view without the element: which tab a key moves to, which item a key steps to, how big the subject is while a phone's page scrolls, and the CSS custom properties the page sizes its drawing by. Nothing here touches the DOM.
+import type { Language } from "../shared/language.ts";
+
 export const EVENT_CLOSE = "kazoku-detailclose";
 export const EVENT_STEP = "kazoku-detailstep";
 export const EVENT_TAB = "kazoku-detailtab";
@@ -28,7 +30,7 @@ export interface TabSource {
 }
 
 /** The tabs a page's panels give, in order, in the reader's language; a panel marked off, or with no name, gives none. */
-export function tabsOf(panels: readonly TabSource[], language: "en" | "ja"): TabInfo[] {
+export function tabsOf(panels: readonly TabSource[], language: Language): TabInfo[] {
   const tabs: TabInfo[] = [];
   for (const panel of panels) {
     const id = panel.tab || panel.id || "";

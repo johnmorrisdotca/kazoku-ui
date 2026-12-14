@@ -29,6 +29,8 @@ test("accepts a positive whole max and has the same labels in both languages", (
   for (const bad of [null, "", "zero", "0", "-1", "2.5", "Infinity"]) assert.equal(parseMax(bad), DEFAULT_MAX);
   assert.equal(parseMax("3"), 3);
   assert.deepEqual(Object.keys(WORDS.en), Object.keys(WORDS.ja));
+  assert.deepEqual(Object.keys(WORDS.en), Object.keys(WORDS.fr));
   assert.match(WORDS.en.remove("Pine"), /Pine/);
   assert.match(WORDS.ja.remove("Pine"), /Pine/);
+  assert.match(WORDS.fr.remove("Pine"), /Pine/);
 });

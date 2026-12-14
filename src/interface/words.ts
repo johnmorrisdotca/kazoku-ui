@@ -1,4 +1,4 @@
-// The words the interface parts say themselves, in English and Japanese. Every key is in both; a test holds that. A page's own words (an object's name, a layer's label) come from the page.
+// The words the interface parts say themselves, in English, Japanese and French. Every key is in all three; a test holds that. A page's own words (an object's name, a layer's label) come from the page.
 import { languageOf, type Language } from "../shared/language.ts";
 
 export interface InterfaceWords {
@@ -46,6 +46,18 @@ export const WORDS: Record<Language, InterfaceWords> = {
     topBar: "サイト", trail: "現在の場所", searchField: "検索", home: "ホーム",
     readings: "ふりがな",
     rightNow: "いま", theNumbers: "数値", measure: "項目", value: "値", comparison: "比較と出典", related: "関連", sourceWord: "出典", tapNote: "数値をタップすると出典が開きます。",
+  },
+  fr: {
+    slower: "Plus lent", play: "Lecture", pause: "Pause", faster: "Plus rapide", now: "Revenir à maintenant", place: "Votre position", layers: "Couches", look: "Apparence", flight: "Vol libre", close: "Fermer", search: "Rechercher", menu: "Menu",
+    lookLine: "Traits", lookRealistic: "Réaliste", lookPainted: "Peinture",
+    controlBar: "Commandes de l'heure et de la vue", clockButton: "Changer la date et l'heure", pickerTitle: "Régler la date et l'heure", pickerField: "Date et heure", pickerSet: "Appliquer", pickerCancel: "Annuler", paused: "En pause", realTime: "Temps réel", backwards: "à rebours",
+    scale: "Échelle", surface: "Surface", moons: "Lunes", solar: "Système solaire", stars: "Étoiles", galaxy: "Galaxie",
+    card: "À propos de cet objet", everyNumber: "Chaque nombre renvoie à sa ", everyNumberLink: "source", everyNumberTail: ".", source: "Source", noValue: "Aucune valeur", computed: "Calculé pour l'heure affichée",
+    layersTitle: "Couches", dataSources: "Sources des données", nonCommercial: "usage non commercial", shareAlike: "partage dans les mêmes conditions",
+    languageGroup: "Langue", cultureGroup: "Culture du ciel", western: "Occidentale", japanese: "Japonaise", chinese: "Chinoise",
+    topBar: "Site", trail: "Vous êtes ici", searchField: "Rechercher", home: "Accueil",
+    readings: "Lectures",
+    rightNow: "En ce moment", theNumbers: "Les nombres", measure: "Mesure", value: "Valeur", comparison: "Comparaison et source", related: "Voir aussi", sourceWord: "source", tapNote: "Touchez un nombre pour voir sa source.",
   },
 };
 

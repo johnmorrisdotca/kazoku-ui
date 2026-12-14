@@ -24,11 +24,13 @@ test("the address keys start as play and repeat, and a page can rename either", 
 
 test("the labels are in both languages, and a page can cover one", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
   assert.equal(WORDS.en.play, "Play");
   assert.equal(WORDS.en.pause, "Pause");
   assert.equal(WORDS.ja.pause, "一時停止");
   assert.equal(WORDS.ja.start, "最初へ");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en"), "en");
   assert.equal(wordsFor("en", { play: "Go" }).play, "Go");
   assert.equal(wordsFor("en", { play: "Go" }).pause, "Pause");

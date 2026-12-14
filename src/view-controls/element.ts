@@ -550,7 +550,7 @@ export class ViewControlsElement extends HTMLElement {
     const one = n === "1";
     const long = (minutes ? (one ? words.minuteLong : words.minutesLong) : one ? words.secondLong : words.secondsLong).replace("{n}", n);
     const said = words.turnEvery.replace("{t}", long);
-    return { text, label: this.#language === "ja" ? said : `${text}: ${said}` };
+    return { text, label: this.#language === "ja" ? said : `${text}${this.#language === "fr" ? "\u00a0" : ""}: ${said}` };
   }
 
   /**

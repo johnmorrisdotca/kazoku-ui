@@ -44,7 +44,7 @@ export function layoutOf(given: Partial<Layout> = {}): Layout {
     orientation: given.orientation === "landscape" ? "landscape" : "portrait",
     marginMm: Number.isFinite(margin) && given.marginMm !== undefined ? Math.max(MIN_MARGIN_MM, margin) : DEFAULT_LAYOUT.marginMm,
     type: given.type === "normal" ? "normal" : "kid",
-    language: given.language === "ja" ? "ja" : "en",
+    language: given.language === "ja" || given.language === "fr" ? given.language : "en",
   };
 }
 

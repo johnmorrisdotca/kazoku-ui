@@ -65,6 +65,7 @@ test("the labels are in both languages", () => {
   assert.equal(WORDS.en.group, "Speed");
   assert.equal(WORDS.ja.group, "速さ");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("en", { group: "Time" }).group, "Time");
 });

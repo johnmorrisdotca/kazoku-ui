@@ -15,20 +15,21 @@ export interface PageText {
 export interface PageTexts {
   en: PageText;
   ja?: PageText;
+  fr?: PageText;
 }
 
 /** The words for `language`: its own table, else English. */
 export const pickText = (texts: PageTexts, language: Language): PageText => texts[language] ?? texts.en;
 
 /**
- * The page's `<title>`: the package's name, then what the page shows ("Hoshi Stars: The 88 constellations"; in Japanese a full-width colon).
+ * The page's `<title>`: the package's name, then what the page shows ("Hoshi Stars: The 88 constellations"; in Japanese a full-width colon, in French a no-break space before it).
  *
  * @example
  * pageTitle({ name: "Hoshi Stars", what: "The 88 constellations", description: "…" }); // "Hoshi Stars: The 88 constellations"
  */
 export function pageTitle(text: Pick<PageText, "name" | "what">, language: Language = "en"): string {
   if (text.what === "") return text.name;
-  return `${text.name}${language === "ja" ? "：" : ": "}${text.what}`;
+  return `${text.name}${language === "ja" ? "：" : language === "fr" ? "\u00a0: " : ": "}${text.what}`;
 }
 
 /** Text as it is written into HTML, between tags or inside a double-quoted attribute. */

@@ -1,9 +1,10 @@
 export { DEFAULT_MAX, filterSearches, parseHistory, parseMax, rememberSearch, removeSearch } from "./history.ts";
 
-/** English and Japanese labels. The remove label surrounds the search text. */
+/** English, Japanese and French labels. The remove label surrounds the search text. */
 export const WORDS = {
   en: { recent: "Recent searches", clear: "Clear all", remove: (text: string) => `Remove ${text} from recent searches` },
   ja: { recent: "最近の検索", clear: "すべて消去", remove: (text: string) => `「${text}」を検索履歴から削除` },
+  fr: { recent: "Recherches récentes", clear: "Tout effacer", remove: (text: string) => `Retirer «\u00a0${text}\u00a0» des recherches récentes` },
 };
 
 export const TAG = "kazoku-recent-searches";

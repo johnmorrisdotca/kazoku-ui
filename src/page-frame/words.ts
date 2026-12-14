@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that. They are the words the part says itself (Home, the sheets link, the credits link, the
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that. They are the words the part says itself (Home, the sheets link, the credits link, the
 // landmark names); the page's own words (its name, what the page shows, its credits) come from the page.
 export interface PageFrameWords {
   /** The link to the demo's home page. */
@@ -26,14 +26,15 @@ export interface PageFrameWords {
   shareAlike: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, PageFrameWords> = {
   en: { home: "Home", sheets: "Printable sheets", credits: "Data and credits", site: "This site", colon: ": ", positions: "Positions computed for the time shown", drawnWith: "Drawn with", sourcesLead: "Sources for every number on this page:", cite: "How to cite", sheetsToPrint: "Sheets to print", nonCommercial: "non-commercial", shareAlike: "share-alike" },
   ja: { home: "ホーム", sheets: "印刷用シート", credits: "データと出典", site: "このサイト", colon: "：", positions: "位置は表示中の時刻で計算しています", drawnWith: "描画に使用：", sourcesLead: "このページのすべての数値の出典：", cite: "引用のしかた", sheetsToPrint: "印刷用シート", nonCommercial: "非営利のみ", shareAlike: "同一条件で共有" },
+  fr: { home: "Accueil", sheets: "Feuilles imprimables", credits: "Données et crédits", site: "Ce site", colon: "\u00a0: ", positions: "Positions calculées pour l'heure affichée", drawnWith: "Réalisé avec", sourcesLead: "Sources de chaque nombre de cette page\u00a0:", cite: "Comment citer", sheetsToPrint: "Feuilles à imprimer", nonCommercial: "usage non commercial", shareAlike: "partage dans les mêmes conditions" },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<PageFrameWords> = {}): PageFrameWords => ({ ...WORDS[language], ...overrides });

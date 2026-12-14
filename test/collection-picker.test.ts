@@ -44,10 +44,11 @@ test("add keeps an id once, remove drops it, and move swaps with a neighbour", (
 
 test("the labels are English or Japanese, and a partial override replaces one key", () => {
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en"), "en");
   assert.equal(languageOf(null), "en");
   assert.equal(wordsFor("ja").search, WORDS.ja.search);
   assert.equal(wordsFor("en", { search: "Find" }).search, "Find");
   assert.equal(wordsFor("en", { search: "Find" }).chosen, WORDS.en.chosen);
-  for (const language of ["en", "ja"] as const) assert.deepEqual(Object.keys(WORDS[language]).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) assert.deepEqual(Object.keys(WORDS[language]).sort(), Object.keys(WORDS.en).sort());
 });

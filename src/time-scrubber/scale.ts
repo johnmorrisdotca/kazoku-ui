@@ -1,4 +1,5 @@
 // The time scrubber's maths, with no DOM, so a server can read a date and a test can step one. Dates are UTC days counted in milliseconds; the time of day is always midnight.
+import type { Language } from "../shared/language.ts";
 
 /** The scales, coarse to fine. The scale is how far one arrow key moves and how much of the track one drag covers. */
 export const SCALES = ["year", "month", "day"] as const;
@@ -67,8 +68,8 @@ export function parseDate(text: string | null | undefined): number | null {
   return utc(year, month, day);
 }
 
-/** The reader's own way to write a date: `2026-11-17` in English, `2026年11月17日` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026年11月17日 9:30 UTC`. */
-export function fieldText(ms: number, language: "en" | "ja", timed = false): string {
+/** The reader's own way to write a date: `2026-11-17` in English and French, `2026年11月17日` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026年11月17日 9:30 UTC`. */
+export function fieldText(ms: number, language: Language, timed = false): string {
   const { year, month, day } = partsOf(ms);
   const date = language === "ja" ? `${year}年${month}月${day}日` : isoDate(ms);
   return timed ? `${date} ${language === "ja" ? clockText(ms).replace(/^0/, "") : clockText(ms)} UTC` : date;
@@ -119,13 +120,17 @@ export function parseInstant(text: string | null | undefined): number | null {
 export const hasTime = (text: string | null | undefined): boolean => /\d[Tt\s]\s*\d{1,2}[:：]\d{2}/.test(text ?? "");
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MONTHS_FR_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
+const dayFr = (day: number): string => (day === 1 ? "1er" : String(day));
 
-/** What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026年11月17日` in Japanese). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`. */
-export function valueText(ms: number, scale: Scale, language: "en" | "ja", timed = false): string {
+/** What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026年11月17日` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`. */
+export function valueText(ms: number, scale: Scale, language: Language, timed = false): string {
   const { year, month, day } = partsOf(ms);
   if (timed) scale = "day";
   const time = clockText(ms);
   if (language === "ja") return scale === "year" ? `${year}年` : scale === "month" ? `${year}年${month}月` : `${year}年${month}月${day}日${timed ? ` ${time.replace(/^0/, "")} UTC` : ""}`;
+  if (language === "fr") return scale === "year" ? String(year) : scale === "month" ? `${MONTHS_FR[month - 1]} ${year}` : `${dayFr(day)} ${MONTHS_FR[month - 1]} ${year}${timed ? `, ${time} UTC` : ""}`;
   return scale === "year" ? String(year) : scale === "month" ? `${MONTHS_EN[month - 1]} ${year}` : `${day} ${MONTHS_EN[month - 1]} ${year}${timed ? `, ${time} UTC` : ""}`;
 }
 
@@ -209,7 +214,7 @@ export function applyMove(ms: number, move: KeyMove, from: number, to: number, k
 const TICK_STEPS = [1, 2, 5, 10, 15, 30].map((minutes) => minutes * MINUTE_MS).concat([1, 2, 3, 6, 12].map((hours) => hours * HOUR_MS), [DAY_MS]);
 
 /** The ticks under the track for a window: a label for each decade (year scale), each month, or the 1st, 8th, 15th, 22nd and 29th. Never more than about 14. */
-export function ticksFor(window: { start: number; end: number }, scale: Scale, language: "en" | "ja", instant = false): { fraction: number; label: string }[] {
+export function ticksFor(window: { start: number; end: number }, scale: Scale, language: Language, instant = false): { fraction: number; label: string }[] {
   const out: { fraction: number; label: string }[] = [];
   const add = (ms: number, label: string): void => {
     if (ms >= window.start && ms <= window.end) out.push({ fraction: fractionOf(ms, window), label });
@@ -220,7 +225,7 @@ export function ticksFor(window: { start: number; end: number }, scale: Scale, l
     const step = TICK_STEPS.find((candidate) => span / candidate <= 6) ?? DAY_MS;
     for (let at = Math.ceil(window.start / step) * step; at <= window.end; at += step) {
       const { month, day } = partsOf(at);
-      add(at, at % DAY_MS === 0 ? (language === "ja" ? `${month}月${day}日` : `${day} ${MONTHS_EN[month - 1]!.slice(0, 3)}`) : clockText(at));
+      add(at, at % DAY_MS === 0 ? (language === "ja" ? `${month}月${day}日` : language === "fr" ? `${dayFr(day)} ${MONTHS_FR_SHORT[month - 1]}` : `${day} ${MONTHS_EN[month - 1]!.slice(0, 3)}`) : clockText(at));
     }
     return out;
   }
@@ -232,7 +237,7 @@ export function ticksFor(window: { start: number; end: number }, scale: Scale, l
     for (let year = Math.ceil(first / every) * every; year <= last; year += every) add(utc(year, 1, 1), String(year));
   } else if (scale === "month") {
     const { year } = partsOf(window.start);
-    for (let month = 1; month <= 12; month += 1) add(utc(year, month, 1), language === "ja" ? `${month}月` : MONTHS_EN[month - 1]!.slice(0, 3));
+    for (let month = 1; month <= 12; month += 1) add(utc(year, month, 1), language === "ja" ? `${month}月` : language === "fr" ? MONTHS_FR_SHORT[month - 1]! : MONTHS_EN[month - 1]!.slice(0, 3));
   } else {
     const { year, month } = partsOf(window.start);
     for (const day of [1, 8, 15, 22, 29]) if (day <= daysIn(year, month)) add(utc(year, month, day), String(day));

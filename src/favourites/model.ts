@@ -1,4 +1,5 @@
 // The favourites: what one is, the id a package gives it, and the pure steps on a list of them. No DOM and no storage; the store and the elements use these.
+import type { Language } from "../shared/language.ts";
 
 /** One saved thing. `id` is namespaced by package, `wakusei:body:mars`. A removed one stays in the list with `removed` set, so a sync can tell "removed here" from "never had it". */
 export interface Favourite {
@@ -110,7 +111,7 @@ export function groupByKind(items: readonly Favourite[]): { kind: string; items:
 }
 
 /** The title to show in a language: the Japanese one when asked for and there is one. */
-export const titleIn = (one: Pick<Favourite, "title" | "titleJa">, language: "en" | "ja"): string => (language === "ja" && one.titleJa !== "" ? one.titleJa : one.title) || one.title;
+export const titleIn = (one: Pick<Favourite, "title" | "titleJa">, language: Language): string => (language === "ja" && one.titleJa !== "" ? one.titleJa : one.title) || one.title;
 
 /** A link that is safe to put on a page: http, https or a relative address; anything else is empty. */
 export function safeLink(href: string): string {

@@ -84,9 +84,11 @@ test("writing keeps other parameters, drops an emptied group and does not keep t
 
 test("the labels are in both languages, every key in both", () => {
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
   assert.deepEqual(Object.keys(WORDS.ja).filter((key) => WORDS.en[key as keyof typeof WORDS.en].includes("{n}") !== WORDS.ja[key as keyof typeof WORDS.ja].includes("{n}")), [], "the same keys take a number in both");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("en", { filters: "Narrow down" }).filters, "Narrow down");
   assert.equal(fill(WORDS.en.show, 12), "Show 12");

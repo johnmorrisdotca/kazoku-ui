@@ -168,7 +168,7 @@ function formatAddress(search: string, choices: AddressChoices, keys?: AddressKe
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -689,7 +689,7 @@ interface ElementControls {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### Layout
@@ -1171,7 +1171,7 @@ const EVENT = "kazoku-themechange";
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -1278,7 +1278,7 @@ const wordsFor: (language: Language, overrides?: Partial<ThemeWords>) => ThemeWo
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### RememberedTheme
@@ -1425,7 +1425,7 @@ const EVENT = "kazoku-menutoggle";
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -1468,7 +1468,7 @@ const wordsFor: (language: Language, overrides?: Partial<MenuWords>) => MenuWord
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### MenuWhich
@@ -1629,7 +1629,7 @@ function languageName(code: string, names?: Readonly<Record<string, string>>): s
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -1704,7 +1704,7 @@ const wordsFor: (language: Language, overrides?: Partial<PickerWords>) => Picker
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### PickerWords
@@ -1856,7 +1856,7 @@ function indexItems(items: readonly CollectionItem[]): IndexedItem[];
 
 ### languageOf
 
-*constant*. Japanese for a `lang` that starts with ja, English for anything else.
+*constant*. Japanese for a `lang` that starts with ja, French for one that starts with fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -1971,7 +1971,7 @@ interface IndexedItem {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/collection-picker/element`
@@ -2173,7 +2173,7 @@ const isSafePath: (d: string) => boolean;
 
 ### languageOf
 
-*constant*. Japanese for a `lang` that starts with ja, English for anything else.
+*constant*. Japanese for a `lang` that starts with ja, French for one that starts with fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -2382,7 +2382,7 @@ const wordsFor: (language: Language, overrides?: Partial<SearchBoxWords>) => Sea
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### PlanLine
@@ -3054,7 +3054,7 @@ const TAG = "kazoku-recent-searches";
 
 ### WORDS
 
-*constant*. English and Japanese labels. The remove label surrounds the search text.
+*constant*. English, Japanese and French labels. The remove label surrounds the search text.
 
 ```ts
 const WORDS: {
@@ -3064,6 +3064,11 @@ const WORDS: {
         remove: (text: string) => string;
     };
     ja: {
+        recent: string;
+        clear: string;
+        remove: (text: string) => string;
+    };
+    fr: {
         recent: string;
         clear: string;
         remove: (text: string) => string;
@@ -3281,10 +3286,10 @@ const EVENT = "kazoku-timechange";
 
 ### fieldText
 
-*function*. The reader's own way to write a date: `2026-11-17` in English, `2026`年`11`月`17`日`` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026`年`11`月`17`日` 9:30 UTC`.
+*function*. The reader's own way to write a date: `2026-11-17` in English and French, `2026`年`11`月`17`日`` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026`年`11`月`17`日` 9:30 UTC`.
 
 ```ts
-function fieldText(ms: number, language: "en" | "ja", timed?: boolean): string;
+function fieldText(ms: number, language: Language, timed?: boolean): string;
 ```
 
 ### fractionOf
@@ -3348,7 +3353,7 @@ function keyMove(key: string, scale: Scale): KeyMove | null;
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -3446,7 +3451,7 @@ const TAG = "kazoku-time-scrubber";
 function ticksFor(window: {
     start: number;
     end: number;
-}, scale: Scale, language: "en" | "ja", instant?: boolean): {
+}, scale: Scale, language: Language, instant?: boolean): {
     fraction: number;
     label: string;
 }[];
@@ -3462,10 +3467,10 @@ function utc(year: number, month: number, day: number): number;
 
 ### valueText
 
-*function*. What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026`年`11`月`17`日`` in Japanese). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`.
+*function*. What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026`年`11`月`17`日`` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`.
 
 ```ts
-function valueText(ms: number, scale: Scale, language: "en" | "ja", timed?: boolean): string;
+function valueText(ms: number, scale: Scale, language: Language, timed?: boolean): string;
 ```
 
 ### windowFor
@@ -3513,7 +3518,7 @@ type KeyMove = {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### Scale
@@ -3667,12 +3672,12 @@ const EVENT = "kazoku-choicechange";
 *constant*. What a button says in a language: the Japanese label for `ja` where there is one, else the English.
 
 ```ts
-const labelOf: (option: ChoiceOption, language: "en" | "ja") => string;
+const labelOf: (option: ChoiceOption, language: Language) => string;
 ```
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -3802,7 +3807,7 @@ interface ChoiceWords {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### Layout
@@ -3980,7 +3985,7 @@ function groupByKind(items: readonly Favourite[]): {
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -4039,7 +4044,7 @@ const TAG = "kazoku-favourites";
 *constant*. The title to show in a language: the Japanese one when asked for and there is one.
 
 ```ts
-const titleIn: (one: Pick<Favourite, "title" | "titleJa">, language: "en" | "ja") => string;
+const titleIn: (one: Pick<Favourite, "title" | "titleJa">, language: Language) => string;
 ```
 
 ### visibleFavourites
@@ -4205,7 +4210,7 @@ interface FavouritesWords {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### SyncAdapter
@@ -4276,10 +4281,12 @@ class FavouritesElement extends HTMLElement {
     get kindLabels(): Record<string, {
         en: string;
         ja?: string;
+        fr?: string;
     }>;
     set kindLabels(value: Record<string, {
         en: string;
         ja?: string;
+        fr?: string;
     }>);
 }
 ```
@@ -4465,7 +4472,7 @@ const groupLabel: (group: FilterGroup, language: Language) => string;
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -4593,7 +4600,7 @@ interface FilterWords {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/filter-bar/element`
@@ -4976,7 +4983,7 @@ function kindOf(target: Element): TargetKind;
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -5130,7 +5137,7 @@ type Format = (typeof FORMATS)[number];
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### Picture
@@ -5323,7 +5330,7 @@ const EVENT = "kazoku-speedchange";
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -5414,7 +5421,7 @@ const wordsFor: (language: Language, overrides?: Partial<SpeedWords>) => SpeedWo
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### SpeedWords
@@ -5569,7 +5576,7 @@ function flagOn(value: string | null | undefined): boolean;
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -5628,7 +5635,7 @@ const wordsFor: (language: Language, overrides?: Partial<ReplayWords>) => Replay
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### ReplayWords
@@ -5768,7 +5775,7 @@ const gestureHelp: (language: Language) => string;
 
 ### languageOf
 
-*constant*. Japanese for ja, English for anything else.
+*constant*. Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -5869,7 +5876,7 @@ const wordsFor: (language: Language, overrides?: Partial<OptionsWords>) => Optio
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### OptionsWords
@@ -6101,7 +6108,7 @@ function kindLabel(id: string, language: Language, labels?: Readonly<Record<stri
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -6184,7 +6191,7 @@ type EmbedKind = (typeof EMBED_KINDS)[number];
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### PanelWords
@@ -6474,7 +6481,7 @@ function isTyping(target: Element | null, event: {
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -6573,7 +6580,7 @@ const wordsFor: (language: Language, overrides?: Partial<WideWords>) => WideWord
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### RememberedWide
@@ -6772,7 +6779,7 @@ function keepsKey(target: {
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -6838,7 +6845,7 @@ function subjectSize(full: number, small: number, scrolled: number): number;
 *function*. The tabs a page's panels give, in order, in the reader's language; a panel marked off, or with no name, gives none.
 
 ```ts
-function tabsOf(panels: readonly TabSource[], language: "en" | "ja"): TabInfo[];
+function tabsOf(panels: readonly TabSource[], language: Language): TabInfo[];
 ```
 
 ### TAG
@@ -6887,7 +6894,7 @@ interface DetailViewWords {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### TabInfo
@@ -7070,7 +7077,7 @@ const FOOTER_TAG = "kazoku-page-footer";
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -7129,7 +7136,7 @@ function pageProblems(html: string, options?: PageCheckOptions): string[];
 
 ### pageTitle
 
-*function*. The page's `<title>`: the package's name, then what the page shows ("Hoshi Stars: The 88 constellations"; in Japanese a full-width colon).
+*function*. The page's `<title>`: the package's name, then what the page shows ("Hoshi Stars: The 88 constellations"; in Japanese a full-width colon, in French a no-break space before it).
 
 ```ts
 function pageTitle(text: Pick<PageText, "name" | "what">, language?: Language): string;
@@ -7234,7 +7241,7 @@ interface DoorSourceInfo {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### PageCheckOptions
@@ -7256,6 +7263,7 @@ interface PageCheckOptions {
 interface PageCredits {
     en: string | readonly CreditPart[];
     ja?: string | readonly CreditPart[];
+    fr?: string | readonly CreditPart[];
 }
 ```
 
@@ -7375,6 +7383,7 @@ interface PageText {
 interface PageTexts {
     en: PageText;
     ja?: PageText;
+    fr?: PageText;
 }
 ```
 
@@ -7694,7 +7703,7 @@ const LANGUAGE_SEGMENTS: readonly Segment[];
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -7881,7 +7890,7 @@ const SPEED_LADDER: readonly number[];
 
 ### speedWords
 
-*function*. A speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1`秒で`1`時間`".
+*function*. A speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1`秒で`1`時間`", in French "1 heure par seconde".
 
 ```ts
 function speedWords(speed: number, language: Language, running: boolean, words: Pick<InterfaceWords, "paused" | "realTime" | "backwards">): string;
@@ -8048,6 +8057,7 @@ interface BarClockChange {
 interface Bilingual {
     en: string;
     ja: string;
+    fr?: string;
 }
 ```
 
@@ -8213,7 +8223,7 @@ interface InterfaceWords {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### LayerItem
@@ -9965,7 +9975,7 @@ const isoDate: (date: Date) => string;
 
 ### languageOf
 
-*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else.
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
 
 ```ts
 const languageOf: (lang: string | null | undefined) => Language;
@@ -10184,7 +10194,7 @@ interface FitOptions {
 *type*
 
 ```ts
-type Language = "en" | "ja";
+type Language = "en" | "ja" | "fr";
 ```
 
 ### Layout

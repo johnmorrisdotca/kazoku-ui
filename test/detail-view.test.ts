@@ -63,8 +63,10 @@ test("the subject's square is the smaller side less the padding, never below zer
 
 test("every label is in English and in Japanese, and Japanese is chosen by the page's lang", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
-  for (const language of ["en", "ja"] as const) for (const value of Object.values(WORDS[language])) assert.ok(value.length > 0);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const value of Object.values(WORDS[language])) assert.ok(value.length > 0);
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("ja", { close: "戻る" }).close, "戻る");
   assert.equal(wordsFor("en").next, "Next");

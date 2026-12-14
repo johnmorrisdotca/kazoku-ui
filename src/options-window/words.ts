@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. The gesture line is the view controls' own, so a window and a page say it once.
+// The labels, in English, Japanese and French. The gesture line is the view controls' own, so a window and a page say it once.
 import { wordsFor as viewWords } from "../view-controls/words.ts";
 
 export interface OptionsWords {
@@ -14,15 +14,16 @@ export interface OptionsWords {
   closeHelp: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, OptionsWords> = {
   en: { group: "Options", collapse: "Collapse", expand: "Open", help: "Help", closeHelp: "Close help" },
   ja: { group: "オプション", collapse: "折りたたむ", expand: "開く", help: "ヘルプ", closeHelp: "ヘルプを閉じる" },
+  fr: { group: "Options", collapse: "Réduire", expand: "Ouvrir", help: "Aide", closeHelp: "Fermer l'aide" },
 };
 
-/** Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 export const wordsFor = (language: Language, overrides: Partial<OptionsWords> = {}): OptionsWords => ({ ...WORDS[language], ...overrides });
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **French labels**. Every part's `Language` is `"en" | "ja" | "fr"` and every `WORDS` table has a Canadian French `fr` entry (`languageOf("fr-CA")` is `"fr"`; any other language not Japanese is still English). The clock, the date scale and the page title read French too, and a page's own bilingual text (`Bilingual`, `PageTexts`, `PageCredits`, the favourites' `kindLabels`) takes an optional `fr`; text with no French is shown in English. A page that builds its own `Record<Language, …>` from a part's `Language` needs a `fr` entry.
+
 ## [1.7.0] - 2026-12-12
 
 - **`view.capture()` draws a 3D view on demand** (KAZOKU-UI-189). A capture (a package's `toPng`) of a view scrolled out of sight got nothing, because the renderer draws nothing for a view out of sight. `capture()` resolves a PNG `Blob`: a live view is drawn once more on its own canvas and read in the same task, even while paused out of sight; a view that is not live is drawn in a scene made for this alone at the host's size and the page's pixel ratio inside the pixel budget. It builds no second context.

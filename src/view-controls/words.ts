@@ -1,4 +1,4 @@
-// The labels, in English and Japanese. Every key is in both; a test holds that. Add a language by giving `words` a complete set.
+// The labels, in English, Japanese and French. Every key is in all three; a test holds that. Add a language by giving `words` a complete set.
 
 export interface ViewWords {
   group: string;
@@ -49,7 +49,7 @@ export interface ViewWords {
   gestures: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, ViewWords> = {
   en: {
@@ -130,10 +130,49 @@ export const WORDS: Record<Language, ViewWords> = {
     fast: "速い",
     gestures: "回転：どの拡大率でもドラッグ。傾き：上下のドラッグ。ロール：Shiftを押しながらのドラッグ、または2本指のひねり。移動：ホイール、Shiftとホイール、CtrlまたはCommandを押しながらのドラッグ、Spaceを押しながらのドラッグ、マウスの中ボタンか右ボタン、または2本指のドラッグ。ズーム：Ctrl、Command、またはAltを押しながらのホイール、あるいはピンチ。キー：矢印で回転、「+」と「-」で拡大と縮小。正面と全体表示：拡大中にダブルクリック、Homeまたは0。",
   },
+  fr: {
+    group: "Commandes de la vue",
+    angle: "Angle",
+    tilt: "Inclinaison",
+    roll: "Roulis",
+    tumble: "Tout",
+    axis: "Axe de la rotation auto",
+    autoTurn: "Rotation auto",
+    front: "Face",
+    zoom: "Zoom",
+    zoomOut: "Réduire",
+    zoomTwo: "Zoom 2 fois",
+    zoomIn: "Agrandir",
+    fit: "Ajuster",
+    centre: "Centre",
+    pan: "Déplacer la vue",
+    panLeft: "Déplacer vers la gauche",
+    panRight: "Déplacer vers la droite",
+    panUp: "Déplacer vers le haut",
+    panDown: "Déplacer vers le bas",
+    zoomLevel: "Niveau de zoom",
+    zoomReset: "retour à Ajuster",
+    more: "Plus",
+    speed: "Un tour en",
+    seconds: "{n} s",
+    minutes: "{n} min",
+    turnEvery: "La vue fait un tour en {t}",
+    secondsLong: "{n} secondes",
+    minutesLong: "{n} minutes",
+    secondLong: "{n} seconde",
+    minuteLong: "{n} minute",
+    direction: "Sens de rotation",
+    turnLeft: "Gauche",
+    turnRight: "Droite",
+    slow: "Lente",
+    medium: "Moyenne",
+    fast: "Rapide",
+    gestures: "Rotation\u00a0: glisser, quel que soit le zoom. Inclinaison\u00a0: glisser vers le haut ou le bas. Roulis\u00a0: Maj et glisser, ou torsion à deux doigts. Déplacement\u00a0: la molette, Maj et la molette, Ctrl ou Commande et glisser, Espace et glisser, le bouton central ou droit, ou deux doigts. Zoom\u00a0: Ctrl, Commande ou Alt avec la molette, ou un pincement. Touches\u00a0: les flèches font tourner, + et - zooment. Face et Ajuster\u00a0: double-clic lorsque la vue est agrandie, Home ou 0.",
+  },
 };
 
-/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, English for anything else. */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+/** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 /** The words for a language, with any of your own over them. */
 export const wordsFor = (language: Language, overrides: Partial<ViewWords> = {}): ViewWords => ({ ...WORDS[language], ...overrides });

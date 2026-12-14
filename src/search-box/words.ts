@@ -1,4 +1,4 @@
-// The search box's labels, in English and Japanese. Every key is in both; a test holds that. Result names are not here: the page's source returns those in the reader's language.
+// The search box's labels, in English, Japanese and French. Every key is in all three; a test holds that. Result names are not here: the page's source returns those in the reader's language.
 export interface SearchBoxWords {
   /** The box's accessible name and its placeholder. */
   search: string;
@@ -52,7 +52,7 @@ export interface SearchBoxWords {
   back: string;
 }
 
-export type Language = "en" | "ja";
+export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, SearchBoxWords> = {
   en: {
@@ -109,15 +109,42 @@ export const WORDS: Record<Language, SearchBoxWords> = {
     details: "詳細",
     back: "結果に戻る",
   },
+  fr: {
+    search: "Rechercher",
+    kinds: "Types",
+    all: "Tous",
+    seeAll: "Voir les {n}",
+    showMore: "Afficher plus",
+    showing: "{n} affichés sur {total}",
+    empty: "Aucun résultat",
+    searching: "Recherche en cours…",
+    failed: "La recherche a échoué",
+    results: "Résultats",
+    countOne: "{n} résultat",
+    countMany: "{n} résultats",
+    announce: "{count}\u00a0: {kinds}",
+    kindCount: "{label} {n}",
+    join: ", ",
+    open: "Ouvrir",
+    more: "Autres actions",
+    on: "activé",
+    off: "désactivé",
+    preview: "Aperçu",
+    previewHint: "Pointez un résultat, ou passez de l'un à l'autre avec les touches fléchées, pour en voir l'aperçu.",
+    previewLoading: "Chargement…",
+    previewFailed: "L'aperçu n'a pas pu être chargé.",
+    details: "Détails",
+    back: "Retour aux résultats",
+  },
 };
 
 /**
- * Japanese for a `lang` that starts with ja, English for anything else.
+ * Japanese for a `lang` that starts with ja, French for one that starts with fr, English for anything else.
  *
  * @example
  * languageOf("ja-JP"); // "ja"
  */
-export const languageOf = (lang: string | null | undefined): Language => (/^ja\b/i.test(lang ?? "") ? "ja" : "en");
+export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 /**
  * The words for a language, with any key a page wants said another way replaced.

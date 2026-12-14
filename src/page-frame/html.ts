@@ -11,6 +11,7 @@ import { wordsFor, type Language, type PageFrameWords } from "./words.ts";
 export interface PageCredits {
   en: string | readonly CreditPart[];
   ja?: string | readonly CreditPart[];
+  fr?: string | readonly CreditPart[];
 }
 
 /** A line, or its pieces, as text with no links (the `credits` attributes and a screen reader's words). */

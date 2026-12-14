@@ -65,10 +65,12 @@ test("the rule: a column beside the view in Normal, the view over the panel in W
 
 test("the words are in English and Japanese, every key in both", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, value] of Object.entries(WORDS[language])) assert.ok(value.length > 0, `${language} ${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, value] of Object.entries(WORDS[language])) assert.ok(value.length > 0, `${language} ${key}`);
   assert.equal(WORDS.en.wide, "Wide");
   assert.equal(WORDS.en.normal, "Normal");
   assert.equal(languageOf("ja-JP"), "ja");
-  assert.equal(languageOf("fr"), "en");
+  assert.equal(languageOf("fr-CA"), "fr");
+  assert.equal(languageOf("de"), "en");
   assert.equal(wordsFor("en", { wide: "Theatre" }).wide, "Theatre");
 });

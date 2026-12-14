@@ -31,6 +31,8 @@ test("a layout falls back on anything it does not know, and never has a margin u
   assert.equal(layoutOf({ page: "b5" as "a4" }).page, "a4");
   assert.equal(layoutOf({ orientation: "sideways" as "portrait" }).orientation, "portrait");
   assert.equal(layoutOf({ type: "huge" as "kid" }).type, "kid");
+  assert.equal(layoutOf({ language: "fr" }).language, "fr");
+  assert.equal(layoutOf({ language: "de" as "en" }).language, "en");
   assert.equal(layoutOf({ marginMm: 2 }).marginMm, MIN_MARGIN_MM);
   assert.equal(layoutOf({ marginMm: Number.NaN }).marginMm, DEFAULT_MARGIN_MM);
   assert.equal(layoutOf({ page: "letter", language: "ja", type: "normal", marginMm: 15 }).marginMm, 15);
@@ -113,10 +115,12 @@ test("the print CSS names the paper, has no page margin of its own, and hides th
 
 test("the words are in English and Japanese, every key in both, and the page number fills in", () => {
   assert.deepEqual(Object.keys(WORDS.ja).sort(), Object.keys(WORDS.en).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, value] of Object.entries(WORDS[language])) assert.ok(value.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, value] of Object.entries(WORDS[language])) assert.ok(value.length > 0, `${language}.${key}`);
   assert.equal(pageOf(WORDS.en, 2, 6), "Page 2 of 6");
   assert.equal(pageOf(WORDS.ja, 2, 6), "2 / 6 ページ");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("en", { name: "Your name:" }).name, "Your name:");
 });

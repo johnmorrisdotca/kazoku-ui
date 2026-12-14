@@ -31,6 +31,12 @@ test("years before 100 stay themselves, and the field and the spoken value are w
   assert.equal(valueText(d("2026-11-17"), "day", "en"), "17 November 2026");
   assert.equal(valueText(d("2026-11-17"), "day", "ja"), "2026年11月17日");
   assert.equal(valueText(d("2026-11-17"), "month", "ja"), "2026年11月");
+  assert.equal(fieldText(d("2026-11-07"), "fr"), "2026-11-07");
+  assert.equal(valueText(d("2026-11-17"), "year", "fr"), "2026");
+  assert.equal(valueText(d("2026-11-17"), "month", "fr"), "novembre 2026");
+  assert.equal(valueText(d("2026-11-17"), "day", "fr"), "17 novembre 2026");
+  assert.equal(valueText(d("2026-12-01"), "day", "fr"), "1er décembre 2026");
+  assert.equal(valueText(d("2026-11-17") + 9.5 * HOUR_MS, "day", "fr", true), "17 novembre 2026, 09:30 UTC");
 });
 function partsYear(ms: number): number {
   return new Date(ms).getUTCFullYear();
@@ -84,6 +90,8 @@ test("the ticks stay few, whatever the range", () => {
   const long = ticksFor({ start: d("1900-01-01"), end: d("2100-12-31") }, "year", "en");
   assert.ok(long.length >= 3 && long.length <= 14, String(long.length));
   assert.equal(ticksFor({ start: d("2026-01-01"), end: d("2027-01-01") }, "month", "ja")[0]?.label, "1月");
+  assert.equal(ticksFor({ start: d("2026-01-01"), end: d("2027-01-01") }, "month", "fr")[1]?.label, "févr.");
+  assert.equal(ticksFor({ start: d("2026-11-17"), end: d("2026-11-18") }, "day", "fr", true).map((t) => t.label).join(" "), "17 nov. 06:00 12:00 18:00 18 nov.");
   assert.equal(ticksFor({ start: d("2026-02-01"), end: d("2026-03-01") }, "day", "en").map((t) => t.label).join(" "), "1 8 15 22");
   assert.equal(scaleOf("day"), "day");
   assert.equal(scaleOf("week"), "year");
@@ -91,9 +99,11 @@ test("the ticks stay few, whatever the range", () => {
 
 test("the labels are in both languages, and a page can cover one", () => {
   assert.deepEqual(Object.keys(WORDS.en).sort(), Object.keys(WORDS.ja).sort());
-  for (const language of ["en", "ja"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
+  assert.deepEqual(Object.keys(WORDS.fr).sort(), Object.keys(WORDS.en).sort());
+  for (const language of ["en", "ja", "fr"] as const) for (const [key, text] of Object.entries(WORDS[language])) assert.ok(text.length > 0, `${language}.${key}`);
   assert.equal(WORDS.ja.year, "年");
   assert.equal(languageOf("ja-JP"), "ja");
+  assert.equal(languageOf("fr-CA"), "fr");
   assert.equal(languageOf("en-CA"), "en");
   assert.equal(wordsFor("en", { field: "Jump" }).field, "Jump");
   assert.equal(wordsFor("en", { field: "Jump" }).slider, "Date slider");

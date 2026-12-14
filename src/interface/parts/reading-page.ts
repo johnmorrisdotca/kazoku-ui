@@ -2,6 +2,7 @@
 // three tiles; "The numbers" as a table (measure, value, a comparison with its source); related objects as link tiles; and the footer, which the page puts in the `footer` slot. On a phone it is one column and the table keeps two.
 import { formatValue, say, type SourceLink } from "../card.ts";
 import { h, setAttr, valueNodes } from "../dom.ts";
+import { type Language } from "../words.ts";
 import { InterfacePart } from "../part.ts";
 import { type ReadingPageData } from "../reading.ts";
 import { trailText } from "../trail.ts";
@@ -106,7 +107,7 @@ export class ReadingPageElement extends InterfacePart {
     this.root.append(this.#wrap, h(this.ownerDocument, "slot", { name: "footer" }));
   }
 
-  #value(doc: Document, value: string | number | null | undefined, unit: string | undefined, source: SourceLink | undefined, language: "en" | "ja", label: string): HTMLElement {
+  #value(doc: Document, value: string | number | null | undefined, unit: string | undefined, source: SourceLink | undefined, language: Language, label: string): HTMLElement {
     const text = formatValue(value);
     const where = source === undefined ? "" : say(source.label, language);
     const content: (string | Node)[] = [h(doc, "span", { class: "num" }, valueNodes(doc, value))];
