@@ -35,7 +35,7 @@ console.log(wordsFor("en").front, wordsFor("en", { front: "Home" }).front, words
 console.log(themeWordsFor("en").auto, themeWordsFor("en", { auto: "System" }).auto);
 console.log(languageWordsFor("en").group.length > 0, saveWordsFor("en").png);
 console.log(Object.keys(themeWords.en).join(" "), "|", Object.keys(languageWords.en).join(" "), "|", Object.keys(saveWords.en).join(" "));
-// ja en en
+// ja en fr
 // true
 // Front Home 正面
 // Auto System

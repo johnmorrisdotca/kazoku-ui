@@ -19,7 +19,7 @@ The rules are written once, in the repository's contributing guide, and a test o
 
 ## Labels in English and Japanese
 
-`lang="ja"` (on the element or on a parent) chooses Japanese; anything else is English. Every key is in both languages, and a unit test holds that. Each part has its own table, `WORDS`, and `wordsFor(language, over?)` gives it with any of your own over it.
+`lang="ja"` (on the element or on a parent) chooses Japanese, `lang="fr"` or any `fr-*` tag Canadian French; anything else is English. Every key is in all three languages, and a unit test holds that. Each part has its own table, `WORDS`, and `wordsFor(language, over?)` gives it with any of your own over it.
 
 ```js
 import { WORDS as viewWords, languageOf, wordsFor } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -33,7 +33,7 @@ console.log(wordsFor("en").front, wordsFor("en", { front: "Home" }).front, words
 console.log(themeWordsFor("en").auto, themeWordsFor("en", { auto: "System" }).auto);
 console.log(languageWordsFor("en").group.length > 0, saveWordsFor("en").png);
 console.log(Object.keys(themeWords.en).join(" "), "|", Object.keys(languageWords.en).join(" "), "|", Object.keys(saveWords.en).join(" "));
-// ja en en
+// ja en fr
 // true
 // Front Home 正面
 // Auto System
