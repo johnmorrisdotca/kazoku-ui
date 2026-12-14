@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-15
+
 - **French labels**. Every part's `Language` is `"en" | "ja" | "fr"` and every `WORDS` table has a Canadian French `fr` entry (`languageOf("fr-CA")` is `"fr"`; any other language not Japanese is still English). The clock, the date scale and the page title read French too, and a page's own bilingual text (`Bilingual`, `PageTexts`, `PageCredits`, the favourites' `kindLabels`) takes an optional `fr`; text with no French is shown in English. A page that builds its own `Record<Language, …>` from a part's `Language` needs a `fr` entry.
 
 ## [1.7.0] - 2026-12-12
