@@ -49,6 +49,7 @@ const TAGLINES = {
   "address-plus": "addresses in seven countries",
   hata: "flags as SVG",
   kuni: "countries and their regions",
+  kinshu: "currencies, cash and exchange rates",
   "kamon-crests": "Japanese family crests as SVG",
   nanori: "Japanese names for test data",
   "uchusen-rockets": "rockets as drawings and 3D",
