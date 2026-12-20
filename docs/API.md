@@ -9245,10 +9245,10 @@ const BODY_LABEL_FACE_WIDTH = 64;
 
 ### BODY_LABEL_FONT
 
-*constant*. The family's default font for a name on a globe, Michroma (SIL Open Font License 1.1), loaded by `loadBodyLabelFont`.
+*constant*. The family's default font for a name on a globe, Microma JP (Michroma with kana, SIL Open Font License 1.1), loaded by `loadBodyLabelFont`.
 
 ```ts
-const BODY_LABEL_FONT = "Michroma";
+const BODY_LABEL_FONT = "Microma JP";
 ```
 
 ### BODY_LABEL_FONT_BYTES
@@ -9256,7 +9256,7 @@ const BODY_LABEL_FONT = "Michroma";
 *constant*. The font file's size in bytes, for a page that weighs what it loads.
 
 ```ts
-const BODY_LABEL_FONT_BYTES = 64344;
+const BODY_LABEL_FONT_BYTES = 46360;
 ```
 
 ### BODY_LABEL_HEIGHTS
@@ -9301,7 +9301,7 @@ function createBodyLabel(three: BodyLabelThree, options: BodyLabelOptions): Body
 
 ### loadBodyLabelFont
 
-*function*. Load Michroma into the page (once; again does nothing) and resolve its family name, for `createBodyLabel`'s `font`. Give `url` to load it from your own copy.
+*function*. Load Microma JP into the page (once; again does nothing) and resolve its family name, for `createBodyLabel`'s `font`. Give `url` to load it from your own copy.
 
 ```ts
 function loadBodyLabelFont(url?: string | URL): Promise<string>;
@@ -9412,9 +9412,9 @@ interface BodyLabelObject {
 interface BodyLabelOptions {
     /** The name as it is to be written (pass capitals for the family's look: `EARTH`, `地球`). */
     text: string;
-    /** A CSS font family the page has loaded. Default Michroma. */
+    /** A CSS font family the page has loaded. Default Microma JP. */
     font?: string;
-    /** The family for the letters `font` has none of (Japanese: `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
+    /** The family for the letters `font` has none of (kanji: `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
     fallbackFont?: string;
     look?: BodyLabelLook;
     /** How strongly it shows, 0 to 1. Default 0.5. */

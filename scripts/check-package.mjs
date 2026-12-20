@@ -173,7 +173,7 @@ const PARTS = [
     run: `assert.deepEqual(pure.bodyLabelLayout({ widthEm: 4, repeat: "both" }).spans.map((span) => span.centre), [0, 180]);
   assert.ok(pure.bodyLabelLayout({ widthEm: 40, size: "large" }).spans[0].width <= pure.BODY_LABEL_FACE_WIDTH);
   assert.equal(Math.round(pure.bodyLabelFacing(0, -5, 0) * 180 / Math.PI), 90);
-  assert.equal(pure.BODY_LABEL_FONT, "Michroma");`,
+  assert.equal(pure.BODY_LABEL_FONT, "Microma JP");`,
   },
   {
     name: "collection-picker", tag: "kazoku-collection-picker", cls: "CollectionPickerElement", define: "defineCollectionPicker",
@@ -271,8 +271,8 @@ for (const file of new Set(pointed)) {
   }
 }
 console.log(`ok   every file package.json points at is in the tarball (${new Set(pointed).size})`);
-// the name-on-a-globe font is fetched by a URL beside its module, so it and its licence (SIL OFL 1.1, which must travel with it) are in the tarball
-for (const file of ["dist/body-label/fonts/Michroma-Regular.ttf", "dist/body-label/fonts/OFL.txt"]) {
+// the name-on-a-globe font is fetched by a URL beside its module, so it and its two notices (SIL OFL 1.1, which must travel with it) are in the tarball
+for (const file of ["dist/body-label/fonts/MicromaJP-Regular.woff2", "dist/body-label/fonts/OFL-Michroma.txt", "dist/body-label/fonts/OFL-M-PLUS-2.txt"]) {
   if (!inTarball.has(file)) {
     console.error(`FAIL ${file} is not in the tarball`);
     process.exit(1);

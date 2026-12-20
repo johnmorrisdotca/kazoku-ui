@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The body label's font is Microma JP** (KAZOKU-UI-191). `@johnmorrisdotca/kazoku-ui/body-label` ships Microma JP 1.100 in place of Michroma: Michroma's Latin letters, unchanged, with hiragana, katakana and Japanese punctuation adapted from M PLUS 2, so a kana name on a globe is drawn in the family's font and only kanji go to `fallbackFont`. `BODY_LABEL_FONT` is `"Microma JP"`, the file is `dist/body-label/fonts/MicromaJP-Regular.woff2` (`BODY_LABEL_FONT_BYTES` 46,360, it was 64,344), and both SIL OFL 1.1 notices ship beside it (`OFL-Michroma.txt`, `OFL-M-PLUS-2.txt`). `Michroma-Regular.ttf` and `OFL.txt` are no longer in the package: a page that copied them copies the new files, and a page that named `Michroma` in its own CSS names `Microma JP`.
+
 ## [1.8.0] - 2026-12-15
 
 - **French labels**. Every part's `Language` is `"en" | "ja" | "fr"` and every `WORDS` table has a Canadian French `fr` entry (`languageOf("fr-CA")` is `"fr"`; any other language not Japanese is still English). The clock, the date scale and the page title read French too, and a page's own bilingual text (`Bilingual`, `PageTexts`, `PageCredits`, the favourites' `kindLabels`) takes an optional `fr`; text with no French is shown in English. A page that builds its own `Record<Language, …>` from a part's `Language` needs a `fr` entry.

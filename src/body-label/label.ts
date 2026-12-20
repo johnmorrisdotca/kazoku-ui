@@ -5,16 +5,16 @@ import { bodyLabelFacing, bodyLabelLayout, type BodyLabelLayout, type BodyLabelR
 /** How the letters lie on the surface: pale paint (the default), a lightening etch, an outline, or burned in (darker). */
 export type BodyLabelLook = "painted" | "etched" | "outline" | "burned";
 
-/** The family's default font for a name on a globe, Michroma (SIL Open Font License 1.1), loaded by `loadBodyLabelFont`. */
-export const BODY_LABEL_FONT = "Michroma";
+/** The family's default font for a name on a globe, Microma JP (Michroma with kana, SIL Open Font License 1.1), loaded by `loadBodyLabelFont`. */
+export const BODY_LABEL_FONT = "Microma JP";
 
 /** What a name on a globe looks like and where it sits. Every setting is optional but `text`. */
 export interface BodyLabelOptions {
   /** The name as it is to be written (pass capitals for the family's look: `EARTH`, `地球`). */
   text: string;
-  /** A CSS font family the page has loaded. Default Michroma. */
+  /** A CSS font family the page has loaded. Default Microma JP. */
   font?: string;
-  /** The family for the letters `font` has none of (Japanese: `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
+  /** The family for the letters `font` has none of (kanji: `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
   fallbackFont?: string;
   look?: BodyLabelLook;
   /** How strongly it shows, 0 to 1. Default 0.5. */

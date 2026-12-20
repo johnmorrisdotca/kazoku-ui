@@ -2,18 +2,18 @@
 title: 天体に書く名前
 section: how-to
 order: 27
-description: 天体の名前をその球の表面に書いて、いっしょに回します。初期設定は Michroma、ペイント、強さ0.5です。見た目は4種類から選べます。名前は1回・2回・ぐるりと一周、場所は赤道か極の近くにでき、いつも見る人のほうを向けることもできます。
+description: 天体の名前をその球の表面に書いて、いっしょに回します。初期設定は Microma JP、ペイント、強さ0.5です。見た目は4種類から選べます。名前は1回・2回・ぐるりと一周、場所は赤道か極の近くにでき、いつも見る人のほうを向けることもできます。
 ---
 
 `@johnmorrisdotca/kazoku-ui/body-label` は、天体の名前をその天体の球に書きます。映画で、映っているものの上にその名前を大きく重ねるような見せ方です。文字は表面にのって天体といっしょに回り、文字の下の表面も透けて見えます。wakusei-planets の天体と chikyu-earth の地球の両方がこれを使うので、ファミリーのどこでも同じ見た目になります。three.js はページで読みこんだものをわたしてください。このパッケージ自身は three.js を import しません。
 
-ファミリーの初期設定は次のとおりです： **Michroma、ペイント、強さ半分、名前は1回、天体といっしょに回る、赤道の上** です。
+ファミリーの初期設定は次のとおりです： **Microma JP、ペイント、強さ半分、名前は1回、天体といっしょに回る、赤道の上** です。
 
 ```ts no-check
 import * as THREE from "three";
 import { createBodyLabel, loadBodyLabelFont } from "@johnmorrisdotca/kazoku-ui/body-label";
 
-await loadBodyLabelFont();                       // Michroma (64 kB) を1回だけ読みこむ。ページにすでにあるフォントを使うなら不要
+await loadBodyLabelFont();                       // Microma JP (46 kB) を1回だけ読みこむ。ページにすでにあるフォントを使うなら不要
 const label = createBodyLabel(THREE, { text: "EARTH" });
 globe.add(label.object);                         // 回転する球 (半径1) の子にするので、いっしょに回る
 label.ready.then(() => view.invalidate());       // フォントが読みこまれたら名前を描き直す
@@ -30,7 +30,7 @@ label.dispose();                                 // テクスチャ、マテリ�
 | 設定 | 内容 | 初期値 |
 |---|---|---|
 | `text` | 書く名前。ファミリーの見た目にするなら大文字で (`EARTH`)。どの言語でも書けます (`地球`)。 | (必須) |
-| `font` | ページで読みこみ済みの CSS フォントファミリー。 | `"Michroma"` |
+| `font` | ページで読みこみ済みの CSS フォントファミリー。 | `"Microma JP"` |
 | `fallbackFont` | `font` にない文字 (日本語など) に使うファミリー (`"Noto Sans JP"`)。 | ページのゴシック体 (sans-serif) |
 | `look` | `painted` (表面の上に薄い色の文字)、`etched` (文字の形に表面が明るくなる)、`outline` (文字のふちだけ)、`burned` (表面より暗い文字)。 | `painted` |
 | `strength` | 見え方の強さ、0〜1。 | `0.5` |
@@ -65,7 +65,7 @@ console.log(Math.round((bodyLabelFacing(0, -5, 0) * 180) / Math.PI));
 
 ## フォント
 
-Michroma は Vernon Adams のフォントで、"Copyright 2011 The Michroma Project Authors"、SIL Open Font License 1.1 (予約フォント名なし) です。パッケージには `dist/body-label/fonts/Michroma-Regular.ttf` (`BODY_LABEL_FONT_BYTES`、64,344 バイト) として手を加えずに入っていて、ライセンス `OFL.txt` がとなりにあります。読みこむのはページが `loadBodyLabelFont()` を呼んだときだけです (モジュールのとなりの URL を `FontFace` で読みこみます)。`BODY_LABEL_FONT` がそのファミリー名です。Michroma にはラテン文字しかないので、日本語などは `fallbackFont` で、それがなければページのゴシック体 (sans-serif) で描きます。
+Microma JP は、Vernon Adams の Michroma ("Copyright 2011 The Michroma Project Authors") をそのまま使い、M PLUS 2 ("Copyright 2021 The M+ FONTS Project Authors") をもとにしたひらがな・カタカナ・日本語の記号を加えたフォントです。どちらも SIL Open Font License 1.1 です。パッケージには `dist/body-label/fonts/MicromaJP-Regular.woff2` (`BODY_LABEL_FONT_BYTES`、46,360 バイト) として入っていて、2つのライセンス `OFL-Michroma.txt` と `OFL-M-PLUS-2.txt` がとなりにあります。読みこむのはページが `loadBodyLabelFont()` を呼んだときだけです (モジュールのとなりの URL を `FontFace` で読みこみます)。`BODY_LABEL_FONT` がそのファミリー名です。Microma JP にはラテン文字とかながありますが、漢字はありません。漢字などは `fallbackFont` で、それがなければページのゴシック体 (sans-serif) で描きます。
 
 ## ファミリー共通の名前
 
@@ -81,7 +81,7 @@ Michroma は Vernon Adams のフォントで、"Copyright 2011 The Michroma Proj
 | `body-label-font` | ページで読みこみ済みの CSS フォントファミリー |
 | `body-label-fallback-font` | そのフォントにない文字に使うファミリー |
 
-プロパティは `bodyLabel` です。`createBodyLabel` にわたすのと同じ設定のオブジェクト (`{ look: "painted", strength: 0.5, repeat: "once", latitude: 0, facing: false, font: "Michroma", fallbackFont: "" }`)、またはラベルなしなら `null` です。文字は天体自身の名前を、ページの言語で書きます。
+プロパティは `bodyLabel` です。`createBodyLabel` にわたすのと同じ設定のオブジェクト (`{ look: "painted", strength: 0.5, repeat: "once", latitude: 0, facing: false, font: "Microma JP", fallbackFont: "" }`)、またはラベルなしなら `null` です。文字は天体自身の名前を、ページの言語で書きます。
 
 ## デモ
 
