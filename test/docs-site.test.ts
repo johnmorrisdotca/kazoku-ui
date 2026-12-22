@@ -75,7 +75,7 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     await build();
     const previous = readFileSync(join(out, "docs/guides/tutorial.html"), "utf8");
     assert.match(previous, /href="explanation\.html#next"/);
-    assert.match(previous, /<button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="Language \(EN\)">/);
+    assert.match(previous, /<button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="EN, Language">/);
     assert.match(previous, /<a href="[^"]*ja\/guides\/tutorial\.html" data-lang="ja" lang="ja" hreflang="ja"><span>日本語<\/span>/);
     assert.match(readFileSync(join(out, "docs/ja/guides/tutorial.html"), "utf8"), /<html lang="ja"/);
     assert.match(readFileSync(join(out, "docs/changelog.html"), "utf8"), /A change\./);
