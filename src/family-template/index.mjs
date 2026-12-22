@@ -261,8 +261,8 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
 
 /**
  * The header: the name with its kana, the pitch (data-say="pitch"), a line on the name
- * (data-say="name", and a link to the README's "The name", data-say="nameLink"), the page links, and the one Menu
- * (kazoku-ui's `<kazoku-menu which="menu">`) that holds the page's settings: the kazoku-ui language picker, the cloth
+ * (data-say="name", and a link to the README's "The name", data-say="nameLink"), the page links, the kazoku-ui language picker (a globe and the
+ * current code) and the one Menu (kazoku-ui's `<kazoku-menu which="menu">`) that holds the page's settings: the cloth
  * patches, the kazoku-ui theme switch, each on a labelled row, then the Help switch and the GitHub and npm pills.
  * The page imports the `define` modules of the menu, the language picker and the theme switch from kazoku-ui.
  * `links` adds pills before the Menu: [{ href, say, group?, also? }]. `say` is a key in the page's words.
@@ -300,8 +300,8 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
           <p class="name"><span data-say="name"></span> <a href="${repo(id)}#the-name" data-say="nameLink"></a></p>
         </div>
         <nav>
-${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-menu which="menu" class="fam-menu">
-            ${menuRow("menu_language", `<kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>`)}
+${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>
+          <kazoku-menu which="menu" class="fam-menu">
             ${menuRow("cloth", cloth)}
 ${settings.map((row) => `            ${menuRow(escapeHtml(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
             <div class="fam-menu-row fam-menu-links"><button type="button" class="fam-button" data-help-switch aria-pressed="false" data-say="help" data-say-title="helpTip" style="min-width:68px"></button><a href="${repo(id)}">GitHub</a>${onNpm ? `<a href="${npm(id)}">npm</a>` : ""}</div>

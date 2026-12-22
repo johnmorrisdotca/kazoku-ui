@@ -1,4 +1,4 @@
-// <kazoku-language-picker>: inline language buttons or a compact list opened by a globe button. It writes the choice as `lang` on a target (the page's <html> by default),
+// <kazoku-language-picker>: a globe button with the current code that opens the language list, or, with `inline`, a row of language buttons. It writes the choice as `lang` on a target (the page's <html> by default),
 // keeps it in the address and, if asked, in localStorage, and tells the page with a `kazoku-languagechange` event. It translates nothing: the page reads the event and says its words.
 import { createAddressState } from "../address-state/address.ts";
 import { WORDS as MENU_WORDS } from "../menu/words.ts";
@@ -38,11 +38,11 @@ export interface LanguageChangeDetail {
 /**
  * Attributes: `languages` (the codes, `en ja` by default), `value` (the language to start in), `target` (a CSS selector for the element that gets `lang`; the page's <html>
  * by default), `address` (keep the choice in `?lang=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses
- * `kazoku-lang`), `theme` (`light` or `dark`: its own look), `compact` (a globe button opens the language list). The start is read, in this order, from the address, the store, `value`, the reader's languages
+ * `kazoku-lang`), `theme` (`light` or `dark`: its own look), `inline` (a row of language buttons in place of the globe button and its list; `compact`, the default, is still accepted). The start is read, in this order, from the address, the store, `value`, the reader's languages
  * (`navigator.languages`), the target's own `lang`, then the first code.
  */
 export class LanguagePickerElement extends HTMLElement {
-  static observedAttributes = ["languages", "value", "target", "compact"];
+  static observedAttributes = ["languages", "value", "target", "inline"];
 
   #root: ShadowRoot;
   #list: string[] = [];
@@ -141,7 +141,7 @@ export class LanguagePickerElement extends HTMLElement {
     } else if (name === "target") {
       this.#aim(resolveTarget(this, value));
       if (this.#target !== undefined) applyLanguage(this.#target, this.#lang);
-    } else if (name === "compact") {
+    } else if (name === "inline") {
       this.#render();
     }
   }
@@ -185,7 +185,7 @@ export class LanguagePickerElement extends HTMLElement {
   #render(): void {
     const language = languageOf(this.#lang);
     const words = wordsFor(language, this.#words);
-    const compact = this.hasAttribute("compact");
+    const compact = !this.hasAttribute("inline");
     let group = this.#root.querySelector<HTMLElement>(".group");
     if (group === null) {
       group = this.ownerDocument.createElement("div");
@@ -207,7 +207,7 @@ export class LanguagePickerElement extends HTMLElement {
           button.setAttribute("part", "button");
           button.addEventListener("click", () => {
             const panel = this.#root.querySelector<HTMLElement>("#languages");
-            if (panel?.matches(":popover-open")) {
+            if (typeof panel?.hidePopover === "function" && panel.matches(":popover-open")) {
               panel.hidePopover();
               this.#root.querySelector<HTMLButtonElement>(".opener")?.focus();
             }
@@ -234,12 +234,13 @@ export class LanguagePickerElement extends HTMLElement {
         button.textContent = name;
       }
       button.setAttribute("aria-pressed", String(code === this.#lang));
+      button.toggleAttribute("autofocus", compact && code === this.#lang);
     }
   }
 
   #renderFrame(group: HTMLElement, language: ReturnType<typeof languageOf>, label: string): void {
     let frame = this.#root.querySelector<HTMLElement>(".compact");
-    if (!this.hasAttribute("compact")) {
+    if (this.hasAttribute("inline")) {
       if (frame !== null) {
         this.#root.append(group);
         frame.remove();
@@ -250,21 +251,25 @@ export class LanguagePickerElement extends HTMLElement {
       frame = this.ownerDocument.createElement("div");
       frame.className = "compact";
       frame.innerHTML = `
-        <button type="button" class="opener" lang="en" popovertarget="languages" aria-haspopup="dialog">${GLOBE}<span></span></button>
+        <button type="button" class="opener" lang="en" popovertarget="languages" aria-haspopup="dialog" aria-expanded="false">${GLOBE}<span></span></button>
         <div id="languages" popover role="dialog" aria-labelledby="language-title">
           <div class="head">
             <h2 id="language-title"><span lang="en">${WORDS.en.group}</span><span class="title-local"></span></h2>
-            <button type="button" class="close" popovertarget="languages" popovertargetaction="hide" autofocus></button>
+            <button type="button" class="close" popovertarget="languages" popovertargetaction="hide"></button>
           </div>
         </div>`;
-      frame.querySelector("#languages")?.append(group);
+      const panel = frame.querySelector<HTMLElement>("#languages") as HTMLElement;
+      const button = frame.querySelector<HTMLButtonElement>(".opener") as HTMLButtonElement;
+      panel.addEventListener("toggle", (event) => button.setAttribute("aria-expanded", String((event as ToggleEvent).newState === "open")));
+      panel.addEventListener("keydown", (event) => this.#onListKey(event, panel, button));
+      panel.append(group);
       this.#root.append(frame);
     }
     const code = this.#lang.toUpperCase();
     const opener = frame.querySelector<HTMLButtonElement>(".opener");
     const text = frame.querySelector(".opener span");
     if (text !== null) text.textContent = code;
-    opener?.setAttribute("aria-label", `${WORDS.en.group} (${code})`);
+    opener?.setAttribute("aria-label", `${code}, ${WORDS.en.group}`);
     const local = frame.querySelector<HTMLElement>(".title-local");
     if (local !== null) {
       local.lang = language;
@@ -274,6 +279,26 @@ export class LanguagePickerElement extends HTMLElement {
     if (close !== null) {
       close.lang = language;
       close.textContent = MENU_WORDS[language].close;
+    }
+  }
+
+  // Escape is handled here, not left to the browser: a menu around the picker listens for it too, and would close instead of the list.
+  #onListKey(event: KeyboardEvent, panel: HTMLElement, opener: HTMLButtonElement): void {
+    const choices = [...panel.querySelectorAll<HTMLButtonElement>(".group button")];
+    const at = choices.indexOf(this.#root.activeElement as HTMLButtonElement);
+    let next: number;
+    if (event.key === "ArrowDown") next = (at + 1) % choices.length;
+    else if (event.key === "ArrowUp") next = (at < 0 ? choices.length : at + choices.length) - 1;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = choices.length - 1;
+    else if (event.key === "Escape") next = -1;
+    else return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (next >= 0) choices[next % choices.length]?.focus();
+    else {
+      panel.hidePopover();
+      opener.focus();
     }
   }
 

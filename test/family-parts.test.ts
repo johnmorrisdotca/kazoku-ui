@@ -45,6 +45,7 @@ test("a package's own settings go inside the Menu, between the cloth and the the
   assert.ok(html.indexOf('data-say="cloth"') < own && own < html.indexOf('data-say="menu_theme"'));
   assert.ok(html.indexOf('<kazoku-menu which="menu"') < own && own < html.indexOf("</kazoku-menu>", html.indexOf('which="menu"')));
   assert.equal(template.familyHeader({ id: "hata" }), template.familyHeader({ id: "hata", settings: [] }), "no settings is the header as it was");
+  assert.match(html, /<kazoku-language-picker languages="en ja" address storage="hata\.page\.lang"><\/kazoku-language-picker>\s*<kazoku-menu which="menu"/, "the picker is in the header beside the Menu, in its default form");
 });
 
 test("the footer lists every package once and marks the one being read", () => {

@@ -351,6 +351,7 @@ test("the placeholder can be set by an attribute or a property, and the default 
   await page.locator("kazoku-search-box").evaluate((el) => (el.placeholder = "Find a star"));
   await expect(box(page)).toHaveAttribute("placeholder", "Find a star");
   // a page's own words stay when the language changes
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(box(page)).toHaveAttribute("placeholder", "Find a star");
   // removing it brings the default back, in the language of the page
@@ -377,6 +378,7 @@ test("a toggle's change is spoken through the live region, and the answer's coun
   await expect(page.locator("#picked")).toHaveText("go planets/mars");
   await expect(status).toHaveText("Favourite Mars, on");
   // in Japanese
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await type(page, "火星");
   await page.keyboard.press("ArrowDown");
@@ -388,6 +390,7 @@ test("a toggle's change is spoken through the live region, and the answer's coun
 
 test("the words are Japanese when the page is, and the count is said in Japanese", async ({ page }) => {
   await ready(page);
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(box(page)).toHaveAttribute("placeholder", "検索");
   await type(page, "mars");

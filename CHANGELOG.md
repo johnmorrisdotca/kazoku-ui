@@ -5,7 +5,8 @@
 ## [1.10.0] - 2026-12-22
 
 - **English and Japanese READMEs** (MODULES-2218, MODULES-2184). The package standard now calls for both languages in one README. `kazoku-family-readme` writes the family block in both, so every package's block changes when it next runs, and grows by about 1,200 characters. In a README whose headings are already two-language it also writes the heading above as "The family / ファミリー". `templates/readme-heading-check.mjs` is the heading check for the family's README lint to take in.
-- **Compact language picker.** Add `compact` to `<kazoku-language-picker>` for a globe and the current language code. The list keeps “Language” in its title and shows each language's own name alongside its English name. `zh-tw` is now named 繁體中文.
+- **The language picker's default look has changed.** `<kazoku-language-picker>` is now one button, a globe and the current language code, that opens a list headed “Language” with each language's own name beside its English name. A page that had the row of buttons gets the button by taking this version; add `inline` to keep the row. `compact` is still accepted and means the default. `familyHeader()` now puts the picker in the header beside the page links, out of the Menu, and the documentation site's two language links are behind the same globe button. A test that clicks a language button opens the list first (`kazoku-language-picker .opener`). `zh-tw` is now named 繁體中文.
+- **`check-standard` asks for the globe in the header** (`STANDARD_VERSION` 2026-12-23, `language-picker`). A package that takes the new file records its new hash.
 - **Shared UX guidelines.** `docs/ux-guidelines.md` has the rules the family's sites and demos share.
 
 ## [1.9.0] - 2026-12-20

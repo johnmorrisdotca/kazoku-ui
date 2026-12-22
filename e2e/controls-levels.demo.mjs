@@ -427,6 +427,7 @@ test("the labels are English or Japanese", async ({ page }) => {
   await ready(page, "?controls=advanced");
   await expect(button(page, "more")).toHaveText("More");
   await expect(page.locator(`${BAR} kazoku-speed-buttons [role="group"]`)).toHaveAttribute("aria-label", "One turn in");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(button(page, "more")).toHaveText("詳細");
   await expect(speed(page, 0.5)).toHaveText("1分");
@@ -644,7 +645,10 @@ test("the speed button adds no row to the bar and leaves Auto-turn under the poi
   const height = () => page.locator(`${BAR} .bar`).evaluate((el) => el.getBoundingClientRect().height);
   const playAt = async () => { const box = await button(page, "play").boundingBox(); return [box.x, box.y]; };
   for (const language of ["en", "ja"]) {
-    if (language === "ja") await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+    if (language === "ja") {
+      await page.locator("kazoku-language-picker .opener").click();
+      await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+    }
     const still = await height();
     const where = await playAt();
     await button(page, "play").click();

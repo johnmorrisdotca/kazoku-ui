@@ -293,18 +293,18 @@ The attributes, the event, the early-apply function for a server or a head scrip
 
 ## Language picker / 言語の選択
 
-`<kazoku-language-picker languages="en ja">` is a button for each language the page lists, each in its own name (English, 日本語). It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event. With `compact` it is one button, a globe and the current code, that opens the list, each language beside its English name.
+`<kazoku-language-picker languages="en ja">` is one button, a globe and the current code, that opens a list of the page's languages, each in its own name beside its English name. `inline` shows a row of buttons instead. It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
 
-`<kazoku-language-picker languages="en ja">` はページが指定した言語ごとに、その言語の名前（English、日本語）でボタンを表示します。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。`compact` を付けると、地球のマークと現在の言語コードのボタン一つになり、押すと各言語の名前を英語の名前と並べた一覧が開きます。
+`<kazoku-language-picker languages="en ja">` は、地球のマークと現在の言語コードを表示する一つのボタンです。押すと、ページが指定した言語の一覧が開き、各言語の名前が英語の名前と並びます。`inline` を付けると、言語ごとのボタンを横に並べます。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
 
 ```html
 <kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
 <script type="module">import "@johnmorrisdotca/kazoku-ui/language-picker/define";</script>
 ```
 
-See [docs/language-picker.md](docs/language-picker.md). The demo's own English and 日本語 choice is one.
+See [docs/language-picker.md](docs/language-picker.md). The globe in the demo's header is one.
 
-[docs/language-picker.md](docs/language-picker.md) をご覧ください。デモで English と日本語を選ぶボタンが使用例です。
+[docs/language-picker.md](docs/language-picker.md) をご覧ください。デモのヘッダーの地球のマークのボタンが使用例です。
 
 ## Address state / アドレスの状態
 
@@ -472,9 +472,9 @@ Every part follows the page's colours: `data-theme="light"` or `"dark"` on the p
 
 ## Accessibility / アクセシビリティ
 
-Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; every control is 48 px; the choices are radio groups with one tab stop and the arrow keys; the zoom is announced politely once it has settled; each language button carries its own `lang`; reduced motion gets no automatic turn. The rules and the labels are in [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md).
+Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; every control is 48 px; the choices are radio groups with one tab stop and the arrow keys; the zoom is announced politely once it has settled; each language name carries its own `lang`; reduced motion gets no automatic turn. The rules and the labels are in [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md).
 
-操作はスクロールせず見えるようにビューの上かすぐ横に置きます。操作を変えても回転は停止もリセットもしません。すべての操作は48 px、選択肢は Tab で一か所に移動し、矢印キーで選ぶラジオグループです。ズームが落ち着いてから倍率を読み上げに通知し、各言語のボタンにはその言語の `lang` を付けます。動きを減らす設定では自動回転しません。ルールとラベルは[アクセシビリティとラベル](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md)にあります。
+操作はスクロールせず見えるようにビューの上かすぐ横に置きます。操作を変えても回転は停止もリセットもしません。すべての操作は48 px、選択肢は Tab で一か所に移動し、矢印キーで選ぶラジオグループです。ズームが落ち着いてから倍率を読み上げに通知し、各言語の名前にはその言語の `lang` を付けます。動きを減らす設定では自動回転しません。ルールとラベルは[アクセシビリティとラベル](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md)にあります。
 
 ## Versions / バージョン
 

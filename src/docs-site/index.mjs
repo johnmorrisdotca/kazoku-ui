@@ -875,17 +875,18 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page > * { min-width: 0; max-width: 100%; }
 .docs-page .intro { min-height: 0; }
 .docs-page [data-help-switch] { display: none; }
-.lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
-.lang a, .lang button { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.lang a[aria-current="true"] { background: var(--ink); color: var(--page); }
+.lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; min-width: 48px; min-height: 48px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.lang-opener svg { width: 18px; height: 18px; }
+#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); color: var(--ink); }
+#docs-lang p { margin: 0 0 12px; font-weight: 700; }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
 .docs-brand { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 header p.docs-brand { color: var(--ink); margin: 0; }
 .docs-brand a { text-decoration: none; }
 .docs-brand span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
-header .lang a { font-size: .9rem; font-weight: 600; color: var(--muted); border: 0; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; text-decoration: none; }
-header .lang a[aria-current="true"] { background: var(--ink); color: var(--page); }
+#docs-lang a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; min-height: 48px; margin-top: 8px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 24px; font-weight: 600; text-decoration: none; }
+#docs-lang a[aria-current="true"] { background: var(--ink); color: var(--page); }
 .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (min-width: 960px) { .docs-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 36px; } }
 .docs-menu > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--rule); border-radius: 12px; padding: 0 14px; background: var(--surface); list-style: none; }
@@ -1124,6 +1125,10 @@ const searchScript = (words) => `(function docsSearch() {
   form.hidden = false;
 })();`;
 
+const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
+/** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
+const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="Language (${lang.toUpperCase()})">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button></div></div>`;
+
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {
   const { site } = model;
@@ -1136,12 +1141,12 @@ function frame(model, page, words, content) {
   const home = hrefFrom(pagePath(lang, page.path), pagePath(lang, "index.html"));
   const demo = posix.relative(posix.dirname(`docs/${pagePath(lang, page.path)}`), "index.html") + (lang === "ja" ? "?lang=ja" : "");
   const twins = Object.fromEntries(LANGS.map((other) => [other, hrefFrom(pagePath(lang, page.path), pagePath(other, page.path))]));
-  let header = site.inFamily ? familyHeader({ id: site.id, links: [{ href: demo, say: "demo" }] }) : `<header><div class="intro"><h1>${escapeHtml(site.name)}${site.kana ? `<span lang="ja">${escapeHtml(site.kana)}</span>` : ""}</h1><p data-say="pitch"></p></div><nav><div class="lang" role="group" aria-label="Language / 言語"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button></div><a href="${escapeHtml(site.siteUrl)}" data-say="demo"></a><a href="${site.repoUrl}">GitHub</a><a href="https://www.npmjs.com/package/${site.pkg.name}">npm</a></nav></header>`;
+  let header = site.inFamily ? familyHeader({ id: site.id, links: [{ href: demo, say: "demo" }] }) : `<header><div class="intro"><h1>${escapeHtml(site.name)}${site.kana ? `<span lang="ja">${escapeHtml(site.kana)}</span>` : ""}</h1><p data-say="pitch"></p></div><nav>${languageMenu(lang)}<a href="${escapeHtml(site.siteUrl)}" data-say="demo"></a><a href="${site.repoUrl}">GitHub</a><a href="https://www.npmjs.com/package/${site.pkg.name}">npm</a></nav></header>`;
   header = say(header)
-    .replace(/<kazoku-language-picker[^>]*><\/kazoku-language-picker>/, `<div class="lang" role="group" aria-label="Language / 言語"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ja" lang="ja">日本語</button></div>`)
+    .replace(/<kazoku-language-picker[^>]*><\/kazoku-language-picker>/, languageMenu(lang))
     .replace(/<h1>([\s\S]*?)<\/h1>/, (whole, inner) => `<p class="docs-brand"><a href="${home}">${inner}</a></p>`)
     .replace("<nav>", `<nav aria-label="${escapeHtml(words.siteLabel)}">`)
-    .replace(/<button type="button" data-lang="(\w+)" lang="\w+">([^<]*)<\/button>/g, (whole, code, label) => `<a href="${escapeHtml(twins[code])}" data-lang="${code}" lang="${code}" hreflang="${code}"${code === lang ? ` aria-current="true"` : ""}>${label}</a>`);
+    .replace(/<button type="button" data-lang="(\w+)" lang="\w+">([\s\S]*?)<\/button>/g, (whole, code, label) => `<a href="${escapeHtml(twins[code])}" data-lang="${code}" lang="${code}" hreflang="${code}"${code === lang ? ` aria-current="true"` : ""}>${label}</a>`);
   const footer = site.inFamily ? say(familyFooter({ id: site.id })) : `<footer><span>${escapeHtml(words.foot)}</span><span><code>npm install ${escapeHtml(site.pkg.name)}</code> · MIT © John Morris</span></footer>`;
   const unreviewed = lang === "ja" && site.inFamily ? familyUnreviewed({ id: site.id }).replace(" hidden>", ">") : "";
   const englishRoot = hrefFrom(pagePath(lang, page.path), "index.html").replace(/index\.html$/, "") || "./";

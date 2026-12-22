@@ -15,7 +15,7 @@ test("every control is a finger wide and in the page's own style, with nothing w
   const errors = await ready(page);
   const report = await page.evaluate(() => {
     const own = [...document.querySelectorAll("#name, #size button, #dots, #reset")];
-    const shared = ["kazoku-language-picker", "kazoku-theme-switch"].flatMap((tag) => [...document.querySelector(tag).shadowRoot.querySelectorAll("button")]);
+    const shared = ["kazoku-language-picker", "kazoku-theme-switch"].flatMap((tag) => [...document.querySelector(tag).shadowRoot.querySelectorAll("button")]).filter((el) => el.getClientRects().length > 0);
     const all = [...own, ...shared];
     return {
       count: all.length,
@@ -24,7 +24,7 @@ test("every control is a finger wide and in the page's own style, with nothing w
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     };
   });
-  expect(report.count).toBe(1 + 3 + 1 + 1 + 2 + 3);
+  expect(report.count).toBe(1 + 3 + 1 + 1 + 1 + 3);
   expect(report.small).toBe(0);
   expect(report.plain).toBe(0);
   expect(report.wide).toBe(false);
@@ -78,6 +78,7 @@ test("every change is heard by a subscriber, from this page's buttons and from t
   await ready(page);
   await size(page, "l").click();
   await page.locator('kazoku-theme-switch button[data-v="dark"]').click();
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   // The page's own choice is written a quarter of a second after the click and the other parts' at once, so the order of the parameters is the order of the writes, which a slow machine changes: compare the parts, not the order.
   await expect.poll(() => page.locator("#log li").allTextContents()).toEqual(expect.arrayContaining(["set: size - -> l", "set: theme - -> dark", "set: lang - -> ja"]));
@@ -114,6 +115,7 @@ test("typing is one write after a pause, not one for each key", async ({ page })
 test("the labels are English or Japanese", async ({ page }) => {
   await ready(page);
   await expect(page.locator('[data-say="name"]')).toHaveText("Name");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(page.locator('[data-say="name"]')).toHaveText("名前");
   await expect(page.locator("#reset")).toHaveText("元に戻す");

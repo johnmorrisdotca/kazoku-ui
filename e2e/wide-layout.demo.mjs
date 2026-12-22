@@ -161,6 +161,7 @@ test("the button follows the page's language when it changes while the page is o
   await ready(page);
   await expect(button(page)).toHaveText("Wide");
   // The language picker's own button writes <html lang> and sends kazoku-languagechange: the real path.
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(button(page)).toHaveText("ワイド");
