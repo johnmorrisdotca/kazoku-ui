@@ -493,6 +493,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         dropSpace();
         return;
       }
+      // A pointer already over the view when it was bound sent its pointerenter before anyone listened: ask the page where it is now.
+      if (!over) over = view.matches(":hover");
       if (typing(e.target) || handedTo(e.target) !== null || (!over && gesture?.kind !== "pan")) return;
       space = true;
       showHand();

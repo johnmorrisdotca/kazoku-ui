@@ -9,6 +9,7 @@
 - **The language picker's default look has changed.** `<kazoku-language-picker>` is now one button, a globe and the current language code, that opens a list headed “Language” with each language's own name beside its English name. A page that had the row of buttons gets the button by taking this version; add `inline` to keep the row. `compact` is still accepted and means the default. `familyHeader()` now puts the picker in the header beside the page links, out of the Menu, and the documentation site's two language links are behind the same globe button. A test that clicks a language button opens the list first (`kazoku-language-picker .opener`). `zh-tw` is now named 繁體中文.
 - **`check-standard` asks for the globe in the header** (`STANDARD_VERSION` 2026-12-23, `language-picker`). A package that takes the new file records its new hash.
 - **Shared UX guidelines.** `docs/ux-guidelines.md` has the rules the family's sites and demos share.
+- **Space and a drag moves a view the pointer was already over when it was bound.** The view knew the pointer was over it only from `pointerenter`, which the browser sends once. On a view that fills its page, a pointer resting there before the script ran was never seen, so Space and a drag turned the view instead of moving it. Space now asks where the pointer is.
 
 ## [1.9.0] - 2026-12-20
 

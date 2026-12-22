@@ -835,6 +835,28 @@ test("Safari's page-zoom gestures over the view are prevented, and their scale z
   expect((await stateOf(page)).zoom).toBe(max);
 });
 
+test("Space and a drag moves a view the pointer was already over when it was bound", async ({ page }) => {
+  await ready(page);
+  const at = await onScene(page);
+  await page.mouse.move(at.x, at.y);
+  await expect.poll(() => page.locator("#scene").evaluate((el) => el.matches(":hover"))).toBe(true);
+  // Bound again under a pointer that is already there: no pointerenter comes.
+  await page.locator(BAR).evaluate((el) => {
+    const other = document.createElement("div");
+    other.id = "other-view";
+    document.body.append(other);
+    el.setAttribute("for", "other-view");
+    el.setAttribute("for", "scene");
+    el.set({ yaw: 0, tilt: 0, zoom: 3, panX: 0, panY: 0 });
+  });
+  await page.keyboard.down("Space");
+  await page.mouse.down();
+  await page.mouse.move(at.x, at.y + 50, { steps: 5 });
+  await page.mouse.up();
+  await page.keyboard.up("Space");
+  expect(await stateOf(page)).toMatchObject({ panY: 50, yaw: 0, tilt: 0 });
+});
+
 test("Space is let go when the window blurs or the tab hides", async ({ page }) => {
   await ready(page);
   const box = await page.locator("#scene").boundingBox();
