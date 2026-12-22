@@ -210,3 +210,19 @@ console.log(embedSnippet("iframe", { package: "p", cdn: "c", tag: "x-y", element
 ```
 
 ページのスクリプトは、ビルダーを組み込む前にパネルを定義します（`import "@johnmorrisdotca/kazoku-ui/embed-panel/define"`、またはサイトにコピーした kazoku-ui の`dist/embed-panel/define.js`）。
+
+## 概要
+
+`<kazoku-embed-panel>` はファミリー共通の「自分のページに入れる」パネルです。埋め込む対象を選ぶ小さな欄、サイズ、ページの作り方ごとのタブ、枠に収まる生成画像、名前付きの「コードをコピー」ボタン、「埋め込みページを開く」「ドキュメントを読む」、クレジットが並びます。パッケージは `generate`（タブのコード）と `preview`（画像）を渡します。`embedSnippet` は一つの要素の説明から7タブのコードを書きます。
+
+```html
+<kazoku-embed-panel id="panel" kinds="html module react vue angular svelte iframe" docs-href="docs/"></kazoku-embed-panel>
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
+  import { embedSnippet } from "@johnmorrisdotca/kazoku-ui/embed-panel";
+  document.getElementById("panel").generate = ({ kind, size }) =>
+    embedSnippet(kind, { package: "@scope/dial", cdn: "https://cdn.jsdelivr.net/npm/@scope/dial@1.0.0", tag: "scope-dial", element: "element", entries: [], attrs: [["size", String(size)]], name: "dial", iframe: { src: "https://example.com/embed.html", title: "Dial", width: size, height: size } });
+</script>
+```
+
+スロット（パッケージ独自の選択肢やボタン）、選択欄、イベント、描画を行わないパッケージについては上の各節、各機能の参考になるパネルは[調査](../../embed-panel-survey.md)をご覧ください。

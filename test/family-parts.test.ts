@@ -45,6 +45,7 @@ test("a package's own settings go inside the Menu, between the cloth and the the
   assert.ok(html.indexOf('data-say="cloth"') < own && own < html.indexOf('data-say="menu_theme"'));
   assert.ok(html.indexOf('<kazoku-menu which="menu"') < own && own < html.indexOf("</kazoku-menu>", html.indexOf('which="menu"')));
   assert.equal(template.familyHeader({ id: "hata" }), template.familyHeader({ id: "hata", settings: [] }), "no settings is the header as it was");
+  assert.match(html, /<kazoku-language-picker languages="en ja" address storage="hata\.page\.lang"><\/kazoku-language-picker>\s*<kazoku-menu which="menu"/, "the picker is in the header beside the Menu, in its default form");
 });
 
 test("the footer lists every package once and marks the one being read", () => {
@@ -60,18 +61,27 @@ test("the footer carries the copyright line after the licence link", () => {
 test("the README block is written from the list, found again, and replaced between its markers", () => {
   const block = readme.familyReadmeBlock("hata");
   assert.match(block, /^<!-- family:start/);
-  assert.match(block, /Hata is one of /);
-  const text = `# Hata\n\n## The family\n\n${block.replace("Hata is one", "old text is one")}\n\n## Licence\n`;
+  assert.match(block, /Hata is one of [^\n]+\n[^\n]+\n\nHata は、/);
+  assert.match(block, /\*\*Games — board \/ ボードゲーム\*\*/);
+  assert.match(block, /flags as SVG\.\n {2}SVG の旗。/);
+  assert.match(block, /\*\*This package is Hata\.\*\*[^\n]+\n\n\*\*このパッケージは Hata です。\*\*/);
+  const text = `# Hata\n\n## Features / 特長\n\n## The family\n\n${block.replace("Hata is one", "old text is one")}\n\n## Licence\n`;
+  const next = `# Hata\n\n## Features / 特長\n\n## The family / ファミリー\n\n${block}\n\n## Licence\n`;
   assert.equal(readme.familyBlockOf(text)?.includes("old text"), true);
-  assert.equal(readme.familyBlockOf(readme.withFamilyBlock(text, "hata") ?? ""), block);
+  assert.equal(readme.withFamilyBlock(text, "hata"), next);
+  assert.equal(readme.withFamilyBlock(next, "hata"), next);
+  assert.equal(readme.withFamilyBlock(text.replace("## The family", "### The family"), "hata"), next.replace("## The family", "### The family"));
+  const english = `# Hata\n\n## Features\n\n## The family\n\n${block}\n\n## Licence\n`;
+  assert.equal(readme.withFamilyBlock(english, "hata"), english, "an English-only README keeps its heading");
   assert.equal(readme.withFamilyBlock("# No markers\n", "hata"), null);
 });
 
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
-  assert.ok(block.length < 7500, `the block is ${block.length} characters`);
+  assert.ok(block.length < 8500, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
   assert.equal(block.match(/\[demo\]\(/g)?.length, template.FAMILY.length, "one demo link each");
+  assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
 });
 
 test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {

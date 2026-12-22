@@ -31,6 +31,7 @@ test("typing a name offers it, Enter adds it, and move and remove change the ord
 
 test("the labels are Japanese when the page is", async ({ page }) => {
   await ready(page);
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(box(page)).toHaveAttribute("placeholder", "検索");
   await box(page).fill("火星");

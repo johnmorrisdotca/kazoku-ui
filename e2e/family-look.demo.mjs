@@ -20,7 +20,7 @@ test("family.css styles the page, and the header holds tabs, Resources and the M
   await page.keyboard.press("Escape");
   const menu = page.locator("[data-testid=settings]");
   await menu.locator("button.opener").click();
-  await expect(menu.locator(".fam-menu-label")).toHaveText(["Language", "Cloth", "Theme"]);
+  await expect(menu.locator(".fam-menu-label")).toHaveText(["Cloth", "Theme"]);
   await menu.locator("[data-testid=own-row] button", { hasText: "Wood" }).click();
   await expect(menu.locator("[data-testid=own-row] button", { hasText: "Wood" })).toHaveAttribute("aria-pressed", "true");
   expect(errors).toEqual([]);

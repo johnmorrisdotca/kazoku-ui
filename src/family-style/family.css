@@ -71,11 +71,12 @@ nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 nav a { text-decoration: none; color: inherit; border: 1px solid var(--rule); border-radius: 999px; padding: 0 14px; min-height: 46px; display: inline-flex; align-items: center; font-size: .9rem; font-weight: 600; }
 nav a:hover { border-color: var(--ink); }
 nav a[aria-current="page"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-nav kazoku-menu { display: inline-flex; align-items: center; }
+nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }
 /* Until the Menu's script has run, keep its place and show none of its links, so nothing below moves when it does. Without script the links stay. */
 @media (scripting: enabled) {
   kazoku-menu:not(:defined) { display: inline-block; min-height: 48px; min-width: 6rem; }
   kazoku-menu:not(:defined) > * { display: none; }
+  nav kazoku-language-picker:not(:defined) { display: inline-block; min-height: 48px; min-width: 5rem; }
 }
 /* The page header and the view controls keep the least height they have once defined, so nothing below them moves when their script arrives: the header 48px (72px at 640px wide or less), and the bar 108px (148px at 640px wide or less). A bar with layout="horizontal" has the heights its own width gives it: 220px up to 439px wide, 168px up to 1039px, 116px above. */
 @media (scripting: enabled) {

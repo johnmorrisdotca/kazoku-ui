@@ -105,3 +105,14 @@ console.log(JSON.stringify(target.attributes), themeOf(target));
 ## 厳格なポリシー
 
 スタイルは構築可能なスタイルシートとして適用されるので、`style-src 'self'`のページでも許可は要りません。[フレームワークとCSP](frameworks-and-csp.md)を参照してください。
+
+## 概要
+
+`<kazoku-theme-switch>` はライト・ダーク・自動を選ぶ48 px のボタンを一列に並べます。ページの `<html>` または指定した `target` に `data-theme` を書き込みます。自動では属性を外して端末の設定に従います。選択をアドレス（`address`）と、指定すれば `localStorage`（`storage`）に保存し、`kazoku-themechange` を送ります。
+
+```html
+<kazoku-theme-switch address storage></kazoku-theme-switch>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
+```
+
+属性、イベント、サーバーや head 内のスクリプトで早めに適用する関数、指定する CSS は [docs/theme-switch.md](../../theme-switch.md) にあります。デモではヘッダーに切り替えが付いています。

@@ -11,4 +11,4 @@ export (`@johnmorrisdotca/kazoku-ui/view-controls` is the first). Read [CONTRIBU
 - Commits use the repository's configured git identity, Conventional Commits, subject 50 characters or less, files added by name, no AI attribution.
 - No GitHub issues, pull requests, discussions or comments from an agent.
 - Japanese: whatever you write, give the English beside it in your report; have it read by someone who reads Japanese before it ships.
-- A docs page is in one language (the page about the translations, `docs/labels.md`, is the exception).
+- A docs page is in one language (`docs/labels.md`, `docs/ux-guidelines.md`, and the README rule and one row of `docs/package-standard.md` are the exceptions). The README is in English and Japanese.

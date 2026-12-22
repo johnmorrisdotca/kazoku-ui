@@ -80,6 +80,7 @@ test("Markdown shows raw HTML as text, links what resolves and only text for wha
       "| A | B |",
       "|:--|--:|",
       "| 1 | 2 |",
+      "| one<br>一 | 3 |",
     ].join("\n"),
     {
       resolve: (href: string) => (href.includes("b.md") ? null : href),
@@ -88,6 +89,7 @@ test("Markdown shows raw HTML as text, links what resolves and only text for wha
     },
   );
   assert.ok(html.includes("&lt;b&gt;raw&lt;/b&gt;"));
+  assert.ok(html.includes("one<br>一</td>"));
   assert.ok(html.includes('<a href="./a.md" title="Title">ok</a>'));
   assert.ok(!html.includes("b.md"));
   assert.ok(html.includes('rel="noopener"'));

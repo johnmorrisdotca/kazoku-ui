@@ -78,3 +78,14 @@ The rest of the functions: `kindOf(target)` says what a target is (a canvas, an 
 ## Strict policies
 
 The buttons' styles are adopted as a constructable stylesheet. A canvas is saved with no request. An SVG or element is drawn through an image with a `data:` URL, so a page that sets `img-src` must allow `data:` for those two: see [Frameworks and CSP](frameworks-and-csp.md).
+
+## At a glance
+
+`<kazoku-save-image for="art">` is Save PNG and Save SVG for a canvas, an SVG or any element: a canvas at its own pixel size; an SVG as a stand-alone SVG (the styles it is drawn in written into it) or a PNG at `scale` (2 by default); any other element as a PNG, drawn with its computed styles. `name` is the file name, `background` the colour behind a PNG, `manual` makes the picture and the `kazoku-save` event (`{ blob, format, width, height, filename, reason }`) but downloads nothing. `kazoku-saveerror` says why it could not.
+
+```html
+<kazoku-save-image for="jersey" name="senshu-jersey"></kazoku-save-image>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/save-image/define";</script>
+```
+
+What a picture of an element cannot carry (web fonts, `::before`, cross-origin images), the element-free `renderImage` and `saveImage`, and the one `img-src data:` a strict policy needs are in [docs/save-image.md](../save-image.md); the demo's `save-image.html` saves all three kinds.

@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.9.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.10.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -12023,7 +12023,7 @@ function familyReadmeBlock(id: string): string;
 
 ### withFamilyBlock
 
-*function*. The README text with the block between the markers replaced.
+*function*. The README with its family block refreshed, and, in a two-language README, the heading above it in both languages too.
 
 ```ts
 function withFamilyBlock(readme: string, id: string): string | null;

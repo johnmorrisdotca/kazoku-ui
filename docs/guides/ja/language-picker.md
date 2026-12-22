@@ -2,19 +2,21 @@
 title: 言語の選択
 section: how-to
 order: 6
-description: 言語ごとに、その言語自身の名前のボタンを出し、ページにlangを書き込み、アドレスと記憶に残して、ページに知らせます。
+description: 地球のマークと言語コードのボタンから言語の一覧を開き、選んだ言語をページのlangに書き、アドレスと保存領域に残し、ページに知らせます。
 ---
 
 [English](../language-picker.md)
 
-`<kazoku-language-picker>`は、ページが挙げた言語ごとに、その言語自身の名前（`English`、`日本語`、`Français`）のボタンを出します。選択を、対象（名前を指定しなければページの`<html>`）の`lang`として書き込み、アドレスに残し、頼まれれば`localStorage`にも残して、イベントでページに知らせます。何も翻訳しません。イベントを読んで、自分の言葉を出すのはページです。
+`<kazoku-language-picker>`は、地球のマークと現在の言語コードを表示する一つのボタンです。どの言語でも見つけやすいように、ヘッダーに置きます。押すと一覧が開き、見出しには英語の「Language」が入り、各言語の名前がその言語と英語で並びます。`inline`を付けると、言語ごとのボタンを横に並べます。
 
 ![デモのヘッダー。言語の選択とテーマの切り替え](../../images/switches-light.webp)
+
+選んだ言語は、対象（指定しなければページの`<html>`）の`lang`に書き込みます。設定に応じてアドレスや`localStorage`にも残し、イベントでページに知らせます。ページはイベントを受け取って、表示する言葉を切り替えます。
 
 ## 使い方
 
 ```html
-<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<kazoku-language-picker languages="en ja zh-tw" address storage></kazoku-language-picker>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 
@@ -26,6 +28,8 @@ description: 言語ごとに、その言語自身の名前のボタンを出し�
 
 | 属性 | |
 |---|---|
+| `inline` | 一覧を開くボタンの代わりに、言語ごとのボタンを横に並べます。 |
+| `compact` | 既定の表示です。指定しているページもそのまま動きます。EnterかSpaceで一覧を開き、上下の矢印、Home、Endで移動し、Escape、閉じるボタン、一覧の外を押すと閉じます。 |
 | `languages` | 言語コード。空白かカンマで区切ります。例：`en ja fr`。有効なものだけが、重複なく、指定した順に並びます。既定は`en ja`。コードは小文字とダッシュで書きます（`pt-br`）。`ja_JP`や`EN`は`ja-jp`、`en`として読まれます。 |
 | `value` | 開始時の言語。あとから設定すると、それが適用されます。 |
 | `target` | `lang`を受け取る要素のCSSセレクター。既定はページの`<html>`。まず言語の選択自身のツリーの中を探します。`element.target = someElement`でも指定できます。 |
@@ -35,7 +39,7 @@ description: 言語ごとに、その言語自身の名前のボタンを出し�
 
 **どの言語で始まるか**は、優先度の高い順に、アドレス、記憶、`value`、ユーザーの言語（`navigator.languages`。`ja-JP`を求めるブラウザーは`ja`になります）、対象の`lang`がいま示すもの、`languages`の最初のコード、です。タグは、それが示すコード、またはその主言語に一致します（`ja-JP`は`ja`）。ページが挙げなかったコードは、選ばれません。
 
-`element.value`で読み書きでき、`element.languages`は一覧、`element.names = { fr: "Français (Canada)" }`は名前の置き換え、`element.words = { group: "Choose a language" }`はグループのラベルの置き換えです。各ボタンは自分の`lang`を持つので、スクリーンリーダーは`日本語`を日本語で読みます。
+`element.value`で読み書きでき、`element.languages`は一覧、`element.names = { fr: "Français (Canada)" }`は名前の置き換え、`element.words = { group: "Choose a language" }`はグループのラベルの置き換えです。一覧の見出しには、グループのラベルとともに英語の「Language」が入ります。それぞれの名前には、読み上げに使う`lang`が付きます。
 
 ## イベント
 
@@ -77,3 +81,14 @@ console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP"] }), Obje
 ## 言語の選択に応える
 
 言語の選択が伝えるのは、どの言語が選ばれたかだけです。そのあとは、ページが自分の言葉の表から出します。同じ表は、ほかの部品にも使えます。表示の操作や画像の保存のボタンには`lang`を渡すか、すぐ上の`lang`（言語の選択がいま書いたもの）をそのまま使わせます。
+
+## 概要
+
+`<kazoku-language-picker languages="en ja">` は、地球のマークと現在の言語コードを表示する一つのボタンです。押すと、ページが指定した言語の一覧が開き、各言語の名前が英語の名前と並びます。`inline` を付けると、言語ごとのボタンを横に並べます。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
+
+```html
+<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/language-picker/define";</script>
+```
+
+[docs/language-picker.md](../../language-picker.md) をご覧ください。デモのヘッダーの地球のマークのボタンが使用例です。

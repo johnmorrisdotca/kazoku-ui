@@ -188,3 +188,89 @@ await checkGestures(page, "#map", { lacks: { turn: "a flat map", roll: "a flat m
 ## 関連
 
 要素なしでビューを動かす方法：[ビューのコントローラーと計算](view-controller.md)。ポインターの下の面がポインターに付いてくるという決まりは、リポジトリの[ドラッグの決まり](../../drag-rule.md)にあります（英語）。
+
+## 概要
+
+`<kazoku-view-controls>` で、ページが描くビューの回転、傾き、ズーム、移動を操作できます。要素はビューの状態を知らせ、描画はページが行います。全属性、イベント、アドレス、ジェスチャーのチェックは上の各節で説明しています。
+
+- **バーをシンプルに保つ2段階の表示です。** 既定の `controls="basic"` では角度スライダー、自動回転、縮小と拡大、**ズーム倍率**（`2.4×` など。タップで全体表示）、全体表示、「詳細」が出ます。「詳細」または `controls="advanced"` では、傾きスライダー、回転速度、左・右・正面、拡大時の移動パッドが加わります。「詳細」での選択が保存され、属性より優先されます。
+- **自動回転**には一周する時間（4分〜30秒）が表示されます。ユーザーが選んだ速さ（`pace`）と向き（`direction`）は、属性とアドレスに残ります。ほかの操作で回転が止まったりリセットされたりすることはなく、自動回転ボタンだけが一時停止します。ビューが画面外にある間やタブが非表示の間は描画しません。
+- **ホイールでビューを移動**できるのは拡大時です。全体表示ではページがスクロールします。
+
+  | ジェスチャー | 操作方法 |
+  |---|---|
+  | 回転 | ドラッグします。 |
+  | 傾き | 上下にドラッグします。 |
+  | ロール | Shift を押しながらドラッグするか、2本指でひねります。 |
+  | 移動 | ホイール、Shift とホイール、Ctrl または Command とドラッグ、Space とドラッグ、中ボタンまたは右ボタンとドラッグ、あるいは2本指で一緒にドラッグします。 |
+  | ズーム | Ctrl、Command、Alt のいずれかとホイールを使うか、ピンチします。 |
+  | キー | 矢印キーで回転と傾き、`+` と `-` でズームを操作します。 |
+  | 全体表示 | 拡大中にダブルクリックするか、Home または 0 を押します。 |
+
+  操作を組み込むページは、表のすべての操作に同じように応えます。パッケージでは `@johnmorrisdotca/kazoku-ui/testing` の `await checkGestures(page, "#view")` でチェックします。
+
+- **4種類のレイアウト**（`layout`: classic、horizontal、vertical、compact）と目盛り付きの**ズームスライダー**があります。[レイアウトとズームスライダー](layouts-and-zoom.md)と[レイアウトのデモ](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html)をご覧ください。
+- 英語と日本語のラベル、ライトとダーク、48 px のタッチ領域、スマートフォン用の短いバーに対応します。動きを減らす設定では自動回転を始めません。
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-dark.webp">
+<img alt="4 つのレイアウトを並べた画像です。横型、縦型、小型、従来型の操作バーと、それぞれのコードを示しています。" src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-light.webp" width="720">
+</picture>
+
+### HTML だけで使う
+
+```html
+<div id="scene" tabindex="0" style="height: 320px">...your scene...</div>
+<kazoku-view-controls for="scene" address></kazoku-view-controls>
+
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+
+  const scene = document.getElementById("scene");
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    const { yaw, tilt, zoom, panX, panY } = event.detail;
+    scene.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotateX(${tilt}deg) rotateY(${yaw}deg)`;
+  });
+</script>
+```
+
+要素はビューの上か横に置きます。`for` はポインター、ピンチ、ホイール、キーで操作する要素を指定します。キー操作用に `tabindex` を付け、ビューに合わせてサイズを設定します。`overlay` を使うと、位置を指定した親要素の下端にバーが重なります。
+
+ガイドには、[フレームワークでの使い方](frameworks-and-csp.md)（ref とリスナー一つ）、[要素なしの使い方](view-controller.md)（`createViewController` でマークアップなしの操作、ビュー内のボタン、任意の点を基準にしたズーム、中央、キーとホイール）、[要素自体に操作を持たせる方法](element-controls.md)（`carryControls`）、[ドラッグのルールとつかんだ点の追従](../../drag-rule.md)もあります。
+
+## イベント API の概要
+
+要素は `kazoku-viewchange` を送ります。イベントはバブリングしてシャドウルートも越えます。`event.detail` と `onChange` の第1引数の内容は次のとおりです。
+
+| フィールド | 意味 |
+|---|---|
+| `yaw` | 垂直軸まわりの回転を表す -180〜180 度です。右にドラッグすると増えます。 |
+| `tilt` | 傾きは度で表し、±`tilt-max`（30）に収まります。上にドラッグして値を増やすと、上端が奥に傾きます。 |
+| `zoom` | 0.1〜50（`zoom-min`、`zoom-max`）で、1 が全体表示です。描画には `zoom * fitScale` を使います。 |
+| `panX`, `panY` | 拡大した画像がビューの中央からずれる距離を CSS ピクセルで表します。1倍では 0 です。 |
+| `turning` | 自動回転中は true です。 |
+| `final` | ドラッグ、ピンチ、スライダー、自動回転の途中では false、操作が落ち着くと true です。負荷の高い描画は `final` で、軽い変形はイベントごとに行います。 |
+| `reason` | 変更の理由です。値は `init`、`auto`、`drag`、`pinch`、`wheel`、`key`、`slider`、`zoom`、`pan`、`front`、`fit`、`centre`、`fit-scale`、`play`、`pause`、`set` のいずれかです。 |
+
+要素が接続された直後に、属性とアドレスから得た開始時のビューを含む `init` イベントを一度送ります。`element.state` で現在のビューをいつでも取得できます。
+
+### 主な属性
+
+表は主な属性です。上の全属性の表では `ignore`、`anchor`、`key-tilt`、`stop-turn`、`tilt-step`、`object-size`、`grab-radius`、`autoplay-for`、`storage` などの全属性、メソッド、色、パーツを説明しています。
+
+| 属性 |  |
+|---|---|
+| `for` | 操作対象のビューの ID です。`element.view = someElement` でも指定できます。 |
+| `lang` | `en` または `ja` です。未指定なら最も近い祖先の `lang` を使い、それもなければ英語です。 |
+| `yaw`, `tilt`, `zoom` | 開始時の角度、傾き、ズームです。ズームは既定の `fit`、または `fit-scale` とともに、1 をシーン本来の大きさとする数値で指定します。 |
+| `speed` | ペースが 1 のときの1秒あたりの角度です（12 度）。負の値では左回りで始まります。 |
+| `direction`, `pace` | 自動回転の向き（`left` または `right`）と `speed` に対する倍率（1）です。ボタンでの選択やページを開いたときのアドレスの指定をここに書き込み、アドレスにも残します。ページ自体の初期設定としては扱いません。 |
+| `paces` | ボタンに割り当てる速さです。既定は `0.125 0.25 0.5 1` です。 |
+| `controls`, `layout` | `basic` または `advanced`、`classic`、`horizontal`、`vertical`、`compact` のいずれかです。 |
+| `autoplay` | 動きを減らす設定でなければ、最初から自動的に回転します。 |
+| `flat` | ビューは回転せず、ドラッグで移動します。 |
+| `tilt-max`, `zoom-min`, `zoom-max` | 傾きとズームの上限・下限です（30、0.1、50）。 |
+| `address`, `address-keys` | ユーザーの選択をページのアドレスに残します（`?yaw=40&zoom=2&pace=0.5&direction=left`）。別のキー（`yaw:a,zoom:z`）も指定できます。保存するのはユーザーが選んだ値だけです。 |
+| `theme`, `overlay` | `light` または `dark` を指定し、位置を指定した親要素の下端に重ねて表示できます。 |
+
+`define` が登録するのはタグが空いているときだけなので、同じページにパッケージが二つあっても例外は出ません。理由は上で説明しています。

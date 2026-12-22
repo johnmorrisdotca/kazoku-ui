@@ -117,3 +117,17 @@ console.log(WORDS.en.readings, WORDS.ja.readings);
 ## ファミリーの部品の中で
 
 要素の`address`属性は、同じ部品を、それぞれのキーで使います。`?theme=`、`?lang=`、`?yaw=`、`?tilt=`、`?zoom=`、`?speed=`です。1ページの複数の部品は、同じアドレスを共有して一致します。ページ上のすべての状態が、すべての変更を聞くからです。ビューのキーと、名前を変える`address-keys`は、[表示の操作](view-controls.md)を参照してください。
+
+## 概要
+
+`createAddressState({ defaults })` を使うと、要素なしで選択をアドレスに残せます。`get`、`set`、`remove`、`subscribe`、`flush` があり、書き込みには `replaceState` を使います。履歴は増やさず、0.25秒内の変更を一度に書き込み、既定値に戻った項目はアドレスから外します。ほかのパラメーターとハッシュはそのままで、「戻る」「進む」にも対応します。テーマの切り替え、言語の選択、表示の操作はこの仕組みで選択を残します。
+
+```js no-run
+import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
+
+const state = createAddressState({ defaults: { size: "m" } });
+state.set("size", "l"); // ?size=l
+state.subscribe(({ key, value }) => redraw(key, value));
+```
+
+[docs/address-state.md](../../address-state.md) をご覧ください。デモの `address.html` でも試せます。

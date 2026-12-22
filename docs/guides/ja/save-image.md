@@ -80,3 +80,14 @@ await saveImage(document.getElementById("jersey"), { format: "svg", name: "jerse
 ## 厳格なポリシー
 
 ボタンのスタイルは、構築可能なスタイルシートとして適用されます。キャンバスはリクエストなしで保存されます。SVGや要素は、`data:`のURLの画像を通して描かれるので、`img-src`を設定するページは、その2つのために`data:`を許可する必要があります。[フレームワークとCSP](frameworks-and-csp.md)を参照してください。
+
+## 概要
+
+`<kazoku-save-image for="art">` はキャンバス、SVG、任意の要素を画像に保存します。キャンバスは元のピクセル寸法、SVG はスタイルを書き込んだ単独の SVG または `scale`（既定は 2）の PNG、そのほかの要素は計算済みスタイルで描画した PNG になります。`name` はファイル名、`background` は PNG の背景色です。`manual` は画像を作って `kazoku-save`（`{ blob, format, width, height, filename, reason }`）を送りますが、ダウンロードは行いません。失敗の理由は `kazoku-saveerror` で知らせます。
+
+```html
+<kazoku-save-image for="jersey" name="senshu-jersey"></kazoku-save-image>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/save-image/define";</script>
+```
+
+要素の画像に含められないもの（ウェブフォント、`::before`、別オリジンの画像）、要素なしで使う `renderImage` と `saveImage`、厳格なポリシーに必要な `img-src data:` は [docs/save-image.md](../../save-image.md) にあります。デモの `save-image.html` で3種類とも保存できます。

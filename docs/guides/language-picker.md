@@ -2,17 +2,19 @@
 title: Language picker
 section: how-to
 order: 6
-description: A button for each language, each in its own name, that writes lang on the page, keeps the choice in the address and in storage, and tells the page.
+description: A globe button with the current code that opens the language list, writes lang on the page, keeps the choice in the address and in storage, and tells the page.
 ---
 
-`<kazoku-language-picker>` is a button for each language the page gives, each in its own name (`English`, `日本語`, `Français`). It writes the choice as `lang` on a target (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It translates nothing: your page reads the event and says its words.
+`<kazoku-language-picker>` is one button, a globe and the current language code: put it in the header so visitors can find it from any language. It opens a list that keeps “Language” in its title and gives each language's own name alongside its English name. `inline` shows a row of buttons instead.
 
 ![The language picker and the theme switch in the demo's header](../images/switches-light.webp)
+
+The picker writes the choice as `lang` on a target (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. The page listens and updates its own words.
 
 ## Use it
 
 ```html
-<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<kazoku-language-picker languages="en ja zh-tw" address storage></kazoku-language-picker>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 
@@ -24,6 +26,8 @@ description: A button for each language, each in its own name, that writes lang 
 
 | Attribute | |
 |---|---|
+| `inline` | A row of language buttons in place of the button that opens the list. |
+| `compact` | The default, accepted so that a page that sets it keeps working. Enter or Space opens the list, Up, Down, Home and End move in it, and Escape, Close or a press outside closes it. |
 | `languages` | The codes, separated by spaces or commas: `en ja fr`. Valid ones, once each, in the order given. `en ja` by default. A code is lower case with dashes (`pt-br`); `ja_JP` and `EN` are read as `ja-jp` and `en`. |
 | `value` | The language to start in. Setting it later applies it. |
 | `target` | A CSS selector for the element that gets `lang`. The page's `<html>` by default. Found in the picker's own tree first. Or set `element.target = someElement`. |
@@ -33,7 +37,7 @@ description: A button for each language, each in its own name, that writes lang 
 
 **Which language it starts in**, strongest first: the address, the store, `value`, the reader's languages (`navigator.languages`: a browser asking for `ja-JP` gets `ja`), what the target's `lang` says now, then the first code of `languages`. A tag matches the code it names or its main language (`ja-JP` is `ja`). A code the page did not list is never chosen.
 
-`element.value` reads and sets it; `element.languages` is the list; `element.names = { fr: "Français (Canada)" }` replaces a name; `element.words = { group: "Choose a language" }` replaces the label of the group. Each button carries its own `lang`, so a screen reader says `日本語` in Japanese.
+`element.value` reads and sets it. `element.languages` is the list, `element.names = { fr: "Français (Canada)" }` replaces a name, and `element.words = { group: "Choose a language" }` replaces the group label. The list keeps “Language” in its title with the group label. Each name carries its own `lang` for pronunciation.
 
 ## The event
 
@@ -75,3 +79,14 @@ console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP"] }), Obje
 ## Answering the picker
 
 The picker only says which language was chosen. Your page does the rest, from a table of its own words, and the same table can serve the other parts: pass `lang` to the view controls and save-image buttons, or let them take the nearest `lang` above them, which the picker has just written.
+
+## At a glance
+
+`<kazoku-language-picker languages="en ja">` is one button, a globe and the current code, that opens a list of the page's languages, each in its own name beside its English name. `inline` shows a row of buttons instead. It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
+
+```html
+<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/language-picker/define";</script>
+```
+
+See [docs/language-picker.md](../language-picker.md). The globe in the demo's header is one.

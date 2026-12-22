@@ -115,3 +115,17 @@ The choice is written back to the address only while the switch is shown, so a p
 ## In the family's parts
 
 The element's own `address` attribute uses the same pieces, with its own keys: `?theme=`, `?lang=`, `?yaw=`, `?tilt=`, `?zoom=`, `?speed=`. Several parts on one page share the address and agree, because every state on the page hears every change. See [View controls](view-controls.md) for the view's keys and `address-keys` to rename them.
+
+## At a glance
+
+Choices kept in the address, without an element: `createAddressState({ defaults })` with `get`, `set`, `remove`, `subscribe` and `flush`, writing with `replaceState` (no history entry, one write for the changes of a quarter of a second, a value at its default leaves the address, other parameters and the hash kept), and hearing back and forward. The theme switch, the language picker and the view controls keep their choices through it.
+
+```js no-run
+import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
+
+const state = createAddressState({ defaults: { size: "m" } });
+state.set("size", "l"); // ?size=l
+state.subscribe(({ key, value }) => redraw(key, value));
+```
+
+See [docs/address-state.md](../address-state.md); the demo's `address.html` shows it.

@@ -152,6 +152,7 @@ test("under reduced motion an address or an attribute that says play does not st
 
 test("Japanese labels follow the page", async ({ page }) => {
   await page.goto("/replay.html");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(act(page, "play")).toHaveText("再生");
   await act(page, "play").click();

@@ -12,7 +12,10 @@ const ready = async (page, path) => {
   return errors;
 };
 const box = async (locator) => locator.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, b: r.bottom }; });
-const lang = (page, code) => page.locator(`kazoku-language-picker button[data-v="${code}"]`).click();
+const lang = async (page, code) => {
+  await page.locator("kazoku-language-picker .opener").click();
+  await page.locator(`kazoku-language-picker button[data-v="${code}"]`).click();
+};
 
 for (const name of PAGES) {
   test(`${name}: no errors, no sideways scroll, in English and in Japanese`, async ({ page }) => {

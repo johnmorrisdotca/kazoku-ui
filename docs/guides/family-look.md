@@ -5,7 +5,7 @@ order: 24
 description: The one stylesheet, header, footer, README block and documentation site every family package takes from kazoku-ui, and how a package calls them instead of keeping a copy.
 ---
 
-Every package of the family has a demo site with the same look: a header with page tabs, a Resources list and one Menu (language, theme and the package's own settings), a footer that lists the family, and one stylesheet. From 1.2.0 that look is **in this package and nowhere else**. A package depends on kazoku-ui, calls these parts with its own words, and keeps no copy of a shared file. To change the look, change it here and release.
+Every package of the family has a demo site with the same look: a header with page tabs, a Resources list the language button, and one Menu (theme and the package's own settings), a footer that lists the family, and one stylesheet. From 1.2.0 that look is **in this package and nowhere else**. A package depends on kazoku-ui, calls these parts with its own words, and keeps no copy of a shared file. To change the look, change it here and release.
 
 | Part | What it is | How a package uses it |
 |---|---|---|
@@ -33,7 +33,8 @@ A bundler can also take it from the package: `import "@johnmorrisdotca/kazoku-ui
 
 - **Page tabs.** `links` is a list of `{ href, say }`, where `say` is a key in the page's words. `current` is the file being built, and the tab for it gets `aria-current="page"`. A tab with `also` stays current on those other files too.
 - **A Resources list.** A link with `group: "resources"` goes into one `<kazoku-menu which="resources">` beside the tabs. The Resources button is the current page when one of its links is.
-- **The Menu.** One `<kazoku-menu which="menu">` holds the language picker, the table cloth patches, the theme switch, the Help switch and the GitHub and npm links.
+- **The language.** `<kazoku-language-picker>`, a globe and the current code, sits beside the page links.
+- **The Menu.** One `<kazoku-menu which="menu">` holds the table cloth patches, the theme switch, the Help switch and the GitHub and npm links.
 - **A setting of the package's own.** `settings` is a list of `{ say, html }`. Each is a labelled row of the Menu, between the cloth patches and the theme switch. The page wires its control itself, and gives the label's key in its words.
 
 ```js

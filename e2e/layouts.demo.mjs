@@ -289,6 +289,7 @@ test("the slider is read as its zoom, and named", async ({ page }) => {
   await ready(page, "?layout=compact&controls=advanced&zoom=2");
   await expect(slider(page)).toHaveAttribute("aria-valuetext", "2×");
   await expect(page.getByRole("slider", { name: "Zoom" })).toHaveCount(1);
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(page.getByRole("slider", { name: "ズーム" })).toHaveCount(1);
 });

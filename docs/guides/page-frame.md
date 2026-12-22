@@ -120,3 +120,7 @@ A page with the frame asks the browser to treat a tap as a press, by setting `to
 ## What it does not do
 
 It does not draw the page's heading (the page has its own `<h1>`), it does not choose where the sheets or the credits live, and it never hides the credit line in a fold. [The demo](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html) shows the three forms of the credit line.
+
+## At a glance
+
+A visitor can land on any page of a demo, from a search, a shared link or a README. `<kazoku-page-header>` is one line in the page's top bar saying what the page is (the package's name, then what this page shows), with a Home link and a link to the printable sheets; `<kazoku-page-credits>` is the page's data credits, or one "Data and credits" link, above the footer, with a small form for a page that sits inside someone else's site. `pageHeadHtml` writes the `<title>` and description from the same words, and `pageProblems` checks a built page for all of it. English and Japanese, light and dark, 390 px wide, nothing to open. See the sections above and the demo's `page-frame.html`.

@@ -2,6 +2,22 @@
 
 Every package of the family has the same published parts. Chikyu Earth shipped 0.3.0 to 0.5.0 without a demo, an embed page, a documentation site or a usage guide, and nothing said no. This list says it, and `check-standard.mjs` says it in CI. The rule itself, with its reasons, is in spx-stats `docs/package-work.md`, "The must-have list": **a first release is refused without every item**.
 
+## The README
+
+Every public package has one `README.md` in English and Japanese. Half the family's subjects are Japanese, and many readers read Japanese first. A README in one language leaves readers of the other language with only the code.
+
+Write headings as `English / 日本語` and follow each English paragraph with a paragraph in plain Japanese. Keep the package title and headings that are only a proper name or code as they are. Leave code unchanged. Generate both languages for any part a script writes. See [michroma-jp's README](https://github.com/johnmorrisdotca/michroma-jp#readme) for the format.
+
+README は、両方の言語で書いた `README.md` 一つです。見出しは `English / 日本語` と書き、英語の段落のあとに平易な日本語の段落を置きます。コードは変えません。
+
+The README is the short front page: what the package is, a picture, the install line, a quick start, the few examples most readers need, a table of the guides with links, the licence and credits, and the required markers and generated blocks. It stays under 45,000 characters. Everything else lives in guides under `docs/guides/`, in both languages: each English page has a Japanese twin of the same name in `docs/guides/ja/`. Move content whole; never trim it to fit.
+
+README は短い入口のページです。パッケージの紹介、画像、インストールの一行、すぐに試す方法、多くの人に必要な少数の例、ガイドへのリンクの表、ライセンスとクレジット、必須の目印と自動生成の部分を載せます。45,000 字未満にします。それ以外はすべて `docs/guides/` のガイドに、両方の言語で書きます。英語の各ページには、`docs/guides/ja/` に同じ名前の日本語版を置きます。内容はまるごと移し、字数に合わせて削りません。
+
+## The UX rules
+
+Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience. `check-standard.mjs` checks only the language control's form (`language-picker`, below).
+
 ## The check
 
 `templates/check-standard.mjs` is copied unchanged into each repository as `scripts/check-standard.mjs`, like the family's other shared files, and a test in the repository holds it to one recorded hash and fails when anything is missing. It reads files and runs nothing:
@@ -18,6 +34,7 @@ node scripts/check-standard.mjs        # prints what is missing, exit 1; or "ok"
 | `embed` | `demo/embed.html` (or `demo/embed/index.html`): a page made for an `<iframe>`, drawing what its address says |
 | `embed-panel` | the demo's "Put it in your page" is kazoku-ui's `<kazoku-embed-panel>` (a demo page in `demo/` holds the tag), filled with the package's own choices and code |
 | `page-frame` | every `demo/*.html` page, other than an embed or a test page, has the family's page header (`<kazoku-page-header>`: what the page is, a way home, the printable sheets) and credit line (`<kazoku-page-credits>`) and a `<title>`; an embed page has the credit line, in its `embed` form |
+| `language-picker` | no `demo/*.html` page puts `<kazoku-language-picker inline>`, the row of language buttons, inside its `<header>`: the header shows the globe and the current language code.<br>`demo/*.html` のページは、ヘッダーに言語ボタンを横に並べる形（`inline`）を置きません。ヘッダーには地球のマークと現在の言語コードを表示します。 |
 | `family-files` | from kazoku-ui 1.2: no copy in the repo, `"@johnmorrisdotca/kazoku-ui": "^1.2.0"` as a dependency, and the package in kazoku-ui's list (`@johnmorrisdotca/kazoku-ui/family-template`, `family-readme`, `family.css`; [the guide](guides/family-look.md)); before the move, unedited copies of `scripts/family-template.mjs`, `scripts/family-readme.mjs` and `demo/family.css` |
 | `docs-site` | the `kazoku-docs-site` command (kazoku-ui 1.2 or later; before the move, `scripts/docs-site.mjs`), `docs/site.json`, and the guides in `docs/guides/` |
 | `ja-guides` | a Japanese twin in `docs/guides/ja/` for every guide, one language to a page |

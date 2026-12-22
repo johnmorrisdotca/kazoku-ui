@@ -55,6 +55,7 @@ test("a strict style-src: the controls still work", async ({ page }) => {
   expect(await page.evaluate((tag) => document.querySelector(tag).state.zoom, BAR)).toBe(1.4);
   await page.locator(`${BAR} [data-b="play"]`).click();
   await expect(page.locator(`${BAR} [data-b="play"]`)).toHaveAttribute("aria-pressed", "true");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator("kazoku-language-picker button[data-v=ja]").click();
   expect(await page.evaluate(() => document.documentElement.lang)).toBe("ja");
   await page.locator("kazoku-theme-switch button[data-v=dark]").click();

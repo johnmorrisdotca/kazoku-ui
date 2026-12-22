@@ -186,3 +186,89 @@ await checkGestures(page, "#map", { lacks: { turn: "a flat map", roll: "a flat m
 ## Related
 
 Everything that moves a view without the element: [The view controller and its arithmetic](view-controller.md). The rule that the surface under the pointer follows the pointer is in the repository's [drag rule](../drag-rule.md).
+
+## At a glance
+
+`<kazoku-view-controls>` turns, tilts, zooms and moves a view your page draws: it reports the view, and the page draws it. The sections above have every attribute, the event, the address and the gesture check.
+
+- **Two levels, so the bar stays simple.** `controls="basic"` (the default) shows the angle slider, Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it for Fit), Fit and More. More, or `controls="advanced"`, adds the tilt slider, the turn speeds, Left and Right, Front and, once zoomed in, the pan pad. The reader's choice with More is remembered and beats the attribute.
+- **Auto-turn** says how long one turn takes (4 min to 30 s). Its speed (`pace`) and its way (`direction`) are the reader's choices, kept in the attributes and the address. A control never stops or resets the turn: only the Auto-turn button pauses it. Nothing is drawn while the view is out of sight or the tab is hidden.
+- **The wheel moves the view** once it is zoomed in; at Fit it scrolls the page.
+
+  | Gesture | How |
+  |---|---|
+  | Turn | Drag |
+  | Tilt | Drag up or down |
+  | Roll | Shift and a drag, or a two-finger twist |
+  | Move | The wheel, Shift and the wheel, Ctrl or Command and a drag, Space and a drag, the middle or right button and a drag, or two fingers dragging together |
+  | Zoom | Ctrl, Command or Alt with the wheel, or a pinch |
+  | Keys | The arrows turn and tip, `+` and `-` zoom |
+  | Fit | A double-click when zoomed in, or Home or 0 |
+
+  Every page that binds the controls answers every row the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](#gestures-and-the-check-every-package-runs)).
+
+- **Four layouts** (`layout`: classic, horizontal, vertical, compact) and a **zoom slider** with marks: see [Layouts and the zoom slider](layouts-and-zoom.md) and the [layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html).
+- Labels in English and Japanese; light and dark; 48 px touch targets; a compact bar on a phone; no automatic turn for a reader who prefers reduced motion.
+
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-dark.webp">
+<img alt="The four layouts side by side, each under a turned card. Horizontal: an Angle slider with Auto-turn and More on one row, and under it a Zoom slider marked 0.1×, 1×, 10× and 50× with zoom out, the readout 1.6×, zoom in and Fit. Vertical: a column beside the view with Auto-turn and More at the top, then the Angle slider, the Zoom slider with its marks, and zoom out, 1.6×, zoom in and Fit. Compact: one short row of Auto-turn, zoom out, 1.6×, zoom in and More, here opened to show the zoom slider and Fit, the angle and tilt, the three speeds, Front and the pan pad. Classic: the bar as before. Each has its code and a Copy button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-light.webp" width="720">
+</picture>
+
+### In plain HTML
+
+```html
+<div id="scene" tabindex="0" style="height: 320px">...your scene...</div>
+<kazoku-view-controls for="scene" address></kazoku-view-controls>
+
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+
+  const scene = document.getElementById("scene");
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    const { yaw, tilt, zoom, panX, panY } = event.detail;
+    scene.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotateX(${tilt}deg) rotateY(${yaw}deg)`;
+  });
+</script>
+```
+
+Put the element on the view or beside it. `for` names the element the hands bind to (pointer, pinch, wheel and keys): give it a `tabindex` for the keys, and size it to the view. With `overlay` the bar sits over the bottom of its positioned parent.
+
+More in the guides: [in a framework](frameworks-and-csp.md) (a ref and one listener); [without the element](view-controller.md) (`createViewController`: the same hands with no markup, buttons inside the view, zooming about a point of your own, Centre, keys and the wheel); [an element that carries the controls itself](element-controls.md) (`carryControls`); [the drag rule and exact grab](../drag-rule.md); [opening at the scene's natural size](#opening-at-the-scenes-natural-size).
+
+## The event API at a glance
+
+`kazoku-viewchange` is dispatched on the element (it bubbles and crosses shadow roots). `event.detail`, and the first argument of `onChange`, is:
+
+| Field | Meaning |
+|---|---|
+| `yaw` | Degrees, -180 up to 180: the turn about the vertical. Dragging right makes it larger. |
+| `tilt` | Degrees, held to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up). |
+| `zoom` | 0.1 to 50 (`zoom-min`, `zoom-max`): 1 is Fit. The scene is drawn at `zoom * fitScale`. |
+| `panX`, `panY` | CSS pixels the zoomed picture is moved from the middle of the view; 0 at 1x. |
+| `turning` | True while Auto-turn is running. |
+| `final` | False for the steps of a drag, a pinch, a slider and the automatic turn; true when something settled. Do the costly drawing on `final`, the cheap transform on every event. |
+| `reason` | What changed it: `init`, `auto`, `drag`, `pinch`, `wheel`, `key`, `slider`, `zoom`, `pan`, `front`, `fit`, `centre`, `fit-scale`, `play`, `pause` or `set`. |
+
+An `init` event is sent once, a moment after the element connects, with the starting view (from the attributes and the address). `element.state` is the current view at any time.
+
+### The essential attributes
+
+The essentials; the [full table above](#attributes) has them all (`ignore`, `anchor`, `key-tilt`, `stop-turn`, `tilt-step`, `object-size`, `grab-radius`, `autoplay-for`, `storage` and the rest), the methods, the colours and the parts.
+
+| Attribute |  |
+|---|---|
+| `for` | The id of the view the hands bind to. Or set `element.view = someElement`. |
+| `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English. |
+| `yaw`, `tilt`, `zoom` | Where it starts: the angle, the tilt and the zoom (`fit`, the default, or a number where 1 is the scene's natural size, with `fit-scale`). |
+| `speed` | Degrees a second at a pace of 1 (12). A negative number starts the turn to the left. |
+| `direction`, `pace` | Which way Auto-turn goes (`left` or `right`) and its speed as a multiple of `speed` (1). The reader's choice, from the buttons or from the address the page opened with, is written here and kept in the address; it is never taken for the page's own start. |
+| `paces` | The speeds the buttons stand for, `0.125 0.25 0.5 1` by default. |
+| `controls`, `layout` | `basic` or `advanced`; `classic`, `horizontal`, `vertical` or `compact`. |
+| `autoplay` | Turn by itself from the start, unless the reader prefers reduced motion. |
+| `flat` | The view cannot turn: a drag moves it. |
+| `tilt-max`, `zoom-min`, `zoom-max` | The limits (30, 0.1, 50). |
+| `address`, `address-keys` | Keep the reader's choices in the page's address (`?yaw=40&zoom=2&pace=0.5&direction=left`), under other keys if you like (`yaw:a,zoom:z`). Only what the reader chose is kept: [the address](#the-address). |
+| `theme`, `overlay` | `light` or `dark`; sit over the bottom of a positioned parent. |
+
+`define` registers the tag only when it is free, so two copies of the package on one page never throw: [why](#why-the-tag-is-only-defined-when-it-is-free).

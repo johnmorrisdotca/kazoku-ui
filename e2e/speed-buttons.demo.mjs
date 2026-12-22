@@ -91,6 +91,7 @@ test("with reduced motion the buttons still step", async ({ page }) => {
 test("the name and the numbers are English or Japanese, and the demo stays inside the screen", async ({ page }) => {
   await ready(page);
   await expect(tid(page, "turn-speed").locator("[role='group']")).toHaveAttribute("aria-label", "Speed");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(tid(page, "turn-speed").locator("[role='group']")).toHaveAttribute("aria-label", "速さ");
   await expect(tid(page, "days-speed").locator("[role='group']")).toHaveAttribute("aria-label", "1秒あたりの日数");

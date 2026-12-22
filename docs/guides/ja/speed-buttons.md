@@ -69,3 +69,14 @@ console.log(parseSpeed("fast", [0.5, 1, 2]), parseSpeed("nope", [0.5, 1, 2]));
 ```
 
 `parseSteps(text, fallback?)`は並びを読み、`speedText(value, unit?)`はボタンに表示される形で速さを書き、`nearestStep(value, steps)`は値にいちばん近いステップを探し（0より大きい値は比で比べます）、`startStep(steps)`は1があれば1、なければ最初のステップを返し、`stepFrom(value, steps, direction?)`は端で戻りながら進み、`parseSpeed(text, steps)`はアドレスや属性を読みます（最初の表示の操作の`slow`、`medium`、`fast`は、今も0.5、1、2の意味です）。`SPEED_ADDRESS_KEY`、`DEFAULT_UNIT`、`EVENT`、`TAG`は名前の定数、ラベルは`WORDS`と`wordsFor`です。インポート時にDOMには触れないので、このエントリーはサーバーでも読み込めます。
+
+## 概要
+
+`<kazoku-speed-buttons>` は速さごとのボタンです（既定は 0.5×、1×、2×、メニューなし）。表示の操作の自動回転、太陽系の1秒あたりの日数（`steps="1 10 100"`）、リプレイバーで同じ要素を使えます。選んだ速さは `value` 属性に入り、アドレスにも保存でき、`kazoku-speedchange` で通知します。
+
+```html
+<kazoku-speed-buttons steps="0.5 1 2" value="1" address></kazoku-speed-buttons>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/speed-buttons/define";</script>
+```
+
+属性、イベント、要素なしで使える関数は上の各節をご覧ください。

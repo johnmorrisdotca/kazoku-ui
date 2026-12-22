@@ -208,3 +208,19 @@ The code section of `builder.html` becomes the panel, with the builder's two but
 ```
 
 The page's script defines the panel (`import "@johnmorrisdotca/kazoku-ui/embed-panel/define"`, or the site's copy of kazoku-ui's `dist/embed-panel/define.js`) before it mounts the builder.
+
+## At a glance
+
+`<kazoku-embed-panel>` is the "Put it in your page" panel every package of the family shares: a compact picker for the thing being embedded, a size, a tab for each way a page is made, the picture the code makes (scaled to fit its box), Copy with its name on it, Open the embed page, Read the docs and the credit line. The package gives it `generate` (the code of a tab) and `preview` (the picture); `embedSnippet` writes all seven tabs from one description of the element.
+
+```html
+<kazoku-embed-panel id="panel" kinds="html module react vue angular svelte iframe" docs-href="docs/"></kazoku-embed-panel>
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/embed-panel/define";
+  import { embedSnippet } from "@johnmorrisdotca/kazoku-ui/embed-panel";
+  document.getElementById("panel").generate = ({ kind, size }) =>
+    embedSnippet(kind, { package: "@scope/dial", cdn: "https://cdn.jsdelivr.net/npm/@scope/dial@1.0.0", tag: "scope-dial", element: "element", entries: [], attrs: [["size", String(size)]], name: "dial", iframe: { src: "https://example.com/embed.html", title: "Dial", width: size, height: size } });
+</script>
+```
+
+See the sections above for the slots (a package's own choices and buttons), the picker, the events and a package that draws nothing, and [the survey](../embed-panel-survey.md) for which package's panel does each part best.

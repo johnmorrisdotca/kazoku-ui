@@ -121,6 +121,7 @@ test("the name and the labels are English or Japanese, following the page", asyn
   await ready(page);
   await expect(tid(page, "units").locator('[role="radiogroup"]')).toHaveAttribute("aria-label", "Units");
   await expect(radios(page, "units").first()).toHaveText("Kilometres");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(tid(page, "units").locator('[role="radiogroup"]')).toHaveAttribute("aria-label", "単位");
   await expect(radios(page, "units")).toHaveText(["キロメートル", "マイル", "天文単位", "光年", "パーセク"]);

@@ -163,3 +163,19 @@ view.close();
 ## Tested
 
 The maths is in unit tests (the sizes, the margins, the tiling, the cut marks, the QR code). The demo, `print.html`, is tested in Chromium and WebKit; in Chromium it is also printed to a PDF with `page.pdf()` for A4, US Letter, A3 and Tabloid, and the PDF is read for its paper size and its page count (one page for the sheet, the tile count for the poster).
+
+## At a glance
+
+`buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), held by known answers and a decoder in the tests.
+
+```js no-check
+import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";
+
+document.head.append(Object.assign(document.createElement("style"), { textContent: printCss({ page: "a4", type: "kid" }) }));
+const sheet = buildSheet({ page: "a4", type: "kid", language: "en", brand: "Space Program X", packageName: "My planets", title: "The planets", address: "https://example.com/planets/", pages: [picture] });
+document.querySelector("#preview").append(sheet);
+document.querySelector("#print").addEventListener("click", () => printSheet(sheet));
+console.log(tilePoster({ widthMm: 400, heightMm: 300, page: "a4" }).pages); // 6
+```
+
+See the sections above for every option and the demo's `print.html` for a sample sheet and a poster.

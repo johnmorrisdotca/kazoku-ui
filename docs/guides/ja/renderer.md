@@ -192,3 +192,14 @@ await drainGpu(page);                                // its backlog is its own, 
 ## この部品にないもの
 
 フォーカスの方針（どのビューをライブにするか）と、各アイテムのシーンと静止画の構図は、パッケージ側に残ります。モデルはパッケージの`build`が読み込み、`assets.acquire(key, () => loader.loadAsync(url), (p) => p.then(disposeDeep))`でキャッシュします。
+
+## 概要
+
+複数の 3D ビューがあるページでは、一つの WebGL コンテキストをフォーカス中のビューに渡します。ほかのビューには、同じレンダラーで一度だけ作った静止画を上限付きの一覧に保存します。共用のジオメトリ、マテリアル、テクスチャ、モデルは利用数を数え、最後のビューが手放したときに解放します。ページが静止中かビューが画面外のときは描画せず、アニメーションフレームは一度に一つだけ要求します。キャンバスは600万ピクセル、各辺4096ピクセルを超えません。コンテキスト喪失は一か所で処理します。**three.js はピア依存関係で、バンドルには含めません。** ページが `load: () => import("three")` を渡すと、最初のビューが動き始めたときにだけ読み込みます。使い方、API、フリーズテストは [docs/renderer.md](../../renderer.md)、デモは `renderer.html` にあります。
+
+```ts no-check
+import { createSharedRenderer } from "@johnmorrisdotca/kazoku-ui/renderer";
+const renderer = createSharedRenderer({ load: () => import("three") });
+const view = renderer.view(host, item);   // item: { key, build({ three, assets, width, height }) => { scene, camera } }
+host.addEventListener("focus", () => view.focus());
+```

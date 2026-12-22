@@ -190,3 +190,17 @@ Every package and app with live 3D (WebGL) has both of these, and a release does
 ## Not in this part
 
 The focus policy (which view is live) and each item's scene and still framing stay in the package. Models are loaded by the package's `build` and cached through `assets.acquire(key, () => loader.loadAsync(url), (p) => p.then(disposeDeep))`.
+
+## At a glance
+
+A page with many 3D views gets one WebGL context, handed to the focused view; the others are stills made once from the same renderer, kept in a budgeted list. Shared geometries,
+materials, textures and models are counted and freed when the last view lets go. Nothing is drawn while the page rests or the view is out of sight, one animation frame is
+requested at a time, and a canvas never passes 6 million pixels or 4096 a side. Context loss is handled in one place. **three.js is a peer dependency and is never bundled**:
+your page passes `load: () => import("three")`, so it loads only when the first view goes live. How a package uses it, the API and the freeze checks: [docs/renderer.md](../renderer.md). Demo: `renderer.html`.
+
+```ts no-check
+import { createSharedRenderer } from "@johnmorrisdotca/kazoku-ui/renderer";
+const renderer = createSharedRenderer({ load: () => import("three") });
+const view = renderer.view(host, item);   // item: { key, build({ three, assets, width, height }) => { scene, camera } }
+host.addEventListener("focus", () => view.focus());
+```

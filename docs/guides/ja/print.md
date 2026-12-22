@@ -165,3 +165,19 @@ view.close();
 ## テスト
 
 計算は単体テストで確かめています（大きさ、余白、分けかた、切りとり線、QRコード）。デモの`print.html`は、ChromiumとWebKitで確かめています。Chromiumでは、A4、USレター、A3、タブロイドで`page.pdf()`でPDFにして、用紙の大きさとページ数を読みます（シートは1ページ、ポスターは分けた数です）。
+
+## 概要
+
+`buildSheet` は、実際の用紙と同じ寸法（`a4`、`letter`、`a3`、`tabloid`、縦・横）の印刷用紙面を作ります。家庭用プリンターで切れない12.7 mm の余白、見出し（渡したブランド表記、パッケージ、タイトル、「なまえ：」と下線）、情報欄（地域、旗、緯度帯、季節、レベル、言語）、フッター（クレジット、バージョン、日付、QR コードと文字で示すアドレス、ページ番号）を付けられます。子ども向け（名前は28 pt、線は1.2 mm）と通常の文字を選べ、切り取り線とのりしろ付きでポスターを複数ページに分けられます。`printSheet` は印刷専用のコピーをブラウザーの印刷画面で開き、PDF としても保存できます。QR コードはパッケージ内の小さなエンコーダー（バイトモード、レベル M、バージョン 1〜20）が作り、既知の出力とデコーダーでテストしています。
+
+```js no-check
+import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";
+
+document.head.append(Object.assign(document.createElement("style"), { textContent: printCss({ page: "a4", type: "kid" }) }));
+const sheet = buildSheet({ page: "a4", type: "kid", language: "en", brand: "Space Program X", packageName: "My planets", title: "The planets", address: "https://example.com/planets/", pages: [picture] });
+document.querySelector("#preview").append(sheet);
+document.querySelector("#print").addEventListener("click", () => printSheet(sheet));
+console.log(tilePoster({ widthMm: 400, heightMm: 300, page: "a4" }).pages); // 6
+```
+
+全オプションは上の各節、紙面とポスターの例はデモの `print.html` をご覧ください。

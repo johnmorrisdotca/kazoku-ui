@@ -220,6 +220,7 @@ test("a press on what is inside the view is left alone, a press on the view itse
 
 const fakeBound = () => {
   let focused = false;
+  let hovered = false;
   const listeners = new Map<string, (e: unknown) => void>();
   const docListeners = new Map<string, (e: unknown) => void>();
   const fakeView = {
@@ -229,7 +230,7 @@ const fakeBound = () => {
     removeEventListener: () => undefined,
     setPointerCapture: () => undefined,
     contains: () => false,
-    matches: () => focused,
+    matches: (selector: string) => (selector === ":hover" ? hovered : focused),
     dispatchEvent: () => true,
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 400, height: 300 }),
     ownerDocument: {
@@ -244,6 +245,7 @@ const fakeBound = () => {
   const pointer = (type: string, id: number, x: number, y: number) => listeners.get(type)?.({ pointerId: id, pointerType: "touch", button: 0, clientX: x, clientY: y, shiftKey: false, target: {}, composedPath: () => [], type });
   const release = (extra: Record<string, unknown> = {}) => listeners.get("pointerup")?.({ pointerId: 1, type: "pointerup", pointerType: "mouse", clientX: 0, clientY: 0, timeStamp: 1e9, ...extra });
   const enter = () => listeners.get("pointerenter")?.({});
+  const hover = (on: boolean) => { hovered = on; };
   const holdSpace = () => {
     let stopped = false;
     docListeners.get("keydown")?.({ key: " ", type: "keydown", target: {}, preventDefault: () => { stopped = true; } });
@@ -251,7 +253,7 @@ const fakeBound = () => {
   };
   const menu = (timeStamp = 0) => { let stopped = false; listeners.get("contextmenu")?.({ timeStamp, preventDefault: () => { stopped = true; } }); return stopped; };
   const focus = (on: boolean) => { focused = on; };
-  return { fakeView: fakeView as unknown as HTMLElement, focus, key, wheel, press, move, release, enter, holdSpace, pointer, menu };
+  return { fakeView: fakeView as unknown as HTMLElement, focus, key, wheel, press, move, release, enter, hover, holdSpace, pointer, menu };
 };
 
 test("the buttons and keys zoom about the anchor, which stays where it is on screen", () => {
@@ -491,6 +493,19 @@ test("one finger turns a zoomed view and does not move it; the page keeps the ve
   assert.ok(view.state.yaw !== 0, "one finger turns");
   assert.equal(view.state.tilt, 0, "a finger does not tilt");
   assert.deepEqual([view.state.panX, view.state.panY], [0, 0]);
+});
+
+test("Space and a drag moves a view the pointer was already over when it was bound", () => {
+  const { view } = make();
+  const hands = fakeBound();
+  view.bind(hands.fakeView);
+  view.zoomAt(2);
+  assert.equal(hands.holdSpace(), false, "with the pointer elsewhere Space is the page's");
+  hands.hover(true);
+  assert.equal(hands.holdSpace(), true, "no pointerenter came, and Space is the hand all the same");
+  hands.press(10, 10);
+  hands.move(10, 50);
+  assert.deepEqual([view.state.panY, view.state.yaw, view.state.tilt], [40, 0, 0]);
 });
 
 test("the middle and right buttons, Ctrl or Command and a drag, and Space move a zoomed view and never turn it", () => {

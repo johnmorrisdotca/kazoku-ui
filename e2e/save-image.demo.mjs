@@ -159,6 +159,7 @@ test("a save that cannot be made is an error event, and the page keeps working",
 
 test("the labels are English or Japanese, and a phone keeps the icons and leaves the words to a screen reader", async ({ page }, info) => {
   await ready(page);
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   const saver = page.locator("#save-vector");
   await expect(saver.locator('button[data-v="png"]')).toHaveText("PNGで保存");

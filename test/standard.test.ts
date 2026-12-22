@@ -70,6 +70,14 @@ const missing = (change: (files: Record<string, string | null>) => void): string
   }
 };
 
+test("the row of language buttons is refused in a page's header only", () => {
+  const row = "<kazoku-language-picker inline></kazoku-language-picker>";
+  const page = (extra: string) => (files: Record<string, string | null>) => (files["demo/index.html"] = `${FRAMED}<kazoku-embed-panel></kazoku-embed-panel>${extra}`);
+  assert.deepEqual(missing(page(`<header><kazoku-language-picker languages="en ja" data-inline="no"></kazoku-language-picker></header><main>${row}</main>`)), []);
+  assert.deepEqual(missing(page(`<header><!-- ${row} --></header>`)), []);
+  assert.deepEqual(missing(page(`<header class="top">${row}</header>`)), ["language-picker"]);
+});
+
 test("a package with every item has nothing missing", () => {
   assert.deepEqual(missing(() => undefined), []);
 });
@@ -77,6 +85,7 @@ test("a package with every item has nothing missing", () => {
 test("each item, taken away, is named, and only it", () => {
   const breaks: Record<string, (files: Record<string, string | null>) => void> = {
     demo: (files) => (files["demo/index.html"] = null),
+    "language-picker": (files) => (files["demo/index.html"] = `${FRAMED}<header><kazoku-language-picker inline></kazoku-language-picker></header><kazoku-embed-panel></kazoku-embed-panel>`),
     pages: (files) => (files[".github/workflows/pages.yml"] = null),
     homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", scripts: { "test:usage": "x" } })),
     embed: (files) => (files["demo/embed.html"] = null),

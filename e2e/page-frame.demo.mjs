@@ -68,6 +68,7 @@ test("the header is one row of the page's top bar, not a bar of its own", async 
 test("Japanese: the picker changes the header, the credits and the title; English brings them back", async ({ page }) => {
   await ready(page, "address.html");
   await expect(page).toHaveTitle("Kazoku UI: choices in the address");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(header(page).locator(".line")).toHaveText("Kazoku UI：アドレスに残す選択");
   await expect(header(page).locator("a", { hasText: "ホーム" })).toHaveAttribute("href", "index.html");
@@ -76,6 +77,7 @@ test("Japanese: the picker changes the header, the credits and the title; Englis
   await expect(page).toHaveTitle("Kazoku UI：アドレスに残す選択");
   expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain("ページのアドレス");
   expect(await header(page).evaluate((el) => el.shadowRoot.querySelector(".bar").getAttribute("lang"))).toBe("ja");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="en"]').click();
   await expect(header(page).locator(".line")).toHaveText("Kazoku UI: choices in the address");
   await expect(page).toHaveTitle("Kazoku UI: choices in the address");
@@ -149,6 +151,7 @@ test("the credit line in its three forms", async ({ page }) => {
   expect(new URL(page.url()).pathname, "the page itself stayed where it was").toMatch(/page-frame\.html$/);
   const sizes = await page.evaluate(() => ["line", "embed"].map((id) => parseFloat(getComputedStyle(document.getElementById(id)).fontSize)));
   expect(sizes[1]).toBeLessThan(sizes[0]);
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await expect(line.locator(".lead")).toHaveText("データと出典：");
   await expect(page.locator("#meta")).toContainText("このページの今のタイトル：Kazoku UI：ページの見出しとクレジット");

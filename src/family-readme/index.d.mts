@@ -9,7 +9,7 @@ export const FAMILY_BLOCK_END: string;
  */
 export function familyReadmeBlock(id: string): string;
 /**
- * The README text with the block between the markers replaced.
+ * The README with its family block refreshed, and, in a two-language README, the heading above it in both languages too.
  * @param readme The README's text.
  * @param id The package's id.
  * @returns The new README text, or `null` when it has no markers.

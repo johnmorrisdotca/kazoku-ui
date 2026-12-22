@@ -348,6 +348,7 @@ test("the words are in Japanese, and the kept previews are not shown in the othe
   await type(page, "mars");
   await page.keyboard.press("ArrowDown");
   await expect(pane(page).locator(".pv-kind")).toHaveText("Planet");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   // the box has taken the language once its own input is named in it (the click took the focus off the box, so the popup is closed and the pane, hidden, has no name yet)
   await expect(box(page)).toHaveAccessibleName("検索");
@@ -585,6 +586,7 @@ test("a kept preview is for one language: the same row in the other language is 
   await page.keyboard.press("ArrowDown");
   await expect(title(page)).toHaveText("Mars");
   await expect(calls(page)).toHaveText("1");
+  await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   await type(page, "火星");
   await page.keyboard.press("ArrowDown");

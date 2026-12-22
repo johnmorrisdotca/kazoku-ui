@@ -8,7 +8,7 @@
 //
 //   "family": { "notApplicable": { "angular": "a data package with no element", "embed": "no view to frame" } }
 //
-// The items: demo, pages, homepage, embed, embed-panel, page-frame, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
+// The items: demo, pages, homepage, embed, embed-panel, page-frame, language-picker, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
 // esm, bundlers, react, vue, svelte, angular, iframe and typescript.
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -18,7 +18,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** The day this file was last changed, in every repository at once. A test in each repository records the file's hash beside it. */
-export const STANDARD_VERSION = "2026-12-12";
+export const STANDARD_VERSION = "2026-12-23";
 
 const OWNER = "johnmorrisdotca";
 
@@ -55,6 +55,7 @@ export const ITEMS = {
   embed: "an embed page, demo/embed.html (or demo/embed/index.html)",
   "embed-panel": "the demo's \"Put it in your page\" is kazoku-ui's <kazoku-embed-panel> (a package that draws nothing gives it the code tabs only)",
   "page-frame": "every demo page (not an embed or a test page) has kazoku-ui's <kazoku-page-header> (what the page is, a way home, the printable sheets) and <kazoku-page-credits>, and a <title>; an embed page has the credit line",
+  "language-picker": "no demo page puts the language picker's row of buttons (inline) in its header: the header shows the globe and the current language code",
   "family-files": "the family's files from kazoku-ui 1.2 or later (@johnmorrisdotca/kazoku-ui/family-template, family-readme and family.css, no copy in the repo), listing this package; or, before the move, unedited copies: scripts/family-template.mjs (with the kazoku-ui language picker and theme switch in the header), scripts/family-readme.mjs and demo/family.css",
   "docs-site": "a documentation site: kazoku-ui's docs-site (the kazoku-docs-site command; or, before the move, scripts/docs-site.mjs), docs/site.json and at least one guide in docs/guides/",
   "ja-guides": "a Japanese twin in docs/guides/ja/ for every guide, one language to a page",
@@ -152,6 +153,9 @@ export function standardOf(root = ".") {
     return lacks.length > 0 ? [`${name} (${lacks.join(", ")})`] : [];
   });
   need("page-frame", unframed.length === 0, `give every demo page the page frame (import "@johnmorrisdotca/kazoku-ui/page-frame/define"; kazoku-ui's guide "page-frame" says how): ${unframed.join("; ")}`);
+
+  const inRow = pages_.filter((name) => (read(at(root, "demo", name)).replace(/<!--[\s\S]*?-->/g, "").match(/<header\b[\s\S]*?<\/header>/g) ?? []).some((header) => /<kazoku-language-picker\b[^>]*\sinline(?=[\s=/>])/.test(header)));
+  need("language-picker", inRow.length === 0, `take "inline" off <kazoku-language-picker> in the header of ${inRow.join(", ")}: the header shows the globe and the current language code`);
 
   // From kazoku-ui 1.2 the family's files are a part of kazoku-ui and the repo keeps no copy of them.
   const kazoku = pkg.dependencies?.["@johnmorrisdotca/kazoku-ui"] ?? pkg.devDependencies?.["@johnmorrisdotca/kazoku-ui"] ?? "";
