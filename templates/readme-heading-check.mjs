@@ -2,7 +2,8 @@
 // then copy that lint to packages as scripts/readme-lint.mjs. Use its existing parts(readme).
 // In lintReadme, add: for (const message of bilingualHeadingFaults(parts(readme), properNames)) fault(message);
 // Supply a set of exact proper-name headings for the package, if it has any.
-// Match REQUIRED_SECTIONS and REQUIRED_SUBSECTIONS against the English part of each title.
+// Match REQUIRED_SECTIONS and REQUIRED_SUBSECTIONS, and the lint's own comparisons with "Examples" and "API", against the English
+// part of each title: title.split(" / ")[0]. Until the lint does, a README with two-language headings fails its section checks.
 
 export function bilingualHeadingFaults(parts, properNames = new Set()) {
   const faults = [];
@@ -16,7 +17,7 @@ export function bilingualHeadingFaults(parts, properNames = new Set()) {
       }
       if (generated.size > 0) continue;
 
-      const heading = /^ {0,3}#{2,3}[ \t]+(.+?)[ \t]*$/.exec(line);
+      const heading = /^ {0,3}#{2,6}[ \t]+(.+?)[ \t]*$/.exec(line);
       if (!heading) continue;
       const title = heading[1].replace(/[ \t]+#+$/, "").trim();
       const code = /^(`+)(?!`)(.+?)(?<!`)\1$/.exec(title);
