@@ -6,6 +6,8 @@ These rules apply to family sites and package demos. Use the shared parts where 
 
 Put a globe and the current language code in the header button, such as EN, JA or ZH-TW. Title the list with the English word “Language” even when the page uses another language. Show each language's own name beside its English name. Use flags only as decoration. Visitors need to find the control and recognize their language before they can read the page.
 
+The family header that `familyHeader()` writes ([family look guide](guides/family-look.md)) still has the picker inside its Menu. This rule is for pages that write their own header, until the shared header changes.
+
 **Check.** Open the page in a language you cannot read. Find the globe without opening another menu, switch languages, and check the new code, the title and both names in every row. The [language picker demo tests](../e2e/language-picker.demo.mjs) cover these labels in the shared part.
 
 > 地球のマークと現在の言語コードをボタンに表示します。一覧の見出しには英語の「Language」を入れます。各言語の名前は、その言語と英語で並べます。旗は飾りにだけ使います。
@@ -52,11 +54,11 @@ Give every day or selected item its own address, such as `/today/2026-12-22`. Us
 
 ## 7. Choices stay in reach
 
-Use button rows, tabs, a grid or search to keep the selection and its options on one screen. A single small “More options” fold is enough. Visitors can see their options and the result together.
+Use button rows, tabs, a grid or search to keep the selection and its options on one screen. A single small “More options” fold is enough, and a code fold may sit beside its demo. Visitors can see their options and the result together.
 
-**Check.** Make and change a selection at phone and desktop widths. Review each `demo/*.html` source for at most one actual `<details>` element per page. Review generated content too if it adds folds.
+**Check.** Make and change a selection at phone and desktop widths. Review each `demo/*.html` source for at most one `<details>` of options per page, code folds aside. Review generated content too if it adds folds.
 
-> 選択にはボタンの列、タブ、グリッド、検索を使います。選んだものと、その設定を同じ画面に収めます。小さな折りたたみは一つまでにします。
+> 選択にはボタンの列、タブ、グリッド、検索を使います。選んだものと、その設定を同じ画面に収めます。選択肢の小さな折りたたみは一つまでにします。コードを見せる折りたたみは、デモの横に置けます。
 
 ## 8. Lists and bars align
 
@@ -112,4 +114,4 @@ Fetch on demand. Where a live view needs polling, keep requests about 15 seconds
 | --- | --- | --- |
 | Language control | Inspect the shared header source or page template for the compact picker or equivalent. For custom controls, inspect the label data for the globe and current code binding, the English title word, and both names in each row. | Sites with inline pickers or custom language controls need to adopt the shared presentation or expose equivalent labels. Keep the rendered label tests with the shared picker. |
 | Settings Reset | Inspect the settings markup or generator for a Reset button and the state logic for its disabled binding. Keep the default, changed and restored states in a local behavior test. | Existing panels own their settings markup and reset logic. Adopt a common source pattern before adding a family-wide check. |
-| One small fold | In each `demo/*.html` file, count actual opening `<details>` tags. Ignore comments and examples displayed as text. Report filenames with more than one. | Existing demo pages with multiple folds need to migrate their choices first. |
+| One small fold | In each `demo/*.html` file, count actual opening `<details>` tags. Ignore comments, examples displayed as text and code folds beside a demo. Report filenames with more than one. | Existing demo pages with multiple folds need to migrate their choices first. |

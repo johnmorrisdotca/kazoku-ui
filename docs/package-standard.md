@@ -8,9 +8,11 @@ Every public package has one `README.md` in English and Japanese. Half the famil
 
 Write headings as `English / 日本語` and follow each English paragraph with a paragraph in plain Japanese. Keep the package title and headings that are only a proper name or code as they are. Leave code unchanged. Generate both languages for any part a script writes. See [michroma-jp's README](https://github.com/johnmorrisdotca/michroma-jp#readme) for the format.
 
-## The check
+## The UX rules
 
-Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience.
+Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience. `check-standard.mjs` does not check them.
+
+## The check
 
 `templates/check-standard.mjs` is copied unchanged into each repository as `scripts/check-standard.mjs`, like the family's other shared files, and a test in the repository holds it to one recorded hash and fails when anything is missing. It reads files and runs nothing:
 

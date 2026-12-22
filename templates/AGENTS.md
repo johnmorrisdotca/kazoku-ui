@@ -22,7 +22,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 - **Public work.** Keep private hosts, addresses, home paths, logins, tokens and keys out of files, commits and tickets because they can spread. Keep ticket work on its board and leave GitHub issues, pull requests, discussions and comments untouched.
 - **Permission.** Use free operations only so spending stays with the owner. Get owner approval for a new package name, first publish, major version, deprecation or licence change because these affect users or publishing rights.
 - **Marks.** Keep SPX, SPXN and SPXIS marks out of MIT packages so the licence cannot be mistaken for permission to use the marks.
-- **Languages.** Write user-facing words in English and Japanese for both audiences. In reports and hand-offs put the English beside any Japanese. Use one language per docs page so each version reads on its own.
+- **Languages.** Write user-facing words in English and Japanese for both audiences. In reports and hand-offs put the English beside any Japanese. Use one language per docs page so each version reads on its own; the README is the exception.
 - **README.** Put English and Japanese in one file for every public package. Follow [the README rule in the package standard](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/package-standard.md#the-readme).
 
 ## Checks, release, hand-off

@@ -1,10 +1,10 @@
 # Language picker
 
-Add `compact` for a globe button and the current language code. It opens a list titled “Language”, with each language's own name beside its English name. Put the button in the header where visitors can find it from any language. See the [shared UX guidelines](ux-guidelines.md).
-
 `<kazoku-language-picker>`: a button for each language the page gives, each in its own name (English, 日本語, Français). It writes the choice as `lang` on a target
 (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It translates nothing: your page
 reads the event and says its words.
+
+Add `compact` for a globe button and the current language code. It opens a list titled “Language”, with each language's own name beside its English name. Put the button in the header where visitors can find it from any language. See the [shared UX guidelines](ux-guidelines.md).
 
 ```html
 <kazoku-language-picker compact languages="en ja zh-tw" address storage></kazoku-language-picker>
