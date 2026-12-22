@@ -10,6 +10,7 @@
 - **`check-standard` asks for the globe in the header** (`STANDARD_VERSION` 2026-12-23, `language-picker`). A package that takes the new file records its new hash.
 - **A line break in a guide's table cell is a line break.** The docs site showed `<br>` as text, so a table cell holding English and Japanese ran the two together with the tag between them. A bare `<br>` now breaks the line; every other piece of raw HTML is still shown as text.
 - **Shared UX guidelines.** `docs/ux-guidelines.md` has the rules the family's sites and demos share.
+- **Space and a drag moves a view the pointer was already over when it was bound.** The view knew the pointer was over it only from `pointerenter`, which the browser sends once. On a view that fills its page, a pointer resting there before the script ran was never seen, so Space and a drag turned the view instead of moving it. Space now asks where the pointer is.
 
 ## [1.9.0] - 2026-12-20
 
