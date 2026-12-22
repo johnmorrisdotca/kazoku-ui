@@ -2,7 +2,10 @@
 
 ## [Unreleased]
 
-- **The docs-site browser test opens the language list first.** Since 1.10.0 the docs site's language links sit behind the header's globe button, and `templates/docs-site.demo.mjs` still clicked them straight away, so "the language links go to the same page" failed in a package that took 1.10.0. The template now presses the globe button when the header has one and opens the Menu as before when it does not, so it also passes on older versions. A package that takes the new file records its new hash. Tests and a template only; no change to the package's code.
+## [1.10.1] - 2026-12-23
+
+- **The docs site's language button has a name that holds the text on it.** The globe button shows the language code ("EN") and was named "Language (EN)", which axe's `label-content-name-mismatch` rule fails on every docs page in both languages. It is now named "EN, Language", as the language picker's button already is. A package that builds its docs with `kazoku-docs-site` gets the fix by taking this version and building again.
+- **The docs-site browser test opens the language list first.** Since 1.10.0 the docs site's language links sit behind the header's globe button, and `templates/docs-site.demo.mjs` still clicked them straight away, so "the language links go to the same page" failed in a package that took 1.10.0. The template now presses the globe button when the header has one and opens the Menu as before when it does not, so it also passes on older versions. A package that takes the new file records its new hash.
 - **The reference-pages test has 30 seconds.** It builds a page for every export and took 5.4 s on a slow runner against the 5 s default, which failed a Pages build.
 
 ## [1.10.0] - 2026-12-22
