@@ -167,4 +167,4 @@ test("the reference describes each export from its declaration and doc comment, 
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-});
+}, 30_000);

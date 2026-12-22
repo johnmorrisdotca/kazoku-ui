@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **The docs-site browser test opens the language list first.** Since 1.10.0 the docs site's language links sit behind the header's globe button, and `templates/docs-site.demo.mjs` still clicked them straight away, so "the language links go to the same page" failed in a package that took 1.10.0. The template now presses the globe button when the header has one and opens the Menu as before when it does not, so it also passes on older versions. A package that takes the new file records its new hash. Tests and a template only; no change to the package's code.
+- **The reference-pages test has 30 seconds.** It builds a page for every export and took 5.4 s on a slow runner against the 5 s default, which failed a Pages build.
+
 ## [1.10.0] - 2026-12-22
 
 - **English and Japanese READMEs** (MODULES-2218, MODULES-2184). The package standard now calls for both languages in one README. `kazoku-family-readme` writes the family block in both, so every package's block changes when it next runs, and grows by about 1,200 characters. In a README whose headings are already two-language it also writes the heading above as "The family / ファミリー". `templates/readme-heading-check.mjs` is the heading check for the family's README lint to take in.
