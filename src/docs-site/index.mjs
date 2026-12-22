@@ -566,7 +566,7 @@ export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href
         return `${tabs.first ? `<div class="docs-tabs">\n` : ""}<div class="docs-tab-panel"><p class="docs-tab-name">${escapeHtml(tabOf(lang))}</p>${html}</div>\n${tabs.last ? "</div>\n" : ""}`;
       },
       html({ text }) {
-        return escapeHtml(text);
+        return /^<br\s*\/?>$/i.test(text) ? "<br>" : escapeHtml(text);
       },
       table(token) {
         return `<div class="fam-table-box">${defaultTable.call(this, token)}</div>\n`;
