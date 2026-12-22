@@ -5,7 +5,7 @@
 //   kazoku-family-readme           rewrite the block in README.md
 //   kazoku-family-readme --check   exit 1, and say so, when README.md's block is not the written one
 //
-// The block sits between two markers, under "The family / ファミリー":
+// The block sits between two markers, under "The family", or "The family / ファミリー" in a README whose headings are in two languages:
 //
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
@@ -26,7 +26,7 @@ const TAGLINES = {
   tane: ["seeded random numbers", "シード値で再現できる乱数"],
   narabe: ["abstract board games, one engine", "アブストラクトなボードゲームを一つのエンジンで"],
   tenka: ["world conquest on a real map", "実際の地図で世界を征服"],
-  kumimoji: ["a crossword tile race", "文字タイルで交差する単語を作る早さを競うゲーム"],
+  kumimoji: ["a crossword tile race", "文字タイルをクロスワードのように並べて速さを競うゲーム"],
   tsunagi: ["a line-joining logic puzzle", "線をつなぐ論理パズル"],
   jarajara: ["mahjong tiles as SVG", "SVG の麻雀牌"],
   suido: ["a pipe puzzle", "パイプをつなぐパズル"],
@@ -40,7 +40,7 @@ const TAGLINES = {
   chizu: ["maps of the world and its regions", "世界と各地域の地図"],
   "hako-devices": ["computers, phones and consoles, drawn", "コンピューター、携帯電話、ゲーム機の図"],
   "hoshi-stars": ["stars, constellations and sky maps", "恒星、星座、星図"],
-  bushu: ["find a kanji by its parts", "漢字を構成する部分から検索"],
+  bushu: ["find a kanji by its parts", "漢字を部分から探す"],
   tobiishi: ["peg solitaire", "ペグ・ソリティア"],
   jirai: ["minesweeper with no guessing", "当てずっぽうに頼らず解けるマインスイーパー"],
   gunjin: ["hidden-rank strategy games", "駒の階級を隠して遊ぶ戦略ゲーム"],
@@ -55,7 +55,7 @@ const TAGLINES = {
   "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
   "rest-in-pieces": ["seeded test data and REST APIs", "シード値で再現できるテストデータと REST API"],
-  "kyogijo-stadiums": ["sports venues drawn to scale", "実寸に合わせて描いたスポーツ会場"],
+  "kyogijo-stadiums": ["sports venues drawn to scale", "縮尺どおりに描いたスポーツ会場"],
   "taisen-brackets": ["tournament brackets as SVG", "SVG のトーナメント表"],
   "dougu-sports": ["sports emblems and gear as SVG", "SVG のスポーツのエンブレムと用具"],
   "senshu-jerseys": ["sports jerseys and kits as SVG", "スポーツのジャージーとユニフォーム一式を SVG で"],
@@ -98,7 +98,7 @@ export function familyReadmeBlock(id) {
     `${own.name} is one of ${count} packages, each made for the same site, each at`,
     `[github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). The code of every one is MIT.`,
     "",
-    `${own.name} は、同じサイトに向けて作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあり、コードはすべて MIT ライセンスです。`,
+    `${own.name} は、同じサイトのために作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあり、コードはすべて MIT ライセンスです。`,
     "",
     ...lines,
     "",
@@ -109,12 +109,16 @@ export function familyReadmeBlock(id) {
   ].join("\n");
 }
 
-/** The README with its family block refreshed and its adjacent family heading in both languages. */
+// A README whose other headings are already "English / 日本語". An English-only README keeps its "The family" heading, which its README lint asks for.
+const TWO_LANGUAGE_HEADING = /^#{2,3} (?!The family\b)[^\n]+ \/ [^\n]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/mu;
+
+/** The README with its family block refreshed, and, in a two-language README, the heading above it in both languages too. */
 export function withFamilyBlock(readme, id) {
   const start = readme.indexOf("<!-- family:start");
   const end = readme.indexOf(FAMILY_BLOCK_END);
   if (start < 0 || end < start) return null;
-  const before = readme.slice(0, start).replace(/(^|\n)(#{2,3} The family)([ \t]*(?:\r?\n[ \t]*)+)$/, "$1$2 / ファミリー$3");
+  let before = readme.slice(0, start);
+  if (TWO_LANGUAGE_HEADING.test(before)) before = before.replace(/(^|\n)(#{2,3} The family)([ \t]*(?:\r?\n[ \t]*)+)$/, "$1$2 / ファミリー$3");
   return before + familyReadmeBlock(id) + readme.slice(end + FAMILY_BLOCK_END.length);
 }
 
