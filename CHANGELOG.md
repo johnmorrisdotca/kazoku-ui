@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **English and Japanese READMEs** (MODULES-2218, MODULES-2184). The package standard now calls for both languages in one README, and the shared family block generates both.
+- **Compact language picker.** Add `compact` to `<kazoku-language-picker>` for a globe and the current language code. The list keeps “Language” in its title and shows each language's own name alongside its English name.
 
 ## [1.9.0] - 2026-12-20
 

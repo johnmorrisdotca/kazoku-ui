@@ -19,6 +19,64 @@ const listen = (page) => page.evaluate(() => {
 const heard = (page) => page.evaluate(() => window.__langs);
 const intro = (page) => page.locator('[data-say="intro"]').textContent();
 
+test("the compact globe opens a list with native and English names", async ({ page }) => {
+  await page.goto("/family-look.html");
+  const picker = page.locator(`${PICKER}[compact]`);
+  const opener = picker.getByRole("button", { name: "Language (EN)" });
+  await expect(opener).toBeVisible();
+  await expect(opener).toHaveText("EN");
+  await expect(opener.locator('svg[aria-hidden="true"]')).toBeVisible();
+  await picker.evaluate((element) => { element.setAttribute("languages", "en ja zh-TW"); });
+
+  const list = picker.getByRole("dialog");
+  await expect(list).toBeHidden();
+  await opener.focus();
+  await opener.press("Enter");
+  await expect(list.getByRole("heading")).toHaveText("Language");
+  await expect(list.locator('button[data-v="en"] span')).toHaveText(["English", "English"]);
+  await expect(list.locator('button[data-v="ja"] span[lang="ja"]')).toHaveText("日本語");
+  await expect(list.locator('button[data-v="ja"] span[lang="en"]')).toHaveText("Japanese");
+  await expect(list.locator('button[data-v="zh-tw"] span[lang="zh-tw"]')).toHaveText("繁體中文");
+  await expect(list.locator('button[data-v="zh-tw"] span[lang="en"]')).toHaveText("Chinese (Taiwan)");
+  const box = await list.boundingBox();
+  expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+
+  await listen(page);
+  await list.locator('button[data-v="ja"]').click();
+  await expect(list).toBeHidden();
+  const japanese = picker.getByRole("button", { name: "Language (JA)" });
+  await expect(japanese).toBeFocused();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ja");
+  await expect(page).toHaveURL(/lang=ja/);
+  expect(await heard(page)).toEqual([{ lang: "ja", previous: "en", reason: "user" }]);
+
+  await japanese.press("Enter");
+  await expect(list.getByRole("heading")).toHaveText("Language / 言語");
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+  await expect(japanese).toBeFocused();
+
+  await japanese.press("Enter");
+  await list.locator('button[data-v="zh-tw"]').click();
+  await expect(picker.getByRole("button", { name: "Language (ZH-TW)" })).toHaveText("ZH-TW");
+  await picker.evaluate((element) => { element.setAttribute("languages", "en ja zh-hant"); });
+  await expect(picker.getByRole("button", { name: "Language (ZH-HANT)" })).toHaveText("ZH-HANT");
+});
+
+test("the compact list keeps its English title word with a custom label", async ({ page }) => {
+  await page.goto("/family-look.html");
+  const picker = page.locator(`${PICKER}[compact]`);
+  const opener = picker.getByRole("button", { name: "Language (EN)" });
+  await expect(opener).toBeVisible();
+  await picker.evaluate((element) => { element.words = { group: "Pick one" }; });
+  await opener.click();
+  const list = picker.getByRole("dialog");
+  await expect(list.getByRole("heading")).toHaveText("Language / Pick one");
+  await list.getByRole("button", { name: "Close" }).click();
+  await expect(list).toBeHidden();
+});
+
 test("a button for each language, each in its own name and a finger wide, with English chosen for an English reader", async ({ page }) => {
   const errors = await ready(page);
   const report = await page.evaluate(() => {

@@ -1,11 +1,13 @@
 # Language picker
 
+Add `compact` for a globe button and the current language code. It opens a list titled “Language”, with each language's own name beside its English name. Put the button in the header where visitors can find it from any language. See the [shared UX guidelines](ux-guidelines.md).
+
 `<kazoku-language-picker>`: a button for each language the page gives, each in its own name (English, 日本語, Français). It writes the choice as `lang` on a target
 (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It translates nothing: your page
 reads the event and says its words.
 
 ```html
-<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<kazoku-language-picker compact languages="en ja zh-tw" address storage></kazoku-language-picker>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 
@@ -17,6 +19,7 @@ reads the event and says its words.
 
 | Attribute | |
 |---|---|
+| `compact` | A globe button opens the language list. Choose a language, press Close or Escape, or press outside the list to dismiss it. Without this attribute the buttons are inline. |
 | `languages` | The codes, separated by spaces or commas: `en ja fr`. Valid ones, once each, in the order given. `en ja` by default. A code is lower case with dashes (`pt-br`); `ja_JP` and `EN` are read as `ja-jp` and `en`. |
 | `value` | The language to start in. Setting it later applies it. |
 | `target` | A CSS selector for the element that gets `lang`. The page's `<html>` by default. Found in the picker's own tree first, so it works inside a shadow root. Or set `element.target = someElement`. |
@@ -27,10 +30,9 @@ reads the event and says its words.
 **Which language it starts in**, strongest first: the address, the store, `value`, the reader's languages (`navigator.languages`: a browser asking for `ja-JP` gets `ja`), what the
 target's `lang` says now, then the first code of `languages`. A tag matches the code it names, or its main language (`ja-JP` is `ja`). A code the page did not list is never chosen.
 
-`element.value` reads and sets it; `element.languages` is the list; `element.names = { fr: "Français (Canada)" }` replaces a name; `element.words = { group: "Choose a language" }` replaces the
-label of the group (its own label is English or 日本語, by the chosen language). Colours are custom properties: `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line`, `--kazoku-accent`; the parts are `group` and `button`.
+`element.value` reads and sets it. `element.languages` is the list, `element.names = { fr: "Français (Canada)" }` replaces a name, and `element.words = { group: "Choose a language" }` replaces the group label. The compact list keeps the English word “Language” in its title with any group label. Colours are custom properties `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`. The parts are `group` and `button`.
 
-Each button carries its own `lang`, so a screen reader says 日本語 in Japanese. The names of the family's languages are in `OWN_NAMES`; for any other code the name comes from `Intl.DisplayNames` in that language.
+Each name carries its own `lang`, so a screen reader says the native name in its own language and the English name in English. The names of the family's languages are in `OWN_NAMES`. For any other code the name comes from `Intl.DisplayNames` in that language. The English names come from `Intl.DisplayNames` in English.
 
 ## The event
 
@@ -64,5 +66,5 @@ The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `de
 ## Looking at it
 
 48 px buttons, light and dark (it follows the page's `data-theme`, so it is dark when the theme switch forces dark). `pnpm test:demo` plays it in Chromium and WebKit at a phone's width and a desk's
-(`e2e/language-picker.demo.mjs`): each name, `lang` on the page, the event for each reason, a reader whose browser asks for Japanese, the address, the store, a browser with no store,
+(`e2e/language-picker.demo.mjs`): the compact button and list, each name, `lang` on the page, the event for each reason, a reader whose browser asks for Japanese, the address, the store, a browser with no store,
 another writer of `lang`, a changed list, a picker inside another element's shadow root. The demo's own page, view controls and theme switch answer to it.

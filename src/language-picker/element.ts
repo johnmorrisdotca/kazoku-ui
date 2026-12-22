@@ -1,6 +1,7 @@
-// <kazoku-language-picker>: a button for each language the page gives, each in its own name. It writes the choice as `lang` on a target (the page's <html> by default),
+// <kazoku-language-picker>: inline language buttons or a compact list opened by a globe button. It writes the choice as `lang` on a target (the page's <html> by default),
 // keeps it in the address and, if asked, in localStorage, and tells the page with a `kazoku-languagechange` event. It translates nothing: the page reads the event and says its words.
 import { createAddressState } from "../address-state/address.ts";
+import { WORDS as MENU_WORDS } from "../menu/words.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { localStore, remember } from "../shared/store.ts";
@@ -8,9 +9,19 @@ import { resolveTarget } from "../shared/target.ts";
 import { EVENT, TAG } from "./index.ts";
 import { applyLanguage, LANGUAGE_ADDRESS_KEY, LANGUAGE_STORAGE_KEY, languageName, matchLanguage, parseLanguages, startingLanguage } from "./languages.ts";
 import { STYLES } from "./styles.ts";
-import { languageOf, type PickerWords, wordsFor } from "./words.ts";
+import { languageOf, type PickerWords, WORDS, wordsFor } from "./words.ts";
 
 export { EVENT, TAG };
+
+const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
+
+function englishName(code: string): string {
+  try {
+    return new Intl.DisplayNames("en", { type: "language", fallback: "none" }).of(code) ?? code.toUpperCase();
+  } catch {
+    return code.toUpperCase();
+  }
+}
 
 /** What the `kazoku-languagechange` event carries in `detail`. */
 export interface LanguageChangeDetail {
@@ -27,11 +38,11 @@ export interface LanguageChangeDetail {
 /**
  * Attributes: `languages` (the codes, `en ja` by default), `value` (the language to start in), `target` (a CSS selector for the element that gets `lang`; the page's <html>
  * by default), `address` (keep the choice in `?lang=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses
- * `kazoku-lang`), `theme` (`light` or `dark`: its own look). The start is read, in this order, from the address, the store, `value`, the reader's languages
+ * `kazoku-lang`), `theme` (`light` or `dark`: its own look), `compact` (a globe button opens the language list). The start is read, in this order, from the address, the store, `value`, the reader's languages
  * (`navigator.languages`), the target's own `lang`, then the first code.
  */
 export class LanguagePickerElement extends HTMLElement {
-  static observedAttributes = ["languages", "value", "target"];
+  static observedAttributes = ["languages", "value", "target", "compact"];
 
   #root: ShadowRoot;
   #list: string[] = [];
@@ -122,7 +133,7 @@ export class LanguagePickerElement extends HTMLElement {
     if (name === "languages") {
       this.#list = parseLanguages(value);
       const kept = matchLanguage(this.#lang, this.#list);
-      if (kept === undefined) this.#choose(this.#list[0] as string, "set");
+      if (kept !== this.#lang) this.#choose(kept ?? (this.#list[0] as string), "set");
       else this.#render();
     } else if (name === "value") {
       const match = matchLanguage(value, this.#list);
@@ -130,6 +141,8 @@ export class LanguagePickerElement extends HTMLElement {
     } else if (name === "target") {
       this.#aim(resolveTarget(this, value));
       if (this.#target !== undefined) applyLanguage(this.#target, this.#lang);
+    } else if (name === "compact") {
+      this.#render();
     }
   }
 
@@ -170,7 +183,9 @@ export class LanguagePickerElement extends HTMLElement {
   }
 
   #render(): void {
-    const words = wordsFor(languageOf(this.#lang), this.#words);
+    const language = languageOf(this.#lang);
+    const words = wordsFor(language, this.#words);
+    const compact = this.hasAttribute("compact");
     let group = this.#root.querySelector<HTMLElement>(".group");
     if (group === null) {
       group = this.ownerDocument.createElement("div");
@@ -180,7 +195,8 @@ export class LanguagePickerElement extends HTMLElement {
       this.#root.append(group);
     }
     group.setAttribute("aria-label", words.group);
-    group.setAttribute("lang", languageOf(this.#lang));
+    group.lang = language;
+    this.#renderFrame(group, language, words.group);
     const have = [...group.querySelectorAll<HTMLButtonElement>("button")];
     if (have.length !== this.#list.length || have.some((button, index) => button.dataset.v !== this.#list[index])) {
       group.replaceChildren(
@@ -188,17 +204,76 @@ export class LanguagePickerElement extends HTMLElement {
           const button = this.ownerDocument.createElement("button");
           button.type = "button";
           button.dataset.v = code;
-          button.lang = code;
           button.setAttribute("part", "button");
-          button.addEventListener("click", () => this.#choose(code, "user"));
+          button.addEventListener("click", () => {
+            const panel = this.#root.querySelector<HTMLElement>("#languages");
+            if (panel?.matches(":popover-open")) {
+              panel.hidePopover();
+              this.#root.querySelector<HTMLButtonElement>(".opener")?.focus();
+            }
+            this.#choose(code, "user");
+          });
           return button;
         }),
       );
     }
     for (const button of group.querySelectorAll<HTMLButtonElement>("button")) {
       const code = button.dataset.v as string;
-      button.textContent = languageName(code, this.#names);
+      const name = languageName(code, this.#names);
+      if (compact) {
+        button.removeAttribute("lang");
+        const own = this.ownerDocument.createElement("span");
+        own.lang = code;
+        own.textContent = name;
+        const english = this.ownerDocument.createElement("span");
+        english.lang = "en";
+        english.textContent = englishName(code);
+        button.replaceChildren(own, english);
+      } else {
+        button.lang = code;
+        button.textContent = name;
+      }
       button.setAttribute("aria-pressed", String(code === this.#lang));
+    }
+  }
+
+  #renderFrame(group: HTMLElement, language: ReturnType<typeof languageOf>, label: string): void {
+    let frame = this.#root.querySelector<HTMLElement>(".compact");
+    if (!this.hasAttribute("compact")) {
+      if (frame !== null) {
+        this.#root.append(group);
+        frame.remove();
+      }
+      return;
+    }
+    if (frame === null) {
+      frame = this.ownerDocument.createElement("div");
+      frame.className = "compact";
+      frame.innerHTML = `
+        <button type="button" class="opener" lang="en" popovertarget="languages" aria-haspopup="dialog">${GLOBE}<span></span></button>
+        <div id="languages" popover role="dialog" aria-labelledby="language-title">
+          <div class="head">
+            <h2 id="language-title"><span lang="en">${WORDS.en.group}</span><span class="title-local"></span></h2>
+            <button type="button" class="close" popovertarget="languages" popovertargetaction="hide" autofocus></button>
+          </div>
+        </div>`;
+      frame.querySelector("#languages")?.append(group);
+      this.#root.append(frame);
+    }
+    const code = this.#lang.toUpperCase();
+    const opener = frame.querySelector<HTMLButtonElement>(".opener");
+    const text = frame.querySelector(".opener span");
+    if (text !== null) text.textContent = code;
+    opener?.setAttribute("aria-label", `${WORDS.en.group} (${code})`);
+    const local = frame.querySelector<HTMLElement>(".title-local");
+    if (local !== null) {
+      local.lang = language;
+      local.textContent = label.trim() && label !== WORDS.en.group ? ` / ${label}` : "";
+    }
+    const close = frame.querySelector<HTMLButtonElement>(".close");
+    if (close !== null) {
+      close.lang = language;
+      close.textContent = MENU_WORDS[language].close;
     }
   }
 

@@ -25,8 +25,8 @@
         <a href="#coverage">Coverage</a>
         <a href="#contribute">Contribute</a>
       </kazoku-menu>
+      <kazoku-language-picker compact languages="en ja" address></kazoku-language-picker>
       <kazoku-menu which="menu" class="fam-menu" data-testid="settings">
-        <div class="fam-menu-row"><span class="fam-menu-label">Language</span><kazoku-language-picker languages="en ja"></kazoku-language-picker></div>
         <div class="fam-menu-row" data-testid="own-row"><span class="fam-menu-label">Cloth</span><span class="fam-seg sample-cloths"><button type="button" aria-pressed="true">Green</button><button type="button" aria-pressed="false">Wood</button></span></div>
         <div class="fam-menu-row"><span class="fam-menu-label">Theme</span><kazoku-theme-switch address storage="kazoku-demo-theme"></kazoku-theme-switch></div>
         <div class="fam-menu-row fam-menu-links"><a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a><a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a></div>
@@ -35,7 +35,7 @@
   </header>
   <kazoku-page-header name="Kazoku UI" what="the family's look" what-ja="ファミリーの見た目" description="The one stylesheet and the one header of the family's demo sites." description-ja="ファミリーのデモサイトが共有する、1つのスタイルシートと1つのヘッダーです。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
 
-  <p><a href="index.html">The view controls</a> · <a href="menu.html">Settings menu</a> · The header above is what <code>familyHeader()</code> writes; the page's own row (Cloth) is its <code>settings</code> option.</p>
+  <p><a href="index.html">The view controls</a> · <a href="menu.html">Settings menu</a> · The globe opens the language list. The Menu shows a page-specific setting (Cloth).</p>
 
   <section class="fam-felt" data-testid="felt">
     <div class="fam-actions">
