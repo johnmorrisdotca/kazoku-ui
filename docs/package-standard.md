@@ -4,6 +4,8 @@ Every package of the family has the same published parts. Chikyu Earth shipped 0
 
 ## The check
 
+Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience.
+
 `templates/check-standard.mjs` is copied unchanged into each repository as `scripts/check-standard.mjs`, like the family's other shared files, and a test in the repository holds it to one recorded hash and fails when anything is missing. It reads files and runs nothing:
 
 ```sh
