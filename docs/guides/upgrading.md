@@ -11,7 +11,7 @@ From 1.0.0 the package follows semantic versioning. The complete, dated record i
 - Minor (1.1.0): new parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options. Nothing that exists changes.
 - Major (2.0.0): removing or renaming anything public, or a breaking change to it, including a changed default.
 
-Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See the [README's Versions](../../README.md#versions).
+Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See the [README's Versions](../../README.md#versions--バージョン).
 
 ## To 1.2
 
