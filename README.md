@@ -190,44 +190,24 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 
 部品ごとにサブパスがあります。今後は画像タイルで選ぶ部品、ヘルプ、GitHub と npm のピル型ボタン、ファミリー共通の背景を追加します。
 
+A part with a custom element has two more subpaths, not listed in the table: `/element`, its class (needs a browser; `SpeedButtonsElement`, `EmbedPanelElement` and so on), and `/define`, which registers its tag once, and only if the tag is free. For example `@johnmorrisdotca/kazoku-ui/theme-switch/define`.
+
+カスタム要素のある部品には、表にないサブパスが二つあります。`/element` は要素のクラス（`SpeedButtonsElement`、`EmbedPanelElement` など。ブラウザーが必要です）、`/define` はタグが空いているときだけ一度登録します。例: `@johnmorrisdotca/kazoku-ui/theme-switch/define`。
+
 | Subpath / サブパス | What it is / 内容 |
 |---|---|
 | `@johnmorrisdotca/kazoku-ui/view-controls` | The controller, the arithmetic, the address and the labels. Imports on a server.<br>コントローラー、計算、アドレス、ラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/view-controls/element` | The `ViewControlsElement` class (needs a browser).<br>`ViewControlsElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/view-controls/define` | Registers `<kazoku-view-controls>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-view-controls>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/theme-switch` | The theme choices, how one is applied and remembered. Imports on a server.<br>テーマの選択肢、適用と保存の方法です。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/theme-switch/element` | The `ThemeSwitchElement` class (needs a browser).<br>`ThemeSwitchElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/theme-switch/define` | Registers `<kazoku-theme-switch>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-theme-switch>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/language-picker` | The language codes, each language's own name, which one to start in, how one is applied. Imports on a server.<br>言語コード、各言語での名前、最初に使う言語の決め方と適用方法です。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/language-picker/element` | The `LanguagePickerElement` class (needs a browser).<br>`LanguagePickerElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/language-picker/define` | Registers `<kazoku-language-picker>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-language-picker>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/ruby` | Writes escaped HTML with furigana from a supplied reading or split. Imports on a server.<br>指定した読みや区切りをもとに、ふりがな付きのエスケープ済み HTML を作ります。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/ruby/element` | The `RubyElement` class (needs a browser).<br>`RubyElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/ruby/define` | Registers `<kazoku-ruby>` when the tag is free.<br>タグが空いていれば `<kazoku-ruby>` を登録します。 |
 | `@johnmorrisdotca/kazoku-ui/filter-bar` | Groups, choices, the address and labels of the filter bar. Imports on a server.<br>絞り込みバーのグループ、選択肢、アドレス、ラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/filter-bar/element` | The `FilterBarElement` class (needs a browser).<br>`FilterBarElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/filter-bar/define` | Registers `<kazoku-filter-bar>` when the tag is free.<br>タグが空いていれば `<kazoku-filter-bar>` を登録します。 |
 | `@johnmorrisdotca/kazoku-ui/favourites` | The store, ids, merging, filtering and labels. Imports on a server.<br>保存先、ID、結合、絞り込み、ラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/favourites/element` | The `FavouriteButtonElement` and `FavouritesElement` classes (need a browser).<br>`FavouriteButtonElement` と `FavouritesElement` のクラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/favourites/define` | Registers `<kazoku-favourite-button>` and `<kazoku-favourites>` when their tags are free.<br>タグが空いていれば `<kazoku-favourite-button>` と `<kazoku-favourites>` を登録します。 |
 | `@johnmorrisdotca/kazoku-ui/save-image` | The formats, the file name, the size and the functions that render and download a canvas, an SVG or an element as PNG or SVG. Imports on a server.<br>形式、ファイル名、サイズと、キャンバス、SVG、要素を PNG や SVG に描画してダウンロードする関数です。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/save-image/element` | The `SaveImageElement` class (needs a browser).<br>`SaveImageElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/save-image/define` | Registers `<kazoku-save-image>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-save-image>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/speed-buttons` | The steps, how a speed reads, the nearest step and the address key of the speed buttons. Imports on a server.<br>速さのボタンの段階、速さの表記、最も近い段階、アドレスのキーです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/speed-buttons/element` | The `SpeedButtonsElement` class (needs a browser).<br>`SpeedButtonsElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/speed-buttons/define` | Registers `<kazoku-speed-buttons>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-speed-buttons>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/embed-panel` | The seven ways a page is made and their text (`embedSnippet`), the sizes, the picker's search and the labels of the embed panel. Imports on a server.<br>ページの作り方7種類とそれぞれのコード（`embedSnippet`）、サイズ、選択欄の検索、埋め込みパネルのラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/embed-panel/element` | The `EmbedPanelElement` class (needs a browser).<br>`EmbedPanelElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/embed-panel/define` | Registers `<kazoku-embed-panel>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-embed-panel>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/detail-view` | The tabs, the keys, the subject's size and the labels of the full-screen detail view. Imports on a server.<br>全画面の詳細ビューのタブ、キー、対象の大きさ、ラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/detail-view/element` | The `DetailViewElement` class (needs a browser).<br>`DetailViewElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/detail-view/define` | Registers `<kazoku-detail-view>` (once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-detail-view>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/page-frame` | The words of a page and what is made from them: the `<title>` and description a build writes (`pageHeadHtml`), the header and credit line as HTML (`pageHeaderHtml`, `pageCreditsHtml`) and `pageProblems`, a check of a built page. Imports on a server.<br>ページに使う文言と、それをもとにビルドで作る `<title>` と説明（`pageHeadHtml`）、見出しとクレジットの HTML（`pageHeaderHtml`、`pageCreditsHtml`）、ビルド済みページを調べる `pageProblems` です。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/page-frame/element` | The `PageHeaderElement` and `PageCreditsElement` classes (need a browser).<br>`PageHeaderElement` と `PageCreditsElement` のクラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/page-frame/define` | Registers `<kazoku-page-header>`, `<kazoku-page-credits>` and `<kazoku-page-footer>` (each once, and only if the tag is free).<br>タグが空いているときだけ `<kazoku-page-header>`、`<kazoku-page-credits>`、`<kazoku-page-footer>` をそれぞれ一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/interface` | The tokens, the words, the icons and the rules of the interface parts: the control bar, scale switch, object card, layers panel, segmented switch, buttons, top bar and reading page. Imports on a server.<br>操作バー、縮尺の切り替え、対象カード、レイヤーパネル、区切りのある切り替え、ボタン、上部バー、読み物ページのトークン、文言、アイコン、ルールです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/interface/element` | The interface parts' element classes (need a browser).<br>インターフェース部品の要素クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/interface/define` | Registers the nine interface tags and puts the tokens on the page.<br>9個のインターフェース用タグを登録し、トークンをページに設定します。 |
 | `@johnmorrisdotca/kazoku-ui/print` | Page sizes and margins, the header, info box and footer of a printable sheet, a poster tiled over pages with cut marks, kid and normal type, a QR code encoder (byte mode, level M, versions 1 to 20, no dependency) and the Print / save PDF helper. No element; imports on a server.<br>印刷用紙面のサイズ、余白、見出し、情報欄、フッター、切り取り線付きで複数ページに分けたポスター、子ども向けと通常の文字、QR コードのエンコーダー（バイトモード、レベル M、バージョン 1〜20、依存関係なし）、「いんさつ / PDFで ほぞん」の補助関数です。要素はなく、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/renderer` | The shared 3D renderer: one WebGL context for the focused view, shared assets, stills, drawing on demand, a pixel budget. three.js is an optional peer, loaded by your `import("three")`. Imports on a server.<br>共有3Dレンダラーです。フォーカス中のビューに使う一つの WebGL コンテキスト、共有素材、静止画、必要なときだけの描画、ピクセル数の上限を扱います。three.js は任意のピア依存関係で、ページの `import("three")` で読み込みます。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/clock` | The family's clock: a moment, a speed and running or paused (`createFamilyClock`), one that opens moving at the focused body's speed and waits for Play under reduced motion, the clock a view follows from outside (`createClockSlot`) and the clock in the address (`readClockAddress`, `clockAddress`). No DOM; imports on a server.<br>時刻、速さ、再生・一時停止を管理するファミリーの時計（`createFamilyClock`）です。起動時はフォーカス中の天体の速さで動き、動きを減らす設定では再生を待ちます。ビューが外から受け取る時計（`createClockSlot`）と、アドレスに時計を残す関数（`readClockAddress`、`clockAddress`）もあります。DOM は使わず、サーバーでも読み込めます。 |
@@ -237,11 +217,7 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 | `@johnmorrisdotca/kazoku-ui/testing` | The gesture check (`checkGestures`: every gesture of the view controls, on any view) and the freeze checks for a 3D package's e2e: count contexts, GPU objects, draws and frames; the canvas size against the budget; and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`) so one headless browser runs at a time on a machine, with `kazoku-ci-image` for runs in CI's own Playwright image, several at once. No test framework named.<br>ジェスチャーのチェック（`checkGestures`）はどのビューでも表示の操作の全ジェスチャーを調べます。3D パッケージの E2E テストでは、停止時のコンテキスト、GPU オブジェクト、描画、フレーム数や、キャンバスのサイズが上限内かも調べます。ブラウザーロック（`withBrowserLock`、`acquireBrowserLock`、Playwright の `globalSetup`、`kazoku-browser-lock status`）で、1台につき一度に一つのヘッドレスブラウザーを動かします。`kazoku-ci-image` は CI と同じ Playwright イメージで複数の実行を並行させます。テストフレームワークの指定はありません。 |
 | `@johnmorrisdotca/kazoku-ui/address-state` | Choices kept in the address: read, write and subscribe to URL parameters with `replaceState`. No element; imports on a server.<br>`replaceState` を使い、選択をアドレスに保存します。URL パラメーターの読み書きと変更の購読ができます。要素はなく、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/recent-searches` | History parsing, filtering, deduplication and labels. Imports on a server.<br>履歴の読み取り、絞り込み、重複の除去、ラベルです。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/recent-searches/element` | The `RecentSearchesElement` class.<br>`RecentSearchesElement` クラスです。 |
-| `@johnmorrisdotca/kazoku-ui/recent-searches/define` | Registers `<kazoku-recent-searches>` when the tag is free.<br>タグが空いていれば `<kazoku-recent-searches>` を登録します。 |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons` | The options, how a key moves the choice, the labels and `choiceFromSelect`, which swaps a `<select>` for the buttons. Imports on a server.<br>選択肢、キーでの選択の移動、ラベル、`<select>` をボタンに置き換える `choiceFromSelect` です。サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/choice-buttons/element` | The `ChoiceButtonsElement` class (needs a browser).<br>`ChoiceButtonsElement` クラスです（ブラウザーが必要です）。 |
-| `@johnmorrisdotca/kazoku-ui/choice-buttons/define` | Registers `<kazoku-choice-buttons>` when the tag is free.<br>タグが空いていれば `<kazoku-choice-buttons>` を登録します。 |
 
 ## View controls / 表示の操作
 
@@ -256,19 +232,9 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 - **The wheel moves the view** once it is zoomed in; at Fit it scrolls the page.
   **ホイールでビューを移動**できるのは拡大時です。全体表示ではページがスクロールします。
 
-  | Gesture / ジェスチャー | How / 操作方法 |
-  |---|---|
-  | Turn<br>回転 | Drag<br>ドラッグします。 |
-  | Tilt<br>傾き | Drag up or down<br>上下にドラッグします。 |
-  | Roll<br>ロール | Shift and a drag, or a two-finger twist<br>Shift を押しながらドラッグするか、2本指でひねります。 |
-  | Move<br>移動 | The wheel, Shift and the wheel, Ctrl or Command and a drag, Space and a drag, the middle or right button and a drag, or two fingers dragging together<br>ホイール、Shift とホイール、Ctrl または Command とドラッグ、Space とドラッグ、中ボタンまたは右ボタンとドラッグ、あるいは2本指で一緒にドラッグします。 |
-  | Zoom<br>ズーム | Ctrl, Command or Alt with the wheel, or a pinch<br>Ctrl、Command、Alt のいずれかとホイールを使うか、ピンチします。 |
-  | Keys<br>キー | The arrows turn and tip, `+` and `-` zoom<br>矢印キーで回転と傾き、`+` と `-` でズームを操作します。 |
-  | Fit<br>全体表示 | A double-click when zoomed in, or Home or 0<br>拡大中にダブルクリックするか、Home または 0 を押します。 |
+  Every page that binds the controls answers every gesture the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](docs/guides/view-controls.md#gestures-and-the-check-every-package-runs)).
 
-  Every page that binds the controls answers every row the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](docs/guides/view-controls.md#gestures-and-the-check-every-package-runs)).
-
-  操作を組み込むページは、表のすべての操作に同じように応えます。パッケージでは `@johnmorrisdotca/kazoku-ui/testing` の `await checkGestures(page, "#view")` で[チェック](docs/guides/view-controls.md#gestures-and-the-check-every-package-runs)します。
+  操作を組み込むページは、どのジェスチャーにも同じように応えます。パッケージでは `@johnmorrisdotca/kazoku-ui/testing` の `await checkGestures(page, "#view")` で[チェック](docs/guides/view-controls.md#gestures-and-the-check-every-package-runs)します。
 - **Four layouts** (`layout`: classic, horizontal, vertical, compact) and a **zoom slider** with marks: see [Layouts and the zoom slider](docs/guides/layouts-and-zoom.md) and the [layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html).
   **4種類のレイアウト**（`layout`: classic、horizontal、vertical、compact）と目盛り付きの**ズームスライダー**があります。[レイアウトとズームスライダー](docs/guides/layouts-and-zoom.md)と[レイアウトのデモ](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html)をご覧ください。
 - Labels in English and Japanese; light and dark; 48 px touch targets; a compact bar on a phone; no automatic turn for a reader who prefers reduced motion.
@@ -306,48 +272,9 @@ More in the guides: [in a framework](docs/guides/frameworks-and-csp.md) (a ref a
 
 ## The event API / イベント API
 
-`kazoku-viewchange` is dispatched on the element (it bubbles and crosses shadow roots). `event.detail`, and the first argument of `onChange`, is:
+`kazoku-viewchange` is dispatched on the element (it bubbles and crosses shadow roots). `event.detail` holds `yaw`, `tilt`, `zoom`, `panX`, `panY`, `turning`, `final` and `reason`, and `element.state` is the current view at any time. The guide has [the event](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controls.md#the-event) and [every attribute](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controls.md#attributes).
 
-要素は `kazoku-viewchange` を送ります。イベントはバブリングしてシャドウルートも越えます。`event.detail` と `onChange` の第1引数の内容は次のとおりです。
-
-| Field / フィールド | Meaning / 意味 |
-|---|---|
-| `yaw` | Degrees, -180 up to 180: the turn about the vertical. Dragging right makes it larger.<br>垂直軸まわりの回転を表す -180〜180 度です。右にドラッグすると増えます。 |
-| `tilt` | Degrees, held to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up).<br>傾きは度で表し、±`tilt-max`（30）に収まります。上にドラッグして値を増やすと、上端が奥に傾きます。 |
-| `zoom` | 0.1 to 50 (`zoom-min`, `zoom-max`): 1 is Fit. The scene is drawn at `zoom * fitScale`.<br>0.1〜50（`zoom-min`、`zoom-max`）で、1 が全体表示です。描画には `zoom * fitScale` を使います。 |
-| `panX`, `panY` | CSS pixels the zoomed picture is moved from the middle of the view; 0 at 1x.<br>拡大した画像がビューの中央からずれる距離を CSS ピクセルで表します。1倍では 0 です。 |
-| `turning` | True while Auto-turn is running.<br>自動回転中は true です。 |
-| `final` | False for the steps of a drag, a pinch, a slider and the automatic turn; true when something settled. Do the costly drawing on `final`, the cheap transform on every event.<br>ドラッグ、ピンチ、スライダー、自動回転の途中では false、操作が落ち着くと true です。負荷の高い描画は `final` で、軽い変形はイベントごとに行います。 |
-| `reason` | What changed it: `init`, `auto`, `drag`, `pinch`, `wheel`, `key`, `slider`, `zoom`, `pan`, `front`, `fit`, `centre`, `fit-scale`, `play`, `pause` or `set`.<br>変更の理由です。値は上のいずれかです。 |
-
-An `init` event is sent once, a moment after the element connects, with the starting view (from the attributes and the address). `element.state` is the current view at any time.
-
-要素が接続された直後に、属性とアドレスから得た開始時のビューを含む `init` イベントを一度送ります。`element.state` で現在のビューをいつでも取得できます。
-
-### Attributes / 属性
-
-The essentials; the [guide](docs/guides/view-controls.md#attributes) has them all (`ignore`, `anchor`, `key-tilt`, `stop-turn`, `tilt-step`, `object-size`, `grab-radius`, `autoplay-for`, `storage` and the rest), the methods, the colours and the parts.
-
-表は主な属性です。[ガイド](docs/guides/view-controls.md#attributes)では `ignore`、`anchor`、`key-tilt`、`stop-turn`、`tilt-step`、`object-size`、`grab-radius`、`autoplay-for`、`storage` などの全属性、メソッド、色、パーツを説明しています。
-
-| Attribute / 属性 | |
-|---|---|
-| `for` | The id of the view the hands bind to. Or set `element.view = someElement`.<br>操作対象のビューの ID です。`element.view = someElement` でも指定できます。 |
-| `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English.<br>`en` または `ja` です。未指定なら最も近い祖先の `lang` を使い、それもなければ英語です。 |
-| `yaw`, `tilt`, `zoom` | Where it starts: the angle, the tilt and the zoom (`fit`, the default, or a number where 1 is the scene's natural size, with `fit-scale`).<br>開始時の角度、傾き、ズームです。ズームは既定の `fit`、または `fit-scale` とともに、1 をシーン本来の大きさとする数値で指定します。 |
-| `speed` | Degrees a second at a pace of 1 (12). A negative number starts the turn to the left.<br>ペースが 1 のときの1秒あたりの角度です（12 度）。負の値では左回りで始まります。 |
-| `direction`, `pace` | Which way Auto-turn goes (`left` or `right`) and its speed as a multiple of `speed` (1). The reader's choice, from the buttons or from the address the page opened with, is written here and kept in the address; it is never taken for the page's own start.<br>自動回転の向き（`left` または `right`）と `speed` に対する倍率（1）です。ボタンでの選択やページを開いたときのアドレスの指定をここに書き込み、アドレスにも残します。ページ自体の初期設定としては扱いません。 |
-| `paces` | The speeds the buttons stand for, `0.125 0.25 0.5 1` by default.<br>ボタンに割り当てる速さです。既定は `0.125 0.25 0.5 1` です。 |
-| `controls`, `layout` | `basic` or `advanced`; `classic`, `horizontal`, `vertical` or `compact`. |
-| `autoplay` | Turn by itself from the start, unless the reader prefers reduced motion.<br>動きを減らす設定でなければ、最初から自動的に回転します。 |
-| `flat` | The view cannot turn: a drag moves it.<br>ビューは回転せず、ドラッグで移動します。 |
-| `tilt-max`, `zoom-min`, `zoom-max` | The limits (30, 0.1, 50).<br>傾きとズームの上限・下限です（30、0.1、50）。 |
-| `address`, `address-keys` | Keep the reader's choices in the page's address (`?yaw=40&zoom=2&pace=0.5&direction=left`), under other keys if you like (`yaw:a,zoom:z`). Only what the reader chose is kept: [the address](docs/guides/view-controls.md#the-address).<br>ユーザーの選択をページのアドレスに残します（`?yaw=40&zoom=2&pace=0.5&direction=left`）。別のキー（`yaw:a,zoom:z`）も指定できます。保存するのはユーザーが選んだ値だけです。[アドレスの説明](docs/guides/view-controls.md#the-address) |
-| `theme`, `overlay` | `light` or `dark`; sit over the bottom of a positioned parent.<br>`light` または `dark` を指定し、位置を指定した親要素の下端に重ねて表示できます。 |
-
-`define` registers the tag only when it is free, so two copies of the package on one page never throw: [why](docs/guides/view-controls.md#why-the-tag-is-only-defined-when-it-is-free).
-
-`define` が登録するのはタグが空いているときだけなので、同じページにパッケージが二つあっても例外は出ません。[理由](docs/guides/view-controls.md#why-the-tag-is-only-defined-when-it-is-free)
+要素は `kazoku-viewchange` を送ります。イベントはバブリングしてシャドウルートも越えます。`event.detail` には `yaw`、`tilt`、`zoom`、`panX`、`panY`、`turning`、`final`、`reason` が入り、`element.state` で現在のビューをいつでも取得できます。イベントと全属性は[表示の操作のガイド](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/view-controls.md)にあります。
 
 ## Theme switch / テーマの切り替え
 
@@ -366,9 +293,9 @@ The attributes, the event, the early-apply function for a server or a head scrip
 
 ## Language picker / 言語の選択
 
-`<kazoku-language-picker languages="en ja">` is a button for each language the page lists, each in its own name (English, 日本語). It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
+`<kazoku-language-picker languages="en ja">` is a button for each language the page lists, each in its own name (English, 日本語). It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event. With `compact` it is one button, a globe and the current code, that opens the list, each language beside its English name.
 
-`<kazoku-language-picker languages="en ja">` はページが指定した言語ごとに、その言語の名前（English、日本語）でボタンを表示します。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
+`<kazoku-language-picker languages="en ja">` はページが指定した言語ごとに、その言語の名前（English、日本語）でボタンを表示します。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。`compact` を付けると、地球のマークと現在の言語コードのボタン一つになり、押すと各言語の名前を英語の名前と並べた一覧が開きます。
 
 ```html
 <kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
@@ -449,9 +376,9 @@ See [the guide](docs/guides/embed-panel.md) for the slots (a package's own choic
 
 ## Print layout / 印刷レイアウト
 
-`buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), held by known answers and a decoder in the tests.
+`buildSheet` makes a printable sheet at exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`), with a header, an info box, a footer with a QR code, type for children or normal type, and a poster tiled over pages with cut marks. `printSheet` prints it through the browser's own dialog, which saves a PDF too.
 
-`buildSheet` は、実際の用紙と同じ寸法（`a4`、`letter`、`a3`、`tabloid`、縦・横）の印刷用紙面を作ります。家庭用プリンターで切れない12.7 mm の余白、見出し（渡したブランド表記、パッケージ、タイトル、「なまえ：」と下線）、情報欄（地域、旗、緯度帯、季節、レベル、言語）、フッター（クレジット、バージョン、日付、QR コードと文字で示すアドレス、ページ番号）を付けられます。子ども向け（名前は28 pt、線は1.2 mm）と通常の文字を選べ、切り取り線とのりしろ付きでポスターを複数ページに分けられます。`printSheet` は印刷専用のコピーをブラウザーの印刷画面で開き、PDF としても保存できます。QR コードはパッケージ内の小さなエンコーダー（バイトモード、レベル M、バージョン 1〜20）が作り、既知の出力とデコーダーでテストしています。
+`buildSheet` は、実際の用紙と同じ寸法（`a4`、`letter`、`a3`、`tabloid`）の印刷用紙面を作ります。見出し、情報欄、QR コード付きのフッターを付けられ、子ども向けと通常の文字を選べて、切り取り線付きでポスターを複数ページに分けられます。`printSheet` はブラウザーの印刷画面で印刷し、PDF としても保存できます。
 
 ```js no-check
 import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";
@@ -511,7 +438,7 @@ npm は呼び出されたワークフローからも公開できます。npmjs.c
 
 `templates/AGENTS.md` は各パッケージのリポジトリで使える作業指示ファイルです。マーカーの上にはファミリーのルール（最初に読む spx-stats の `docs/package-work.md`、ボードとチケットの接頭辞、ポート、チェック、リリース、引き継ぎ）、下にはリポジトリ固有の情報を書きます。[docs/agents-template.md](docs/agents-template.md) をご覧ください。
 
-## Content-Security-Policy
+## `Content-Security-Policy`
 
 The styles are adopted as a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` and no `'unsafe-inline'` needs no hash and no allowance. A browser without it gets a `<style>` carrying the element's `nonce`. What a page needs is in [docs/csp.md](docs/csp.md), and the demo's `csp.html` runs under a strict policy.
 
@@ -525,9 +452,9 @@ Gzipped, unbundled. View controls: the element and its definition about 9.3 KB, 
 
 ## Checks / チェック
 
-`pnpm check` runs Biome lint, strict TypeScript, Vitest with coverage floors, the build and the packed-package check. `pnpm test:demo` runs Playwright screenshot and axe checks alongside the demo in Chromium and WebKit at a phone's width and a desk's: the controls in the first screen, a toggle during Auto-turn leaves the angle advancing, the frame loop counted at `requestAnimationFrame` (nothing out of sight or hidden, one callback a page frame otherwise, a moved element too), the zoom readout against the state after every way of zooming, the speed button adding no row, each layout's controls, rows and sizes (compact one row on a phone, turning adding no row), the zoom slider by keys, mouse and touch, its marks for several ranges and always the true zoom, the layouts page, a button or link inside the view still clicks while a drag turns it, the opening zoom and fit scale, zoom about the pointer, zoom about an anchor (`?anchor=pin`), Arrow Up either way (`?key-tilt=wheel`), `?stop-turn`, `?tilt-step=1`, pan when zoomed, touch, the address, the labels, reduced motion, the controls styled under a strict `style-src` with no violation, `demo/csp.html`, the theme switch and the language picker in each browser and size, the address state, back and forward and no history added, on `demo/address.html`, and the save buttons: each file read back from disk, on `demo/save-image.html`, and the shared 3D renderer on `demo/renderer.html`: one WebGL context over fifty focus changes, nothing drawn or requested at rest, the GPU objects and heap flat, the canvas within budget at 5K, context loss, out of sight, the stills' byte budget, and three.js fetched only when a view goes live.
+`pnpm check` runs Biome lint, strict TypeScript, Vitest with coverage floors, the build and the packed-package check. `pnpm test:demo` plays the demo with Playwright in Chromium and WebKit at a phone's width and a desk's, with screenshot and axe checks: the controls, the frame loop, zoom, touch, the address, the labels, reduced motion, a strict `style-src` and the shared renderer. What each test holds is in [e2e/](https://github.com/johnmorrisdotca/kazoku-ui/tree/main/e2e).
 
-`pnpm check` は Biome の lint、厳格な TypeScript チェック、カバレッジの下限を設けた Vitest、ビルド、配布用にまとめたパッケージのチェックを実行します。`pnpm test:demo` はスマートフォン幅とパソコン幅の Chromium と WebKit で、デモを動かしながら Playwright のスクリーンショットと axe のチェックを実行します。最初の画面に操作が見えること、自動回転中に切り替えても角度が進むこと、`requestAnimationFrame` の回数（画面外や非表示なら0、そうでなければページの各フレームに1回。要素を移動しても同じ）、あらゆるズーム操作後の倍率と状態の一致、速さのボタンで行が増えないこと、各レイアウトの操作、行数、サイズ（スマートフォンのコンパクト表示は1行で、回転中も行は増えません）を調べます。ズームスライダーのキー、マウス、タッチ操作、複数の範囲の目盛りと実際の倍率、レイアウトのページ、ビュー内のボタンやリンクをクリックできドラッグでは回転すること、初期ズームと全体表示の倍率、ポインターや基準点（`?anchor=pin`）まわりのズーム、上矢印キーの両方向の動き（`?key-tilt=wheel`）、`?stop-turn`、`?tilt-step=1`、拡大時の移動、タッチ、アドレス、ラベル、動きを減らす設定も確認します。厳格な `style-src` に違反せず操作にスタイルを適用できること、`demo/csp.html`、各ブラウザーと画面幅でのテーマと言語の選択、`demo/address.html` でのアドレスの状態・戻る・進む・履歴を増やさないこと、`demo/save-image.html` での保存ボタンとディスクからの各ファイルの読み直しも調べます。`demo/renderer.html` では、50回のフォーカス切り替えで WebGL コンテキストが一つであること、停止中に描画も要求もしないこと、GPU オブジェクト数とヒープが増えないこと、5K でキャンバスが上限内であること、コンテキスト喪失、画面外、静止画のバイト数上限、ビューが動き始めたときだけ three.js を取得することを確認します。
+`pnpm check` は Biome の lint、厳格な TypeScript チェック、カバレッジの下限を設けた Vitest、ビルド、配布用にまとめたパッケージのチェックを実行します。`pnpm test:demo` はスマートフォン幅とパソコン幅の Chromium と WebKit で、Playwright を使ってデモを動かし、スクリーンショットと axe のチェックを実行します。対象は、操作、フレームのループ、ズーム、タッチ、アドレス、ラベル、動きを減らす設定、厳格な `style-src`、共有レンダラーです。各テストの内容は [e2e/](https://github.com/johnmorrisdotca/kazoku-ui/tree/main/e2e) にあります。
 
 ## Theming / テーマの設定
 
@@ -561,22 +488,9 @@ From 1.0.0 the package follows [semantic versioning](https://semver.org/):
 | Minor (1.**1**.0) | New parts, subpaths, elements, attributes, events, properties, exports, labels, CSS custom properties and options, and new behaviour that a page switches on. Nothing that exists changes.<br>新しい部品、サブパス、要素、属性、イベント、プロパティ、エクスポート、ラベル、CSS カスタムプロパティ、オプション、ページ側で有効にする新しい動作です。既存の機能は変わりません。 |
 | Major (**2**.0.0) | Removing or renaming anything public, or a breaking change to it: a changed default, argument, type, event detail, label key, custom property or part that asks something of a page.<br>公開部分の削除、名前の変更、互換性を壊す変更です。既定値、引数、型、イベントの詳細、ラベルのキー、カスタムプロパティ、ページ側で対応が必要になる部品の変更などが含まれます。 |
 
-**What is public API.** Pages build on these, and a major version is the only time one is removed or breaks:
+**What is public API.** Every export of every subpath and the installed commands; the custom element tags with their attributes, properties, methods, events and slots; the CSS custom properties, `::part()` names and `.kazoku-*` print classes; and the address, storage and label keys. [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) says what is not public. A major version is the only time one of these is removed or breaks.
 
-**公開 API の範囲です。** ページは以下を使って組み立てられます。削除や互換性を壊す変更はメジャーバージョンでのみ行います。
-
-- every export of every subpath in `package.json`'s `exports`, with its name, arguments and types, as [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) lists them, and the three commands the package installs (`kazoku-ci-image`, `kazoku-browser-lock`, `kazoku-browser-queue`);
-  `package.json` の `exports` にあるすべてのサブパスの全エクスポートと、その名前、引数、型（一覧は [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md)）、パッケージがインストールする3つのコマンド（`kazoku-ci-image`、`kazoku-browser-lock`、`kazoku-browser-queue`）。
-- the custom element tags (`<kazoku-view-controls>` and the rest), their attributes, properties, methods, events and the `detail` of each event, and the `<slot>` names;
-  カスタム要素のタグ（`<kazoku-view-controls>` など）、属性、プロパティ、メソッド、イベントとその `detail`、`<slot>` の名前。
-- the CSS: the custom properties (`--kazoku-*` on the elements, `--kui-*` for the interface tokens), the `::part()` names, and the `.kazoku-*` classes that the `print` part writes into a page;
-  CSS のカスタムプロパティ（要素の `--kazoku-*` とインターフェースのトークンの `--kui-*`）、`::part()` の名前、`print` 部品がページに書き込む `.kazoku-*` クラス。
-- the address keys (`DEFAULT_KEYS`), the storage keys, and the label keys of the English and Japanese tables.
-  アドレスのキー（`DEFAULT_KEYS`）、保存先のキー、英語と日本語のラベル表のキー。
-
-What is not public: the markup inside an element's shadow root (only its parts are), a `data-*` attribute that no guide names, a file that `exports` does not list (it cannot be imported), the demo, and the files in `templates/`, which a package copies and which are versioned by their hashes.
-
-公開 API に含まれないのは、要素のシャドウルート内のマークアップ（パーツを除く）、どのガイドにも載っていない `data-*` 属性、`exports` にない読み込み不可のファイル、デモ、パッケージがコピーしてハッシュで版を管理する `templates/` 内のファイルです。
+**公開 API の範囲です。** すべてのサブパスの全エクスポートとインストールされるコマンド、カスタム要素のタグと属性、プロパティ、メソッド、イベント、スロット、CSS カスタムプロパティ、`::part()` の名前、印刷用の `.kazoku-*` クラス、アドレス、保存先、ラベルのキーです。公開に含まれないものは[アップグレード](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/upgrading.md)にあります。削除や互換性を壊す変更はメジャーバージョンでのみ行います。
 
 If your pages need the parts to look and act exactly as they do today, pin an exact version (`"@johnmorrisdotca/kazoku-ui": "1.0.0"`) rather than a range. A range such as `^1.0.0` takes only minor versions and fixes, which add and fix and change nothing that exists. Old versions stay on npm and on the CDN. The package does not keep old parts inside itself.
 
@@ -635,9 +549,9 @@ One part, one subpath; the pure code, the element and the registration are three
 
 ## Demos / デモ
 
-[The demo](https://johnmorrisdotca.github.io/kazoku-ui/) has the view controls, the language picker and the theme switch in its header. Beside it: [choice buttons](https://johnmorrisdotca.github.io/kazoku-ui/choice.html), [speed buttons](https://johnmorrisdotca.github.io/kazoku-ui/speed.html), [the replay bar](https://johnmorrisdotca.github.io/kazoku-ui/replay.html), [the time scrubber](https://johnmorrisdotca.github.io/kazoku-ui/scrubber.html), [the options window](https://johnmorrisdotca.github.io/kazoku-ui/options.html), [the wide layout](https://johnmorrisdotca.github.io/kazoku-ui/wide.html), [the page header and credits](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html), [layouts](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html), [an element that carries the controls](https://johnmorrisdotca.github.io/kazoku-ui/carry.html), [a view with its own controller](https://johnmorrisdotca.github.io/kazoku-ui/own-controller.html), [the builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html), [address state](https://johnmorrisdotca.github.io/kazoku-ui/address.html), [save image](https://johnmorrisdotca.github.io/kazoku-ui/save-image.html), [print layout](https://johnmorrisdotca.github.io/kazoku-ui/print.html), [the shared renderer](https://johnmorrisdotca.github.io/kazoku-ui/renderer.html), [the shared scene](https://johnmorrisdotca.github.io/kazoku-ui/scene.html), [exact grab](https://johnmorrisdotca.github.io/kazoku-ui/grab.html) and [a strict Content-Security-Policy](https://johnmorrisdotca.github.io/kazoku-ui/csp.html).
+[The demo](https://johnmorrisdotca.github.io/kazoku-ui/) has the view controls, the language picker and the theme switch, and its pages link the other parts. [The builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html) shows a part's options beside a live preview, with the code to copy.
 
-[デモ](https://johnmorrisdotca.github.io/kazoku-ui/)には表示の操作があり、ヘッダーには言語の選択とテーマの切り替えがあります。ほかに[選択ボタン](https://johnmorrisdotca.github.io/kazoku-ui/choice.html)、[速さのボタン](https://johnmorrisdotca.github.io/kazoku-ui/speed.html)、[リプレイバー](https://johnmorrisdotca.github.io/kazoku-ui/replay.html)、[時間スクラバー](https://johnmorrisdotca.github.io/kazoku-ui/scrubber.html)、[オプションの窓](https://johnmorrisdotca.github.io/kazoku-ui/options.html)、[ワイド表示](https://johnmorrisdotca.github.io/kazoku-ui/wide.html)、[ページの見出しとクレジット](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html)、[レイアウト](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html)、[操作を持つ要素](https://johnmorrisdotca.github.io/kazoku-ui/carry.html)、[専用コントローラー付きのビュー](https://johnmorrisdotca.github.io/kazoku-ui/own-controller.html)、[ビルダー](https://johnmorrisdotca.github.io/kazoku-ui/builder.html)、[アドレスの状態](https://johnmorrisdotca.github.io/kazoku-ui/address.html)、[画像の保存](https://johnmorrisdotca.github.io/kazoku-ui/save-image.html)、[印刷レイアウト](https://johnmorrisdotca.github.io/kazoku-ui/print.html)、[共有レンダラー](https://johnmorrisdotca.github.io/kazoku-ui/renderer.html)、[共有シーン](https://johnmorrisdotca.github.io/kazoku-ui/scene.html)、[つかんだ点の追従](https://johnmorrisdotca.github.io/kazoku-ui/grab.html)、[厳格な Content-Security-Policy](https://johnmorrisdotca.github.io/kazoku-ui/csp.html)を試せます。
+[デモ](https://johnmorrisdotca.github.io/kazoku-ui/)では表示の操作、言語の選択、テーマの切り替えを試せます。ほかの部品のページにもここから移れます。[ビルダー](https://johnmorrisdotca.github.io/kazoku-ui/builder.html)では、部品のオプションをプレビューの横で変えて、コードをコピーできます。
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/builder-dark.webp">
@@ -646,36 +560,9 @@ One part, one subpath; the pure code, the element and the registration are three
 
 ## Documentation / ドキュメント
 
-| Guide / ガイド | What it covers / 内容 |
-|---|---|
-| [Getting started](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/getting-started.md) | The parts in a few minutes<br>部品を数分で使い始める方法 |
-| [View controls](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controls.md) | Every attribute, the event, the keys, the address<br>全属性、イベント、キー、アドレス |
-| [Layouts and the zoom slider](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/layouts-and-zoom.md) | The four layouts and the slider's scale<br>4種類のレイアウトとスライダーの目盛り |
-| [The view controller and its arithmetic](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controller.md) | The controller without the element<br>要素を使わずにコントローラーを使う方法 |
-| [An element that carries the controls](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/element-controls.md) | One call that gives a package's own element the hands, and the zoom range<br>パッケージ独自の要素に操作を追加する一つの呼び出しとズーム範囲 |
-| [Theme switch](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/theme-switch.md) | Light, Dark and Auto<br>ライト・ダーク・自動 |
-| [A settings menu](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/menu.md) | One button for the page's own controls<br>ページ独自の操作を一つのボタンにまとめる方法 |
-| [Language picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/language-picker.md) | Each language in its own name<br>各言語をその言語の名前で表示 |
-| [Furigana](docs/guides/ruby.md) | Kana readings above kanji names and labels<br>漢字の名前やラベルの上に付けるかなの読み |
-| [Address state](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/address-state.md) | Choices kept in the link<br>リンクに保存する選択内容 |
-| [Save image](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/save-image.md) | A canvas, an SVG or an element as a picture<br>キャンバス、SVG、要素を画像として保存 |
-| [Print layout](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md) | Printable sheets, a poster over pages, a QR code, Print / save PDF<br>印刷用紙面、複数ページのポスター、QR コード、印刷／PDF として保存 |
-| [Collection picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/collection-picker.md) | Search a list, and a chosen list to add, remove and reorder<br>一覧の検索と、選んだ項目の追加、削除、並べ替え |
-| [Search box](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/search-box.md) | One box for several kinds of result: groups, kind chips, an icon and actions on each row, and a preview of the highlighted result beside the list or in a sheet<br>複数種類の結果を一つの欄に表示します。グループ、種類のチップ、各行のアイコンと操作、一覧の横かパネル内に出る選択中の結果のプレビューがあります。 |
-| [Filter bar](docs/guides/filter-bar.md) | A chip for each filter on a desk, a Filters button and sheet on a phone, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/filters.html)<br>パソコンでは条件ごとのチップ、スマートフォンでは絞り込みボタンとパネルが出ます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/filters.html) |
-| [Favourites](docs/guides/favourites.md) | A heart button and a My favourites panel, local first, with export, import and a sync adapter, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html)<br>ハートボタンと「お気に入り」パネルです。まず端末に保存し、書き出しと読み込み、同期用のアダプターが使えます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html) |
-| [Recent searches](docs/guides/recent-searches.md) | A local history under a search input, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html)<br>検索欄の下に出る、端末に保存した履歴です。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html) |
-| [Choice buttons](docs/guides/choice-buttons.md) | One group of buttons in place of a drop-down, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/choice.html); a 2D or 3D view choice is always buttons<br>ドロップダウンに代わる一組のボタンです。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/choice.html)があります。2D と 3D のビューを選ぶときは常にボタンを使います。 |
-| [Speed buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/speed-buttons.md) | 0.5×, 1×, 2× or your own steps, kept in an attribute and the address<br>0.5×、1×、2×、または独自の段階を指定でき、選択は属性とアドレスに残ります。 |
-| [The shared renderer](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/renderer.md) | One WebGL context, and the freeze checks<br>一つの WebGL コンテキストとフリーズテスト |
-| [The family clock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/clock.md) | One moment, speed and play for every view; opens moving; reduced motion<br>すべてのビューで時刻、速さ、再生状態を共有します。最初から動き、動きを減らす設定にも対応します。 |
-| [The shared scene](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/scene.md) | One scene, camera and clock from many packages' layers, the SPX frame, two depth slices<br>複数パッケージのレイヤーを一つのシーン、カメラ、時計で扱います。SPX の座標系と二つの奥行き区間を使います。 |
-| [The browser lock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/browser-lock.md) | One headless browser at a time: a line in `playwright.config`, or `withBrowserLock` in a script; and `kazoku-ci-image`, runs in CI's own image in CPU-fenced slots<br>`playwright.config` の一行か、スクリプトの `withBrowserLock` でヘッドレスブラウザーを一度に一つに制限します。`kazoku-ci-image` は CI と同じイメージで、CPU の割り当てを分けて実行できます。 |
-| [Frameworks and CSP](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/frameworks-and-csp.md) | React, Vue, Svelte, Angular, servers, strict policies<br>React、Vue、Svelte、Angular、サーバー、厳格なポリシー |
-| [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md) | The rules and the words<br>ルールと文言 |
-| [Architecture](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/architecture.md) | The parts and the rules<br>部品とルール |
-| [Troubleshooting and FAQ](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/troubleshooting.md) | A bar that does nothing, an unknown tag<br>バーが動かないときや、タグが認識されないとき |
-| [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) | What each version asks of you<br>バージョンごとに必要な対応 |
+The guides: [Getting started](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/getting-started.md), [View controls](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controls.md), [Layouts and the zoom slider](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/layouts-and-zoom.md), [The view controller](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/view-controller.md), [An element that carries the controls](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/element-controls.md), [Theme switch](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/theme-switch.md), [A settings menu](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/menu.md), [Language picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/language-picker.md), [Furigana](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ruby.md), [Address state](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/address-state.md), [Save image](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/save-image.md), [Print layout](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/print.md), [Collection picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/collection-picker.md), [Search box](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/search-box.md), [Filter bar](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/filter-bar.md), [Favourites](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/favourites.md), [Recent searches](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/recent-searches.md), [Choice buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/choice-buttons.md), [Speed buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/speed-buttons.md), [The shared renderer](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/renderer.md), [The family clock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/clock.md), [The shared scene](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/scene.md), [The browser lock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/browser-lock.md), [Frameworks and CSP](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/frameworks-and-csp.md), [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md), [Architecture](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/architecture.md), [Troubleshooting and FAQ](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/troubleshooting.md), [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md).
+
+日本語のガイド：[はじめに](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/getting-started.md)、[表示の操作](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/view-controls.md)、[レイアウトとズームスライダー](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/layouts-and-zoom.md)、[ビューのコントローラー](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/view-controller.md)、[操作を持つ要素](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/element-controls.md)、[テーマの切り替え](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/theme-switch.md)、[設定メニュー](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/menu.md)、[言語の選択](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/language-picker.md)、[ふりがな](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/ruby.md)、[アドレスの状態](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/address-state.md)、[画像の保存](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/save-image.md)、[印刷レイアウト](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/print.md)、[コレクションの選択](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/collection-picker.md)、[検索ボックス](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/search-box.md)、[絞り込みバー](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/filter-bar.md)、[お気に入り](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/favourites.md)、[最近の検索](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/recent-searches.md)、[選択ボタン](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/choice-buttons.md)、[速さのボタン](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/speed-buttons.md)、[共有レンダラー](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/renderer.md)、[ファミリーの時計](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/clock.md)、[共有シーン](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/scene.md)、[ブラウザーのロック](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/browser-lock.md)、[フレームワークと CSP](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/frameworks-and-csp.md)、[アクセシビリティとラベル](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/accessibility-and-labels.md)、[アーキテクチャ](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/architecture.md)、[困ったときは](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/troubleshooting.md)、[アップグレード](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja/upgrading.md)。
 
 Each guide has a Japanese page of the same name in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja). The reference for every export is [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md), written from the built declarations. The repository's own notes: [theme switch](docs/theme-switch.md), [language picker](docs/language-picker.md), [address state](docs/address-state.md), [save image](docs/save-image.md), [renderer](docs/renderer.md), [the drag rule](docs/drag-rule.md), [CSP](docs/csp.md), [labels](docs/labels.md), [the package standard](docs/package-standard.md).
 

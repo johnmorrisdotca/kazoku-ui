@@ -5,7 +5,9 @@ order: 6
 description: A button for each language, each in its own name, that writes lang on the page, keeps the choice in the address and in storage, and tells the page.
 ---
 
-`<kazoku-language-picker>` with `compact` shows a globe and the current language code. Put it in the header so visitors can find it from any language. The list keeps “Language” in the title and gives each language's own name alongside its English name.
+`<kazoku-language-picker>` is a button for each language the page gives, each in its own name (`English`, `日本語`, `Français`). With `compact` it is one button, a globe and the current language code: put it in the header so visitors can find it from any language. It opens a list that keeps “Language” in its title and gives each language's own name alongside its English name.
+
+![The language picker and the theme switch in the demo's header](../images/switches-light.webp)
 
 The picker writes the choice as `lang` on a target (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. The page listens and updates its own words.
 
