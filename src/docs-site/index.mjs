@@ -1127,7 +1127,7 @@ const searchScript = (words) => `(function docsSearch() {
 
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
-const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="Language (${lang.toUpperCase()})">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button></div></div>`;
+const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button></div></div>`;
 
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {
