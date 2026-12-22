@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **Compact language picker.** Add `compact` to `<kazoku-language-picker>` for a globe and the current language code. The list keeps “Language” in its title and shows each language's own name alongside its English name.
+
 ## [1.9.0] - 2026-12-20
 
 - **The body label's font is Microma JP** (KAZOKU-UI-191). `@johnmorrisdotca/kazoku-ui/body-label` ships Microma JP 1.100 in place of Michroma: Michroma's Latin letters, unchanged, with hiragana, katakana and Japanese punctuation adapted from M PLUS 2, so a kana name on a globe is drawn in the family's font and only kanji go to `fallbackFont`. `BODY_LABEL_FONT` is `"Microma JP"`, the file is `dist/body-label/fonts/MicromaJP-Regular.woff2` (`BODY_LABEL_FONT_BYTES` 46,360, it was 64,344), and both SIL OFL 1.1 notices ship beside it (`OFL-Michroma.txt`, `OFL-M-PLUS-2.txt`). `Michroma-Regular.ttf` and `OFL.txt` are no longer in the package: a page that copied them copies the new files, and a page that named `Michroma` in its own CSS names `Microma JP`.

@@ -30,6 +30,7 @@ test("each language is named in its own language", () => {
   assert.equal(languageName("en"), "English");
   assert.equal(languageName("ja"), "日本語");
   assert.equal(languageName("fr"), "Français");
+  assert.equal(languageName("zh-tw"), "繁體中文");
   assert.equal(languageName("en", { en: "English (Canada)" }), "English (Canada)");
   // Not in the table: the browser's own name for it, in that language, with a capital; a code nobody knows is itself.
   assert.equal(languageName("tr"), "Türkçe");

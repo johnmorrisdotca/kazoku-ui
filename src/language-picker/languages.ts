@@ -26,6 +26,7 @@ export const OWN_NAMES: Readonly<Record<string, string>> = {
   zh: "中文",
   "zh-hans": "简体中文",
   "zh-hant": "繁體中文",
+  "zh-tw": "繁體中文",
 };
 
 const CODE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
