@@ -19,7 +19,8 @@ export function bilingualHeadingFaults(parts, properNames = new Set()) {
       const heading = /^ {0,3}#{2,3}[ \t]+(.+?)[ \t]*$/.exec(line);
       if (!heading) continue;
       const title = heading[1].replace(/[ \t]+#+$/, "").trim();
-      if (!title || properNames.has(title) || /^(`+)(?!`).+?(?<!`)\1$/.test(title)) continue;
+      const code = /^(`+)(?!`)(.+?)(?<!`)\1$/.exec(title);
+      if (!title || properNames.has(title) || (code && !code[2].includes(code[1]))) continue;
       const [en, ja, extra] = title.split(" / ");
       if (extra === undefined && /\p{Script=Latin}/u.test(en) && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(ja ?? "")) continue;
       faults.push(`Line ${part.line + index}: write "${title}" as "English / 日本語" with the English heading first.`);

@@ -78,7 +78,7 @@ test("the README block stays short: every package's README carries it, and a REA
   assert.ok(block.length < 8500, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
   assert.equal(block.match(/\[demo\]\(/g)?.length, template.FAMILY.length, "one demo link each");
-  assert.equal(block.match(/^- .*\n  .*\p{Script=Han}.*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
+  assert.equal(block.match(/^- .*\n  .*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
 });
 
 test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {

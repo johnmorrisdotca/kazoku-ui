@@ -76,19 +76,19 @@ console.log(zoomText(2.44)); // 2.4×
 - **Speed buttons**: one row of 0.5×, 1×, 2× (or the steps you name: a solar system's days a second, a replay's speeds) for the whole family, kept in an attribute and the address.
   **速さのボタン**はファミリー共通の一列のボタンです。0.5×、1×、2×、または指定した段階（太陽系なら1秒あたりの日数、リプレイなら再生速度）から選べます。選択は属性とアドレスに保存されます。
 - **Embed panel**: the family's one "Put it in your page" panel: a compact picker, a size, a tab for HTML, ES module, React, Vue, Angular, Svelte and iframe (and your own, such as an image), a live picture that always fits its box, Copy, the embed page, the docs and the credit line.
-  **埋め込みパネル**は、ファミリー共通の「ページに埋め込む」パネルです。小さな選択欄、サイズ、HTML、ES module、React、Vue、Angular、Svelte、iframe のタブ（画像など独自のタブも可）、枠に収まるプレビュー、コピー、埋め込みページ、ドキュメント、クレジットがそろっています。
+  **埋め込みパネル**は、ファミリー共通の「自分のページに入れる」パネルです。小さな選択欄、サイズ、HTML、ES module、React、Vue、Angular、Svelte、iframe のタブ（画像など独自のタブも可）、枠に収まるプレビュー、「コードをコピー」、埋め込みページ、ドキュメント、クレジットがそろっています。
 - **Print layout**: printable sheets for any package on A4, US Letter, A3 or Tabloid, with safe margins, a header, an info box, a footer with a QR code, a poster tiled over pages with cut marks, large type for children, and a Print / save PDF button. No element, no PDF library.
-  **印刷レイアウト**は、どのパッケージでも A4、US Letter、A3、Tabloid の印刷用紙面を作れます。余白、見出し、情報欄、QR コード付きのフッター、切り取り線付きで複数ページに分けたポスター、子ども向けの大きな文字、「印刷／PDF として保存」ボタンが使えます。要素や PDF ライブラリは使いません。
+  **印刷レイアウト**は、どのパッケージでも A4、US Letter、A3、Tabloid の印刷用紙面を作れます。余白、見出し、情報欄、QR コード付きのフッター、切り取り線付きで複数ページに分けたポスター、子ども向けの大きな文字、「いんさつ / PDFで ほぞん」ボタンが使えます。要素や PDF ライブラリは使いません。
 - **Address state**, with no element: choices kept in the link with `replaceState`.
   **アドレスの状態**は、要素を使わず `replaceState` で選択をリンクに残します。
 - **Filter bar** for a list: a chip for each filter on a desk, one Filters button and a bottom sheet on a phone, the choices kept in the address. [Guide](docs/guides/filter-bar.md)
   一覧の**絞り込みバー**は、パソコンでは条件ごとのチップ、スマートフォンでは一つの絞り込みボタンと下から開くパネルを表示します。選択はアドレスに保存されます。[ガイド](docs/guides/filter-bar.md)
 - **Favourites**: a heart button for anything and a My favourites panel, grouped by kind, searchable, with notes, kept on the device first, exported and imported as JSON, with a place for the page to sync to an account. [Guide](docs/guides/favourites.md)
-  **お気に入り**は、何にでも付けられるハートボタンと「自分のお気に入り」パネルです。種類ごとにまとまり、検索やメモが使えます。まず端末に保存し、JSON で書き出しや読み込みができ、ページからアカウントに同期するための接続先も用意されています。[ガイド](docs/guides/favourites.md)
+  **お気に入り**は、何にでも付けられるハートボタンと「お気に入り」パネルです。種類ごとにまとまり、検索やメモが使えます。まず端末に保存し、JSON で書き出しや読み込みができ、ページからアカウントに同期するための仕組みも用意されています。[ガイド](docs/guides/favourites.md)
 - **Recent searches** under an existing search input, with local history, keyboard replay and individual removal. [Guide](docs/guides/recent-searches.md)
   既存の検索欄の下に**最近の検索**を表示します。履歴は端末に保存し、キーで検索し直したり、1件ずつ削除したりできます。[ガイド](docs/guides/recent-searches.md)
 - **A shared 3D renderer** and its **freeze checks**: one WebGL context, shared assets, stills, a pixel budget.
-  **共有3Dレンダラー**とその**停止時のチェック**では、一つの WebGL コンテキスト、共有素材、静止画、ピクセル数の上限を扱います。
+  **共有3Dレンダラー**とその**フリーズテスト**では、一つの WebGL コンテキスト、共有素材、静止画、ピクセル数の上限を扱います。
 - **A family clock** and **a shared scene**: one moment, speed and play for every view, and one scene, camera and clock from many packages' layers on the one context.
   **ファミリーの時計**と**共有シーン**を使うと、すべてのビューで時刻、速さ、再生状態を共有できます。複数のパッケージのレイヤーを、一つのコンテキストで同じシーン、カメラ、時計にまとめられます。
 - **Labels in English and Japanese**, light and dark, 48 px touch targets, reduced motion respected.
@@ -228,7 +228,7 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 | `@johnmorrisdotca/kazoku-ui/interface` | The tokens, the words, the icons and the rules of the interface parts: the control bar, scale switch, object card, layers panel, segmented switch, buttons, top bar and reading page. Imports on a server.<br>操作バー、縮尺の切り替え、対象カード、レイヤーパネル、区切りのある切り替え、ボタン、上部バー、読み物ページのトークン、文言、アイコン、ルールです。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/interface/element` | The interface parts' element classes (need a browser).<br>インターフェース部品の要素クラスです（ブラウザーが必要です）。 |
 | `@johnmorrisdotca/kazoku-ui/interface/define` | Registers the nine interface tags and puts the tokens on the page.<br>9個のインターフェース用タグを登録し、トークンをページに設定します。 |
-| `@johnmorrisdotca/kazoku-ui/print` | Page sizes and margins, the header, info box and footer of a printable sheet, a poster tiled over pages with cut marks, kid and normal type, a QR code encoder (byte mode, level M, versions 1 to 20, no dependency) and the Print / save PDF helper. No element; imports on a server.<br>印刷用紙面のサイズ、余白、見出し、情報欄、フッター、切り取り線付きで複数ページに分けたポスター、子ども向けと通常の文字、QR コードのエンコーダー（バイトモード、レベル M、バージョン 1〜20、依存関係なし）、「印刷／PDF として保存」の補助関数です。要素はなく、サーバーでも読み込めます。 |
+| `@johnmorrisdotca/kazoku-ui/print` | Page sizes and margins, the header, info box and footer of a printable sheet, a poster tiled over pages with cut marks, kid and normal type, a QR code encoder (byte mode, level M, versions 1 to 20, no dependency) and the Print / save PDF helper. No element; imports on a server.<br>印刷用紙面のサイズ、余白、見出し、情報欄、フッター、切り取り線付きで複数ページに分けたポスター、子ども向けと通常の文字、QR コードのエンコーダー（バイトモード、レベル M、バージョン 1〜20、依存関係なし）、「いんさつ / PDFで ほぞん」の補助関数です。要素はなく、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/renderer` | The shared 3D renderer: one WebGL context for the focused view, shared assets, stills, drawing on demand, a pixel budget. three.js is an optional peer, loaded by your `import("three")`. Imports on a server.<br>共有3Dレンダラーです。フォーカス中のビューに使う一つの WebGL コンテキスト、共有素材、静止画、必要なときだけの描画、ピクセル数の上限を扱います。three.js は任意のピア依存関係で、ページの `import("three")` で読み込みます。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/clock` | The family's clock: a moment, a speed and running or paused (`createFamilyClock`), one that opens moving at the focused body's speed and waits for Play under reduced motion, the clock a view follows from outside (`createClockSlot`) and the clock in the address (`readClockAddress`, `clockAddress`). No DOM; imports on a server.<br>時刻、速さ、再生・一時停止を管理するファミリーの時計（`createFamilyClock`）です。起動時はフォーカス中の天体の速さで動き、動きを減らす設定では再生を待ちます。ビューが外から受け取る時計（`createClockSlot`）と、アドレスに時計を残す関数（`readClockAddress`、`clockAddress`）もあります。DOM は使わず、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/pan-zoom` | A flat pan and zoom for a chart or a map (`createPanZoomController`): a view `{ x, y, zoom }` moved by one-finger drag, two-finger pinch, the wheel about the pointer and the keys, with limits of your own. Draws nothing.<br>グラフや地図の平面のパン／ズーム（`createPanZoomController`）です。1本指のドラッグ、2本指のピンチ、ポインターを基準にしたホイール操作、キーでビュー `{ x, y, zoom }` を操作でき、範囲も指定できます。描画は行いません。 |
@@ -258,13 +258,13 @@ Each its own subpath; later ones: picture-tile pickers, Help, GitHub and npm pil
 
   | Gesture / ジェスチャー | How / 操作方法 |
   |---|---|
-  | Turn | Drag<br>ドラッグします。 |
-  | Tilt | Drag up or down<br>上下にドラッグします。 |
-  | Roll | Shift and a drag, or a two-finger twist<br>Shift を押しながらドラッグするか、2本指でひねります。 |
-  | Move | The wheel, Shift and the wheel, Ctrl or Command and a drag, Space and a drag, the middle or right button and a drag, or two fingers dragging together<br>ホイール、Shift とホイール、Ctrl または Command とドラッグ、Space とドラッグ、中ボタンまたは右ボタンとドラッグ、あるいは2本指で一緒にドラッグします。 |
-  | Zoom | Ctrl, Command or Alt with the wheel, or a pinch<br>Ctrl、Command、Alt のいずれかとホイールを使うか、ピンチします。 |
-  | Keys | The arrows turn and tip, `+` and `-` zoom<br>矢印キーで回転と傾き、`+` と `-` でズームを操作します。 |
-  | Fit | A double-click when zoomed in, or Home or 0<br>拡大中にダブルクリックするか、Home または 0 を押します。 |
+  | Turn<br>回転 | Drag<br>ドラッグします。 |
+  | Tilt<br>傾き | Drag up or down<br>上下にドラッグします。 |
+  | Roll<br>ロール | Shift and a drag, or a two-finger twist<br>Shift を押しながらドラッグするか、2本指でひねります。 |
+  | Move<br>移動 | The wheel, Shift and the wheel, Ctrl or Command and a drag, Space and a drag, the middle or right button and a drag, or two fingers dragging together<br>ホイール、Shift とホイール、Ctrl または Command とドラッグ、Space とドラッグ、中ボタンまたは右ボタンとドラッグ、あるいは2本指で一緒にドラッグします。 |
+  | Zoom<br>ズーム | Ctrl, Command or Alt with the wheel, or a pinch<br>Ctrl、Command、Alt のいずれかとホイールを使うか、ピンチします。 |
+  | Keys<br>キー | The arrows turn and tip, `+` and `-` zoom<br>矢印キーで回転と傾き、`+` と `-` でズームを操作します。 |
+  | Fit<br>全体表示 | A double-click when zoomed in, or Home or 0<br>拡大中にダブルクリックするか、Home または 0 を押します。 |
 
   Every page that binds the controls answers every row the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](docs/guides/view-controls.md#gestures-and-the-check-every-package-runs)).
 
@@ -431,7 +431,7 @@ See [the guide](docs/guides/speed-buttons.md) for the attributes, the event and 
 
 `<kazoku-embed-panel>` is the "Put it in your page" panel every package of the family shares: a compact picker for the thing being embedded, a size, a tab for each way a page is made, the picture the code makes (scaled to fit its box), Copy with its name on it, Open the embed page, Read the docs and the credit line. The package gives it `generate` (the code of a tab) and `preview` (the picture); `embedSnippet` writes all seven tabs from one description of the element.
 
-`<kazoku-embed-panel>` はファミリー共通の「ページに埋め込む」パネルです。埋め込む対象を選ぶ小さな欄、サイズ、ページの作り方ごとのタブ、枠に収まる生成画像、「コピー」「埋め込みページを開く」「ドキュメントを読む」、クレジットが並びます。パッケージは `generate`（タブのコード）と `preview`（画像）を渡します。`embedSnippet` は一つの要素の説明から7タブのコードを書きます。
+`<kazoku-embed-panel>` はファミリー共通の「自分のページに入れる」パネルです。埋め込む対象を選ぶ小さな欄、サイズ、ページの作り方ごとのタブ、枠に収まる生成画像、名前付きの「コードをコピー」ボタン、「埋め込みページを開く」「ドキュメントを読む」、クレジットが並びます。パッケージは `generate`（タブのコード）と `preview`（画像）を渡します。`embedSnippet` は一つの要素の説明から7タブのコードを書きます。
 
 ```html
 <kazoku-embed-panel id="panel" kinds="html module react vue angular svelte iframe" docs-href="docs/"></kazoku-embed-panel>
@@ -451,7 +451,7 @@ See [the guide](docs/guides/embed-panel.md) for the slots (a package's own choic
 
 `buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), held by known answers and a decoder in the tests.
 
-`buildSheet` は、実際の用紙と同じ寸法（`a4`、`letter`、`a3`、`tabloid`、縦・横）の印刷用紙面を作ります。家庭用プリンターで切れない12.7 mm の余白、見出し（渡したブランド表記、パッケージ、タイトル、「名前：」と下線）、情報欄（地域、旗、緯度帯、季節、レベル、言語）、フッター（クレジット、バージョン、日付、QR コードと文字で示すアドレス、ページ番号）を付けられます。子ども向け（名前は28 pt、線は1.2 mm）と通常の書体を選べ、切り取り線とのりしろ付きでポスターを複数ページに分けられます。`printSheet` は印刷専用のコピーをブラウザーの印刷画面で開き、PDF としても保存できます。QR コードはパッケージ内の小さなエンコーダー（バイトモード、レベル M、バージョン 1〜20）が作り、既知の出力とデコーダーでテストしています。
+`buildSheet` は、実際の用紙と同じ寸法（`a4`、`letter`、`a3`、`tabloid`、縦・横）の印刷用紙面を作ります。家庭用プリンターで切れない12.7 mm の余白、見出し（渡したブランド表記、パッケージ、タイトル、「なまえ：」と下線）、情報欄（地域、旗、緯度帯、季節、レベル、言語）、フッター（クレジット、バージョン、日付、QR コードと文字で示すアドレス、ページ番号）を付けられます。子ども向け（名前は28 pt、線は1.2 mm）と通常の文字を選べ、切り取り線とのりしろ付きでポスターを複数ページに分けられます。`printSheet` は印刷専用のコピーをブラウザーの印刷画面で開き、PDF としても保存できます。QR コードはパッケージ内の小さなエンコーダー（バイトモード、レベル M、バージョン 1〜20）が作り、既知の出力とデコーダーでテストしています。
 
 ```js no-check
 import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";
@@ -480,7 +480,7 @@ materials, textures and models are counted and freed when the last view lets go.
 requested at a time, and a canvas never passes 6 million pixels or 4096 a side. Context loss is handled in one place. **three.js is a peer dependency and is never bundled**:
 your page passes `load: () => import("three")`, so it loads only when the first view goes live. How a package uses it, the API and the freeze checks: [docs/renderer.md](docs/renderer.md). Demo: `renderer.html`.
 
-複数の 3D ビューがあるページでは、一つの WebGL コンテキストをフォーカス中のビューに渡します。ほかのビューには、同じレンダラーで一度だけ作った静止画を上限付きの一覧に保存します。共用のジオメトリ、マテリアル、テクスチャ、モデルは利用数を数え、最後のビューが手放したときに解放します。ページが静止中かビューが画面外のときは描画せず、アニメーションフレームは一度に一つだけ要求します。キャンバスは600万ピクセル、各辺4096ピクセルを超えません。コンテキスト喪失は一か所で処理します。**three.js はピア依存関係で、バンドルには含めません。** ページが `load: () => import("three")` を渡すと、最初のビューが動き始めたときにだけ読み込みます。使い方、API、停止時のチェックは [docs/renderer.md](docs/renderer.md)、デモは `renderer.html` にあります。
+複数の 3D ビューがあるページでは、一つの WebGL コンテキストをフォーカス中のビューに渡します。ほかのビューには、同じレンダラーで一度だけ作った静止画を上限付きの一覧に保存します。共用のジオメトリ、マテリアル、テクスチャ、モデルは利用数を数え、最後のビューが手放したときに解放します。ページが静止中かビューが画面外のときは描画せず、アニメーションフレームは一度に一つだけ要求します。キャンバスは600万ピクセル、各辺4096ピクセルを超えません。コンテキスト喪失は一か所で処理します。**three.js はピア依存関係で、バンドルには含めません。** ページが `load: () => import("three")` を渡すと、最初のビューが動き始めたときにだけ読み込みます。使い方、API、フリーズテストは [docs/renderer.md](docs/renderer.md)、デモは `renderer.html` にあります。
 
 ```ts no-check
 import { createSharedRenderer } from "@johnmorrisdotca/kazoku-ui/renderer";
@@ -511,7 +511,7 @@ npm は呼び出されたワークフローからも公開できます。npmjs.c
 
 `templates/AGENTS.md` は各パッケージのリポジトリで使える作業指示ファイルです。マーカーの上にはファミリーのルール（最初に読む spx-stats の `docs/package-work.md`、ボードとチケットの接頭辞、ポート、チェック、リリース、引き継ぎ）、下にはリポジトリ固有の情報を書きます。[docs/agents-template.md](docs/agents-template.md) をご覧ください。
 
-## Content-Security-Policy / コンテンツセキュリティポリシー
+## Content-Security-Policy
 
 The styles are adopted as a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` and no `'unsafe-inline'` needs no hash and no allowance. A browser without it gets a `<style>` carrying the element's `nonce`. What a page needs is in [docs/csp.md](docs/csp.md), and the demo's `csp.html` runs under a strict policy.
 
@@ -594,8 +594,8 @@ If your pages need the parts to look and act exactly as they do today, pin an ex
   **動いている複数の 3D ビューを同時に表示すること**は、共有レンダラーの設計上、対応していません。
 - **WebKit has no software GL switch,** so off CI its tests skip the pages that draw WebGL.
   **WebKit にはソフトウェア GL への切り替えがないため**、CI 以外のテストでは WebGL で描画するページをスキップします。
-- **Changes to the interface follow [Versions](#versions):** [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists what asks something of you.
-  **インターフェースの変更は[バージョン](#versions)のルールに従います。** 対応が必要な変更は[アップグレード](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md)に載っています。
+- **Changes to the interface follow [Versions](#versions--バージョン):** [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists what asks something of you.
+  **インターフェースの変更は[バージョン](#versions--バージョン)のルールに従います。** 対応が必要な変更は[アップグレード](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md)に載っています。
 
 ## Browser and runtime support / 対応ブラウザーと実行環境
 
@@ -663,11 +663,11 @@ One part, one subpath; the pure code, the element and the registration are three
 | [Collection picker](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/collection-picker.md) | Search a list, and a chosen list to add, remove and reorder<br>一覧の検索と、選んだ項目の追加、削除、並べ替え |
 | [Search box](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/search-box.md) | One box for several kinds of result: groups, kind chips, an icon and actions on each row, and a preview of the highlighted result beside the list or in a sheet<br>複数種類の結果を一つの欄に表示します。グループ、種類のチップ、各行のアイコンと操作、一覧の横かパネル内に出る選択中の結果のプレビューがあります。 |
 | [Filter bar](docs/guides/filter-bar.md) | A chip for each filter on a desk, a Filters button and sheet on a phone, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/filters.html)<br>パソコンでは条件ごとのチップ、スマートフォンでは絞り込みボタンとパネルが出ます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/filters.html) |
-| [Favourites](docs/guides/favourites.md) | A heart button and a My favourites panel, local first, with export, import and a sync adapter, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html)<br>ハートボタンと「自分のお気に入り」パネルです。まず端末に保存し、書き出しと読み込み、同期用のアダプターが使えます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html) |
+| [Favourites](docs/guides/favourites.md) | A heart button and a My favourites panel, local first, with export, import and a sync adapter, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html)<br>ハートボタンと「お気に入り」パネルです。まず端末に保存し、書き出しと読み込み、同期用のアダプターが使えます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html) |
 | [Recent searches](docs/guides/recent-searches.md) | A local history under a search input, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html)<br>検索欄の下に出る、端末に保存した履歴です。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html) |
 | [Choice buttons](docs/guides/choice-buttons.md) | One group of buttons in place of a drop-down, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/choice.html); a 2D or 3D view choice is always buttons<br>ドロップダウンに代わる一組のボタンです。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/choice.html)があります。2D と 3D のビューを選ぶときは常にボタンを使います。 |
 | [Speed buttons](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/speed-buttons.md) | 0.5×, 1×, 2× or your own steps, kept in an attribute and the address<br>0.5×、1×、2×、または独自の段階を指定でき、選択は属性とアドレスに残ります。 |
-| [The shared renderer](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/renderer.md) | One WebGL context, and the freeze checks<br>一つの WebGL コンテキストと停止時のチェック |
+| [The shared renderer](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/renderer.md) | One WebGL context, and the freeze checks<br>一つの WebGL コンテキストとフリーズテスト |
 | [The family clock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/clock.md) | One moment, speed and play for every view; opens moving; reduced motion<br>すべてのビューで時刻、速さ、再生状態を共有します。最初から動き、動きを減らす設定にも対応します。 |
 | [The shared scene](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/scene.md) | One scene, camera and clock from many packages' layers, the SPX frame, two depth slices<br>複数パッケージのレイヤーを一つのシーン、カメラ、時計で扱います。SPX の座標系と二つの奥行き区間を使います。 |
 | [The browser lock](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/browser-lock.md) | One headless browser at a time: a line in `playwright.config`, or `withBrowserLock` in a script; and `kazoku-ci-image`, runs in CI's own image in CPU-fenced slots<br>`playwright.config` の一行か、スクリプトの `withBrowserLock` でヘッドレスブラウザーを一度に一つに制限します。`kazoku-ci-image` は CI と同じイメージで、CPU の割り当てを分けて実行できます。 |
