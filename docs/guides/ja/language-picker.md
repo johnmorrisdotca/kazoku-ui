@@ -81,3 +81,14 @@ console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP"] }), Obje
 ## 言語の選択に応える
 
 言語の選択が伝えるのは、どの言語が選ばれたかだけです。そのあとは、ページが自分の言葉の表から出します。同じ表は、ほかの部品にも使えます。表示の操作や画像の保存のボタンには`lang`を渡すか、すぐ上の`lang`（言語の選択がいま書いたもの）をそのまま使わせます。
+
+## 概要
+
+`<kazoku-language-picker languages="en ja">` は、地球のマークと現在の言語コードを表示する一つのボタンです。押すと、ページが指定した言語の一覧が開き、各言語の名前が英語の名前と並びます。`inline` を付けると、言語ごとのボタンを横に並べます。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
+
+```html
+<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/language-picker/define";</script>
+```
+
+[docs/language-picker.md](../../language-picker.md) をご覧ください。デモのヘッダーの地球のマークのボタンが使用例です。

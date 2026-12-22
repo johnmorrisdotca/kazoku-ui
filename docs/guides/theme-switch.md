@@ -103,3 +103,14 @@ console.log(JSON.stringify(target.attributes), themeOf(target));
 ## Strict policies
 
 The styles are adopted as a constructable stylesheet, so a page with `style-src 'self'` needs no allowance: see [Frameworks and CSP](frameworks-and-csp.md).
+
+## At a glance
+
+`<kazoku-theme-switch>` is Light, Dark and Auto as one row of 48 px buttons. It writes `data-theme` on the page's `<html>` (or a `target` you name; Auto takes it off, so the device decides), keeps the choice in the address (`address`) and optionally in `localStorage` (`storage`), and sends `kazoku-themechange`.
+
+```html
+<kazoku-theme-switch address storage></kazoku-theme-switch>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
+```
+
+The attributes, the event, the early-apply function for a server or a head script and the CSS to write are in [docs/theme-switch.md](../theme-switch.md). The demo has one in its header.

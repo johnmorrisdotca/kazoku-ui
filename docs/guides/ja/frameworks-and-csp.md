@@ -179,3 +179,7 @@ nonceをスクリプトで設定するページは、要素が接続される前
 | `connect-src`、`font-src` | なし | パッケージは、ネットワークから何も読み込みません |
 
 どの部品も、マークアップで`style`属性を設定しません。コントローラーはビューの`touch-action`をCSSOM経由で設定し、これは厳格な`style-src`でも許されます。デモの`csp.html`は`style-src 'self'`で、`csp-nonce.html`はnonceで動きます。どちらにも`?fallback`を付けると、`<style>`による経路が見えます。リポジトリの[CSPのメモ](../../csp.md)（英語）とデモは、`pnpm test:demo`でChromiumとWebKitで動かします。
+
+## ページに必要なポリシー
+
+スタイルには構築可能なスタイルシート（`adoptedStyleSheets`）を使います。`style-src 'self'` があり `'unsafe-inline'` がないページでも、ハッシュや例外の許可は必要ありません。未対応のブラウザーでは、要素の `nonce` を持つ `<style>` を使います。ページ側の設定は [docs/csp.md](../../csp.md) にあり、デモの `csp.html` は厳格なポリシーのもとで動きます。

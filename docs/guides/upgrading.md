@@ -11,7 +11,7 @@ From 1.0.0 the package follows semantic versioning. The complete, dated record i
 - Minor (1.1.0): new parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options. Nothing that exists changes.
 - Major (2.0.0): removing or renaming anything public, or a breaking change to it, including a changed default.
 
-Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See the [README's Versions](../../README.md#versions--バージョン).
+Public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags, their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), an undocumented `data-*` attribute, the demo and `templates/` are not public. See [Versions](#versions).
 
 ## To 1.2
 
@@ -106,3 +106,24 @@ console.log(parseLayout(undefined), parseLevel("basic"), PACES.join(" "), LEVEL_
 ## Pinning
 
 From 1.0, a range such as `^1.0.0` takes only minor versions and fixes, which change nothing that exists. If you need the parts to look and act exactly as they do today, pin one exact version (`1.0.0`). Before 1.0 the advice was to pin the minor you test against (`~0.13.0`). Read this page and the changelog on each upgrade. Parts that arrive later (picture-tile pickers, Help, GitHub and npm pills, the family's backgrounds) are new subpaths and change nothing that exists.
+
+## Versions
+
+From 1.0.0 the package follows [semantic versioning](https://semver.org/):
+
+| Version | What changes in it |
+| --- | --- |
+| Patch (1.0.**1**) | Fixes: a part does what its documentation says again. Nothing public is added, removed or renamed. |
+| Minor (1.**1**.0) | New parts, subpaths, elements, attributes, events, properties, exports, labels, CSS custom properties and options, and new behaviour that a page switches on. Nothing that exists changes. |
+| Major (**2**.0.0) | Removing or renaming anything public, or a breaking change to it: a changed default, argument, type, event detail, label key, custom property or part that asks something of a page. |
+
+**What is public API.** Pages build on these, and a major version is the only time one is removed or breaks:
+
+- every export of every subpath in `package.json`'s `exports`, with its name, arguments and types, as [docs/API.md](../API.md) lists them, and the three commands the package installs (`kazoku-ci-image`, `kazoku-browser-lock`, `kazoku-browser-queue`);
+- the custom element tags (`<kazoku-view-controls>` and the rest), their attributes, properties, methods, events and the `detail` of each event, and the `<slot>` names;
+- the CSS: the custom properties (`--kazoku-*` on the elements, `--kui-*` for the interface tokens), the `::part()` names, and the `.kazoku-*` classes that the `print` part writes into a page;
+- the address keys (`DEFAULT_KEYS`), the storage keys, and the label keys of the English and Japanese tables.
+
+What is not public: the markup inside an element's shadow root (only its parts are), a `data-*` attribute that no guide names, a file that `exports` does not list (it cannot be imported), the demo, and the files in `templates/`, which a package copies and which are versioned by their hashes.
+
+If your pages need the parts to look and act exactly as they do today, pin an exact version (`"@johnmorrisdotca/kazoku-ui": "1.0.0"`) rather than a range. A range such as `^1.0.0` takes only minor versions and fixes, which add and fix and change nothing that exists. Old versions stay on npm and on the CDN. The package does not keep old parts inside itself.

@@ -177,3 +177,7 @@ A page that sets the nonce from a script uses `element.nonce = "r4nd0m"` before 
 | `connect-src`, `font-src` | nothing | the package loads nothing from the network |
 
 No part sets a `style` attribute through markup. The controller sets `touch-action` on the view through the CSSOM, which a strict `style-src` allows. The demo's `csp.html` runs under `style-src 'self'` and `csp-nonce.html` under a nonce; add `?fallback` to either to see the `<style>` route. The repository's [CSP notes](../csp.md) and the demos are played in Chromium and WebKit by `pnpm test:demo`.
+
+## The policy a page needs
+
+The styles are adopted as a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` and no `'unsafe-inline'` needs no hash and no allowance. A browser without it gets a `<style>` carrying the element's `nonce`. What a page needs is in [docs/csp.md](../csp.md), and the demo's `csp.html` runs under a strict policy.

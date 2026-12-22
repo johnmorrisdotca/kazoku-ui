@@ -79,3 +79,14 @@ console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP"] }), Obje
 ## Answering the picker
 
 The picker only says which language was chosen. Your page does the rest, from a table of its own words, and the same table can serve the other parts: pass `lang` to the view controls and save-image buttons, or let them take the nearest `lang` above them, which the picker has just written.
+
+## At a glance
+
+`<kazoku-language-picker languages="en ja">` is one button, a globe and the current code, that opens a list of the page's languages, each in its own name beside its English name. `inline` shows a row of buttons instead. It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
+
+```html
+<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/language-picker/define";</script>
+```
+
+See [docs/language-picker.md](../language-picker.md). The globe in the demo's header is one.

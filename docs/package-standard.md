@@ -8,6 +8,12 @@ Every public package has one `README.md` in English and Japanese. Half the famil
 
 Write headings as `English / 日本語` and follow each English paragraph with a paragraph in plain Japanese. Keep the package title and headings that are only a proper name or code as they are. Leave code unchanged. Generate both languages for any part a script writes. See [michroma-jp's README](https://github.com/johnmorrisdotca/michroma-jp#readme) for the format.
 
+README は、両方の言語で書いた `README.md` 一つです。見出しは `English / 日本語` と書き、英語の段落のあとに平易な日本語の段落を置きます。コードは変えません。
+
+The README is the short front page: what the package is, a picture, the install line, a quick start, the few examples most readers need, a table of the guides with links, the licence and credits, and the required markers and generated blocks. It stays under 45,000 characters. Everything else lives in guides under `docs/guides/`, in both languages: each English page has a Japanese twin of the same name in `docs/guides/ja/`. Move content whole; never trim it to fit.
+
+README は短い入口のページです。パッケージの紹介、画像、インストールの一行、すぐに試す方法、多くの人に必要な少数の例、ガイドへのリンクの表、ライセンスとクレジット、必須の目印と自動生成の部分を載せます。45,000 字未満にします。それ以外はすべて `docs/guides/` のガイドに、両方の言語で書きます。英語の各ページには、`docs/guides/ja/` に同じ名前の日本語版を置きます。内容はまるごと移し、字数に合わせて削りません。
+
 ## The UX rules
 
 Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience. `check-standard.mjs` checks only the language control's form (`language-picker`, below).

@@ -67,3 +67,14 @@ console.log(parseSpeed("fast", [0.5, 1, 2]), parseSpeed("nope", [0.5, 1, 2]));
 ```
 
 `parseSteps(text, fallback?)` reads a list, `speedText(value, unit?)` writes a speed as a button shows it, `nearestStep(value, steps)` finds the step nearest a value (by ratio above zero), `startStep(steps)` is 1 where there is a 1, else the first, `stepFrom(value, steps, direction?)` goes round, and `parseSpeed(text, steps)` reads an address or attribute (the words `slow`, `medium` and `fast` of the first view controls still mean 0.5, 1 and 2). `SPEED_ADDRESS_KEY`, `DEFAULT_UNIT`, `EVENT` and `TAG` are the names; the labels are `WORDS` and `wordsFor`. Nothing touches the DOM at import, so the entry imports on a server.
+
+## At a glance
+
+`<kazoku-speed-buttons>` is one button for each speed (0.5×, 1×, 2× by default, no menu): the same element for Auto-turn in the view controls, a solar system's days a second (`steps="1 10 100"`) and a replay bar. The chosen speed is the `value` attribute, can be kept in the address, and is announced as `kazoku-speedchange`.
+
+```html
+<kazoku-speed-buttons steps="0.5 1 2" value="1" address></kazoku-speed-buttons>
+<script type="module">import "@johnmorrisdotca/kazoku-ui/speed-buttons/define";</script>
+```
+
+See the sections above for the attributes, the event and the functions without the element.

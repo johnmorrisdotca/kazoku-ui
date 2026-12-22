@@ -122,3 +122,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 ## しないこと
 
 ページの大見出し（ページには自分の`<h1>`があります）は描きません。シートや出典がどこにあるかは決めません。そして、クレジットの行を折りたたみの中に隠すことはありません。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html)で、クレジットの行の3つの形を見られます。
+
+## 概要
+
+デモのどのページにも、検索や共有リンク、README から直接来る人がいます。`<kazoku-page-header>` は上部バーの一行にパッケージ名とそのページの内容、トップと印刷用紙面へのリンクを表示します。`<kazoku-page-credits>` はフッターの上にデータのクレジット、または「データとクレジット」へのリンクを一つ表示し、他のサイトへの埋め込みには簡潔な表示を用意しています。`pageHeadHtml` は同じ文言で `<title>` と説明を書き、`pageProblems` はビルド後のページでこれらをチェックします。英語と日本語、ライトとダーク、390 px 幅に対応し、別途開く操作はいりません。上の各節とデモの `page-frame.html` をご覧ください。
