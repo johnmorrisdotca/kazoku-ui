@@ -879,11 +879,12 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page > * { min-width: 0; max-width: 100%; }
 .docs-page .intro { min-height: 0; }
 .docs-page [data-help-switch] { display: none; }
-.lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.lang-opener, .lang-close { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }
 #docs-lang { box-sizing: border-box; position: absolute; inset: var(--docs-lang-top, 72px) clamp(8px, var(--docs-lang-right, 8px), calc(100% - 8px - min(24rem, 100% - 16px))) auto auto; margin: 0; width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgb(0 0 0 / 18%); }
 @media (max-width: 700px) { #docs-lang { position: fixed; inset: auto 0 0; width: auto; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
-#docs-lang p { margin: 0 0 12px; color: var(--ink); font-weight: 700; }
+.lang-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+#docs-lang p { margin: 0; color: var(--ink); font-weight: 700; }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
 .docs-brand { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
@@ -915,7 +916,7 @@ nav.docs-side details > summary::before { content: "▸"; color: var(--muted); }
 nav.docs-side details[open] > summary::before { content: "▾"; }
 nav.docs-side details > summary code, nav.docs-side a code { font-size: .82rem; }
 nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); font-size: .78rem; margin-left: auto; padding-left: 6px; white-space: nowrap; }
-.docs-search { display: flex; gap: 6px; align-items: center; margin: 4px 0 0; }
+.docs-search { display: flex; gap: 6px; align-items: center; margin: 4px 0 12px; }
 .docs-search input { flex: 1 1 auto; width: 100%; }
 .docs-search button, .docs-search-big button { white-space: nowrap; flex: none; }
 .docs-content { min-width: 0; line-height: 1.6; max-width: 80ch; }
@@ -1003,7 +1004,7 @@ const docsScript = (id) => `(function docsPage() {
     languages.style.setProperty("--docs-lang-top", Math.round(at.bottom + scrollY + 8) + "px");
     languages.style.setProperty("--docs-lang-right", Math.round(document.documentElement.clientWidth - at.right - scrollX) + "px");
   });
-  document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
+  document.querySelectorAll("#docs-lang a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not remembered; still followed. */ } });
   });
   var menu = document.querySelector(".docs-menu");
@@ -1141,7 +1142,7 @@ const searchScript = (words) => `(function docsSearch() {
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
 const languageTitle = (lang) => (lang === "en" ? "Language" : "Language / 言語");
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
-const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><p>${languageTitle(lang)}</p><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button></div></div>`;
+const languageMenu = (lang) => `<div class="docs-language"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><div class="lang-head"><p>${languageTitle(lang)}</p><button type="button" class="lang-close" popovertarget="docs-lang" popovertargetaction="hide">${lang === "en" ? "Close" : "閉じる"}</button></div><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button></div></div>`;
 
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {
