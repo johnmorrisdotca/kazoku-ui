@@ -244,7 +244,7 @@ test("the publisher can retry with the same tag and refuses a tag on a different
       esac
     }
   `;
-  const ensureTag = (existing: string) => spawnSync("bash", ["-ec", gh + stepScript("Ensure the version tag is on this commit")], {
+  const ensureTag = (existing: string) => spawnSync("bash", ["--norc", "-ec", gh + stepScript("Ensure the version tag is on this commit")], {
     encoding: "utf8",
     env: { GITHUB_REPOSITORY: "example/package", GITHUB_SHA: "abc123", TAG: "v1.0.0", EXISTING_SHA: existing },
   });
