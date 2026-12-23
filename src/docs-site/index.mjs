@@ -13,7 +13,7 @@
 //
 //       ---
 //       title: Getting started
-//       section: tutorial          (tutorial, how-to, explanation, troubleshooting or upgrading)
+//       section: tutorial          (tutorial, how-to, explanation, learn, troubleshooting or upgrading)
 //       order: 1                   (its place in its section; optional)
 //       description: One sentence for the contents, the search results and llms.txt.
 //       ---
@@ -43,7 +43,8 @@
 //     shown under its name. With it, one block shows at a time under a tab list (a click, or the arrow keys, Home and End),
 //     every set on the page turns to the same name, and the page remembers the last pick in localStorage where it may;
 //   - docs/site.json: { "job": "Japanese text tools for JavaScript", "icon": "<data: URI>", "pitch": { "en", "ja" },
-//     "name": { "en", "ja" }, "entries": { "./wareki": { "en": "Era years", "ja": "和暦" } } }. Only "job" is required: the
+//     "name": { "en", "ja" }, "home": "overview", "entries": { "./wareki": { "en": "Era years", "ja": "和暦" } } }. "home" names a guide that is
+//     shown whole on the home page, in place of its pitch and install line. Only "job" is required: the
 //     plain English words for what the package does, which every title a search engine reads carries beside the Japanese
 //     name, "<Name> <kanji> — <job>" (the docs' <title> and og:title, llms.txt; and, by the README standard, the npm
 //     description, the GitHub description, the README's title and the social preview). The rest is the header's lines
@@ -97,8 +98,8 @@ import { FAMILY, FAMILY_PITCH, FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, family
 export const DOCS_SITE_VERSION = "2026-12-09-kazoku-part";
 
 const OWNER = "johnmorrisdotca";
-/** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). */
-export const GUIDE_SECTIONS = ["tutorial", "how-to", "explanation", "troubleshooting", "upgrading"];
+/** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). `learn` teaches the subject itself, and a package may do without it. */
+export const GUIDE_SECTIONS = ["tutorial", "how-to", "explanation", "learn", "troubleshooting", "upgrading"];
 const LANGS = ["en", "ja"];
 const CODE_LANGUAGES = new Set(["ts", "tsx", "js", "jsx", "mjs", "html", "sh", "json", "css", "vue", "svelte", "yaml", "diff", "text", "md"]);
 const RUNNABLE = new Set(["ts", "js", "mjs"]);
@@ -111,7 +112,7 @@ export const DOCS_WORDS = {
     searchIntro: "Every guide and every page of the reference. The index is built with the site and searched in your browser: nothing you type is sent anywhere.",
     searchNoScript: "Search runs in your browser and needs JavaScript. Every page is also listed in the contents.",
     searchNone: "Nothing matches “{q}”.", searchCount: "{n} pages match “{q}”.", searchOne: "One page matches “{q}”.", searchFailed: "The search index could not be loaded.",
-    guides: "Guides", reference: "Reference", tutorial: "Getting started", "how-to": "How-to", explanation: "Explanation",
+    guides: "Guides", reference: "Reference", tutorial: "Getting started", "how-to": "How-to", explanation: "Explanation", learn: "Learn",
     troubleshooting: "Troubleshooting & FAQ", upgrading: "Upgrading", changelog: "Changelog",
     entryPoints: "Entry points", exports: "Exports", parameters: "Parameters", returns: "Returns", members: "Members", examples: "Examples",
     example: "Example", output: "What it prints (run when this page was built)", remarks: "Remarks", seeAlso: "See also", deprecated: "Deprecated",
@@ -134,7 +135,7 @@ export const DOCS_WORDS = {
     searchIntro: "すべてのガイドとリファレンスの全ページから探します。索引はサイトと一緒に作られ、検索はブラウザーの中で行われます。入力した言葉はどこにも送られません。",
     searchNoScript: "検索はブラウザーの中で動くため、JavaScript が必要です。すべてのページは目次からも開けます。",
     searchNone: "「{q}」に一致するページはありません。", searchCount: "「{q}」に一致するページが {n}件あります。", searchOne: "「{q}」に一致するページが 1件あります。", searchFailed: "検索の索引を読み込めませんでした。",
-    guides: "ガイド", reference: "リファレンス", tutorial: "はじめに", "how-to": "やり方", explanation: "解説",
+    guides: "ガイド", reference: "リファレンス", tutorial: "はじめに", "how-to": "やり方", explanation: "解説", learn: "基礎から学ぶ",
     troubleshooting: "困ったとき・よくある質問", upgrading: "アップグレード", changelog: "変更履歴",
     entryPoints: "エントリーポイント", exports: "エクスポート", parameters: "引数", returns: "戻り値", members: "メンバー", examples: "例",
     example: "例", output: "出力（このページを作ったときに実行した結果）", remarks: "補足", seeAlso: "関連項目", deprecated: "非推奨",
@@ -202,6 +203,7 @@ export function packageOf(root) {
     pitch: { en: pitchEn, ja: config.pitch?.ja ?? pitchEn },
     nameLine: { en: config.name?.en ?? "", ja: config.name?.ja ?? "" },
     entryTitles: config.entries ?? {},
+    home: config.home ?? null,
   };
 }
 
@@ -566,6 +568,7 @@ export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href
         return `${tabs.first ? `<div class="docs-tabs">\n` : ""}<div class="docs-tab-panel"><p class="docs-tab-name">${escapeHtml(tabOf(lang))}</p>${html}</div>\n${tabs.last ? "</div>\n" : ""}`;
       },
       html({ text }) {
+        if (/^\s*(<!--[\s\S]*?-->\s*)+$/.test(text)) return "";
         return /^<br\s*\/?>$/i.test(text) ? "<br>" : escapeHtml(text);
       },
       table(token) {
@@ -727,10 +730,11 @@ export function docsProblems(root, model = modelOf(root)) {
       else if (item.returns.nullable && !/\b(null|undefined)\b/.test(item.returnsDoc)) problems.push(`${where} can return ${item.returns.type}, and its @returns does not say what null (or undefined) means.`);
     }
   }
+  if (site.home !== null && !guides.some((guide) => guide.lang === "en" && guide.slug === site.home)) problems.push(`docs/site.json names "${site.home}" as its home, and docs/guides/${site.home}.md is not there.`);
   if (site.job === null) problems.push(`docs/site.json has no "job": the plain English words for what ${site.name} does, which every title carries beside the Japanese name ("${site.name}${site.kana ? ` ${site.kana}` : ""} — <job>").`);
   else if (!site.pkg.description?.includes(site.job)) problems.push(`package.json's description does not carry the job, "${site.job}": npm and GitHub show it, so it reads "${site.headline}…".`);
   const sections = new Set(guides.filter((guide) => guide.lang === "en").map((guide) => guide.section));
-  for (const section of GUIDE_SECTIONS) if (!sections.has(section)) problems.push(`docs/guides/ has no guide whose section is ${section}: the site has a place for one (see docs/ROLLOUT.md).`);
+  for (const section of GUIDE_SECTIONS) if (section !== "learn" && !sections.has(section)) problems.push(`docs/guides/ has no guide whose section is ${section}: the site has a place for one (see docs/ROLLOUT.md).`);
   for (const guide of guides) {
     if (!guide.frontMatter) { problems.push(`${guide.file} has no front matter (---, title, section, description, ---).`); continue; }
     for (const problem of guide.frontMatterProblems) problems.push(`${guide.file}:${problem.line} front matter ${problem.text}`);
@@ -1375,6 +1379,19 @@ function entryPage(model, entry, lang) {
 /** The order the guides are read in, for the Previous and Next links. */
 const readingOrder = (model) => model.english.map((guide) => `guides/${guide.slug}.html`).concat(["changelog.html"]);
 
+/** A guide's Markdown as the HTML of the page at `from`. */
+function guideBody(model, guide, lang, from, outputs, options) {
+  const fences = fencesOf(guide.body);
+  const blockOutputs = new Map(fences.map((fence, index) => [index, outputs.get(`guide:${guide.file}:${index}`)]).filter(([, output]) => output));
+  const anchorsOf = (one) => { const found = []; renderMarkdown(one.body, { headings: found, resolve: () => null }); return new Set(found.map((heading) => heading.id)); };
+  return renderMarkdown(guide.body, {
+    ...options, outputs: blockOutputs,
+    resolve: (href) => guideLink(model, guide, href, from, [], anchorsOf),
+    image: (href) => guideImage(model, guide, href, from, []),
+    code: (name) => { const target = referenceTarget(model, name); return target === null ? null : hrefFrom(from, pagePath(lang, target)); },
+  });
+}
+
 function guidePage(model, english, lang, outputs) {
   const words = DOCS_WORDS[lang];
   const guide = model.guides.find((one) => one.slug === english.slug && one.lang === lang) ?? english;
@@ -1382,15 +1399,7 @@ function guidePage(model, english, lang, outputs) {
   const page = { lang, path: `guides/${english.slug}.html`, title: guide.title, description: guide.description, section: words[guide.section] };
   const from = pagePath(lang, page.path);
   const headings = [];
-  const fences = fencesOf(guide.body);
-  const blockOutputs = new Map(fences.map((fence, index) => [index, outputs.get(`guide:${guide.file}:${index}`)]).filter(([, output]) => output));
-  const anchorsOf = (one) => { const found = []; renderMarkdown(one.body, { headings: found, resolve: () => null }); return new Set(found.map((heading) => heading.id)); };
-  const body = renderMarkdown(guide.body, {
-    headings, outputs: blockOutputs,
-    resolve: (href) => guideLink(model, guide, href, from, [], anchorsOf),
-    image: (href) => guideImage(model, guide, href, from, []),
-    code: (name) => { const target = referenceTarget(model, name); return target === null ? null : hrefFrom(from, pagePath(lang, target)); },
-  });
+  const body = guideBody(model, guide, lang, from, outputs, { headings });
   const tops = headings.filter((heading) => heading.level === 2);
   const order = readingOrder(model);
   const at = order.indexOf(page.path);
@@ -1441,7 +1450,7 @@ function searchPage(model, lang) {
   return { ...page, html: frame(model, page, words, parts.join("\n          ")) };
 }
 
-function homePage(model, lang) {
+function homePage(model, lang, outputs) {
   const words = DOCS_WORDS[lang];
   const { site } = model;
   const page = { lang, path: "index.html", title: fill(words.homeTitle, { name: site.name }), description: site.pitch[lang], section: words.home };
@@ -1449,18 +1458,22 @@ function homePage(model, lang) {
   const titleOf = (guide) => (model.guides.find((one) => one.slug === guide.slug && one.lang === lang) ?? guide);
   const card = (path, title, text) => `<li><a href="${hrefFrom(from, pagePath(lang, path))}"><b>${escapeHtml(title)}</b><span>${escapeHtml(text)}</span></a></li>`;
   const guideCards = (section) => model.english.filter((guide) => guide.section === section).map((guide) => card(`guides/${guide.slug}.html`, titleOf(guide).title, titleOf(guide).description)).join("");
+  const shown = model.english.find((guide) => guide.slug === site.home);
+  const guide = shown && titleOf(shown);
+  const foreign = guide && guide.lang !== lang ? ` lang="${guide.lang}"` : "";
   const parts = [
     `<p class="docs-crumbs">${escapeHtml(page.title)}</p>`,
     `<h1>${escapeHtml(site.headline)}</h1>`,
-    `<p class="docs-lead">${escapeHtml(site.pitch[lang])}</p>`,
-    `<h2 id="install">${escapeHtml(words.install)}</h2>`,
-    `<pre><code>${escapeHtml(`npm install ${site.pkg.name}`)}</code></pre>`,
+    guide ? "" : `<p class="docs-lead">${escapeHtml(site.pitch[lang])}</p>`,
+    guide ? `<div${foreign}>${guideBody(model, guide, lang, from, outputs, { ids: new Map(["install", "start-here", "reference", "guides"].map((id) => [id, 1])) })}</div>` : "",
+    guide ? "" : `<h2 id="install">${escapeHtml(words.install)}</h2>`,
+    guide ? "" : `<pre><code>${escapeHtml(`npm install ${site.pkg.name}`)}</code></pre>`,
     `<h2 id="start-here">${escapeHtml(words.startHere)}</h2>`,
     `<ul class="docs-cards">${guideCards("tutorial")}</ul>`,
     `<h2 id="reference">${escapeHtml(words.entryPoints)}</h2>`,
     `<div class="fam-table-box"><table><thead><tr><th>${escapeHtml(words.importLine)}</th><th>${escapeHtml(words.summaryCol)}</th>${site.sizes ? `<th data-number="true">${escapeHtml(words.sizeCol)}</th>` : ""}</tr></thead><tbody>${model.reference.entries.map((entry) => `<tr><td><a href="${hrefFrom(from, pagePath(lang, `api/${entry.slug}/index.html`))}"><code>${escapeHtml(entry.importPath).replace(/\//g, "/<wbr>")}</code></a><br><span class="fam-muted">${escapeHtml(entry.title[lang])} · ${escapeHtml(fill(words.allExports, { n: entry.names.length }))}</span></td><td${lang === "en" ? "" : ` lang="en"`}>${docMarkdown(model, page, firstSentence(entry.doc || "")).replace(/^<p>|<\/p>\n?$/g, "")}</td>${site.sizes ? `<td data-number="true">${site.sizes.entries[entry.key] ? escapeHtml(sizeText(site.sizes.entries[entry.key].gzip) + (site.sizes.entries[entry.key].chunks ? ` ${fill(words.sizeLazy, { count: site.sizes.entries[entry.key].chunks.count })}` : "")) : ""}</td>` : ""}</tr>`).join("")}</tbody></table></div>`,
     `<h2 id="guides">${escapeHtml(words.guides)}</h2>`,
-    ...["how-to", "explanation", "troubleshooting", "upgrading"].map((section) => (model.english.some((guide) => guide.section === section) ? `<h3 id="${section}">${escapeHtml(words[section])}</h3><ul class="docs-cards">${guideCards(section)}</ul>` : "")),
+    ...["how-to", "explanation", "learn", "troubleshooting", "upgrading"].map((section) => (model.english.some((guide) => guide.section === section) ? `<h3 id="${section}">${escapeHtml(words[section])}</h3><ul class="docs-cards">${guideCards(section)}</ul>` : "")),
     `<ul class="docs-cards">${card("changelog.html", words.changelog, fill(words.madeFrom, { name: site.pkg.name, version: site.pkg.version }))}${`<li><a href="${posix.relative(posix.dirname(`docs/${from}`), "api.html")}"><b>${escapeHtml(words.apiIndex)}</b><span>api.html</span></a></li>`}${`<li><a href="${posix.relative(posix.dirname(`docs/${from}`), "llms.txt")}"><b>${escapeHtml(words.llms)}</b><span>llms.txt · llms-full.txt</span></a></li>`}</ul>`,
   ];
   const markdown = [`# ${site.name} documentation`, "", site.pitch.en, "", `\`npm install ${site.pkg.name}\``, ""].join("\n");
@@ -1535,7 +1548,7 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
   if (existsSync(join(root, "docs", "images"))) cpSync(join(root, "docs", "images"), join(docs, "images"), { recursive: true });
   const pages = [];
   for (const lang of LANGS) {
-    pages.push(homePage(model, lang), searchPage(model, lang), changelogPage(model, lang));
+    pages.push(homePage(model, lang, outputs), searchPage(model, lang), changelogPage(model, lang));
     for (const entry of model.reference.entries) pages.push(entryPage(model, entry, lang));
     for (const item of model.reference.items) pages.push(itemPage(model, item, lang, outputs));
     for (const guide of model.english) pages.push(guidePage(model, guide, lang, outputs));
