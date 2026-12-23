@@ -4,6 +4,10 @@
 
 ## [1.10.3] - 2026-12-23
 
+### Added
+
+- **SumiLabu Client is in the family.** `sumilabu-client` is listed under “Developer tools” / 「開発ツール」 in headers, footers and README blocks.
+
 ### Changed
 
 - **A press of a direction, a pace or an axis now starts the turn.** In `<kazoku-view-controls>`, Left, Right, a turn speed and Angle, Tilt, Roll or All only stored the choice while the view was still, so nothing moved until Auto-turn was pressed, and the control looked broken. A reader's press now starts the turn as the Auto-turn button does, within `autoplay-for` if set, and even under reduced motion. While the view turns, the press changes how it turns, as before. A value the page sets, one read from the address or one given to `set()` does not start it.
