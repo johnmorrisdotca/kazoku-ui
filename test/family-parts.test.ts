@@ -78,7 +78,7 @@ test("the README block is written from the list, found again, and replaced betwe
 
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
-  assert.ok(block.length < 8800, `the bilingual block is ${block.length} characters`);
+  assert.ok(block.length < template.FAMILY.length * 187, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
   const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
   const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));

@@ -93,7 +93,8 @@ export const FAMILY = [
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
-  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" }, repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
+  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
+  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
   { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
@@ -109,7 +110,7 @@ export const FAMILY_GROUPS = [
   { id: "geography", en: "Geography & data", ja: "地理とデータ", members: ["address-plus", "chizu", "hako-devices", "hata", "kinshu", "koyomi-calendars", "kuni"] },
   { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
   { id: "emblems", en: "Emblems & heraldry", ja: "紋章と図案", members: ["kamon-crests"] },
-  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "michroma-jp"] },
+  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "kamon-font", "michroma-jp"] },
   { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces", "sumilabu-client"] },
 ];
 
@@ -117,7 +118,7 @@ export const FAMILY_GROUPS = [
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = [];
+export const FAMILY_NOT_ON_NPM = ["kamon-font"];
 
 /** Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself. */
 export const FAMILY_NOT_SITES = ["kazoku-ui"];
@@ -172,6 +173,7 @@ export const FAMILY_PITCH = {
   "kamon-crests": "Japanese family crests as SVG drawn from their construction, searchable by their parts, with a construction animation",
   "nanori": "Japanese names for test data, weighted by real frequency",
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
+  "kamon-font": "Japanese family crests as an installable font and small web fonts, with a search and a builder",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
@@ -196,6 +198,7 @@ export const FAMILY_PITCH_JA = {
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kinshu": "世界の通貨を、名前・記号・硬貨・紙幣・使われている国と、毎日の為替レートつきで収録",
   "asanova": "欧文（大文字のみ）、ひらがな、カタカナがそろった見出し用書体で、太さは2種類あります。NASAの1975年の文字デザインをヒントにしています",
+  "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
   "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",

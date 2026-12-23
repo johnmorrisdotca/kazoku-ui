@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Kamon Font is in the family.** `kamon-font` is listed under “Fonts” / 「フォント」 in headers, footers and README blocks. It is not on npm yet, so its line says so.
+
+### Changed
+
+- **Microma JP's links go to its demo.** Its site is up at https://johnmorrisdotca.github.io/michroma-jp/, so headers, footers and README blocks no longer send its reader to GitHub.
+
 ## [1.12.1] - 2026-12-23
 
 ### Fixed
