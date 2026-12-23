@@ -80,7 +80,8 @@ test("the README block stays short: every package's README carries it, and a REA
   const block = readme.familyReadmeBlock("hata");
   assert.ok(block.length < 8500, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
-  const demos = (template.FAMILY as { id: string }[]).filter((one) => template.familySite(one.id) !== template.familyRepo(one.id));
+  const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
+  const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));
   assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length, "one demo link for each package with a demo site");
   assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
 });
