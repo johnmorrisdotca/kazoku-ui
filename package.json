@@ -162,7 +162,8 @@
     "kazoku-family-css": "./dist/family-style/cli.mjs",
     "kazoku-parts": "./dist/family-style/parts-cli.mjs",
     "kazoku-family-readme": "./dist/family-readme/cli.mjs",
-    "kazoku-docs-site": "./dist/docs-site/cli.mjs"
+    "kazoku-docs-site": "./dist/docs-site/cli.mjs",
+    "kazoku-wording": "./dist/wording/cli.mjs"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -602,6 +603,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:package": "pnpm build && node scripts/check-package.mjs && node scripts/check-family-list.mjs",
+    "check:wording": "node src/wording/cli.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm build && node scripts/check-package.mjs",
     "prepublishOnly": "pnpm check",
     "dev": "pnpm build && node scripts/dev.mjs",

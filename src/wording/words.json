@@ -1,0 +1,42 @@
+[
+  {
+    "find": ["race", "races", "raced", "racing"],
+    "write": "benchmark, compare",
+    "unless": ["race condition", "race conditions", "data race", "data races", "race track", "race tracks", "racing track", "race car", "race cars", "racing car", "racing cars", "motor racing"]
+  },
+  { "find": ["rival", "rivals", "contender", "contenders"], "write": "other package", "unless": ["rival team", "rival teams"] },
+  {
+    "find": ["Japanese edition", "Japanese editions", "English edition", "English editions", "French edition", "JavaScript edition", "TypeScript edition", "Python edition", "C++ edition", "npm edition", "browser edition"],
+    "write": "version"
+  },
+  { "find": ["quicker", "quickest"], "write": "faster, fastest", "unless": ["quicker way", "quicker ways", "quicker game", "quicker games", "quickest way", "quickest ways"] },
+  { "find": ["dearer", "dearest"], "write": "more expensive, most expensive" },
+  { "find": ["works out", "worked out", "working out"], "write": "calculates, finds, decides", "unless": ["works out of", "worked out of", "working out of"] },
+  { "find": ["gives back", "given back", "gave back"], "write": "returns; for memory: frees" },
+  { "find": ["hands back", "handed back"], "write": "returns" },
+  { "find": ["answers with", "answered with"], "write": "returns; for a server: responds with" },
+  { "find": ["says nothing", "say nothing", "said nothing"], "write": "is not set, returns undefined, shows nothing", "unless": ["says nothing about", "say nothing about", "said nothing about"] },
+  { "find": ["made ready", "makes ready", "make ready", "making ready"], "write": "prepare, load, build" },
+  { "find": ["held to"], "write": "limited to, checked against, must match", "unless": ["held to account", "held to decide"] },
+  { "find": ["honest", "honestly"], "write": "accurate, exact; or say what is approximate" },
+  { "find": ["likeness", "likenesses"], "write": "similarity; for a picture: portrait, drawing" },
+  { "find": ["in one go"], "write": "at once, in one call" },
+  { "find": ["mend", "mends", "mended", "mending"], "write": "fix" },
+  { "find": ["refuse", "refuses", "refused", "refusing"], "write": "reject, throw", "unless": ["refuse to", "refuses to", "refused to", "refusing to", "connection refused", "connection was refused"] },
+  { "find": ["trusts nothing", "trust nothing"], "write": "validates its input" },
+  { "find": ["planted fault", "planted faults", "planted bug", "planted bugs"], "write": "mutation test" },
+  { "find": ["Did you mean…", "Did you mean..."], "write": "Did you mean? (no dots)" },
+  { "find": ["Japanese twin", "Japanese twins", "English twin", "English twins", "Markdown twin", "Markdown twins"], "write": "version" },
+  { "find": ["may only rise", "can only rise", "only ever rise"], "write": "can be raised but not lowered" },
+  { "find": ["cannot fall behind the code"], "write": "always matches the code" },
+  { "find": ["blazing", "blazingly"], "write": "fast, with a number" },
+  { "find": ["comprehensive"], "write": "delete it, or say what is included" },
+  { "find": ["effortless", "effortlessly"], "write": "delete it, or say what it does" },
+  { "find": ["powerful"], "write": "delete it, or say what it does", "unless": ["most powerful", "more powerful", "less powerful"] },
+  { "find": ["robust"], "write": "delete it, or say what it handles" },
+  {
+    "find": ["seamless", "seamlessly"],
+    "write": "delete it, or say what it does",
+    "unless": ["seamless texture", "seamless textures", "seamless tile", "seamless tiles", "seamless pattern", "seamless patterns"]
+  }
+]
