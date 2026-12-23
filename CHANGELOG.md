@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Asanova is in the family.** `asanova` is listed beside Microma JP under “Fonts” / 「フォント」 in headers, footers and README blocks. A package that is not under MIT now says so: a member of `FAMILY` may carry `licence`, and its own footer and README block name that licence.
+
 ## [1.11.0] - 2026-12-23
 
 ### Changed

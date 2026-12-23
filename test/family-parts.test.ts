@@ -78,7 +78,7 @@ test("the README block is written from the list, found again, and replaced betwe
 
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
-  assert.ok(block.length < 8500, `the bilingual block is ${block.length} characters`);
+  assert.ok(block.length < 8800, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
   const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
   const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));
@@ -133,4 +133,11 @@ test("family.css's muted text is at least 4.5:1 on the page and the surface, in 
     assert.ok(ratio(muted!, page!) >= 4.5, `${muted} on ${page} is ${ratio(muted!, page!).toFixed(2)}`);
     assert.ok(ratio(muted!, surface!) >= 4.5, `${muted} on ${surface} is ${ratio(muted!, surface!).toFixed(2)}`);
   }
+});
+
+test("a package that is not MIT says so in its footer and its README block", async () => {
+  const readme = await import("../src/family-readme/index.mjs");
+  assert.ok(template.familyFooter({ id: "asanova" }).includes('/asanova/blob/main/OFL.txt">OFL 1.1</a>'));
+  assert.ok(readme.familyReadmeBlock("asanova").includes("Asanova is under OFL 1.1"));
+  assert.ok(template.familyFooter({ id: "kuni" }).includes('/kuni/blob/main/LICENSE" data-say="licence">'));
 });

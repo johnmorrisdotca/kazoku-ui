@@ -47,7 +47,7 @@ const OWNER = "johnmorrisdotca";
 /** The day this file was last changed. */
 export const FAMILY_TEMPLATE_VERSION = "2026-12-23";
 
-/** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. */
+/** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
   { id: "domino", name: "Domino", kana: "ドミノ" },
   { id: "gunjin", name: "Gunjin", kana: "軍人" },
@@ -92,6 +92,7 @@ export const FAMILY = [
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
+  { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
   { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
@@ -108,7 +109,7 @@ export const FAMILY_GROUPS = [
   { id: "geography", en: "Geography & data", ja: "地理とデータ", members: ["address-plus", "chizu", "hako-devices", "hata", "kinshu", "koyomi-calendars", "kuni"] },
   { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
   { id: "emblems", en: "Emblems & heraldry", ja: "紋章と図案", members: ["kamon-crests"] },
-  { id: "fonts", en: "Fonts", ja: "フォント", members: ["michroma-jp"] },
+  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "michroma-jp"] },
   { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces", "sumilabu-client"] },
 ];
 
@@ -170,6 +171,7 @@ export const FAMILY_PITCH = {
   "kinshu": "the world's currencies: names, symbols, coins and notes, where each is used, and daily exchange rates",
   "kamon-crests": "Japanese family crests as SVG drawn from their construction, searchable by their parts, with a construction animation",
   "nanori": "Japanese names for test data, weighted by real frequency",
+  "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
@@ -193,6 +195,7 @@ export const FAMILY_PITCH_JA = {
   "hata": "国と行政区画の旗を、実際の縦横比のSVGで収録。ISOコードで引けます",
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kinshu": "世界の通貨を、名前・記号・硬貨・紙幣・使われている国と、毎日の為替レートつきで収録",
+  "asanova": "欧文は大文字だけで、ひらがなとカタカナもある2つの太さの見出し用書体です。NASAの1975年の文字デザインから着想を得ています",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
   "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",
@@ -325,7 +328,7 @@ export function familyUnreviewed({ id }) {
 
 /** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, each by its demo site, this package marked as the one being read. */
 export function familyFooter({ id }) {
-  member(id);
+  const { licence } = member(id);
   const groups = FAMILY_GROUPS.map((group) => {
     const links = group.members.map((memberId) => {
       const one = member(memberId);
@@ -337,7 +340,7 @@ export function familyFooter({ id }) {
   const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
   return `<footer>
         <span data-say="foot"></span>
-        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/LICENSE" data-say="licence"></a> © John Morris</span>
+        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/${licence === undefined ? `LICENSE" data-say="licence">` : `${licence.file}">${licence.name}`}</a> © John Morris</span>
         <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
       </footer>`;
 }
