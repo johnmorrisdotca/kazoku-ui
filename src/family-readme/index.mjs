@@ -53,6 +53,7 @@ const TAGLINES = {
   "kamon-crests": ["Japanese family crests as SVG", "日本の家紋を SVG で"],
   asanova: ["a single-case Latin and kana display font", "欧文大文字とかなの見出し用書体"],
   "kamon-font": ["Japanese family crests as a font", "日本の家紋を収録したフォント"],
+  "moji-editor": ["an open-source glyph editor", "オープンソースの文字エディター"],
   "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かな書体"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],

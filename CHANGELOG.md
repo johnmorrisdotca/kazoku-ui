@@ -5,6 +5,7 @@
 ### Added
 
 - **Kamon Font is in the family.** `kamon-font` is listed under “Fonts” / 「フォント」 in headers, footers and README blocks. It is not on npm yet, so its line says so.
+- **Moji Editor is in the family, as an application.** `moji-editor` is listed under “Fonts” / 「フォント」. It is an app and never an npm package, so the new `FAMILY_APPS` names it: its header has no npm link, and its footer says “An app that runs on your own computer” / 「自分のパソコンで動くアプリです」 where a package shows its install line.
 
 ### Changed
 

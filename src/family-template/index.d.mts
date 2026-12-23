@@ -49,6 +49,8 @@ export const FAMILY: FamilyMember[];
 export const FAMILY_GROUPS: FamilyGroup[];
 /** The ids of packages that are not on npm yet. */
 export const FAMILY_NOT_ON_NPM: string[];
+/** The ids of members that are applications, never npm packages: no npm pill, and a footer that says they run on the reader's own computer. */
+export const FAMILY_APPS: string[];
 /** Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself. */
 export const FAMILY_NOT_SITES: string[];
 /** The ids in `published` that FAMILY does not list and FAMILY_NOT_SITES does not excuse. */

@@ -95,6 +95,7 @@ export const FAMILY = [
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
   { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
+  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
   { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
@@ -110,7 +111,7 @@ export const FAMILY_GROUPS = [
   { id: "geography", en: "Geography & data", ja: "地理とデータ", members: ["address-plus", "chizu", "hako-devices", "hata", "kinshu", "koyomi-calendars", "kuni"] },
   { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
   { id: "emblems", en: "Emblems & heraldry", ja: "紋章と図案", members: ["kamon-crests"] },
-  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "kamon-font", "michroma-jp"] },
+  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "kamon-font", "michroma-jp", "moji-editor"] },
   { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces", "sumilabu-client"] },
 ];
 
@@ -119,6 +120,9 @@ export const FAMILY_GROUPS = [
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
 export const FAMILY_NOT_ON_NPM = ["kamon-font"];
+
+/** The members of FAMILY that are applications, never npm packages. Such a member's header has no npm pill, and its footer says it runs on the reader's own computer in place of the install line. */
+export const FAMILY_APPS = ["moji-editor"];
 
 /** Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself. */
 export const FAMILY_NOT_SITES = ["kazoku-ui"];
@@ -175,6 +179,7 @@ export const FAMILY_PITCH = {
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
   "kamon-font": "Japanese family crests as an installable font and small web fonts, with a search and a builder",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
+  "moji-editor": "an open-source glyph editor for fonts drawn from code: drag the lines and curves of a letter, compare drafts and make comparison sheets",
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
   "rest-in-pieces": "seeded test data and REST APIs for frontend development, with latency and error drills",
@@ -198,8 +203,9 @@ export const FAMILY_PITCH_JA = {
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kinshu": "世界の通貨を、名前・記号・硬貨・紙幣・使われている国と、毎日の為替レートつきで収録",
   "asanova": "欧文（大文字のみ）、ひらがな、カタカナがそろった見出し用書体で、太さは2種類あります。NASAの1975年の文字デザインをヒントにしています",
-  "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります",
+  "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります。検索と、家紋を並べるツールも付いています",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
+  "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直し、下書きを比較し、見比べ用の画像を作れます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
   "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",
   "uchusen-rockets": "出典つきの寸法からロケットを描きます。線画と3Dで、分解して回して見られ、ロケットが本当に組み合わさるかも確かめられます",
@@ -226,10 +232,11 @@ export const FAMILY_CLOTHS = {
 
 /** The words the shared header and footer say themselves, in both languages. A page's own table is laid over these. */
 export const FAMILY_WORDS = {
-  en: { family: "The family:", licence: "MIT", menu_language: "Language", menu_theme: "Theme", help: "Help", helpTip: "Show a short note under each option, saying what it does", cloth: "Table cloth", cloth_green: "Green", cloth_blue: "Blue", cloth_red: "Red", cloth_black: "Black", cloth_wood: "Wood", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.en])) },
-  ja: { family: "ファミリー：", licence: "MIT", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
+  en: { family: "The family:", licence: "MIT", app: "An app that runs on your own computer", menu_language: "Language", menu_theme: "Theme", help: "Help", helpTip: "Show a short note under each option, saying what it does", cloth: "Table cloth", cloth_green: "Green", cloth_blue: "Blue", cloth_red: "Red", cloth_black: "Black", cloth_wood: "Wood", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.en])) },
+  ja: { family: "ファミリー：", licence: "MIT", app: "自分のパソコンで動くアプリです", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
 };
 
+const onNpmNow = (id) => !FAMILY_NOT_ON_NPM.includes(id) && !FAMILY_APPS.includes(id);
 const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const member = (id) => {
   const found = FAMILY.find((one) => one.id === id);
@@ -288,7 +295,7 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
  */
 export function familyHeader({ id, links = [], current = "", settings = [] }) {
   const { name, kana } = member(id);
-  const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
+  const onNpm = onNpmNow(id);
   const resources = links.filter((link) => link.group === "resources");
   const resourceOn = resources.some((link) => linkIsCurrent(link, current));
   let menuPlaced = false;
@@ -340,10 +347,10 @@ export function familyFooter({ id }) {
     }).join("");
     return `<span class="family-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;flex:1 1 100%;min-width:0"><strong data-say="family_${group.id}">${escapeHtml(group.en)}</strong>${links}</span>`;
   }).join("");
-  const onNpm = !FAMILY_NOT_ON_NPM.includes(id);
+  const onNpm = onNpmNow(id);
   return `<footer>
         <span data-say="foot"></span>
-        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/${licence === undefined ? `LICENSE" data-say="licence">` : `${licence.file}">${licence.name}`}</a> © John Morris</span>
+        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : FAMILY_APPS.includes(id) ? `<span data-say="app"></span>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/${licence === undefined ? `LICENSE" data-say="licence">` : `${licence.file}">${licence.name}`}</a> © John Morris</span>
         <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
       </footer>`;
 }

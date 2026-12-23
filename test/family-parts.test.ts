@@ -58,6 +58,19 @@ test("the footer carries the copyright line after the licence link", () => {
   assert.match(template.familyFooter({ id: "hata" }), /data-say="licence"><\/a> © John Morris<\/span>/);
 });
 
+test("an application of the family has no npm pill and no install line, and says where it runs", () => {
+  const { FAMILY_APPS, FAMILY_WORDS } = template as unknown as { FAMILY_APPS: string[]; FAMILY_WORDS: Record<"en" | "ja", Record<string, string>> };
+  for (const id of FAMILY_APPS) {
+    assert.doesNotMatch(template.familyHeader({ id }), /npmjs\.com/);
+    const footer = template.familyFooter({ id });
+    assert.doesNotMatch(footer, /npm install|Not on npm/);
+    assert.match(footer, /<span data-say="app"><\/span> · <a href=/);
+    assert.doesNotMatch(readme.familyReadmeBlock(id), new RegExp(`\\/${id}\\)[^\\n]*Not on npm`));
+  }
+  assert.ok(FAMILY_WORDS.en.app && FAMILY_WORDS.ja.app);
+  assert.match(template.familyFooter({ id: "hata" }), /npm install @johnmorrisdotca\/hata/);
+});
+
 test("the README block is written from the list, found again, and replaced between its markers", () => {
   const block = readme.familyReadmeBlock("hata");
   assert.match(block, /^<!-- family:start/);
