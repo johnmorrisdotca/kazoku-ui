@@ -76,7 +76,9 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     const previous = readFileSync(join(out, "docs/guides/tutorial.html"), "utf8");
     assert.match(previous, /href="explanation\.html#next"/);
     assert.match(previous, /<button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="EN, Language">/);
-    assert.match(previous, /<a href="[^"]*ja\/guides\/tutorial\.html" data-lang="ja" lang="ja" hreflang="ja"><span>日本語<\/span>/);
+    assert.match(previous, /<a href="[^"]*ja\/guides\/tutorial\.html" data-lang="ja" lang="ja" hreflang="ja"><span>日本語<\/span><span class="english" lang="en">Japanese<\/span><\/a>/);
+    assert.match(previous, /data-lang="en"[^>]* aria-current="true"><span>English<\/span><\/a>/);
+    assert.match(previous, /popovertarget="docs-lang" popovertargetaction="hide">Close<\/button>/);
     assert.match(readFileSync(join(out, "docs/ja/guides/tutorial.html"), "utf8"), /<html lang="ja"/);
     assert.match(readFileSync(join(out, "docs/changelog.html"), "utf8"), /A change\./);
     assert.match(readFileSync(join(out, "llms.txt"), "utf8"), /docs\/guides\/tutorial\.md/);

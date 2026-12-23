@@ -4,13 +4,13 @@ These rules apply to family sites and package demos. Use the shared parts where 
 
 ## 1. Language control
 
-Put a globe and the current language code in the header button, such as EN, JA or ZH-TW. Title the list with the English word “Language” even when the page uses another language. Show each language's own name beside its English name. Use flags only as decoration. Visitors need to find the control and recognize their language before they can read the page.
+Put a globe and the current language code in the header button, such as EN, JA or ZH-TW. Title the list with the English word “Language” even when the page uses another language. Show each language's own name, with its English name in small text under it where the two differ, so English is written once. Use flags only as decoration. Visitors need to find the control and recognize their language before they can read the page.
 
 `<kazoku-language-picker>` draws this by default, and the family header that `familyHeader()` writes ([family look guide](guides/family-look.md)) holds it beside the page links. `check-standard.mjs` refuses `inline`, the row of buttons, in a demo page's header.
 
-**Check.** Open the page in a language you cannot read. Find the globe without opening another menu, switch languages, and check the new code, the title and both names in every row. The [language picker demo tests](../e2e/language-picker.demo.mjs) cover these labels in the shared part.
+**Check.** Open the page in a language you cannot read. Find the globe without opening another menu, switch languages, and check the new code, the title and the names in every row. The [language picker demo tests](../e2e/language-picker.demo.mjs) cover these labels in the shared part.
 
-> 地球のマークと現在の言語コードをボタンに表示します。一覧の見出しには英語の「Language」を入れます。各言語の名前は、その言語と英語で並べます。旗は飾りにだけ使います。
+> 地球のマークと現在の言語コードをボタンに表示します。一覧の見出しには英語の「Language」を入れます。各言語は、その言語での名前で並べます。英語以外の言語には、名前の下に英語名も小さく表示します。旗は飾りにだけ使います。
 
 ## 2. Overlays are for quick lookups
 

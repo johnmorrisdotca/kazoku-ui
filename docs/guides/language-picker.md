@@ -5,7 +5,7 @@ order: 6
 description: A globe button with the current code that opens the language list, writes lang on the page, keeps the choice in the address and in storage, and tells the page.
 ---
 
-`<kazoku-language-picker>` is one button, a globe and the current language code: put it in the header so visitors can find it from any language. It opens a list that keeps “Language” in its title and gives each language's own name alongside its English name. `inline` shows a row of buttons instead.
+`<kazoku-language-picker>` is one button, a globe and the current language code: put it in the header so visitors can find it from any language. It opens a list that keeps “Language” in its title and gives each language's own name, with its English name under it where the two differ. `inline` shows a row of buttons instead.
 
 ![The language picker and the theme switch in the demo's header](../images/switches-light.webp)
 
@@ -82,7 +82,7 @@ The picker only says which language was chosen. Your page does the rest, from a 
 
 ## At a glance
 
-`<kazoku-language-picker languages="en ja">` is one button, a globe and the current code, that opens a list of the page's languages, each in its own name beside its English name. `inline` shows a row of buttons instead. It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
+`<kazoku-language-picker languages="en ja">` is one button, a globe and the current code, that opens a list of the page's languages, each in its own name, with its English name under it where the two differ. `inline` shows a row of buttons instead. It writes `lang` on the page's `<html>` (or a `target`), keeps the choice in the address (`address`, `?lang=ja`) and optionally in `localStorage` (`storage`), and sends `kazoku-languagechange` with `{ lang, previous, reason, target }`. It starts in the address' language, then the remembered one, then the page's `value`, then the reader's browser languages, then the first code. It translates nothing; the page answers the event.
 
 ```html
 <kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>

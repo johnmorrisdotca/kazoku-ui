@@ -233,10 +233,14 @@ export class LanguagePickerElement extends HTMLElement {
         const own = this.ownerDocument.createElement("span");
         own.lang = code;
         own.textContent = name;
-        const english = this.ownerDocument.createElement("span");
-        english.lang = "en";
-        english.textContent = englishName(code);
-        button.replaceChildren(own, english);
+        button.replaceChildren(own);
+        if (englishName(code) !== name) {
+          const english = this.ownerDocument.createElement("span");
+          english.lang = "en";
+          english.className = "english";
+          english.textContent = englishName(code);
+          button.append(english);
+        }
       } else {
         button.lang = code;
         button.textContent = name;

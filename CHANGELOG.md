@@ -8,16 +8,22 @@
 
 - **Kamon Font is in the family.** `kamon-font` is listed under “Fonts” / 「フォント」 in headers, footers and README blocks. It is not on npm yet, so its line says so.
 - **Moji Editor is in the family, as an application.** `moji-editor` is listed under “Fonts” / 「フォント」. It is an app and never an npm package, so the new `FAMILY_APPS` names it: its header has no npm link, and its footer says “An app that runs on your own computer” / 「自分のパソコンで動くアプリです」 where a package shows its install line.
+- **The home page of the docs can show a guide.** `"home": "overview"` in `docs/site.json` puts `docs/guides/overview.md` on it, pictures, tables and examples included, in place of the pitch and the install line. The check says so when that guide is not there.
+- **Guides that teach the subject have a group of their own.** `section: learn` puts them under “Learn” (基礎から学ぶ), after the explanations. A package may do without it.
 
 ### Changed
 
 - **The language list opens under its button.** It opened in the middle of the page, far from the globe, while Menu and Resources open under theirs. All three now open in the same way, with Close in the same corner, and on a phone all three are a sheet from the bottom.
+- **The language list says “English” once.** Each row had the language's own name and its English name side by side, so English stood there twice. The English name is now in small text under the own name, and only where the two differ. The docs site's list does the same.
 - **Microma JP's links go to its demo.** Its site is up at https://johnmorrisdotca.github.io/michroma-jp/, so headers, footers and README blocks no longer send its reader to GitHub.
 
 ### Fixed
 
 - **A row of choices in a `fieldset` has no grey border.** `.fam-seg` kept the browser's own border, margin and least width when the row was a `fieldset`, which is the right element for a group of buttons.
 - **In the docs site too, the language list opens under its button,** with Close in the corner, and as a sheet from the bottom on a phone. It opened in the middle of the page. Take the new `templates/docs-site.demo.mjs`, which checks it.
+- **The docs site's globe button looks like the Menu button beside it.** It had a grey tray around it and no border.
+- **The docs site's search box stands clear of the first page in the menu.**
+- **An HTML comment in a guide is no longer printed on the page.** Comments that mark a part a script fills in, such as `<!-- table:sizes -->`, stay out of sight.
 - **The docs site's links, language and Menu stay at the top right.** A long line of description pushed them under itself.
 - **The embed panel takes the page's colours from `family.css`,** as the Menu, the language picker and the theme switch do. Its trays and fields were a cool grey on a beige page.
 
@@ -30,15 +36,6 @@
 ### Changed
 
 - **The demo turns a real 3D model.** The view controls turn the Space Shuttle from Uchusen Rockets, with Saturn from Wakusei Planets one press away, in place of a drawn card with a circle and a triangle. The layouts, the builder, the README's pictures, the thumbnail and the icon show it too. A flat picture stands in until the model has loaded, and stays where there is no WebGL. Only the demo changes: the package still has no runtime dependencies, and the models are not in it.
-
-### Added
-
-- **The home page of the docs can show a guide.** `"home": "overview"` in `docs/site.json` puts `docs/guides/overview.md` on it, pictures, tables and examples included, in place of the pitch and the install line. The check says so when that guide is not there.
-- **Guides that teach the subject have a group of their own.** `section: learn` puts them under “Learn” (基礎から学ぶ), after the explanations. A package may do without it.
-
-### Fixed
-
-- **An HTML comment in a guide is no longer printed on the page.** Comments that mark a part a script fills in, such as `<!-- table:sizes -->`, stay out of sight.
 
 ## [1.12.0] - 2026-12-23
 
