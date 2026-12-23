@@ -161,6 +161,22 @@ test.describe("the documentation site", () => {
     await expect(page).toHaveURL(`${origin}/${path}`);
   });
 
+  test("the language list opens under its button, or as a sheet from the bottom on a phone", async ({ page }) => {
+    await serve(page);
+    await page.goto(`${origin}/docs/index.html`);
+    const opener = page.locator("header .lang-opener");
+    test.skip((await opener.count()) === 0, "the header has no language button");
+    await opener.click();
+    const list = page.locator("#docs-lang");
+    await expect(list).toBeVisible();
+    const [from, to] = [await opener.boundingBox(), await list.boundingBox()];
+    const { width, height } = page.viewportSize();
+    if (width <= 700) expect([Math.round(to.x), Math.round(to.width), Math.round(to.y + to.height)]).toEqual([0, width, height]);
+    else expect([Math.round(to.y - from.y - from.height), Math.round(to.x + to.width - from.x - from.width)]).toEqual([8, 0]);
+    await list.locator(".lang-close").click();
+    await expect(list).toBeHidden();
+  });
+
   test("every link inside the docs leads to a page that is there", async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium-desk", "the links are read once");
     await serve(page);

@@ -877,7 +877,8 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page [data-help-switch] { display: none; }
 .lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }
-#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
+#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgb(0 0 0 / 18%); }
+@media (max-width: 700px) { #docs-lang { position: fixed; inset: auto 0 0; width: auto; max-width: none; margin: 0; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
 #docs-lang p { margin: 0 0 12px; font-weight: 700; }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
@@ -887,6 +888,7 @@ header p.docs-brand { color: var(--ink); margin: 0; }
 .docs-brand span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
 #docs-lang a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; min-height: var(--control-height); margin-top: 4px; padding: 6px 13px; border-radius: var(--control-radius); font-weight: 600; text-decoration: none; }
 #docs-lang a:hover, #docs-lang a[aria-current="true"] { background: color-mix(in srgb, var(--surface), var(--ink) 10%); }
+.lang-close { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-height: var(--control-height); padding: 0 13px; display: block; margin: 12px 0 0 auto; cursor: pointer; }
 .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (min-width: 960px) { .docs-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 36px; } }
 .docs-menu > summary { min-height: var(--control-height); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--control-line); border-radius: var(--control-radius); padding: 0 13px; background: var(--control); list-style: none; }
@@ -1061,6 +1063,22 @@ const docsScript = (id) => `(function docsPage() {
   if (sets.length > 0) {
     try { var kept = localStorage.getItem(tabKey); if (kept) pick(kept); } catch (error) { /* No storage: the first tab shows. */ }
   }
+  // The language list opens under its button, as kazoku-language-picker's does. On a phone docs.css makes it a sheet from the bottom.
+  var languages = document.getElementById("docs-lang");
+  if (languages !== null) {
+    var globe = document.querySelector(".lang-opener");
+    var place = function () {
+      languages.style.cssText = "";
+      if (window.matchMedia("(max-width: 700px)").matches) return;
+      var at = globe.getBoundingClientRect();
+      var wide = document.documentElement.clientWidth;
+      var width = languages.offsetWidth || Math.min(24 * parseFloat(getComputedStyle(document.documentElement).fontSize), wide - 16);
+      languages.style.cssText = "position: absolute; inset: auto; margin: 0; left: " + Math.round(Math.max(8, Math.min(at.right, wide - 8) - width) + window.scrollX) + "px; top: " + Math.round(at.bottom + 8 + window.scrollY) + "px";
+    };
+    languages.addEventListener("beforetoggle", function (event) { if (event.newState === "open") place(); });
+    languages.addEventListener("toggle", function (event) { if (event.newState === "open") place(); });
+    window.addEventListener("resize", function () { if (languages.matches(":popover-open")) place(); });
+  }
   document.addEventListener("keydown", function (event) {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
     var target = event.target;
@@ -1127,7 +1145,7 @@ const searchScript = (words) => `(function docsSearch() {
 
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
-const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button></div></div>`;
+const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button><button type="button" class="lang-close" popovertarget="docs-lang" popovertargetaction="hide">${lang === "ja" ? "閉じる" : "Close"}</button></div></div>`;
 
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {
