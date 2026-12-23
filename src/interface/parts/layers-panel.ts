@@ -24,6 +24,7 @@ ${PLACEMENT}
 .box { max-height: calc(100vh - 180px); overflow-y: auto; padding: 16px 20px 12px; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; margin: 8px 0 0; padding: 0; list-style: none; }
 .one { grid-template-columns: minmax(0, 1fr); }
+[data-heading], [data-sources-heading] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .sources { margin-top: 12px; padding-top: 12px; border-top: 1px solid ${kui("line")}; }
 li { min-width: 0; }
 label { display: flex; align-items: center; gap: 10px; min-height: ${SIZES.touch}px; color: ${kui("text")}; font-size: 14px; cursor: pointer; }

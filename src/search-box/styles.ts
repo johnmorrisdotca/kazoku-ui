@@ -26,6 +26,7 @@ input:focus-visible { outline: var(--kazoku-search-focus-width, 2px) solid var(-
 [role="rowgroup"] > .head { grid-column: 1; grid-row: 1; align-self: center; }
 .gh { display: flex; align-items: baseline; gap: 6px; padding: 6px 6px 2px; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
 .gh .n { font-weight: 400; }
+.chips, .gh, .row, .count { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .row { box-sizing: border-box; position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; min-height: 40px; padding: 2px 4px 2px 8px; border-radius: 8px; cursor: pointer; }
 .row:hover { background: var(--_line); }
 .row[aria-selected="true"] { background: var(--_line); box-shadow: inset 3px 0 0 var(--_accent); }

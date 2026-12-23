@@ -10,6 +10,7 @@ export const BUTTON_TAG = "kazoku-button";
 const STYLES = `${UI_BASE}
 :host { display: inline-block; }
 .b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 20px; border: 1px solid ${kui("line-strong")}; border-radius: var(--kui-radius-control, ${RADII.control}px); background: transparent; color: ${kui("text")}; font-size: 14px; font-weight: 600; line-height: 1.2; text-decoration: none; white-space: nowrap; }
+.b { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .b svg { width: 18px; height: 18px; flex: none; }
 .b:hover:not(:disabled) { border-color: ${kui("text-quiet")}; color: ${kui("text")}; background: ${kui("line")}; }
 :host([variant="filled"]) .b { border-color: ${kui("sun")}; background: ${kui("sun")}; color: ${kui("on-sun")}; }

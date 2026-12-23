@@ -12,6 +12,7 @@ input:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
 .list button[aria-selected="true"] { background: var(--_ink); color: var(--_surface); }
 .chosen { margin: 12px 0 0; }
 .chosen p { margin: 0 0 6px; }
+.chosen p { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .row { display: flex; align-items: center; gap: 4px; }
 .row .name { flex: 1; min-width: 0; }

@@ -23,6 +23,7 @@ const STYLES = `${UI_BASE}
 :host { position: fixed; left: 50%; bottom: 16px; z-index: 8; display: block; transform: translateX(-50%); }
 ${PLACEMENT}
 .bar { display: flex; align-items: center; gap: 2px; padding: 6px; }
+.bar, .picker p { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .clock { display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 200px; height: ${SIZES.touch}px; padding: 0 12px; border: 0; border-radius: var(--kui-radius-control, ${RADII.control}px); background: transparent; color: ${kui("text")}; font-family: ${MONO}; font-variant-numeric: tabular-nums; text-align: center; }
 .clock:hover, .clock[aria-expanded="true"] { background: ${kui("line")}; }
 .t { font-size: 13px; line-height: 1.3; white-space: nowrap; }

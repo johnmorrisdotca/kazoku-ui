@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.10.2] - 2026-12-23
+
+- **The words on a control can no longer be selected.** A drag, a double click or a long press across a part's buttons, labels, captions and readouts painted a text selection over them, because `family.css` does not reach inside a shadow root. Every part now sets `user-select: none` on its own controls, and `family.css` covers `summary`, `select`, `label`, the control roles, sliders, checkboxes, radios and the family's captions as well as buttons. Names, descriptions, tables, code and text fields stay selectable. One browser test walks every element's shadow root.
+- **Address Plus is named by its title.** The family's list showed the slug, `address-plus`, in headers, footers and README blocks. The package name, addresses and ids are unchanged, and a test holds every name in the list to a title.
+
 ## [1.10.1] - 2026-12-23
 
 - **The docs site's language button has a name that holds the text on it.** The globe button shows the language code ("EN") and was named "Language (EN)", which axe's `label-content-name-mismatch` rule fails on every docs page in both languages. It is now named "EN, Language", as the language picker's button already is. A package that builds its docs with `kazoku-docs-site` gets the fix by taking this version and building again.

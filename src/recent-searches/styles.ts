@@ -17,6 +17,7 @@ export const STYLES = `
   --_rule: var(--kazoku-line, light-dark(#ddd6c6, #3a3d38));
 }
 [hidden] { display: none !important; }
+button, #recent-title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 section {
   box-sizing: border-box;
   margin-block-start: 4px;

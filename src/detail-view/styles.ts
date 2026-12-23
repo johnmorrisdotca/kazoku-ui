@@ -10,6 +10,7 @@ export const STYLES = `${BASE_STYLES}
 .shell { box-sizing: border-box; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(22rem, 34rem); grid-template-rows: auto auto auto minmax(0, 1fr) auto; column-gap: var(--_gap); padding: 0 var(--_gap); overflow: hidden; }
 .bar { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--_bar); padding-top: 8px; }
 .steps { display: flex; gap: 8px; }
+.bar, .tabs { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .stage { grid-column: 1; grid-row: 1 / 5; min-width: 0; min-height: 0; overflow: hidden; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); padding: var(--_gap) 0; }
 .subject { min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .player { grid-column: 1; grid-row: 5; min-width: 0; padding: 0 0 var(--_gap); }

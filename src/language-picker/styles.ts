@@ -16,6 +16,7 @@ export const STYLES = `${BASE_STYLES}
 }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .head h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.head { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #languages .group { display: grid; gap: 8px; }
 #languages .group button {
   display: grid;

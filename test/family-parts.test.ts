@@ -84,6 +84,11 @@ test("the README block stays short: every package's README carries it, and a REA
   assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
 });
 
+test("every name in the family's list is a title, never the slug", () => {
+  const names = template.FAMILY as { id: string; name: string }[];
+  assert.deepEqual(names.filter((one) => one.name === one.id || /^\p{Ll}/u.test(one.name) || one.name.includes("-")).map((one) => one.name), []);
+});
+
 test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {
   const css = readFileSync(style.familyCssPath(), "utf8");
   assert.match(css, /^\/\*\n \* family\.css: the one look/);

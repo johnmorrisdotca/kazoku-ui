@@ -31,6 +31,7 @@ export const STYLES = `${BASE_STYLES}
 .sheet-body { flex: 1 1 auto; overflow: auto; padding: 0 16px; }
 .row { padding: 8px 0; }
 .row-name { display: block; margin-bottom: 4px; font-size: 0.85rem; }
+.bar, .sheet-head, .row-name, .sheet-foot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .choices { display: flex; flex-wrap: wrap; gap: 4px; }
 .sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--_line); }
 .show { flex: 1 1 auto; background: var(--_ink); color: var(--_surface); border-color: var(--_ink); }

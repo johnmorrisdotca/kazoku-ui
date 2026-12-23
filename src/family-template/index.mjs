@@ -45,7 +45,7 @@
 const OWNER = "johnmorrisdotca";
 
 /** The day this file was last changed. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-12";
+export const FAMILY_TEMPLATE_VERSION = "2026-12-23";
 
 /** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. */
 export const FAMILY = [
@@ -79,7 +79,7 @@ export const FAMILY = [
   { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
   { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
   { id: "wakusei-planets", name: "Wakusei Planets", kana: "惑星" },
-  { id: "address-plus", name: "address-plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
+  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
   { id: "chizu", name: "Chizu", kana: "地図" },
   { id: "hako-devices", name: "Hako Devices", kana: "箱" },
   { id: "hata", name: "Hata", kana: "旗" },
