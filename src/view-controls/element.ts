@@ -36,7 +36,7 @@ const THUMB = 28;
 /**
  * Attributes: `for` (the id of the view to bind), `lang` (en or ja; else the page's), `yaw`, `tilt` (the starting view), `zoom` (`fit`, the default, or a scale where 1
  * is the scene's natural size), `fit-scale` (the page's scale at Fit: what zoom 1 means), `ignore` (a selector for what inside the view a pointer press leaves alone;
- * buttons, links and form controls by default), `autoplay` (turn by itself from the start, unless the reader prefers reduced motion), `autoplay-for` (stop a turn by itself after this many seconds of turning: the one `autoplay` starts, and one the Play button or `play()` starts), `speed` (degrees a second at a pace of 1; a negative one starts the turn to the left), `direction` (`left` or `right`: which way Auto-turn goes; the reader's choice, from the Left and Right buttons or from the address, is written here and kept in the address as `direction`, and the angle goes on from where it was at the same speed), `pace` (the auto-turn speed as a multiple of `speed`, 1 by default; the reader's choice, from the buttons or from the address the page opened with, is written here and kept in the address as `pace`), `paces` (the speeds the buttons stand for, `0.5 1 2` by default),
+ * buttons, links and form controls by default), `autoplay` (turn by itself from the start, unless the reader prefers reduced motion), `autoplay-for` (stop a turn by itself after this many seconds of turning: the one `autoplay` starts, and one the Play button, a reader's press of a way, a pace or an axis, or `play()` starts), `speed` (degrees a second at a pace of 1; a negative one starts the turn to the left), `direction` (`left` or `right`: which way Auto-turn goes; the reader's choice, from the Left and Right buttons or from the address, is written here and kept in the address as `direction`, and the angle goes on from where it was at the same speed), `pace` (the auto-turn speed as a multiple of `speed`, 1 by default; the reader's choice, from the buttons or from the address the page opened with, is written here and kept in the address as `pace`), `paces` (the speeds the buttons stand for, `0.5 1 2` by default),
  * `anchor` (`x,y`: the point the zoom buttons and keys zoom about, in pixels from the view's middle at Fit), `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips; the wheel itself moves),
  * `controls` (`basic`, the default, or `advanced`: which controls are shown, the zoom readout in both, and the speed in both while the view turns; the reader's own choice with the More button is remembered in localStorage, under `kazoku-view-controls` or the key `storage` names, and wins),
  * `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`: where the controls sit; the horizontal, vertical and compact layouts have the zoom slider),
@@ -424,7 +424,14 @@ export class ViewControlsElement extends HTMLElement {
       const { value, reason } = (event as CustomEvent<SpeedChangeDetail>).detail;
       if (reason === "user") this.#choosePace(value);
     });
-    on("pace-now", () => speeds.step(1));
+    // A press on the pace already chosen changes nothing, so the buttons say nothing: the press itself starts the turn.
+    speeds.addEventListener("click", (event) => {
+      if (event.composedPath()[0] instanceof HTMLButtonElement) this.play();
+    });
+    on("pace-now", () => {
+      speeds.step(1);
+      this.play();
+    });
     on("turn-left", () => this.#chooseDirection("left"));
     on("turn-right", () => this.#chooseDirection("right"));
     on("left", () => c().panBy(-1, 0));
@@ -575,6 +582,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#speed();
     this.#show();
     if (this.hasAttribute("address")) this.#save();
+    this.play();
   }
 
   #putWay(axis: TurnAxis, direction: Direction): void {
@@ -602,6 +610,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#speed();
     this.#show();
     if (this.hasAttribute("address")) this.#save();
+    this.play();
   }
 
   /** The slider shows this axis. All is a tumble, so the slider stays on the angle. */

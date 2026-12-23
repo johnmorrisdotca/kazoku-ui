@@ -764,13 +764,14 @@ test("the three axes can be set by hand, and auto-turn All moves every one", asy
   await ready(page, "?tilt-max=40&roll-max=180");
   await page.locator(`${BAR} #yaw`).fill("30");
   await button(page, "axis-tilt").click();
+  await button(page, "play").click();
   await page.locator(`${BAR} #yaw`).fill("12");
   await button(page, "axis-roll").click();
+  await button(page, "play").click();
   await page.locator(`${BAR} #yaw`).fill("-20");
   await expect.poll(() => stateOf(page)).toMatchObject({ yaw: 30, tilt: 12, roll: -20 });
   await button(page, "axis-all").click();
   await expect(button(page, "axis-all")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "play").click();
   const before = await stateOf(page);
   await expect.poll(async () => {
     const now = await stateOf(page);

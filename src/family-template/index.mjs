@@ -94,6 +94,7 @@ export const FAMILY = [
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
+  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
 
 /** The kinds, in display order, with members alphabetical within each kind. */
@@ -108,7 +109,7 @@ export const FAMILY_GROUPS = [
   { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
   { id: "emblems", en: "Emblems & heraldry", ja: "紋章と図案", members: ["kamon-crests"] },
   { id: "fonts", en: "Fonts", ja: "フォント", members: ["michroma-jp"] },
-  { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces"] },
+  { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces", "sumilabu-client"] },
 ];
 
 /**
@@ -173,6 +174,7 @@ export const FAMILY_PITCH = {
   "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
   "rest-in-pieces": "seeded test data and REST APIs for frontend development, with latency and error drills",
+  "sumilabu-client": "a client for the SumiLabu ticket board and telemetry, with typed calls, a sender that never breaks its caller, and the sumilabu-task command",
   "kyogijo-stadiums": "sports fields, rinks, courts and ballparks drawn to scale as SVG, with each team and the score on them",
   "taisen-brackets": "a sport-agnostic tournament bracket, drawn as SVG, from a list of ties",
   "dougu-sports": "sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D turning",
@@ -197,6 +199,7 @@ export const FAMILY_PITCH_JA = {
   "uchusen-rockets": "出典つきの寸法からロケットを描きます。線画と3Dで、分解して回して見られ、ロケットが本当に組み合わさるかも確かめられます",
   "wakusei-planets": "太陽・惑星・衛星を、線画・陰影つきの絵・表面の地図で描きます。実際の大きさ・傾き・自転つき",
   "rest-in-pieces": "フロントエンド開発向けの、シード値で固定できるテストデータとREST API（遅延・エラーの再現つき）",
+  "sumilabu-client": "SumiLabuのチケットボードとテレメトリー用のクライアントです。型の付いた呼び出し、失敗しても呼び出し元を止めない送信機能、sumilabu-taskコマンドがあります",
   "fuda-cards": "コレクション用のカード枠。本物の厚み、箔、山、傷み、バインダーを、2つのWebコンポーネントで",
   jisho: "日本語の単語を読みや表記から引け、2,999字の漢字の学年、JLPTレベル、読み、形の似た漢字の組も収録",
 };

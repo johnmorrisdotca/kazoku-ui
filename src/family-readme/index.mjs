@@ -56,6 +56,7 @@ const TAGLINES = {
   "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
   "rest-in-pieces": ["seeded test data and REST APIs", "シード値で再現できるテストデータと REST API"],
+  "sumilabu-client": ["ticket and telemetry client", "チケットとテレメトリーのクライアント"],
   "kyogijo-stadiums": ["sports venues drawn to scale", "縮尺どおりに描いたスポーツ会場"],
   "taisen-brackets": ["tournament brackets as SVG", "SVG のトーナメント表"],
   "dougu-sports": ["sports emblems and gear as SVG", "SVG のスポーツのエンブレムと用具"],
