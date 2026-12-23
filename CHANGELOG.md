@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-23
+
 ### Added
 
-- **Asanova is in the family.** `asanova` is listed beside Microma JP under “Fonts” / 「フォント」 in headers, footers and README blocks. A package that is not under MIT now says so: a member of `FAMILY` may carry `licence`, and its own footer and README block name that licence.
+- **Asanova is in the family.** `asanova` is listed beside Microma JP under “Fonts” / 「フォント」 in headers, footers and README blocks. A package that is not under MIT now says so: a member of `FAMILY` may carry `licence`, and its own footer and README block name that licence. Microma JP carries it too.
+
+### Fixed
+
+- **The README block no longer says every package is MIT.** Two fonts are under the SIL Open Font License, so the line now reads “Each is MIT unless it says otherwise.” / 「特に書かれていなければ、ライセンスは MIT です。」 Run `kazoku-family-readme` again to get it.
 
 ## [1.11.0] - 2026-12-23
 

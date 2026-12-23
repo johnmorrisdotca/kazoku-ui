@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.11.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.12.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -11936,6 +11936,8 @@ interface FamilyMember {
   name: string;
   /** The name as it is written in Japanese. */
   kana: string;
+  /** For a package that is not under MIT: the licence's name and the file that holds it. */
+  licence?: { name: string; file: string };
   /** The repository's address, when it is not the family's usual one. */
   repo?: string;
   /** The demo site's address, when it is not the family's usual one. */
