@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-23
+
 ### Changed
 
 - **The buttons have a new, softer look.** Every part and `family.css` now share one style: 8 px corners in place of full rounds, a row of choices in a tray where the one chosen is raised, a tint and a green line on a switch that is on, header links without boxes, and one green main button (`data-primary="true"`). A danger button is quiet until the pointer is over it. A package gets the look by taking this version and building its site again; one that keeps its own copy of `family.css` gets it when that copy is replaced.
