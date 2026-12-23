@@ -1,7 +1,7 @@
 // The demo's real 3D models: the Space Shuttle and Saturn over the flat picture, turned by the view controls.
 import { expect, test } from "@playwright/test";
 
-test.use({ storageState: { cookies: [], origins: [] }, reducedMotion: "reduce" });
+test.use({ storageState: { cookies: [], origins: [] } });
 
 const drawn = (page, name) => expect(page.locator("#scene")).toHaveAttribute("data-model", name, { timeout: 30_000 });
 /** The model's picture, without the dotted floor: how many of its pixels are painted, and a sum that changes when they do. */
@@ -30,6 +30,15 @@ test("the Space Shuttle takes the flat picture's place, turns with the controls,
   await page.locator("kazoku-view-controls").evaluate((el) => el.set({ tilt: 50 }));
   await expect.poll(() => look(page), { timeout: 10_000 }).not.toBe(planet);
   expect(errors).toEqual([]);
+});
+
+test("the model comes when it says nothing after its state turns to 3D, under reduced motion too", async ({ page }) => {
+  // On a fast page every draw of a still Shuttle came before its state, and the flat picture stayed: none of its draw events may be needed.
+  await page.addInitScript(() => document.addEventListener("uchusen-draw", (event) => event.stopImmediatePropagation(), true));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await drawn(page, "shuttle");
+  await expect(page.locator("#card")).toBeHidden();
 });
 
 test("a model that cannot load leaves the flat picture", async ({ page }) => {

@@ -14,7 +14,7 @@ const MAKE = {
     const size = () => el.style.setProperty("--uchusen-aspect", `${scene.clientWidth} / ${scene.clientHeight}`);
     // The orbiter faces the reader at angle 0.
     // Its own drawing fades into the 3D view for a second and a half, and the flat picture covers that.
-    return { el, size, event: "uchusen-draw", settle: 1600, ready: () => el.state === "3d", draw: (s) => el.drive({ yaw: s.yaw + 180, tilt: s.tilt, roll: s.roll ?? 0, zoom: s.zoom, panX: s.panX, panY: s.panY }) };
+    return { el, size, settle: 1600, ready: () => el.state === "3d", draw: (s) => el.drive({ yaw: s.yaw + 180, tilt: s.tilt, roll: s.roll ?? 0, zoom: s.zoom, panX: s.panX, panY: s.panY }) };
   },
   saturn(scene) {
     const el = document.createElement("wakusei-body");
@@ -22,7 +22,7 @@ const MAKE = {
     // A square as wide as the scene, so a close zoom fills it; at 1x the planet still fits the scene's height.
     const side = () => Math.max(scene.clientWidth, scene.clientHeight);
     const size = () => el.style.setProperty("--wakusei-size", `${side()}px`);
-    return { el, size, event: "wakusei-state", settle: 0, ready: () => el.state === "live", draw: (s) => el.setView({ yaw: s.yaw, tilt: s.tilt, roll: s.roll ?? 0, zoom: (s.zoom * Math.min(scene.clientWidth, scene.clientHeight)) / side(), panX: s.panX, panY: s.panY }) };
+    return { el, size, settle: 0, ready: () => el.state === "live", draw: (s) => el.setView({ yaw: s.yaw, tilt: s.tilt, roll: s.roll ?? 0, zoom: (s.zoom * Math.min(scene.clientWidth, scene.clientHeight)) / side(), panX: s.panX, panY: s.panY }) };
   },
 };
 
@@ -49,9 +49,11 @@ export function modelFor(scene, { onready } = {}) {
     made = next;
     next.draw(state);
     // A model off the screen is drawn when it comes on it, however long that takes.
+    // Both elements write their state on themselves as data-state; the Shuttle's draw event can come before it, and a still model draws no more.
+    const watch = new MutationObserver(() => check());
     const check = () => {
       if (!next.ready()) return;
-      next.el.removeEventListener(next.event, check);
+      watch.disconnect();
       setTimeout(() => {
         if (made !== next) return;
         next.draw(state);
@@ -59,7 +61,7 @@ export function modelFor(scene, { onready } = {}) {
         onready?.(name);
       }, next.settle);
     };
-    next.el.addEventListener(next.event, check);
+    watch.observe(next.el, { attributes: true, attributeFilter: ["data-state"] });
     check();
   };
   return { show, draw: (next) => { state = next; made?.draw(state); } };
