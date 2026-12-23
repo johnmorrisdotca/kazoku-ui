@@ -1,12 +1,12 @@
 // e2e-ground.mjs: the family's shared browser check of the drag rule (spx-stats docs/package-work.md, "A drag moves the object with the pointer"). Copied unchanged into a package's
-// e2e/ folder (as e2e/ground.mjs) and never edited there; kazoku-ui's docs/drag-rule.md says how to use it. Not a test file: a test imports it.
+// e2e/ folder (as e2e/ground.mjs) and not edited there; see kazoku-ui's docs/drag-rule.md for its use. It is not a test file: a test imports it.
 //
 //   import { checkFollowsTheHand, checkExactGrab } from "./ground.mjs";
 //   test("the globe follows the hand", async ({ page }) => { await open(page); await checkFollowsTheHand(page, { view: "#globe", controls: "kazoku-view-controls", autoTurn: "right" }); });
 //
 // It moves a real pointer and real keys, takes a picture of the view before and after, and finds how far the ground moved by sliding the middle of the first picture over the second.
-// The rule: the surface under the pointer follows the pointer (drag right and it moves right, drag up and it moves up), the arrow keys agree, Auto-turn goes the object's real way,
-// and, where a package turns a globe or any piece with a known on-screen radius, the touched point stays under the pointer (exact grab).
+// The rule: the surface under the pointer moves with the pointer (right when you drag right, up when you drag up), the arrow keys move it the same way, and Auto-turn turns the object in its
+// real direction. If a package turns a globe or another object with a known on-screen radius, the touched point stays under the pointer (exact grab).
 import { expect } from "@playwright/test";
 
 /**
@@ -27,7 +27,7 @@ export function bestShift(before, after, w, h, reach, window = [0.3, 0.7, 0.3, 0
   const width = 2 * reach + 1;
   const order = [];
   for (let dy = -reach; dy <= reach; dy += 1) for (let dx = -reach; dx <= reach; dx += 1) order.push([dx, dy]);
-  // Nearest first, so a good match is found early and the rest are dropped as soon as they cannot beat it; the answer is the one a plain scan in row order gives, ties included.
+  // Nearest first, so that a good match is found early and other shifts can be skipped as soon as their error is larger. The result is the same as that of a full scan in row order, ties included.
   order.sort((a, b) => Math.abs(a[0]) + Math.abs(a[1]) - Math.abs(b[0]) - Math.abs(b[1]));
   const most = Math.ceil((y1 - y0) / 3) * Math.ceil((x1 - x0) / 3);
   let best = { x: 0, y: 0, error: Infinity };
@@ -45,7 +45,7 @@ export function bestShift(before, after, w, h, reach, window = [0.3, 0.7, 0.3, 0
         sum += Math.abs(before[y * w + x] - after[ys * w + xs]);
         n += 1;
       }
-      // Fewer samples than `most` only raise the error, so a sum already past the best cannot win.
+      // Fewer samples than `most` only raise the error, so if the sum is already over the best, this shift cannot be the best.
       if (sum / most > best.error) {
         dropped = true;
         break;

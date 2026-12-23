@@ -1,52 +1,52 @@
-// family-readme: writes the README's "The family" block from the one list of the family in family-template, so that every
-// package's README says the same thing and none of them is typed by hand. It lives in kazoku-ui
+// family-readme: writes the README's "The family" block from the list in family-template, so that every package's README
+// has the same text. It lives in kazoku-ui
 // (@johnmorrisdotca/kazoku-ui/family-readme); a package never keeps a copy.
 //
 //   kazoku-family-readme           rewrite the block in README.md
-//   kazoku-family-readme --check   exit 1, and say so, when README.md's block is not the written one
+//   kazoku-family-readme --check   exit 1 with a message when README.md's block is out of date
 //
 // The block sits between two markers, under "The family", or "The family / ファミリー" in a README whose headings are in two languages:
 //
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
-// Which package is reading is package.json's name, so each README says "is one of N" about itself, N being the length of FAMILY.
+// The package's own name comes from package.json, and the number of packages is the length of FAMILY.
 import { FAMILY, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, familyRepo, familySite } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
 export const FAMILY_BLOCK_END = "<!-- family:end -->";
 
-// A few words on each package for the README block, which has to stay short: every README carries it, and a README has a size budget.
-// The longer line on each package is FAMILY_PITCH, in the footer's tips.
+// A few words about each package for the README block. Keep them short: the block is in every README, and a README has a size limit.
+// FAMILY_PITCH has a longer line about each package, for the footer's tooltips.
 const TAGLINES = {
   korokoro: ["dice and their odds", "ダイスと出目の確率"],
-  kyuubu: ["a turning cube, 2×2 to 7×7", "回して遊ぶキューブ（2×2〜7×7）"],
-  hitotsu: ["a colour-card shedding game", "色つきのカードを出し切るゲーム"],
-  toranpu: ["playing cards and solitaires", "トランプとソリティア"],
+  kyuubu: ["a twisty cube puzzle, 2×2 to 7×7", "回して遊ぶキューブ（2×2〜7×7）"],
+  hitotsu: ["a shedding game with coloured cards", "色つきのカードを出し切るゲーム"],
+  toranpu: ["playing cards and solitaire games", "トランプとソリティア"],
   tane: ["seeded random numbers", "シード値で再現できる乱数"],
-  narabe: ["abstract board games, one engine", "アブストラクトなボードゲームを一つのエンジンで"],
-  tenka: ["world conquest on a real map", "実際の地図で世界を征服"],
-  kumimoji: ["a crossword tile race", "文字タイルをクロスワードのように並べて速さを競うゲーム"],
-  tsunagi: ["a line-joining logic puzzle", "線をつなぐ論理パズル"],
+  narabe: ["abstract board games on one engine", "アブストラクトなボードゲームを一つのエンジンで"],
+  tenka: ["a world conquest game on a real map", "実際の地図で世界を征服"],
+  kumimoji: ["a fast crossword tile game", "文字タイルをクロスワードのように並べて速さを競うゲーム"],
+  tsunagi: ["a connect-the-pairs line puzzle", "線をつなぐ論理パズル"],
   jarajara: ["mahjong tiles as SVG", "SVG の麻雀牌"],
-  suido: ["a pipe puzzle", "パイプをつなぐパズル"],
+  suido: ["a pipe-connecting puzzle", "パイプをつなぐパズル"],
   domino: ["dominoes and Mexican Train", "ドミノと Mexican Train"],
   kotoba: ["word lists and word-game rules", "単語リストとことば遊びのルール"],
   sugoroku: ["backgammon and its variants", "バックギャモンとその派生ルール"],
   kazu: ["Sudoku and other number puzzles", "数独などの数字パズル"],
-  meikyuu: ["mazes on many grids", "さまざまな形のマスで作る迷路"],
-  hikidashi: ["small Japanese text tools", "日本語の文章に使える小さなツール"],
+  meikyuu: ["mazes on grids of many shapes", "さまざまな形のマスで作る迷路"],
+  hikidashi: ["small tools for Japanese text", "日本語の文章に使える小さなツール"],
   "chikyu-earth": ["a line-drawn globe", "線画の地球儀"],
   chizu: ["maps of the world and its regions", "世界と各地域の地図"],
-  "hako-devices": ["computers, phones and consoles, drawn", "コンピューター、携帯電話、ゲーム機の図"],
+  "hako-devices": ["drawings of computers, phones and game consoles", "コンピューター、携帯電話、ゲーム機の図"],
   "hoshi-stars": ["stars, constellations and sky maps", "恒星、星座、星図"],
   bushu: ["find a kanji by its parts", "漢字を部分から探す"],
   tobiishi: ["peg solitaire", "ペグ・ソリティア"],
   jirai: ["minesweeper with no guessing", "当てずっぽうに頼らず解けるマインスイーパー"],
-  gunjin: ["hidden-rank strategy games", "駒の階級を隠して遊ぶ戦略ゲーム"],
+  gunjin: ["strategy games with hidden ranks", "駒の階級を隠して遊ぶ戦略ゲーム"],
   karakuri: ["eight hyper-casual puzzles", "手軽に遊べる8種類のパズル"],
   houseki: ["gem matching puzzles", "宝石をそろえるパズル"],
-  "address-plus": ["addresses in seven countries", "7か国の住所"],
+  "address-plus": ["address parsing and formatting for seven countries", "7か国の住所の解析と整形"],
   hata: ["flags as SVG", "SVG の旗"],
   kuni: ["countries and their regions", "国とその地域"],
   kinshu: ["currencies, cash and exchange rates", "通貨、現金、為替レート"],
@@ -56,18 +56,18 @@ const TAGLINES = {
   "moji-editor": ["an open-source glyph editor", "オープンソースの文字エディター"],
   "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かな書体"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
-  "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],
+  "uchusen-rockets": ["line drawings and 3D views of rockets", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
   "rest-in-pieces": ["seeded test data and REST APIs", "シード値で再現できるテストデータと REST API"],
-  "sumilabu-client": ["ticket and telemetry client", "チケットとテレメトリーのクライアント"],
+  "sumilabu-client": ["a client for tickets and telemetry", "チケットとテレメトリーのクライアント"],
   "kyogijo-stadiums": ["sports venues drawn to scale", "縮尺どおりに描いたスポーツ会場"],
   "taisen-brackets": ["tournament brackets as SVG", "SVG のトーナメント表"],
   "dougu-sports": ["sports emblems and gear as SVG", "SVG のスポーツのエンブレムと用具"],
   "senshu-jerseys": ["sports jerseys and kits as SVG", "スポーツのジャージーとユニフォーム一式を SVG で"],
-  "fuda-cards": ["collectible card frames", "コレクション用のカード枠"],
+  "fuda-cards": ["frames for collectible cards", "コレクション用のカード枠"],
   jisho: ["Japanese words and kanji", "日本語の単語と漢字"],
   "meigen-sports": ["sports quotations and history", "スポーツの名言と歴史"],
-  "koyomi-calendars": ["calendar icons and months as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
+  "koyomi-calendars": ["calendar icons and month calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine", "fifty"];
@@ -100,14 +100,14 @@ export function familyReadmeBlock(id) {
   const count = numberWord(FAMILY.length);
   return [
     FAMILY_BLOCK_START,
-    `${own.name} is one of ${count} packages, each made for the same site, each at`,
-    `[github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). ${own.licence === undefined ? "Each is MIT unless it says otherwise." : `${own.name} is under ${own.licence.name}; the others are MIT unless they say otherwise.`}`,
+    `${own.name} is one of ${count} packages, all made for the same site. Each is at`,
+    `[github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). ${own.licence === undefined ? "The licence is MIT unless a package says otherwise." : `${own.name} is under ${own.licence.name}; the others are under MIT unless they say otherwise.`}`,
     "",
     `${own.name} は、同じサイトのために作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあります。${own.licence === undefined ? "特に書かれていなければ、ライセンスは MIT です。" : `${own.name} のライセンスは ${own.licence.name} です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。`}`,
     "",
     ...lines,
     "",
-    `**This package is ${own.name}.** The demos of all ${count} share one header and footer, so each links the rest.`,
+    `**This package is ${own.name}.** All ${count} demos share one header and footer, with links to the other demos.`,
     "",
     `**このパッケージは ${own.name} です。** ${FAMILY.length} 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。`,
     FAMILY_BLOCK_END,

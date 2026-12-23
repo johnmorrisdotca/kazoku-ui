@@ -138,60 +138,59 @@ export function familyMissing(published) {
 }
 
 /**
- * One line on each package, for the README's "The family" block: lower case, no full stop, no number that can
- * fall behind the code. Kept apart from FAMILY so that a package's own test can still match a member's row
- * whole.
+ * One line about each package, for the tooltips in the footer: lower case, no full stop, and no number that can go
+ * out of date. It is separate from FAMILY so that a package's own test can still match a member's whole row.
  */
 export const FAMILY_PITCH = {
-  korokoro: "dice, with notation, exact odds, real sounds and the dice of many games",
-  kyuubu: "a turning cube for the browser, 2×2 to 7×7, with record solves to replay",
-  hitotsu: "a colour-card shedding game for two to eight, with the house rules people play",
-  toranpu: "a deck of playing cards, card games with computer players, and solitaires",
+  korokoro: "dice with notation, exact odds, real sounds and the dice of many games",
+  kyuubu: "a twisty cube puzzle for the browser, 2×2 to 7×7, with record solves to replay",
+  hitotsu: "a shedding game with coloured cards for two to eight players, with common house rules",
+  toranpu: "a deck of playing cards, card games with computer players, and solitaire games",
   tane: "seeded random numbers and daily seeds, the same in every browser and on every server",
   narabe: "one rules engine for abstract board games, from gomoku and Reversi to Go and checkers",
-  tenka: "world conquest for two to six, on a map of the real world",
-  kumimoji: "a crossword tile race, in English and Japanese kana",
-  tsunagi: "a line-joining logic puzzle whose every level has exactly one answer",
-  jarajara: "mahjong tiles drawn as SVG, stacked layouts, and the matching solitaire Awase",
-  suido: "a pipe puzzle: turn the pieces until the water reaches every drain",
+  tenka: "a world conquest game for two to six players, on a map of the real world",
+  kumimoji: "a fast crossword tile game in English and Japanese kana",
+  tsunagi: "a connect-the-pairs line puzzle in which every level has exactly one solution",
+  jarajara: "mahjong tiles as SVG, stacked layouts, and the tile-matching solitaire Awase",
+  suido: "a pipe-connecting puzzle: turn the pieces until the water reaches every drain",
   domino: "dominoes and Mexican Train",
   kotoba: "word lists and word-game rules in English, French, German and Japanese",
   sugoroku: "backgammon and its variants, with the doubling cube and match play",
   kazu: "grid number puzzles: Sudoku and its variants, Futoshiki and Skyscrapers",
-  meikyuu: "mazes on squares, hexagons, triangles and circles, made from a seed and drawn through with a finger or the mouse",
-  hikidashi: "a drawer of small Japanese text tools: era dates, kanji numerals, readings and sentence difficulty",
-  "chikyu-earth": "a line-drawn globe that turns at the Earth's own rate, with an optional realistic Earth from space and markers for any place",
+  meikyuu: "mazes on square, hexagonal, triangular and circular grids, generated from a seed and solved with a finger or the mouse",
+  hikidashi: "small tools for Japanese text: era dates, kanji numerals, readings and sentence difficulty",
+  "chikyu-earth": "a line-drawn globe that rotates at the Earth's real speed, with an optional realistic view from space and markers for any place",
   chizu: "maps of the world and of countries' regions, in English and Japanese, with a quiz and callouts",
-  "hako-devices": "line drawings and 3D views of computers, phones, consoles and NAS boxes, from published sizes",
+  "hako-devices": "line drawings and 3D views of computers, phones, consoles and NAS boxes, based on published dimensions",
   "hoshi-stars": "the stars you can see without a telescope, with names, colours and distances, the constellations with their lines and boundaries, and the Messier objects, drawn on any of seven sky maps",
   bushu: "find a kanji by the parts it is made of",
-  tobiishi: "peg solitaire with nine boards and seeded solvable challenges",
+  tobiishi: "peg solitaire with nine boards and seeded, solvable challenges",
   jirai: "minesweeper on shaped grids with verified no-guess boards",
-  gunjin: "five hidden-rank strategy games with pass-the-device play",
+  gunjin: "five strategy games with hidden ranks, played by passing one device",
   karakuri: "eight hyper-casual puzzle games, some of them physics: draw a shield, pull pins, cut ropes, slide blocks, pour tubes",
   houseki: "gem and stone matching puzzles: falling triplets, stone collapse, colour chains and gem swap",
   "address-plus": "parse and format addresses in the United States, Canada, Japan, Australia, France, Germany and the United Kingdom",
   "hata": "country and regional flags as SVG, at their true proportions and keyed by ISO code",
   "kuni": "countries and their regions, with ISO codes and names in English and Japanese",
   "kinshu": "the world's currencies: names, symbols, coins and notes, where each is used, and daily exchange rates",
-  "kamon-crests": "Japanese family crests as SVG drawn from their construction, searchable by their parts, with a construction animation",
+  "kamon-crests": "Japanese family crests as SVG, drawn from their geometric construction, searchable by part, with an animation of the construction",
   "nanori": "Japanese names for test data, weighted by real frequency",
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
   "kamon-font": "Japanese family crests as an installable font and small web fonts, with a search and a builder",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
   "moji-editor": "an open-source glyph editor for fonts drawn from code: drag the lines and curves of a letter, compare drafts and make comparison sheets",
-  "uchusen-rockets": "rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together",
+  "uchusen-rockets": "rockets drawn from sourced dimensions, as line drawings and 3D views that you can rotate and take apart, with a check that the parts of a rocket fit together",
   "wakusei-planets": "the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation",
-  "rest-in-pieces": "seeded test data and REST APIs for frontend development, with latency and error drills",
-  "sumilabu-client": "a client for the SumiLabu ticket board and telemetry, with typed calls, a sender that never breaks its caller, and the sumilabu-task command",
-  "kyogijo-stadiums": "sports fields, rinks, courts and ballparks drawn to scale as SVG, with each team and the score on them",
-  "taisen-brackets": "a sport-agnostic tournament bracket, drawn as SVG, from a list of ties",
-  "dougu-sports": "sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D turning",
-  "senshu-jerseys": "sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D turning",
-  "fuda-cards": "collectible card frames with a true thickness, foil, stacks, wear and a binder, as two web components",
-  jisho: "words of Japanese looked up by reading or written form, and the grades, JLPT levels, readings and look-alike pairs of 2,999 kanji",
+  "rest-in-pieces": "seeded test data and REST APIs for frontend development, with simulated latency and errors",
+  "sumilabu-client": "a client for the SumiLabu ticket board and telemetry, with typed calls, a sender whose errors never stop your program, and the sumilabu-task command",
+  "kyogijo-stadiums": "sports fields, rinks, courts and ballparks drawn to scale as SVG, with the teams and the score on them",
+  "taisen-brackets": "tournament brackets for any sport, drawn as SVG from a list of matches",
+  "dougu-sports": "sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D rotation",
+  "senshu-jerseys": "sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D rotation",
+  "fuda-cards": "frames for collectible cards, with real thickness, foil, stacks, wear and a binder, as two web components",
+  jisho: "Japanese words, looked up by reading or written form, and the grades, JLPT levels, readings and look-alike pairs of 2,999 kanji",
   "meigen-sports": "sports quotations and on-this-day history",
-  "koyomi-calendars": "calendar-page icons and whole months as SVG, in light and dark, with page-turning from one day to the next",
+  "koyomi-calendars": "calendar-page icons and full months as SVG, in light and dark, with a page that turns from one day to the next",
 };
 
 /** Japanese pitches for the new geography and developer members; awaiting native review. */
@@ -232,7 +231,7 @@ export const FAMILY_CLOTHS = {
 
 /** The words the shared header and footer say themselves, in both languages. A page's own table is laid over these. */
 export const FAMILY_WORDS = {
-  en: { family: "The family:", licence: "MIT", app: "An app that runs on your own computer", menu_language: "Language", menu_theme: "Theme", help: "Help", helpTip: "Show a short note under each option, saying what it does", cloth: "Table cloth", cloth_green: "Green", cloth_blue: "Blue", cloth_red: "Red", cloth_black: "Black", cloth_wood: "Wood", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.en])) },
+  en: { family: "The family:", licence: "MIT", app: "An app that runs on your own computer", menu_language: "Language", menu_theme: "Theme", help: "Help", helpTip: "Show a short explanation under each option", cloth: "Table colour", cloth_green: "Green", cloth_blue: "Blue", cloth_red: "Red", cloth_black: "Black", cloth_wood: "Wood", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.en])) },
   ja: { family: "ファミリー：", licence: "MIT", app: "自分のパソコンで動くアプリです", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
 };
 

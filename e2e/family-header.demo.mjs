@@ -54,7 +54,7 @@ test("the header has the language button, and the Menu holds the cloth, the them
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(await least(page));
   await opener(page).click();
   await expect(opener(page)).toHaveAttribute("aria-expanded", "true");
-  await expect(menu(page).locator(".fam-menu-label")).toHaveText(["Table cloth", "Theme"]);
+  await expect(menu(page).locator(".fam-menu-label")).toHaveText(["Table colour", "Theme"]);
   await expect(menu(page).locator("button[data-cloth]")).toHaveCount(5);
   await expect(menu(page).locator("kazoku-theme-switch")).toBeVisible();
   await expect(menu(page).locator("[data-help-switch]")).toHaveText("Help");
