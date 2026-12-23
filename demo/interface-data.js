@@ -72,7 +72,7 @@ export function jupiterReading(ms) {
     summary: { en: "The largest planet of the solar system, a ball of hydrogen and helium with more than twice the mass of all the other planets together.", ja: "太陽系で最大の惑星で、水素とヘリウムでできた球です。質量は、ほかのすべての惑星を合わせたものの2倍を超えます。" },
     actions: [{ label: { en: "See it in the Universe", ja: "宇宙で見る" }, href: "interface.html" }, { label: { en: "Sheets to print", ja: "印刷用シート" }, href: "print.html" }, { label: { en: "How to cite", ja: "引用のしかた" }, href: "#cite" }],
     now: [
-      { label: { en: "From the Sun", ja: "太陽からの距離" }, value: Number(r.toFixed(3)), unit: "AU", source: link(JPL), note: { en: "Worked out for the time shown", ja: "表示中の時刻で計算" } },
+      { label: { en: "From the Sun", ja: "太陽からの距離" }, value: Number(r.toFixed(3)), unit: "AU", source: link(JPL), note: { en: "Calculated for the time shown", ja: "表示中の時刻で計算" } },
       { label: { en: "Light from the Sun takes", ja: "太陽の光が届くまで" }, value: Number(light.toFixed(1)), unit: "min", source: link(JPL), link: { label: { en: "Plan a journey", ja: "旅を計画する" }, href: "interface.html" } },
       { label: { en: "Speed in its orbit", ja: "軌道上の速さ" }, value: Number(v.toFixed(2)), unit: "km/s", source: link(JPL) },
     ],

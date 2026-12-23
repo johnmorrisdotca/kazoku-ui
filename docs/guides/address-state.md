@@ -59,7 +59,7 @@ A change is `{ key, value, previous, source }`: `value` and `previous` are what 
 
 ## Writes
 
-The address is written in place with `replaceState`, the path and the `#hash` kept and every other parameter left in its order. Changes inside the delay are one write, so a slider or a text box does not reach the hundred changes in thirty seconds after which Safari stops a page. A write the page refuses is tried once more a second later (a newer choice made in that second is the one tried); refused again, it is given up with one console warning, and no timer is left. A page that cannot change its address at all (a sandboxed frame) is left as it is, and nothing throws. An element taken off the page writes a choice that was still waiting.
+The address is changed in place with `replaceState`. The path, the `#hash` and the order of the other parameters stay the same. Changes within the delay are one write, so a slider or a text box stays under Safari's limit of a hundred changes in thirty seconds. If a write fails, the latest choice is written a second later. If that fails too, the console shows one warning, and there is no further try. On a page that cannot change its address (a sandboxed frame), nothing throws. When an element is removed from the page, it writes a choice that was still waiting.
 
 ## Smaller pieces
 
@@ -105,7 +105,7 @@ console.log(WORDS.en.readings, WORDS.ja.readings);
 // Readings ふりがな
 ```
 
-- `readReadings({ search, storage })`: whether the readings start on. The address comes first: `on`, `1`, `true`, `yes` or the bare key (`?readings`) say on, `off`, `0`, `false` or `no` say off, and any other value says nothing. Then a press the reader made on this device, else off.
+- `readReadings({ search, storage })`: whether the readings start on. The address comes first: `on`, `1`, `true`, `yes` or the bare key (`?readings`) mean on, `off`, `0`, `false` or `no` mean off, and any other value is ignored. Next comes the choice stored on this device, and otherwise the readings are off.
 - `readingsParams(on)`: the address change, `{ readings: "on" }` or `{ readings: null }`, for `applyParams` or a state's `setMany`.
 - `keepReadings(on)`: keeps a press of the switch on the device. Keep only a press, so a link someone sent does not change the reader's own choice.
 - `parseReadings(value)` reads an address value, `readingsStorage()` is this browser's localStorage (or nothing where it is blocked), and `READINGS_KEY`, `READINGS_ON` and `READINGS_STORAGE_KEY` are the names.

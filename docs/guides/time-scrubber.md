@@ -29,7 +29,7 @@ A press or a drag on the track picks the year, month or day under the pointer an
 
 ## The date field
 
-The field reads `2026-11-17`, `2026/11/17`, `2026年11月17日`, `2026-11` (the 1st) and `2026` (1 January), full-width digits too. Enter, or leaving the field, applies it. A date that does not exist (`2026-02-30`) is refused with a message and the field keeps what was typed; Escape gives the date back. A date outside the range is moved to its nearest end. `no-field` leaves the field out.
+The field reads `2026-11-17`, `2026/11/17`, `2026年11月17日`, `2026-11` (the 1st) and `2026` (1 January), full-width digits too. Enter, or leaving the field, applies it. A date that does not exist (`2026-02-30`) is rejected with a message, and the text stays in the field; Escape restores the date. A date outside the range is moved to the nearest end of the range. `no-field` leaves the field out.
 
 ## Instants, down to a minute
 

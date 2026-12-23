@@ -1,5 +1,5 @@
 ---
-title: An element that carries the controls
+title: An element with the controls built in
 section: how-to
 order: 20
 description: How a package's own custom element takes the drag, the pinch, the wheel and the keys with one call, the attributes that turn them off or set their limits, and the zoom range and why it is wide.
@@ -48,7 +48,7 @@ A reader who drops a package's tag on a page expects the picture to zoom and pan
 | Attribute | |
 |---|---|
 | `controls` | Left out, the hands are on (`on: false` in the options makes a still picture start with them off). `controls="none"` takes them off. It is watched, so turning it on and off at run time works. |
-| `zoom-min`, `zoom-max` | The zoom range. They win over the `limits` in the options, which win over the defaults. `zoom-min` is held to 1 or less and `zoom-max` to `zoom-min` or more, so Fit is always inside. Watched too. |
+| `zoom-min`, `zoom-max` | The zoom range. They override the `limits` in the options, which override the defaults. `zoom-min` is at most 1 and `zoom-max` at least `zoom-min`, so Fit is always inside the range. Watched too. |
 | `tilt-max`, `roll-max` | The tilt (30) and roll (180) limits, in degrees. |
 | `double-press` | Left out, a double tap zooms to 2× and back. `off` leaves it alone. The same switch as `doublePress: false`. Watched, and only this attribute resets it. |
 | `immersive` | A plain wheel zooms about the pointer, and a finger drag turns and tips. Left out, the plain wheel scrolls at Fit. The same switch as `immersive: true`. Watched, and only this attribute resets it. A bound bar follows it. |

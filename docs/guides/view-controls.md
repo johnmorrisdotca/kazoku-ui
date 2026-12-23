@@ -50,8 +50,8 @@ Put the element on the view or right beside it, so it is on screen with the view
 | Field | Meaning |
 |---|---|
 | `yaw` | Degrees, -180 up to 180: the turn about the vertical. Dragging right makes it larger. |
-| `tilt` | Degrees, held to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up). Within that limit Auto-turn swings it back and forth. At 90 or more it rolls over, and `orientation` stays continuous. |
-| `roll` | Degrees about the forward axis, held to plus or minus `roll-max` (180). |
+| `tilt` | Degrees, limited to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up). Within that limit Auto-turn swings it back and forth. At 90 or more it rolls over, and `orientation` stays continuous. |
+| `roll` | Degrees about the forward axis, limited to plus or minus `roll-max` (180). |
 | `orientation` | The pose as a quaternion `{ x, y, z, w }`. Draw this when a tumble rolls past a right angle, so the up axis does not flip. |
 | `zoom` | 0.1 to 50 (`zoom-min`, `zoom-max`): 1 is Fit. The scene is drawn at `zoom * fitScale`. |
 | `panX`, `panY` | CSS pixels the picture is moved from the middle of the view; 0 at 1x and below, unless `free-pan` is on. |
@@ -235,7 +235,7 @@ Everything that moves a view without the element: [The view controller and its a
 
 Put the element on the view or beside it. `for` names the element the hands bind to (pointer, pinch, wheel and keys): give it a `tabindex` for the keys, and size it to the view. With `overlay` the bar sits over the bottom of its positioned parent.
 
-More in the guides: [in a framework](frameworks-and-csp.md) (a ref and one listener); [without the element](view-controller.md) (`createViewController`: the same hands with no markup, buttons inside the view, zooming about a point of your own, Centre, keys and the wheel); [an element that carries the controls itself](element-controls.md) (`carryControls`); [the drag rule and exact grab](../drag-rule.md); [opening at the scene's natural size](#opening-at-the-scenes-natural-size).
+More in the guides: [in a framework](frameworks-and-csp.md) (a ref and one listener); [without the element](view-controller.md) (`createViewController`: the same hands with no markup, buttons inside the view, zooming about a point of your own, Centre, keys and the wheel); [an element with the controls built in](element-controls.md) (`carryControls`); [the drag rule and exact grab](../drag-rule.md); [opening at the scene's natural size](#opening-at-the-scenes-natural-size).
 
 ## The event API at a glance
 
@@ -244,7 +244,7 @@ More in the guides: [in a framework](frameworks-and-csp.md) (a ref and one liste
 | Field | Meaning |
 |---|---|
 | `yaw` | Degrees, -180 up to 180: the turn about the vertical. Dragging right makes it larger. |
-| `tilt` | Degrees, held to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up). |
+| `tilt` | Degrees, limited to plus or minus `tilt-max` (30): the top tips away as it gets larger (dragging up). |
 | `zoom` | 0.1 to 50 (`zoom-min`, `zoom-max`): 1 is Fit. The scene is drawn at `zoom * fitScale`. |
 | `panX`, `panY` | CSS pixels the zoomed picture is moved from the middle of the view; 0 at 1x. |
 | `turning` | True while Auto-turn is running. |

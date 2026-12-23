@@ -2,12 +2,12 @@
 title: Getting started
 section: tutorial
 order: 1
-description: Put the family's view controls, theme switch and language picker on a page in a few minutes, with no framework and no build step beyond your own.
+description: Add the family's view controls, theme switch and language picker to a page in a few minutes, without a framework or an extra build step.
 ---
 
-Kazoku UI 家族 is the family's shared interface parts as one versioned package: one part per subpath, so a page loads only what it uses. There are no runtime dependencies. Every part is a plain custom element with a pure module beside it, so the same code works in a page, a framework or a server.
+Kazoku UI 家族 has the family's shared interface parts in one package. Each part has its own subpath, so a page loads only what it uses. There are no runtime dependencies. The parts are standard custom elements, and each has a module without DOM code, so the package works in a page, in a framework and on a server.
 
-![The demo: the header holds the language picker and the theme switch; below, the Space Shuttle turned a little with the view controls under it](../images/hero-light.webp)
+![The demo: the header has the language picker and the theme switch; below, the Space Shuttle turned a little with the view controls under it](../images/hero-light.webp)
 
 ## Install
 
@@ -15,7 +15,7 @@ Kazoku UI 家族 is the family's shared interface parts as one versioned package
 npm install @johnmorrisdotca/kazoku-ui
 ```
 
-Each part has its own subpath. The `define` file registers the tag, once, and only if the tag is free:
+Each part has its own subpath. The `define` file registers the tag once, if the tag is not already registered:
 
 | Part | Tag | Import to register it |
 |---|---|---|
@@ -26,11 +26,11 @@ Each part has its own subpath. The `define` file registers the tag, once, and on
 | Speed buttons | `<kazoku-speed-buttons>` | `@johnmorrisdotca/kazoku-ui/speed-buttons/define` |
 | Embed panel | `<kazoku-embed-panel>` | `@johnmorrisdotca/kazoku-ui/embed-panel/define` |
 
-The shared renderer (`/renderer`), the freeze checks (`/testing`) and the address state (`/address-state`) have no element.
+The shared renderer (`/renderer`), the freeze checks (`/testing`) and the address state (`/address-state`) have no custom element.
 
 ## Controls for a view
 
-The view controls never draw your scene. They tell your page what the reader chose, and your canvas, WebGL, SVG or CSS 3D applies it. Put the element next to the view, name the view with `for`, and listen for one event:
+The view controls do not draw your scene. They send the user's choices to your page, and your canvas, WebGL, SVG or CSS 3D applies them. Put the element next to the view, set `for` to the view's id, and listen for one event:
 
 ```html
 <div id="scene" tabindex="0" style="height: 260px">Your scene</div>
@@ -47,7 +47,7 @@ The view controls never draw your scene. They tell your page what the reader cho
 </script>
 ```
 
-The bar has an angle slider, Auto-turn, zoom out and in with a readout, Fit and a More button. A drag turns the view, the wheel moves it, and a pinch or Ctrl, Command or Alt with the wheel zooms about the pointer. The arrow keys turn it, and `address` keeps the choices in the link. The whole story is in [View controls](view-controls.md).
+The bar has an angle slider, Auto-turn, zoom out and in with a readout, Fit and a More button. A drag turns the view, the wheel moves it, and a pinch or Ctrl, Command or Alt with the wheel zooms about the pointer. The arrow keys turn it, and `address` stores the choices in the link. For all options, see [View controls](view-controls.md).
 
 ## A theme switch and a language picker
 
@@ -63,7 +63,7 @@ The bar has an angle slider, Auto-turn, zoom out and in with a readout, Fit and 
 </script>
 ```
 
-The theme switch writes `data-theme` on `<html>` and your CSS reads it; the language picker writes `lang` and tells the page, which says its own words. See [Theme switch](theme-switch.md) and [Language picker](language-picker.md).
+The theme switch sets `data-theme` on `<html>`, for your CSS. The language picker sets `lang` and fires an event, and the page translates its own text. See [Theme switch](theme-switch.md) and [Language picker](language-picker.md).
 
 ## Choices in the address, without an element
 
@@ -84,14 +84,14 @@ console.log(JSON.stringify(where.search), state.get("size"));
 // "" m
 ```
 
-A value at its default leaves the address, the page's other parameters and its `#hash` are kept, and a choice adds nothing to the history. See [Address state](address-state.md).
+A default value is removed from the address. The page's other parameters and its `#hash` stay, and a choice adds no history entry. See [Address state](address-state.md).
 
 ## Where to go next
 
-- A canvas, an SVG or any element as a picture: [Save image](save-image.md).
+- Save a canvas, an SVG or any element as a picture: [Save image](save-image.md).
 - One row of 0.5×, 1×, 2× (or your own steps) for any speed: [Speed buttons](speed-buttons.md).
-- One "Put it in your page" panel for a package's demo: [The embed panel](embed-panel.md).
+- A "Put it in your page" panel for a package's demo: [The embed panel](embed-panel.md).
 - Many 3D views, one WebGL context: [The shared renderer](renderer.md).
 - React, Vue, Svelte, Angular and a strict Content-Security-Policy: [Frameworks and CSP](frameworks-and-csp.md).
-- How it is put together: [Architecture](architecture.md).
-- Try everything live: the [demo](https://johnmorrisdotca.github.io/kazoku-ui/) and the [builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html).
+- The structure of the package: [Architecture](architecture.md).
+- Try the parts: the [demo](https://johnmorrisdotca.github.io/kazoku-ui/) and the [builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html).

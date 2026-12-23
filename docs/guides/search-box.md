@@ -174,7 +174,7 @@ There are two ways to give a row its preview:
 | at least 540 px wide | A second column beside the list, sticky while the list scrolls. A box narrower than that grows its popup to about 672 px when the page has room to the right of it | Highlights with the arrow keys or the mouse over a row; the pane follows. A touch screen (a coarse pointer) also gets a Details action on each row, which highlights it |
 | narrower | No pane. Each row has one more action at the end, **Details** (an `i` icon), that opens the preview as a sheet in place of the list, with a **Back to results** button | Presses Details, or arrows across the actions to it and presses Enter; Escape closes the sheet first, then the popup. Nothing is asked for until the sheet opens |
 
-Details is an action like the page's own (a cell in the grid, so Right reaches it) but it never sends `kazoku-search-pick`. The layout is worked out from the box's own width and the room to its right, and again when either changes; the highlighted row is kept when it flips. The width threshold is not an option: a page that wants the pane on a small box makes the box wider.
+Details is an action like the page's own (a cell in the grid, so Right reaches it) but it never sends `kazoku-search-pick`. The layout depends on the width of the box and the room to its right, and is updated when either changes; the highlighted row stays the same. The width threshold is not an option: a page that wants the pane on a small box makes the box wider.
 
 ### What a screen reader and a keyboard get
 

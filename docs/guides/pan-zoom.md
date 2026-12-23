@@ -45,7 +45,7 @@ Pages with a map zoom with the plain wheel; the 3D parts zoom only with Ctrl or 
 
 ## Limits and the home view
 
-`minZoom` (default 0.1) and `maxZoom` (default 50) are not tied to the view controls' limits, so a sky can ask for 0.6 to 60. `home` is the view to start from and for `reset()` and `Home` to go back to. `pz.set({ x, y, zoom })`, `pz.panBy(dx, dy)`, `pz.zoomBy(factor, about)` and `pz.reset()` change the view from your own buttons, and say nothing if nothing changed. The arithmetic is also exported on its own: `zoomAbout(view, factor, px, py, min, max)` keeps the content under (`px`, `py`) where it was, `panBy`, `clampZoom`, `wheelFactor` and `distance`.
+`minZoom` (default 0.1) and `maxZoom` (default 50) are not tied to the view controls' limits, so a sky can ask for 0.6 to 60. `home` is the view to start from and for `reset()` and `Home` to go back to. `pz.set({ x, y, zoom })`, `pz.panBy(dx, dy)`, `pz.zoomBy(factor, about)` and `pz.reset()` change the view from your own buttons. If the view does not change, there is no event. The arithmetic is also exported on its own: `zoomAbout(view, factor, px, py, min, max)` keeps the content under (`px`, `py`) where it was, `panBy`, `clampZoom`, `wheelFactor` and `distance`.
 
 ## Not included
 

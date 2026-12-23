@@ -11,7 +11,7 @@ description: One WebGL context for a whole page, handed to the view that has the
 
 ## Why one context
 
-A browser keeps about 16 WebGL contexts and silently kills the older ones, so 40 live views is 24 broken ones and 36,000 draws a second (measured in headless Chromium on 40 cards). Before this part, three packages each solved it alone and got it wrong in three ways: a draw loop that asked for two frames for every one it drew, GPU buffers never given back, and a canvas with no pixel cap (24 MP on a 5K screen at ratio 2).
+A browser keeps about 16 WebGL contexts and silently kills the older ones, so 40 live views is 24 broken ones and 36,000 draws a second (measured in headless Chromium on 40 cards). Before this part, three packages each solved it alone and got it wrong in three ways: a draw loop that asked for two frames for every one it drew, GPU buffers that were never freed, and a canvas with no pixel limit (24 MP on a 5K screen at ratio 2).
 
 ## Use it
 
@@ -61,7 +61,7 @@ A package that imports `/renderer` from its own element lists this package as a 
 | At most 30 frames a second | A view is drawn at most `MAX_FPS` (30) times a second, whatever the screen's refresh rate: a view that drew less than a frame gap ago (1000/30 ms, less 2 ms for the browser's timing) stays dirty and is skipped this frame, which still asks for the next one. A 60 Hz screen draws every second frame (30 a second), 120 Hz every fourth (30), 144 Hz every fifth (28.8). A view at rest, or one that comes back from a hidden tab, is drawn on the very next frame. `dt` is still the time since the view's last real draw, so the motion keeps its speed. |
 | Out of sight | The live view's host and the tab's visibility are watched: out of sight or in a hidden tab no frame is requested. After `releaseMs` (30 s) out of sight the context itself is let go, the views keep their stills, and the context is made again when the view is seen. The same goes for `releaseMs` after `blur()` with no other view in focus: the context is let go, and made again at the next `focus()`. |
 | Pixel budget | At most 6 million pixels, 4096 on a side and ratio 2. A 5K screen at ratio 2 is drawn at about 1.5 and scaled up by CSS, not at 24 MP. All three are options. |
-| Context loss | `webglcontextlost` is prevented, drawing stops, the still is shown, and `onContext("lost")` is called; on restore the view draws again and `onContext("restored")` is called. A context the browser never gives back (iOS Safari under memory pressure) is made again by the renderer after `restoreMs` (3 s), and `onContext("restored")` follows; if none can be made it tries up to three times, then calls `onContext("unavailable")`. |
+| Context loss | `webglcontextlost` is prevented, drawing stops, the still is shown, and `onContext("lost")` is called; on restore the view draws again and `onContext("restored")` is called. If the browser does not restore the context (iOS Safari under memory pressure), the renderer creates a new one after `restoreMs` (3 s) and calls `onContext("restored")`. It tries up to three times, then calls `onContext("unavailable")`. |
 
 ## API
 
@@ -115,9 +115,9 @@ console.log(scheduler.pending, JSON.stringify(scheduler.stats), drawn.length);
 // false {"requests":1,"frames":1,"draws":1,"deferred":0} 1
 ```
 
-- `pixelRatioFor(width, height, deviceRatio, limits?)` is the ratio to draw a canvas at: the device's, held to `MAX_RATIO`, then lowered until the canvas fits `MAX_PIXELS` and `MAX_SIDE`.
+- `pixelRatioFor(width, height, deviceRatio, limits?)` returns the pixel ratio for a canvas: the device's ratio, at most `MAX_RATIO`, lowered until the canvas fits `MAX_PIXELS` and `MAX_SIDE`.
 - `stillAskedFor(host)` is the `data-still-size` a view's host asks for: its own, else the nearest ancestor's, going up out of shadow roots to the element that holds them (a custom element puts the attribute on itself, not on the stage in its shadow root), `null` when none has one.
-- `stillSideFor(asked, base, limits?)` is the long side of a still in pixels: a host's `data-still-size` if it is a number above 0 (held to 16 and to `MAX_STILL_SIDE`, 2048, and the renderer's `maxSide`), else the renderer's own `stillSize`. A body drawn big asks for a big still and a small tile keeps the small one.
+- `stillSideFor(asked, base, limits?)` returns the long side of a still in pixels: a host's `data-still-size` if it is a number above 0 (at least 16, at most `MAX_STILL_SIDE`, 2048, and the renderer's `maxSide`), otherwise the renderer's own `stillSize`. A large body can then have a large still while a small tile uses the small one.
 - `stillKeyFor(key, side, base)` is the key a still is kept under: `key` at the renderer's own size and `key@side` at any other, so one thing asked for at two sizes is two pictures.
 - `MAX_FPS` (30) is the most draws of one job in a second; it is not an option, because the family's rule for live 3D is 30.
 - `createScheduler({ clock, maxDraws, budgetMs })` gives `invalidate(job, priority?)`, `remove(job)`, `pause()`, `resume()` and the counts in `stats`. A `Job` is `{ draw(now, dt) }`, and a `draw` that returns true is drawn again at the next frame the 30 a second cap allows. `browserClock()` is the real clock and `FrameClock` the shape of a stand-in.
