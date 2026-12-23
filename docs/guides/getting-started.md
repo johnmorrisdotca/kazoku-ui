@@ -7,7 +7,7 @@ description: Put the family's view controls, theme switch and language picker on
 
 Kazoku UI 家族 is the family's shared interface parts as one versioned package: one part per subpath, so a page loads only what it uses. There are no runtime dependencies. Every part is a plain custom element with a pure module beside it, so the same code works in a page, a framework or a server.
 
-![The demo: the header holds the language picker and the theme switch; below, a card turned a little with the view controls under it](../images/hero-light.webp)
+![The demo: the header holds the language picker and the theme switch; below, the Space Shuttle turned a little with the view controls under it](../images/hero-light.webp)
 
 ## Install
 

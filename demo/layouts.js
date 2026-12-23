@@ -1,7 +1,8 @@
-// The layouts side by side: one card per layout, each drawn with CSS 3D from its own element's events, with the code that makes it.
+// The layouts side by side: one Space Shuttle per layout, each drawn from its own element's events, with the code that makes it.
 import "./dist/language-picker/define.js";
 import "./dist/view-controls/define.js";
 import "./dist/theme-switch/define.js";
+import { modelFor } from "./model.js";
 
 const all = [...document.querySelectorAll("kazoku-view-controls")];
 const template = document.getElementById("card");
@@ -11,7 +12,10 @@ for (const controls of all) {
   scene.append(template.content.cloneNode(true));
   const card = scene.querySelector(".card");
   const zoomer = scene.querySelector(".zoomer");
+  const model = modelFor(scene);
+  model.show("shuttle");
   controls.addEventListener("kazoku-viewchange", ({ detail: s }) => {
+    model.draw(s);
     card.style.transform = `rotateX(${s.tilt}deg) rotateY(${s.yaw}deg)`;
     zoomer.style.transform = s.zoom === 1 && s.panX === 0 && s.panY === 0 ? "" : `translate(${s.panX}px, ${s.panY}px) scale(${s.zoom})`;
   });

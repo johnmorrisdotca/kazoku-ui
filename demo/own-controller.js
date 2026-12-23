@@ -2,13 +2,18 @@
 import "./dist/language-picker/define.js";
 import "./dist/theme-switch/define.js";
 import { createViewController } from "./dist/view-controls/index.js";
+import { modelFor } from "./model.js";
 
 const element = document.getElementById("own");
 const card = document.getElementById("own-card");
 const zoomer = document.getElementById("own-zoomer");
 const out = document.getElementById("own-out");
 
+const model = modelFor(element);
+model.show("shuttle");
+
 const draw = (state) => {
+  model.draw(state);
   card.style.transform = `rotateZ(${state.roll ?? 0}deg) rotateX(${state.tilt}deg) rotateY(${state.yaw}deg)`;
   zoomer.style.transform = state.zoom === 1 && state.panX === 0 && state.panY === 0 ? "" : `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
   out.textContent = `zoom ${Number(state.zoom.toFixed(2))}×  yaw ${Math.round(state.yaw)}°  tilt ${Math.round(state.tilt)}°`;

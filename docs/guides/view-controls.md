@@ -7,7 +7,7 @@ description: "The view-controls element in full: what the reader gets, every att
 
 `<kazoku-view-controls>` gives any 3D or zoomable view a turn, a tilt, a zoom and a way to move it. It draws no scene of its own. It reports what the reader chose, in one event, and your page applies it to a canvas, WebGL, SVG or CSS 3D.
 
-![The demo at a desk's width: a card turned a little and tipped, with the bar under it](../images/hero-light.webp)
+![The demo at a desk's width: the Space Shuttle turned a little and tipped, with the bar under it](../images/hero-light.webp)
 
 ## What the reader gets
 
@@ -213,7 +213,7 @@ Everything that moves a view without the element: [The view controller and its a
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-dark.webp">
-<img alt="The four layouts side by side, each under a turned card. Horizontal: an Angle slider with Auto-turn and More on one row, and under it a Zoom slider marked 0.1×, 1×, 10× and 50× with zoom out, the readout 1.6×, zoom in and Fit. Vertical: a column beside the view with Auto-turn and More at the top, then the Angle slider, the Zoom slider with its marks, and zoom out, 1.6×, zoom in and Fit. Compact: one short row of Auto-turn, zoom out, 1.6×, zoom in and More, here opened to show the zoom slider and Fit, the angle and tilt, the three speeds, Front and the pan pad. Classic: the bar as before. Each has its code and a Copy button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-light.webp" width="720">
+<img alt="The four layouts side by side, each under a turned Space Shuttle. Horizontal: an Angle slider with Auto-turn and More on one row, and under it a Zoom slider marked 0.1×, 1×, 10× and 50× with zoom out, the readout 1.6×, zoom in and Fit. Vertical: a column beside the view with Auto-turn and More at the top, then the Angle slider, the Zoom slider with its marks, and zoom out, 1.6×, zoom in and Fit. Compact: one short row of Auto-turn, zoom out, 1.6×, zoom in and More, here opened to show the zoom slider and Fit, the angle and tilt, the three speeds, Front and the pan pad. Classic: the bar as before. Each has its code and a Copy button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-light.webp" width="720">
 </picture>
 
 ### In plain HTML

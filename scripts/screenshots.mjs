@@ -32,6 +32,8 @@ try {
   });
   const lock = await acquireBrowserLock();
   const browser = await chromium.launch({ args: ["--headless=new", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--disable-gpu-compositing"] });
+  // Every scene that shows has its real 3D model, and its controls are drawn. A model off the screen is not drawn, so the window has to hold every scene.
+  const modelled = () => [...document.querySelectorAll(".scene")].every((scene) => scene.dataset.model || scene.clientHeight === 0) && [...document.querySelectorAll("kazoku-view-controls")].every((el) => el.shadowRoot?.querySelector(".bar"));
   const webp = async (png) => {
     const page = await browser.newPage();
     const base64 = await page.evaluate(async (data) => {
@@ -54,9 +56,10 @@ try {
   for (const scheme of onlyThumbnail || only ? [] : ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 820, height: 640 }, deviceScaleFactor: 2, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await context.newPage();
-    await page.goto(`http://127.0.0.1:${port}/?yaw=-32&tilt=14&zoom=1.4`);
-    await page.waitForFunction(() => document.querySelector("kazoku-view-controls")?.shadowRoot?.querySelector(".bar"));
+    await page.goto(`http://127.0.0.1:${port}/?yaw=30&tilt=-15&roll=60&zoom=1.6`);
+    await page.waitForFunction(modelled, null, { timeout: 30000 });
     await page.evaluate(() => document.activeElement?.blur());
+    await page.waitForTimeout(500);
     const png = await page.locator("main").screenshot();
     writeFileSync(`${out}/hero-${scheme}.webp`, await webp(png));
     if (process.env.PNG) writeFileSync(`${out}/hero-${scheme}.png`, png);
@@ -64,16 +67,16 @@ try {
   }
   for (const scheme of onlyThumbnail || only ? [] : ["light", "dark"]) {
     // Every layout side by side, the zoom a little in so the slider shows its fill, and More open on compact so its second step shows too.
-    const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1.5, colorScheme: scheme, reducedMotion: "reduce" });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1800 }, deviceScaleFactor: 1.5, colorScheme: scheme, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${port}/layouts.html`);
-    await page.waitForFunction(() => [...document.querySelectorAll("kazoku-view-controls")].every((el) => el.shadowRoot?.querySelector(".bar")));
+    await page.waitForFunction(modelled, null, { timeout: 30000 });
     await page.evaluate(() => {
-      for (const el of document.querySelectorAll("kazoku-view-controls")) el.set({ yaw: -28, tilt: 10, zoom: 1.6 });
+      for (const el of document.querySelectorAll("kazoku-view-controls")) el.set({ yaw: 30, tilt: -15, roll: 60, zoom: 1.6 });
       document.querySelector('[data-testid="controls-compact"]').setAttribute("controls", "advanced");
       document.activeElement?.blur();
     });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(1000);
     const png = await page.locator(".layouts").screenshot();
     writeFileSync(`${out}/layouts-${scheme}.webp`, await webp(png));
     if (process.env.PNG) writeFileSync(`${out}/layouts-${scheme}.png`, png);
@@ -81,21 +84,21 @@ try {
   }
   // The pictures of the guides (docs/guides): the layouts on a phone, the header's switches, the address, save-image, the speed buttons, the renderer and the builder, light and dark.
   const GUIDE = [
-    { name: "layouts-phone", viewport: { width: 390, height: 900 }, url: "/layouts.html", selector: ".layouts", ready: () => [...document.querySelectorAll("kazoku-view-controls")].every((el) => el.shadowRoot?.querySelector(".bar")), prepare: () => { for (const el of document.querySelectorAll("kazoku-view-controls")) el.set({ yaw: -28, tilt: 10, zoom: 1.6 }); } },
+    { name: "layouts-phone", viewport: { width: 390, height: 900 }, url: "/layouts.html", selector: ".layouts", ready: modelled, settle: 1000, prepare: () => { for (const el of document.querySelectorAll("kazoku-view-controls")) el.set({ yaw: 30, tilt: -15, roll: 60, zoom: 1.6 }); } },
     { name: "switches", viewport: { width: 820, height: 300 }, url: "/", selector: ".top", ready: () => document.querySelector("kazoku-theme-switch")?.shadowRoot?.querySelector("button") && document.querySelector("kazoku-language-picker")?.shadowRoot?.querySelector("button") },
     { name: "address", viewport: { width: 820, height: 700 }, url: "/address.html?size=l&dots=on", selector: "main", ready: () => document.querySelector("kazoku-theme-switch")?.shadowRoot?.querySelector("button") },
     { name: "save-image", viewport: { width: 1000, height: 700 }, url: "/save-image.html", selector: ".targets", ready: () => [...document.querySelectorAll("kazoku-save-image")].every((el) => el.shadowRoot?.querySelector("button")) },
     { name: "speed-buttons", viewport: { width: 900, height: 700 }, url: "/speed.html?turn=2&days=10&replay=0.5", selector: ".targets", ready: () => [...document.querySelectorAll("kazoku-speed-buttons")].every((el) => el.shadowRoot?.querySelector("button")) },
     { name: "embed-panel", viewport: { width: 900, height: 900 }, url: "/embed-panel.html?embed=react&size=240", selector: '[data-testid="panel"]', ready: () => document.querySelector('[data-testid="panel"]')?.shadowRoot?.querySelector('[part="preview"] demo-badge') },
     { name: "renderer", viewport: { width: 1000, height: 1100 }, url: "/renderer.html", selector: "main", ready: () => document.querySelector('.host[data-live="1"]') && document.querySelectorAll(".host img").length > 8, settle: 1500 },
-    { name: "builder", viewport: { width: 1100, height: 900 }, url: "/builder.html?kazoku-view-controls.layout=horizontal&kazoku-view-controls.level=advanced", selector: "main", ready: () => document.querySelector("#stage kazoku-view-controls")?.shadowRoot?.querySelector(".bar") },
+    { name: "builder", viewport: { width: 1100, height: 900 }, url: "/builder.html?kazoku-view-controls.layout=horizontal&kazoku-view-controls.level=advanced", selector: "main", ready: modelled, settle: 500 },
   ];
   for (const scheme of onlyThumbnail ? [] : ["light", "dark"]) {
     for (const guide of GUIDE.filter((one) => only === undefined || only.includes(one.name))) {
       const context = await browser.newContext({ viewport: guide.viewport, deviceScaleFactor: guide.viewport.width < 500 ? 2 : 1.5, colorScheme: scheme, reducedMotion: "reduce" });
       const page = await context.newPage();
       await page.goto(`http://127.0.0.1:${port}${guide.url}`);
-      await page.waitForFunction(guide.ready, null, { timeout: 20000 });
+      await page.waitForFunction(guide.ready, null, { timeout: 30000 });
       if (guide.prepare) await page.evaluate(guide.prepare);
       await page.evaluate(() => document.activeElement?.blur());
       await page.waitForTimeout(guide.settle ?? 300);
@@ -105,22 +108,21 @@ try {
       await context.close();
     }
   }
-  // The family's thumbnail: the demo's card, turned and tipped, over the view controls that turn it, on the family's
-  // paper and its black cloth; the icon is the card alone. The dotted floor, the header and the words around are left out.
+  // The family's thumbnail: the demo's Space Shuttle, turned and tipped, over the view controls that turn it, on the family's
+  // paper and its black cloth; the icon is the Shuttle alone. The dotted floor, the header and the words around are left out.
   const stage = async (page, withControls) => {
-    await page.goto(`http://127.0.0.1:${port}/?yaw=-32&tilt=14&zoom=1.5`);
-    await page.waitForFunction(() => document.querySelector("kazoku-view-controls")?.shadowRoot?.querySelector(".bar"));
+    await page.goto(`http://127.0.0.1:${port}/?yaw=30&tilt=-15&roll=60&zoom=1.6`);
+    await page.waitForFunction(modelled, null, { timeout: 30000 });
     await page.evaluate((withControls) => {
       document.activeElement?.blur();
-      const stage = document.createElement("div");
-      stage.id = "thumbnail-stage";
-      stage.style.cssText = "display:flex;flex-direction:column;gap:12px;width:860px;padding:8px";
+      // The scene stays where it is: a model that leaves the page starts again. Everything else in the page's main part goes.
+      const stage = document.querySelector("main");
       const scene = document.getElementById("scene");
+      for (const child of [...stage.children]) if (!child.contains(scene) && !(withControls && child.id === "controls")) child.remove();
+      stage.id = "thumbnail-stage";
+      stage.style.cssText = "display:flex;flex-direction:column;gap:12px;width:860px;max-width:none;margin:0;padding:8px";
       scene.style.cssText = "background:transparent;border:0;height:380px";
-      for (const part of scene.querySelectorAll(".grid, .pin")) part.remove();
-      stage.append(scene);
-      if (withControls) stage.append(document.getElementById("controls"));
-      document.querySelector("main").replaceChildren(stage);
+      for (const part of document.querySelectorAll(".scene .grid, .scene .pin, .which")) part.remove();
     }, withControls);
     await page.waitForTimeout(600);
     return captureDrawing(page, "#thumbnail-stage");

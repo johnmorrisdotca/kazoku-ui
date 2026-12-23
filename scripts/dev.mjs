@@ -4,13 +4,16 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import process from "node:process";
+import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles } from "./fonts.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(import.meta.url), "..", "..");
 const port = Number(process.env.PORT ?? 8075);
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".png": "image/png" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".glb": "model/gltf-binary" };
 
+const MODELS = join(root, "node_modules", ".cache", `kazoku-demo-models-${port}`);
+await demoModels(MODELS);
 const FONT_FILES = new Map(plexFiles().map(({ file, path }) => [file, path]));
 
 createServer(async (request, response) => {
@@ -22,8 +25,9 @@ createServer(async (request, response) => {
     return;
   }
   const vendor = rel.startsWith("vendor/three/");
+  const model = rel.startsWith("vendor/models/");
   const base = rel.startsWith("dist/") ? root : join(root, "demo");
-  const file = vendor ? join(root, "node_modules", "three", "build", rel.slice("vendor/three/".length)) : join(base, rel);
+  const file = model ? join(MODELS, rel.slice("vendor/models/".length)) : vendor ? join(root, "node_modules", "three", "build", rel.slice("vendor/three/".length)) : join(base, rel);
   if (!file.startsWith(root)) { response.writeHead(403).end("no"); return; }
   try {
     const body = await readFile(file);

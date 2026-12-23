@@ -1,10 +1,10 @@
-<p align="center"><a href="https://johnmorrisdotca.github.io/kazoku-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/thumbnail.png" alt="Kazoku UI: a card with a blue circle and a black triangle, turned and tipped in 3D, over the view controls that turn it." width="1200"></picture></a></p>
+<p align="center"><a href="https://johnmorrisdotca.github.io/kazoku-ui/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/thumbnail-dark.png"><img src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/thumbnail.png" alt="Kazoku UI: the Space Shuttle in 3D, turned and tipped, over the view controls that turn it." width="1200"></picture></a></p>
 
 # Kazoku UI 家族
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/hero-dark.webp">
-<img alt="The demo: in its header the English and 日本語 choice and the Light, Dark and Auto switch; below, a white card with a blue circle and a black triangle, turned a little and tipped, in a frame with a dotted floor. Under it the view controls: an Angle slider, an Auto-turn button, zoom out, the zoom readout, zoom in and Fit, and a small More button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/hero-light.webp" width="720">
+<img alt="The demo: in its header the English and 日本語 choice and the Light, Dark and Auto switch; below, the Space Shuttle in 3D, turned a little and tipped, on a dark ground with dots, and two buttons that choose the Shuttle or Saturn. Under it the view controls: an Angle slider, an Auto-turn button, zoom out, the zoom readout, zoom in and Fit, and a small More button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/hero-light.webp" width="720">
 </picture>
 
 The family's shared interface parts, as their own versioned package: one part per subpath, so a page loads only what it uses. No runtime dependencies, MIT.
@@ -249,8 +249,8 @@ Controls are on or right beside the view and visible without scrolling; changing
 
 - **The Japanese labels have not yet been read by a native speaker.**
   **日本語のラベルは、まだ日本語の母語話者による確認を受けていません。**
-- **The demo's scene is a CSS 3D card;** the package has no opinion about what draws.
-  **デモのシーンは CSS 3D のカードです。** パッケージは描画方法を指定しません。
+- **The demo's scene is a 3D model of the Space Shuttle or Saturn;** the package has no opinion about what draws.
+  **デモのシーンは、スペースシャトルか土星の 3D モデルです。** パッケージは描画方法を指定しません。
 - **A picture of an element** (save image) cannot carry web fonts, `::before` or `::after`, or a cross-origin image: draw those into a canvas and save the canvas.
   画像の保存で**要素を画像にする**と、ウェブフォント、`::before`、`::after`、別オリジンの画像は含められません。キャンバスに描いて保存してください。
 - **Several visible live 3D views at once are not supported** by the shared renderer: that is its point.

@@ -4,6 +4,7 @@ import "./dist/language-picker/define.js";
 import "./dist/theme-switch/define.js";
 import "./dist/view-controls/define.js";
 import "./dist/save-image/define.js";
+import { modelFor } from "./model.js";
 
 const $ = (id) => document.getElementById(id);
 const SAY = {
@@ -113,7 +114,8 @@ function drawOptions() {
   }));
 }
 
-const ART = `<svg id="art" viewBox="0 0 150 210" width="150" height="210" role="img" aria-label="A card"><rect x="2" y="2" width="146" height="206" rx="12" fill="#2457d6" stroke="#1b1b1f" stroke-width="4"/><circle cx="75" cy="86" r="42" fill="#fff"/><path d="M75 52l36 62H39z" fill="#1b1b1f"/></svg>`;
+const ART = `<svg id="art" viewBox="0 0 150 210" width="150" height="210" role="img" aria-label="Saturn and its rings"><rect x="1" y="1" width="148" height="208" rx="12" fill="#0c0f16" stroke="#2b3242" stroke-width="2"/><g fill="#f1f2f6"><circle cx="24" cy="30" r="1.4"/><circle cx="118" cy="24" r="1"/><circle cx="132" cy="62" r="1.5"/><circle cx="20" cy="164" r="1"/><circle cx="54" cy="186" r="1.5"/><circle cx="124" cy="176" r="1.1"/></g><g transform="rotate(-20 75 105)" fill="none" stroke-width="9"><path d="M13 105a62 17 0 0 1 124 0" stroke="#a9997b"/><circle cx="75" cy="105" r="34" fill="#e3cf9f"/><path d="M44 91a34 34 0 0 1 62 0z" fill="#cbb27c"/><path d="M43 116a34 34 0 0 0 64 0z" fill="#d6bf8c"/><path d="M13 105a62 17 0 0 0 124 0" stroke="#d9c8a4"/></g></svg>`;
+const SHUTTLE = `<div class="face front"><img src="shuttle-front.webp" alt="" draggable="false"></div><div class="face back"><img src="shuttle-back.webp" alt="" draggable="false"></div>`;
 function drawStage() {
   const stage = $("stage");
   const p = part();
@@ -125,18 +127,21 @@ function drawStage() {
     const scene = document.createElement("div");
     scene.id = "scene";
     scene.tabIndex = 0;
-    scene.className = "scene small";
+    scene.className = "scene small space";
     scene.setAttribute("role", "group");
     scene.setAttribute("aria-label", say("scene"));
-    scene.innerHTML = `<div class="zoomer"><div class="grid"></div><div class="persp"><div class="card"><div class="face front">${ART}</div><div class="face back"></div></div></div></div>`;
+    scene.innerHTML = `<div class="zoomer"><div class="grid"></div><div class="persp"><div class="card">${SHUTTLE}</div></div></div>`;
     tag.setAttribute("for", "scene");
     const card = scene.querySelector(".card");
     const zoomer = scene.querySelector(".zoomer");
+    const model = modelFor(scene);
     tag.addEventListener("kazoku-viewchange", ({ detail: s }) => {
+      model.draw(s);
       card.style.transform = `rotateX(${s.tilt}deg) rotateY(${s.yaw}deg)`;
       zoomer.style.transform = s.zoom === 1 && s.panX === 0 && s.panY === 0 ? "" : `translate(${s.panX}px, ${s.panY}px) scale(${s.zoom})`;
     });
     stage.replaceChildren(scene, tag);
+    model.show("shuttle");
   } else if (p.tag === "kazoku-save-image") {
     const target = settingValue(p.settings[0]);
     const holder = document.createElement("div");

@@ -16,28 +16,38 @@ function words() {
   for (const saver of document.querySelectorAll("kazoku-save-image")) saver.setAttribute("lang", document.documentElement.lang);
 }
 
-// A drawing that needs no files: a gradient, a ring and a mark.
+// A drawing that needs no files: Saturn over a night sky.
 function draw() {
   const canvas = $("canvas");
-  const dark = window.getComputedStyle(document.documentElement).colorScheme.includes("dark") && matchMedia("(prefers-color-scheme: dark)").matches;
   const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  gradient.addColorStop(0, "#2457d6");
-  gradient.addColorStop(1, dark ? "#8fb0ff" : "#7fa2ff");
-  ctx.fillStyle = gradient;
+  const sky = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+  sky.addColorStop(0, "#0c0f16");
+  sky.addColorStop(1, "#2457d6");
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 14;
+  ctx.fillStyle = "#f1f2f6";
+  for (const [x, y, r] of [[40, 34, 2], [92, 158, 1.5], [128, 26, 1.5], [284, 40, 2], [322, 150, 2], [250, 178, 1.5]]) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // The far half of the rings, the planet, then the near half in front of it.
+  const ring = (from, to, colour) => {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 15;
+    ctx.beginPath();
+    ctx.ellipse(180, 100, 104, 27, -0.35, from, to);
+    ctx.stroke();
+  };
+  ring(Math.PI, Math.PI * 2, "#a9997b");
+  const globe = ctx.createLinearGradient(150, 50, 210, 150);
+  globe.addColorStop(0, "#f3e4bb");
+  globe.addColorStop(1, "#b99c64");
+  ctx.fillStyle = globe;
   ctx.beginPath();
   ctx.arc(180, 100, 56, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.fillStyle = "#1b1b1f";
-  ctx.beginPath();
-  ctx.moveTo(180, 62);
-  ctx.lineTo(214, 124);
-  ctx.lineTo(146, 124);
-  ctx.closePath();
   ctx.fill();
+  ring(0, Math.PI, "#d9c8a4");
 }
 draw();
 

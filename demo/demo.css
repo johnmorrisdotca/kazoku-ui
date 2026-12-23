@@ -21,20 +21,23 @@ h1 { margin: 0; font-size: 1.25rem; }
 .grid { position: absolute; inset: -50%; background-image: radial-gradient(var(--grid) 1.5px, transparent 1.6px); background-size: 28px 28px; }
 .pin { position: absolute; left: 30%; top: 30%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; border: 2px solid var(--accent); }
 .persp { position: absolute; inset: 0; display: grid; place-items: center; perspective: 900px; }
-.card { position: relative; width: 150px; height: 210px; transform-style: preserve-3d; }
+.card { position: relative; width: 150px; height: 262px; transform-style: preserve-3d; }
 .face { position: absolute; backface-visibility: hidden; }
-.front, .back { inset: 0; border-radius: 10px; background: var(--face); border: 1px solid var(--edge); }
-.front { transform: translateZ(14px); }
-.back { transform: rotateY(180deg) translateZ(14px); background: var(--back); }
-.face svg { width: 100%; height: 100%; display: block; }
-.face .a { fill: var(--face-a); }
-.face .b { fill: var(--face-b); }
-.edge-l, .edge-r { top: 0; width: 28px; height: 100%; left: 50%; margin-left: -14px; background: var(--edge); }
-.edge-l { transform: rotateY(-90deg) translateZ(75px); }
-.edge-r { transform: rotateY(90deg) translateZ(75px); }
-.edge-t, .edge-b { left: 0; width: 100%; height: 28px; top: 50%; margin-top: -14px; background: var(--edge); }
-.edge-t { transform: rotateX(90deg) translateZ(105px); }
-.edge-b { transform: rotateX(-90deg) translateZ(105px); }
+.front, .back { inset: 0; }
+.back { transform: rotateY(180deg); }
+.face img { width: 100%; height: 100%; display: block; object-fit: contain; }
+/* The real 3D model, over the flat picture; the picture goes once the model is drawn. */
+.model { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+.model > * { position: absolute; left: 50%; top: 50%; max-width: none; transform: translate(-50%, -50%); }
+.scene[data-model] .model { opacity: 1; }
+.scene[data-model] .card { visibility: hidden; }
+/* Space, in both themes: the white boosters and the pale rings need a dark ground. */
+.scene.space { --ink: #f1f2f6; --surface: #0c0f16; --grid: #232a38; --accent: #8fb0ff; background: #0c0f16; border-color: #2b3242; }
+.viewbox { position: relative; }
+.which { --ink: #f1f2f6; --surface: #1b202b; --line: #3a4356; --accent: #8fb0ff; position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
+@media (max-width: 640px) { .which { flex-direction: column; } }
+.which[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .model { transition: none; } }
 kazoku-view-controls { margin-top: 6px; }
 /* Vertical is a column beside the view. Under the scene, the axis chips make the column tall enough that Centre's row scrolls the page and Auto-turn leaves the pointer. */
 @media (min-width: 641px) {
@@ -73,6 +76,7 @@ output[data-testid="address"] { min-width: 0; overflow-wrap: anywhere; font: 0.8
 .target { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
 .target h2 { margin: 0 0 8px; font-size: 1rem; }
 .target canvas { display: block; width: 100%; height: auto; max-height: 220px; border-radius: 8px; background: var(--bg); }
+.art .globe { fill: #e3cf9f; }
 .target svg.art { display: block; width: 150px; height: 210px; max-width: 100%; margin: 0 auto; }
 .target kazoku-save-image { margin-top: 8px; }
 .sheet { padding: 14px; border: 2px solid var(--accent); border-radius: 16px; background: var(--face); color: var(--ink); }
@@ -81,9 +85,6 @@ output[data-testid="address"] { min-width: 0; overflow-wrap: anywhere; font: 0.8
 .sheet .chip { display: inline-block; padding: 4px 12px; border-radius: 16px; background: var(--face-a); color: var(--surface); font-weight: 700; }
 .saved { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .saved img { max-width: 180px; max-height: 120px; border: 1px solid var(--line); border-radius: 8px; background: repeating-conic-gradient(var(--grid) 0 25%, transparent 0 50%) 0 / 16px 16px; }
-.card-face { fill: var(--face); stroke: var(--edge); stroke-width: 2; }
-.art .a { fill: var(--face-a); }
-.art .b { fill: var(--face-b); }
 
 #globe { position: absolute; inset: 0; margin: auto; width: 300px; height: 300px; pointer-events: none; }
 /* layouts.html: the layouts side by side. */
@@ -94,8 +95,9 @@ output[data-testid="address"] { min-width: 0; overflow-wrap: anywhere; font: 0.8
 .layout h2 { margin: 0 0 2px; font-size: 1rem; }
 .layout h2 .sub { font-size: 0.9rem; }
 .layout .say { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
-.layout .scene.small { height: 240px; background: var(--bg); }
-.layout .card { width: 110px; height: 154px; }
+.layout .scene.small { height: 240px; }
+.layout .scene.small:not(.space) { background: var(--bg); }
+.layout .card { width: 110px; height: 192px; }
 .layout .edge-l { transform: rotateY(-90deg) translateZ(55px); }
 .layout .edge-r { transform: rotateY(90deg) translateZ(55px); }
 .layout .edge-t { transform: rotateX(90deg) translateZ(77px); }

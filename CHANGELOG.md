@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The demo turns a real 3D model.** The view controls turn the Space Shuttle from Uchusen Rockets, with Saturn from Wakusei Planets one press away, in place of a drawn card with a circle and a triangle. The layouts, the builder, the README's pictures, the thumbnail and the icon show it too. A flat picture stands in until the model has loaded, and stays where there is no WebGL. Only the demo changes: the package still has no runtime dependencies, and the models are not in it.
+
 ## [1.12.0] - 2026-12-23
 
 ### Added

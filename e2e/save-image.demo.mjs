@@ -61,7 +61,7 @@ test("a canvas is saved as a PNG at its own size, with its pixels", async ({ pag
   const { name, bytes } = await save(page, "save-canvas", "png");
   expect(name).toBe("canvas-sample.png");
   expect(png(bytes)).toEqual({ ok: true, width: 360, height: 200 });
-  expect(near(await pixelOf(page, bytes, "image/png", 5, 5), [36, 87, 214], 70)).toBe(true);
+  expect(near(await pixelOf(page, bytes, "image/png", 5, 5), [12, 15, 22])).toBe(true);
   expect((await pixelOf(page, bytes, "image/png", 5, 5))[3]).toBe(255);
   await expect(page.locator("#result")).toContainText("canvas-sample.png, PNG, 360 × 200");
   await expect(page.locator("#preview")).toBeVisible();
@@ -72,8 +72,8 @@ test("an SVG is saved as a PNG twice its size, in the colours the page drew it i
   const { name, bytes } = await save(page, "save-vector", "png");
   expect(name).toBe("svg-sample.png");
   expect(png(bytes)).toEqual({ ok: true, width: 300, height: 420 });
-  // The ring of the circle is painted by the page's stylesheet (.a), so the colour proves the styles were written into the picture.
-  expect(near(await pixelOf(page, bytes, "image/png", 150, 100), [36, 87, 214])).toBe(true);
+  // Saturn's globe is painted by the page's stylesheet (.globe), so the colour proves the styles were written into the picture.
+  expect(near(await pixelOf(page, bytes, "image/png", 150, 210), [227, 207, 159])).toBe(true);
   expect((await pixelOf(page, bytes, "image/png", 0, 0))[3]).toBe(0);
 });
 
@@ -85,8 +85,8 @@ test("an SVG is saved as an SVG that stands alone: it draws the same with none o
   expect(text.startsWith("<svg")).toBe(true);
   expect(text).toContain('xmlns="http://www.w3.org/2000/svg"');
   expect(text).toContain('viewBox="0 0 150 210"');
-  // Drawn as an image it has no stylesheet: the circle is still the page's blue.
-  expect(near(await pixelOf(page, bytes, "image/svg+xml", 75, 48), [36, 87, 214])).toBe(true);
+  // Drawn as an image it has no stylesheet: the globe is still the colour the page gave it.
+  expect(near(await pixelOf(page, bytes, "image/svg+xml", 75, 105), [227, 207, 159])).toBe(true);
 });
 
 test("a piece of the page is saved as a PNG with its layout, borders, colours and text, on the colour asked for", async ({ page }) => {

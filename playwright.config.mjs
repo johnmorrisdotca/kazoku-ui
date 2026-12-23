@@ -9,7 +9,10 @@ const desk = { viewport: { width: 1280, height: 900 } };
 // Every page is drawn in software (SwiftShader for WebGL, the CPU for the page's own pictures), never on the machine's graphics card: a test run once panicked a Mac's graphics driver. The package's own list, built before the tests run.
 const gl = { launchOptions: { args: [...SOFTWARE_GL_ARGS] } };
 // WebKit has no software switch, so off CI it skips the pages that draw WebGL; CI (a hosted runner, no graphics card) plays them.
-const webglPages = process.env.CI ? undefined : /(renderer|scene|body-label)\.demo/;
+const webglPages = process.env.CI ? undefined : /(renderer|scene|body-label|model)\.demo/;
+
+// The demo pages draw a real 3D model over a flat picture. Only model.demo.mjs looks at it; every other test keeps the picture, so no page pays for WebGL it does not test.
+const storageState = { cookies: [], origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: "kazoku-demo-model", value: "flat" }] }] };
 
 const alone = /software-drawing\.demo/;
 
@@ -20,7 +23,7 @@ export default defineConfig({
   forbidOnly: true,
   globalSetup: "./dist/testing/global-setup.js",
   reporter: "list",
-  use: { baseURL: `http://127.0.0.1:${port}`, headless: true, reducedMotion: "no-preference", locale: "en-US" },
+  use: { baseURL: `http://127.0.0.1:${port}`, headless: true, reducedMotion: "no-preference", locale: "en-US", storageState },
   webServer: { command: "node scripts/dev.mjs", env: { PORT: String(port) }, url: `http://127.0.0.1:${port}/`, reuseExistingServer: false },
   projects: [
     { name: "chromium-phone", use: { ...devices["Desktop Chrome"], ...phone, ...gl, isMobile: true }, testIgnore: alone },
