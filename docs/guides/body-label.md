@@ -5,7 +5,7 @@ order: 27
 description: Write a body's name on its globe so it turns with it, in Microma JP, painted at half strength by default, with four looks, once, twice or all round, at the equator or near a pole, or always facing the reader.
 ---
 
-`@johnmorrisdotca/kazoku-ui/body-label` writes a body's name on its own globe, as a film puts a large title over the thing it names: the letters lie on the surface and turn with the body, and the surface shows through them. wakusei-planets' bodies and chikyu-earth's Earth both use it, so the look is the same across the family. three.js is your page's own: you pass it in, and nothing here imports it.
+`@johnmorrisdotca/kazoku-ui/body-label` writes a body's name on its own globe. The letters lie on the surface and turn with the body, and the surface shows through them. wakusei-planets' bodies and chikyu-earth's Earth both use it, so the look is the same across the family. Your page supplies three.js: you pass it in, and nothing here imports it.
 
 The family's default is: **Microma JP, painted, at half strength, the name once, turning with the body, on the equator**.
 
@@ -35,7 +35,7 @@ label.dispose();                                 // texture, material and geomet
 | `look` | `painted` (pale letters over the surface), `etched` (the letters lighten the surface), `outline` (only the letters' edges), `burned` (darker letters). | `painted` |
 | `strength` | How strongly it shows, 0 to 1. | `0.5` |
 | `repeat` | `once`, `both` (two, on opposite sides, so one is always in view), `around` (as many as fit all round). | `once` |
-| `latitude` | The band's latitude in degrees: 0 is the equator; 55 or -55 is a band near a pole. Kept within 70 of the equator (`BODY_LABEL_MAX_LATITUDE`). | `0` |
+| `latitude` | The band's latitude in degrees: 0 is the equator; 55 or -55 is a band near a pole. At most 70 degrees from the equator (`BODY_LABEL_MAX_LATITUDE`). | `0` |
 | `longitude` | Where the (first) name is centred, degrees east in the body's own frame. | `0` |
 | `size` | `small`, `medium` or `large`: the letters' height, 9, 14 or 20 degrees of latitude (`BODY_LABEL_HEIGHTS`). A name too long for its share of the circle, or wider than 64 degrees (`BODY_LABEL_FACE_WIDTH`), is made smaller until the whole word stays on the facing side. | `medium` |
 | `facing` | True: the name keeps facing the reader while the body turns under it. | `false` |
@@ -48,9 +48,9 @@ Longitude 0 is three's `+x`, the middle of a map on three's `SphereGeometry`, an
 
 The label is one band of a sphere shell just above the surface (1.004 of the radius), with one canvas texture that holds every copy of the name: one texture, one material and one geometry per label, freed by `dispose`. Off the equator a degree of longitude is shorter, so the text is drawn wider by 1 / cos(latitude) and the letters keep their shape. The material is lit like the globe, so a name on the night side is dark too.
 
-`update(camera, radiusPx)` costs nothing when nothing changed: it allocates nothing, redraws no texture, and returns false. It returns true when it hid or showed the label, or turned a facing one, so you know to draw. `set` draws the texture again only when the text, the fonts, the look, the size, the repeat or the place changed; strength alone does not.
+`update(camera, radiusPx)` costs nothing when nothing changed: it allocates nothing, redraws no texture, and returns false. It returns true when it hid or showed the label, or turned a facing one: draw the view again then. `set` draws the texture again only when the text, the fonts, the look, the size, the repeat or the place changed; strength alone does not.
 
-The layout is pure and can be used on its own, for a label of your own or a test:
+The layout function is pure, so you can use it alone, for your own label or in a test:
 
 ```ts
 import { bodyLabelFacing, bodyLabelLayout } from "@johnmorrisdotca/kazoku-ui/body-label";
@@ -85,4 +85,4 @@ The property is `bodyLabel`: an object with the same options as `createBodyLabel
 
 ## On the demo
 
-[A name on the globe](https://johnmorrisdotca.github.io/kazoku-ui/body-label.html) shows one globe with the four looks, how many, where, three names and Always facing you, in one row, kept in the address. It opens turning unless the reader prefers reduced motion, and draws nothing at rest.
+[A name on the globe](https://johnmorrisdotca.github.io/kazoku-ui/body-label.html) shows one globe with the four looks, how many, where, three names and Always facing you, in one row, kept in the address. The globe turns from the start unless the reader prefers reduced motion, and nothing is drawn while it is at rest.

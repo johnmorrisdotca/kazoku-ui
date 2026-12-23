@@ -36,7 +36,7 @@ document.querySelector("#preview").append(sheet);
 document.querySelector("#print").addEventListener("click", () => printSheet(sheet));
 ```
 
-`buildSheet` returns one `.kazoku-sheet` holding a `.kazoku-page` for each page. Each page is a box exactly the size of the paper, so the preview on screen is the page on paper. The sheet is built from plain DOM calls and `textContent`: the strings you pass are never read as HTML.
+`buildSheet` returns one `.kazoku-sheet` holding a `.kazoku-page` for each page. Each page is a box exactly the size of the paper, so the preview on screen matches the printed page. The sheet is built from plain DOM calls and `textContent`: the strings you pass are never read as HTML.
 
 ## Page sizes
 
@@ -45,7 +45,7 @@ document.querySelector("#print").addEventListener("click", () => printSheet(shee
 | `a4` | 210 × 297 |
 | `letter` (US Letter) | 215.9 × 279.4 |
 | `a3` | 297 × 420 |
-| `tabloid` (A3's US cousin, 11 × 17 in) | 279.4 × 431.8 |
+| `tabloid` (the US size closest to A3, 11 × 17 in) | 279.4 × 431.8 |
 
 `PAGES` holds the sizes, `PAGE_NAMES` the names, `pageSize(page, orientation)` the whole page and `printableSize(page, orientation, marginMm)` what is left inside the margins. `orientation` is `"portrait"` (tall, the default) or `"landscape"` (wide).
 
@@ -109,9 +109,9 @@ const sheet = buildSheet({ page: "a4", title: "Big planet poster", poster: { con
 
 `tilePoster` says how many pages the poster needs and which part each page prints. Each page's window is the printable area. The pages step by the window less `overlapMm` (10 mm by default), so every page repeats exactly that much of the one before it. That strip is the glue strip: it is shaded and dashed, and labelled "Glue strip" (のりしろ). The last column and row are cut off at the poster's edge. A poster that fits in one window is one page. A poster of no size, or an overlap as big as a window, throws a `RangeError`.
 
-Every tile page has cut marks, one line along each edge at each corner of the window pointing out into the margin, made by `cutMarks(page, orientation, marginMm)`, and a line of words on how to cut and glue. The poster's `content` is copied once for each page, so use an SVG or HTML. A canvas does not survive being copied: draw it to an SVG `<image>` first.
+Every tile page has cut marks, one line along each edge at each corner of the window pointing out into the margin, made by `cutMarks(page, orientation, marginMm)`, and a line of words on how to cut and glue. The poster's `content` is copied once for each page, so use an SVG or HTML. A copied canvas is blank: draw it to an SVG `<image>` first.
 
-A tile page has no footer, only its margin, so the address and the QR code are an option: `tileFooter: "all"` puts them in the bottom margin of every tile (it needs `address`), and `tileFooter: "ends"` only on the first and the last tile. The code is as tall as the margin allows less 2 mm (10.7 mm at the default margin) with a quiet zone of 1 module, so it is small: it scans from a hand's length, not from across the room. The cut instruction on those tiles is set smaller to make room. The window, and so the tiling, does not change.
+A tile page has no footer, only its margin, so the address and the QR code are an option: `tileFooter: "all"` puts them in the bottom margin of every tile (it needs `address`), and `tileFooter: "ends"` only on the first and the last tile. The code is as tall as the margin allows less 2 mm (10.7 mm at the default margin) with a quiet zone of 1 module, so it is small, and it scans only from close up. The cut instruction on those tiles is set smaller to make room. The window, and so the tiling, does not change.
 
 ## Fit a picture to a page
 
@@ -123,7 +123,7 @@ console.log(fit.orientation, fit.widthMm, fit.heightMm);
 // landscape 394.6 263.067
 ```
 
-`fitToPage({ page, widthMm, heightMm, orientation, marginMm })` scales a picture to the printable area of a paper size, keeping its shape. It returns the `orientation`, the scaled `widthMm` and `heightMm`, the `scale` (it is more than 1 for a picture smaller than the page) and `offsetXMm` and `offsetYMm`, which centre the picture in the printable area. `orientation` is `"auto"` by default and takes the turn that makes the picture larger (a square or a tie stays tall); `"portrait"` or `"landscape"` keeps the turn you give. Pass the result to `buildSheet` and a poster is one page: `buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`. A picture of no size, or margins that leave no area, throw a `RangeError`.
+`fitToPage({ page, widthMm, heightMm, orientation, marginMm })` scales a picture to the printable area of a paper size, keeping its shape. It returns the `orientation`, the scaled `widthMm` and `heightMm`, the `scale` (it is more than 1 for a picture smaller than the page) and `offsetXMm` and `offsetYMm`, which centre the picture in the printable area. `orientation` is `"auto"` by default and chooses the one that makes the picture larger (tall if both give the same size); `"portrait"` or `"landscape"` sets it yourself. Pass the result to `buildSheet` and a poster is one page: `buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`. A picture of no size, or margins that leave no area, throw a `RangeError`.
 
 ## Size a picture to the page body
 
@@ -142,7 +142,7 @@ The body is not a fixed size. The header grows when the title wraps (a long titl
 
 `qrMatrix(text)` is a QR code encoder written for this package, with no dependency: byte mode (UTF-8), error-correction level M, versions 1 to 20, so up to `MAX_BYTES` (666) bytes, and the mask chosen by the standard's four penalty rules. It gives the modules as rows of booleans, `true` being dark. `qrSvg(text, { quiet, dark, light })` gives an SVG string, in modules, with a quiet zone of 4. Text too long throws a `RangeError`; `buildSheet` then prints the address as text only.
 
-The encoder is held by known answers: the Reed-Solomon codewords of the standard's "HELLO WORLD" example, a full 21 × 21 code, the hashes of codes drawn by a reference encoder from version 2 to version 20 (all eight masks too), and a decoder written in the test from the standard that reads the format, unmasks, checks every block's error correction and returns the text.
+The encoder is tested against known answers: the Reed-Solomon codewords of the standard's "HELLO WORLD" example, a full 21 × 21 code, the hashes of codes drawn by a reference encoder from version 2 to version 20 (all eight masks too), and a decoder, written for the test from the standard, that reads the format, unmasks, checks every block's error correction and returns the text.
 
 ## Print / save PDF
 
@@ -154,7 +154,7 @@ const view = openPrintView(sheet);      // the copy alone, to drive the print yo
 view.close();
 ```
 
-`printSheet` makes a print-only copy of the sheet, a child of `<body>` with the class `ROOT_CLASS` (`kazoku-print-root`), hides it on screen, puts `ROOT_ATTRIBUTE` (`data-kazoku-print`) on `<html>` so that on paper everything else is hidden, calls `window.print()` and removes the copy when `afterprint` comes. The browser's print dialog saves a PDF too ("Save as PDF"), so there is no PDF library. `openPrintView` makes the copy and the page rules without printing, and its `close()` removes them. `layoutFromSheet` reads the layout back from the data attributes the sheet carries (`LAYOUT_ATTRIBUTES` names them). `printCss(layout)` is all the CSS: the page rule, the print-only rules and the look of the sheet.
+`printSheet` makes a print-only copy of the sheet, a child of `<body>` with the class `ROOT_CLASS` (`kazoku-print-root`), hides it on screen, puts `ROOT_ATTRIBUTE` (`data-kazoku-print`) on `<html>` so that on paper everything else is hidden, calls `window.print()` and removes the copy when `afterprint` comes. The browser's print dialog saves a PDF too ("Save as PDF"), so there is no PDF library. `openPrintView` makes the copy and the page rules without printing, and its `close()` removes them. `layoutFromSheet` reads the layout back from the sheet's data attributes (`LAYOUT_ATTRIBUTES` names them). `printCss(layout)` is all the CSS: the page rule, the print-only rules and the look of the sheet.
 
 ## The words
 
@@ -162,11 +162,11 @@ view.close();
 
 ## Tested
 
-The maths is in unit tests (the sizes, the margins, the tiling, the cut marks, the QR code). The demo, `print.html`, is tested in Chromium and WebKit; in Chromium it is also printed to a PDF with `page.pdf()` for A4, US Letter, A3 and Tabloid, and the PDF is read for its paper size and its page count (one page for the sheet, the tile count for the poster).
+Unit tests cover the calculations (the sizes, the margins, the tiling, the cut marks, the QR code). The demo, `print.html`, is tested in Chromium and WebKit; in Chromium it is also printed to a PDF with `page.pdf()` for A4, US Letter, A3 and Tabloid, and the PDF is read for its paper size and its page count (one page for the sheet, the tile count for the poster).
 
 ## At a glance
 
-`buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), held by known answers and a decoder in the tests.
+`buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), tested against known answers and with a decoder.
 
 ```js no-check
 import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";

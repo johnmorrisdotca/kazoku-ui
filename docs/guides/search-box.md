@@ -5,9 +5,9 @@ order: 29
 description: One box that searches several kinds of thing at once, with a few rows of each kind, kind chips, an icon and up to three actions on each result, and a preview of the highlighted result beside the list or in a sheet. Reachable by keyboard. English and Japanese.
 ---
 
-`<kazoku-search-box>` is a search combobox for a page that has more than one kind of thing to find (stars, planets, craft, places, cities). The page's `source` answers in groups. The box draws a few rows of each group with its count, a row of kind chips narrows the list to one group, and each row can carry up to three actions (Show, Go, Favourite). It holds no data and never fetches: it asks the source, drops every answer but the newest, and tells the page what the reader picked.
+`<kazoku-search-box>` is a search combobox for a page that has more than one kind of thing to find (stars, planets, craft, places, cities). The page's `source` returns results in groups. The box draws a few rows of each group with its count, a row of kind chips narrows the list to one group, and each row can carry up to three actions (Show, Go, Favourite). It has no data and never fetches: it calls the source, ignores every answer but the newest, and tells the page what the reader picked.
 
-It is its own element, not an extension of [the collection picker](collection-picker.md). The picker's contract is a list the page hands over once, a search over it in the browser, and a chosen list the reader edits. This box's contract is the opposite on all three counts: the answers are asynchronous and come in groups, nothing is searched here, and nothing is chosen, only picked (a row and an action, reported once). Bending one element to both would have left each half with options that mean nothing to the other.
+It is a separate element, not an extension of [the collection picker](collection-picker.md). The picker gets one list from the page, searches it in the browser, and lets the reader edit a chosen list. This box gets its answers asynchronously and in groups, searches nothing itself, and keeps no chosen list: it reports each pick (a row and an action) once. One element for both would have options that apply to only one of the two uses.
 
 ```html
 <script type="module">
@@ -26,11 +26,11 @@ It is its own element, not an extension of [the collection picker](collection-pi
 
 `source` is a function `(query, { signal, group }) => groups`, or a promise of them. It is the only thing the box calls, and only because the reader typed or narrowed.
 
-- A **group** is `{ id, label, total, rows }`. `label` is the kind's name in the reader's language. `total` is how many results the kind has in all, which may be more than `rows` holds; it is what the count, the chip and "See all N" say.
+- A **group** is `{ id, label, total, rows }`. `label` is the kind's name in the reader's language. `total` is how many results the kind has in all, which may be more than `rows` holds; the count, the chip and "See all N" show it.
 - A **row** is `{ id, label, detail, icon, preview, actions }`. `label` is the name, with the part the query matched marked. `detail` is a second line. `icon` and `preview` are in "Row icons" and "The preview pane" below.
-- An **action** is `{ id, label, icon, pressed, disabled, title }`. A row carries up to three (more are ignored). `icon` is what the button wears (see "Action icons" below); left out, the button is small text. Leave `pressed` out for a plain button; set it to `true` or `false` for a toggle, which the box draws as a button with `aria-pressed` (an icon button whose picture fills when it is on). Set `disabled` to `true` for an action that cannot be done yet (a kind with nothing to do), and `title` to say why (see "A disabled action" below). A row with no actions has one, `open`, and a press on the row fires it.
+- An **action** is `{ id, label, icon, pressed, disabled, title }`. A row carries up to three (more are ignored). `icon` is the button's icon (see "Action icons" below); left out, the button is small text. Leave `pressed` out for a plain button; set it to `true` or `false` for a toggle, which the box draws as a button with `aria-pressed` (an icon button whose picture fills when it is on). Set `disabled` to `true` for an action that cannot be done yet (a kind with nothing to do), and `title` to say why (see "A disabled action" below). A row with no actions has one, `open`, and a press on the row fires it.
 - `group` is `""` for every group, or the id of the group the reader narrowed to (a chip, or "See all N"). With a group set, answer with that group's whole list (the box draws it in windows of 20), and send the other groups with `rows: []` and their `total` so the chips keep their counts.
-- `signal` is aborted when a newer call replaces this one. A source that can stop its request passes it on; one that cannot is not harmed, because its late answer is dropped.
+- `signal` is aborted when a newer call replaces this one. A source that can stop its request passes it on; one that cannot still works, because its late answer is ignored.
 
 An empty box never calls the source. After the quiet time (`debounce`, 120 ms) a new call aborts the one before it, and an answer that comes back after a newer call has started is dropped, whether or not the source heard the abort.
 
@@ -49,11 +49,11 @@ An empty box never calls the source. After the quiet time (`debounce`, 120 ms) a
 
 The active row stands for its **first** action: Enter does it, and so does a press on the row's text. Right moves to the second action, then the third, and Enter fires the one it stands on. So Favourite, as the last action, is two Right presses from the row. A page that puts Favourite first makes Enter toggle it.
 
-`kazoku-search-pick` carries `{ id, group, action }` in `detail`, and `pressed` (the new state) for a toggle. The box flips a toggle's `aria-pressed` at once; the page keeps the real state, and its next answer says it. `setPressed(group, id, action, pressed)` syncs it without a new call.
+`kazoku-search-pick` carries `{ id, group, action }` in `detail`, and `pressed` (the new state) for a toggle. The box flips a toggle's `aria-pressed` at once; the page keeps the real state and includes it in its next answer. `setPressed(group, id, action, pressed)` syncs it without a new call.
 
 ## The compact look
 
-The box is compact by default, and there is no roomy mode: a page that wants bigger things gets them from the reader's own pointer, not from an option.
+The box is always compact. There is no option for a larger layout: only a touch pointer makes the targets larger.
 
 - **A result is one line** about 40 px tall: the name with the match marked, and under it, quieter and smaller, the `detail`. A name or a detail that is too long ends in an ellipsis rather than wrapping.
 - **Actions are icon buttons** on the right of the row, all one size (30 px), never wrapping under the name. Each has a tooltip (the action's `label`, or a disabled action's `title`) and the accessible name `label row` (`Favourite Mars`). A toggle's star is an outline that fills, and turns to the accent colour, when it is on. An action with no `icon` is a small text button (28 px, rounded corners, not a pill).
@@ -74,7 +74,7 @@ The box is compact by default, and there is no roomy mode: a page that wants big
 | `"dot"` | A small dot, for an action with no picture of its own |
 | `{ path: "M4 12h16" }` | The page's own picture: SVG path data on a 24 by 24 grid, one string or an array of up to six. It is stroked 1.75 wide with round ends, the same as the built-in ones, and a toggle that is on fills it |
 
-An unknown name, and path data that is not safe, are drawn as the dot, so a mistake is seen and nothing is dropped. The box builds the picture node by node from the path data and never from a string of markup, and it accepts only the path commands (`MLHVCSQTAZ`, either case), numbers, signs, commas and spaces, up to 800 characters, so a page's icon cannot add an element, an attribute or a script. The picture is hidden from a screen reader; the button's name comes from `label`.
+An unknown name, and path data that is not safe, are drawn as the dot, so a mistake is visible and the action still works. The box builds the picture node by node from the path data and never from a string of markup, and it accepts only the path commands (`MLHVCSQTAZ`, either case), numbers, signs, commas and spaces, up to 800 characters, so a page's icon cannot add an element, an attribute or a script. The picture is hidden from a screen reader; the button's name comes from `label`.
 
 ```html
 <script type="module">
@@ -108,13 +108,13 @@ An unknown name, and path data that is not safe, are drawn as the dot, so a mist
 <kazoku-search-box lang="en" placeholder="Search stars, planets, craft, cities"></kazoku-search-box>
 ```
 
-## A toggle's change is spoken
+## Toggles and screen readers
 
-Focus stays in the input, and a screen reader rarely says `aria-pressed` for an active descendant, so the box says a toggle's new state itself, politely, through its own status line: the action, the row, then `on` or `off` (`Favourite Mars, on`, `お気に入り 火星、オン`). It is said when the reader changes it, by a key or a press, and not when the page calls `setPressed`, which has not been asked for by the reader. The words are `on` and `off` in the table below, and can be replaced with `wordsFor`.
+Focus stays in the input, and a screen reader rarely says `aria-pressed` for an active descendant, so the box says a toggle's new state itself, politely, through its own status line: the action, the row, then `on` or `off` (`Favourite Mars, on`, `お気に入り 火星、オン`). It is said when the reader changes it, by a key or a press, and not when the page calls `setPressed`, because the reader did not ask for that change. The words are `on` and `off` in the table below, and can be replaced with `wordsFor`.
 
 ## Row icons
 
-`icon` on a row is drawn 20 px square before its name, in a box of fixed size, so the names line up and nothing moves when a picture loads. A row without one keeps the space when any row in the answer has one. It is decoration: hidden from a screen reader, which hears the name.
+`icon` on a row is drawn 20 px square before its name, in a box of fixed size, so the names line up and nothing moves when a picture loads. A row without one keeps the space when any row in the answer has one. It is decoration: a screen reader skips it and reads the name.
 
 | `icon` | Draws |
 |---|---|
@@ -135,10 +135,10 @@ A **preview** is `{ title, kind, facts, picture, pictureAlt, element }`, every p
 There are two ways to give a row its preview:
 
 - **Carried by the row**: `row.preview` is an object, drawn at once. It is not kept: the page may send a newer one with its next answer. Use it when the answer already holds the facts.
-- **Asked for**: `row.preview` is a function, or the page sets `box.loadPreview`, a function `(row, { signal, group }) => preview` or a promise of one. It is the only thing that fetches, and what it does is bounded:
+- **Asked for**: `row.preview` is a function, or the page sets `box.loadPreview`, a function `(row, { signal, group }) => preview` or a promise of one. It is the only thing that fetches, within these limits:
   - Nothing is asked for a row that is not highlighted. A list of a thousand rows asks for none.
   - After a row is highlighted the box waits for a quiet time (`preview-delay`, 150 ms), so moving through rows with the arrow keys asks for the one the reader stops on and not for the ones passed.
-  - Moving on aborts the call (`signal`). A function that cannot stop its request is not harmed: its late answer is dropped.
+  - Moving on aborts the call (`signal`). A function that cannot stop its request still works: its late answer is ignored.
   - An answer is kept by the row's group, id and the language, up to 200, the oldest used going first, so a row highlighted again shows at once and asks for nothing. `clearPreviews()` forgets them all (call it when the data changes).
   - While a call is out, the pane keeps the last preview: nothing blanks. If the call takes over 300 ms the pane dims what it shows, to say it is the last row's. With nothing shown yet it says `Loading…`.
   - A call that fails is shown as the row's name and kind with `The preview could not be loaded.`, and is not kept. The row is asked for again when it is highlighted after another row, not by a repeat of the same highlight (an arrow along the row, a resize), so a failing endpoint is not hit by every key press.
@@ -178,7 +178,7 @@ Details is an action like the page's own (a cell in the grid, so Right reaches i
 
 ### What a screen reader and a keyboard get
 
-Focus never leaves the input and the pane is not a trap. The pane is a `region` named `Preview`; while a row (or one of its actions) is the active descendant, the pane is that cell's description (`aria-describedby`), so a screen reader hears the row and then its preview. The pane is that description only while it shows the active row's preview: while a request is out it still shows the previous row, so it is left off the description until the right one is there. While a request is out the pane has `aria-busy`. Beside the list its own buttons (the actions again, for a pointer) are out of the tab order and hidden from a screen reader, which has the same actions in the grid; a toggle's state is kept in step with the row's. With the sheet open the box names no active descendant, because the list is out of the page, and is itself described by the sheet; there Tab reaches the **Back to results** button and then the action buttons (they are heard, since the list they repeat is out of the page), Enter or Space on one does it and the focus returns to the box, and Escape closes the sheet. The box says `Preview, Mars` politely when the sheet opens. Turning `preview` off, or a layout change to the wide one, closes the sheet. The pane draws nothing for a row until it is highlighted, and goes back to its hint, `Point at a result, or move to one with the arrow keys, to preview it.`, whenever the popup closes or a new answer arrives.
+Focus stays in the input, and the pane never traps it. The pane is a `region` named `Preview`; while a row (or one of its actions) is the active descendant, the pane is that cell's description (`aria-describedby`), so a screen reader hears the row and then its preview. The pane is that description only while it shows the active row's preview: while a request is out it still shows the previous row, so it is left off the description until the right one is there. While a request is out the pane has `aria-busy`. Beside the list its own buttons (the actions again, for a pointer) are out of the tab order and hidden from a screen reader, which has the same actions in the grid; a toggle's state is kept in step with the row's. With the sheet open the box names no active descendant, because the list is out of the page, and is itself described by the sheet; there Tab reaches the **Back to results** button and then the action buttons (they are heard, since the list they repeat is out of the page), Enter or Space on one does it and the focus returns to the box, and Escape closes the sheet. The box says `Preview, Mars` politely when the sheet opens. Turning `preview` off, or a layout change to the wide one, closes the sheet. The pane draws nothing for a row until it is highlighted, and goes back to its hint, `Point at a result, or move to one with the arrow keys, to preview it.`, whenever the popup closes or a new answer arrives.
 
 ### The loader without the element
 
@@ -209,7 +209,7 @@ The chips are `All` and one button for each group the answer has, each with its 
 
 ## A long list
 
-A narrowed group can be of any length: the source gives it all the rows it has (ten thousand is fine; the box never copies them) and the box draws a window of 20 at a time. The next window is drawn under the rows already there, with nothing above it redrawn, when the reader scrolls within about 160 px of the end, or when the highlight comes within three rows of the end (Down, or Up from the box), or when Page Down runs out of drawn rows; so the keyboard never runs into a wall, and a reader who stops at row 60 has 60 rows in the page, not 10,000. The "Show more" row stays for a pointer or a keyboard that wants it (Enter on it draws the next window as well).
+A narrowed group can be of any length: the source gives it all the rows it has (ten thousand is fine; the box never copies them) and the box draws a window of 20 at a time. The next window is drawn under the rows already there, with nothing above it redrawn, when the reader scrolls within about 160 px of the end, or when the highlight comes within three rows of the end (Down, or Up from the box), or when Page Down runs out of drawn rows; so the keyboard can always go further, and a reader who stops at row 60 has 60 rows in the page, not 10,000. The "Show more" row stays for a pointer or a keyboard that wants it (Enter on it draws the next window as well).
 
 - **A count line** sits at the bottom of the popup while rows are left: `Showing 40 of 9,812` (`9,812件中40件を表示`), the word `showing` below. It is plain text, not a live region: the box does not speak while the reader scrolls. It goes when every row is drawn, and a narrowed answer that fits its first window never has one.
 - **Where a row stands.** In a narrowed group longer than one window each row has `aria-setsize` (the group's total) and `aria-posinset` (its number from 1), so a screen reader can say `21 of 9,812`.

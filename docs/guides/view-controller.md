@@ -5,7 +5,7 @@ order: 4
 description: Use the controller without the element for a page that draws its own buttons, keep buttons and links working inside the view, and call the camera arithmetic directly.
 ---
 
-`createViewController` is the same hands and state as the element, with no markup of its own, for a page that draws its own buttons. It touches the DOM only in `bind`, so you can create it, drive it and test it without a page.
+`createViewController` has the same input handling and state as the element, with no markup of its own, for a page that draws its own buttons. It touches the DOM only in `bind`, so you can create it, drive it and test it without a page.
 
 ![The demo's bar: angle slider, Auto-turn, zoom, Fit and More](../images/hero-light.webp)
 
@@ -34,7 +34,7 @@ view.destroy();
 // set! zoom! front!
 ```
 
-In a page, `bind` gives the controller the pointer, pinch, wheel and key hands of an element and returns the function that unbinds them:
+In a page, `bind` connects the controller to an element's pointer, pinch, wheel and key input and returns the function that unbinds them:
 
 ```js no-run
 import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -49,7 +49,7 @@ The automatic turn is idle whenever nothing can see the view: while the element 
 
 ## Options and members
 
-`createViewController` takes `initial`, `turnable`, `speed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. The `clock` is the one place time comes in: a test passes its own, so it turns the controller by hand.
+`createViewController` takes `initial`, `turnable`, `speed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. Time comes only from `clock`, so a test can pass its own and step the controller.
 
 | Member | |
 |---|---|
@@ -60,15 +60,15 @@ The automatic turn is idle whenever nothing can see the view: while the element 
 | `zoomAt(next, at?, final?)`, `zoomBy(factor, at?)` | Zoom about a point, the anchor or the view's middle. |
 | `panBy(stepsX, stepsY)` | Move by whole fractions of the view's size. |
 | `suspendTurn()`, `resumeTurn()`, `holdTurn()`, `releaseTurn()` | Pause the turn for a reason, counted, so they nest. |
-| `bind(view)`, `destroy()` | Attach the hands; let everything go. |
+| `bind(view)`, `destroy()` | Attach the input; release everything. |
 | `anchor`, `ignore`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan` | Options you can also change at any time. `freePan` (a share of the view's size above 0) lets the view move at any zoom, zoomed out too; the view then takes every touch. |
 | `fitScale`, `startZoom`, `setFitScale(n)`, `setStartZoom(zoom)` | What zoom 1 means, and where the view opens. |
 
 ## Buttons and links inside the view
 
-The hands capture the pointer on the view, so a press on a button or link placed inside it would be taken for a drag and its click lost. A press on anything that matches `ignore` is left alone (no capture, no drag, no double-tap) and the click goes through. `DEFAULT_IGNORE` is the default selector, `button, a, input, select, textarea, label, [data-kazoku-ignore]`; mark any other child with `data-kazoku-ignore`.
+The controller captures the pointer on the view, so a press on a button or link placed inside it would be taken for a drag and its click lost. A press on anything that matches `ignore` is left alone (no capture, no drag, no double-tap) and the click goes through. `DEFAULT_IGNORE` is the default selector, `button, a, input, select, textarea, label, [data-kazoku-ignore]`; mark any other child with `data-kazoku-ignore`.
 
-`ignore` sees through shadow DOM: it tests every element on the event's path, so a button inside a component's open shadow root is left alone even though the event's target is the component. A closed shadow root hides its inside, so only the component itself can be matched: mark the host.
+`ignore` works through shadow DOM: it tests every element on the event's path, so a button inside a component's open shadow root is left alone even though the event's target is the component. A closed shadow root hides its inside, so only the component itself can be matched: mark the host.
 
 ```js
 import { DEFAULT_IGNORE, DEFAULT_KEYS, DEFAULT_LIMITS, EVENT, LEVEL_STORAGE_KEY, TAG } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -93,16 +93,16 @@ The camera is `{ yaw, tilt, zoom, panX, panY }` and every gesture is a pure func
 
 | Function or constant | What it does |
 |---|---|
-| `clamp(value, low, high)` | Hold a number between two. |
+| `clamp(value, low, high)` | Limit a number to a range. |
 | `wrapYaw(angle)` | An angle brought into [-180, 180). |
 | `between(from, to, fraction)` | The camera part of the way from one to another, eased out; the Centre move. |
 | `zoomAbout(camera, next, at, limits?)` | Zoom to `next` keeping the point `at` where it is. |
-| `clampPan(camera, size, object?)` | Hold the pan so the object cannot be lost. |
+| `clampPan(camera, size, object?)` | Limit the pan so the object stays in sight. |
 | `pinchTo(start, a, b, centre, limits?)` | The camera for two fingers now at `a` and `b`. |
 | `dragTurn(start, dx, dy, size, tips, limits?, step?, grabRadius?)` | A one-pointer drag that turns. A finger does not tilt. |
 | `dragRoll(start, dx, size, grabRadius?)` | A sideways drag that rolls. Positive `dx` is clockwise, and the degrees per pixel match a turn. |
 | `degreesPerPixel(radius)` | Degrees of turn for one pixel of drag on a sphere of that on-screen radius. |
-| `wheelMove(event, page?)` | What one wheel event asks: Ctrl, Command or Alt zoom; a plain wheel moves; Shift moves sideways. A positive delta moves the picture up or to the left. |
+| `wheelMove(event, page?)` | What one wheel event does: Ctrl, Command or Alt zoom; a plain wheel moves; Shift moves sideways. A positive delta moves the picture up or to the left. |
 | `wheelPanPixels(delta, deltaMode, page?)` | Pixels one axis of a wheel moves. A line is 16 pixels and a page is `page` pixels. |
 | `wheelZoomFactor(deltaY, deltaMode, kind)` | The factor a zooming wheel turns by: `kind` `"pinch"` (the default, Ctrl or Command and the wheel) or `"wheel"` (Alt and a mouse wheel, about 1.2 times a notch). |
 | `WHEEL_GESTURE_MS` | Wheel steps closer together than this (300 ms) are one turn of the wheel or one swipe. |

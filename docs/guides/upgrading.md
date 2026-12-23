@@ -2,10 +2,10 @@
 title: Upgrading
 section: upgrading
 order: 14
-description: What each version from 0.7 to 1.2 asks of you, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
+description: What to change for each version from 0.7 to 1.2, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
 ---
 
-From 1.0.0 the package follows semantic versioning. The complete, dated record is the [changelog](../../CHANGELOG.md); this page lists what asks something of you, newest first.
+From 1.0.0 the package follows semantic versioning. The complete, dated record is the [changelog](../../CHANGELOG.md); this page lists what may need a change on your side, newest first.
 
 - Patch (1.0.1): fixes. Nothing public is added, removed or renamed.
 - Minor (1.1.0): new parts, subpaths, elements, attributes, events, properties, exports, labels, custom properties and options. Nothing that exists changes.
@@ -15,28 +15,28 @@ Public API is every export of every subpath ([API reference](../API.md)) and the
 
 ## To 1.2
 
-Nothing is asked of you. New: the family's look as parts (`family.css`, `family-style`, `family-template`, `family-readme`, `docs-site`), so that a package no longer keeps copies of them. A package that wants this follows [The family's look](family-look.md#moving-a-package-over).
+No change is needed. New: the family's look as parts (`family.css`, `family-style`, `family-template`, `family-readme`, `docs-site`), so that a package no longer keeps copies of them. A package that wants this follows [The family's look](family-look.md#moving-a-package-to-the-shared-files).
 
 ## To 1.0
 
-Nothing is asked of you. This is the first stable version, and it changes no behaviour of 0.55. Before 1.0 a minor version could change a default or remove something (the entries below say where); from 1.0 only a major does.
+No change is needed. This is the first stable version, and it changes no behaviour of 0.55. Before 1.0 a minor version could change a default or remove something (the entries below say where); from 1.0 only a major does.
 
 ## To 0.21
 
 One default changes, and one function is new.
 
 - **The default zoom range is 0.1× to 50×, not 1× to 5×.** Zoom draws no more pixels, so the old ceiling and a floor at Fit were not needed. On a page that sets no `zoom-min` and `zoom-max`, the slider now runs from a tenth of Fit to fifty times it, its marks are 0.1×, 1×, 10× and 50×, a reader can zoom out past Fit (the picture shrinks into the middle, and the pan pad stays hidden), `?zoom=0` in the address now means 0.1, and Ctrl and the wheel turned down no longer stops at Fit. A page that wants the old range sets `zoom-min="1" zoom-max="5"`, and nothing changes for it. Where your picture's detail runs out earlier, say so with `zoom-max`. [The guide](element-controls.md) says why.
-- **A package element can carry the hands itself.** `carryControls(element, { onChange })` gives a custom element the drag, the pinch, the wheel and the keys, so a page that drops the tag gets a picture that zooms and pans without `<kazoku-view-controls>` and without wiring. A page that already has the bar is unchanged: the bar takes the hands over while it is bound. `readLimits` is the attributes-to-limits arithmetic both use, and the slider's marks are the powers of ten over a range of 100× or more.
+- **A package's element can have the controls built in.** `carryControls(element, { onChange })` gives a custom element the drag, the pinch, the wheel and the keys, so a page that drops the tag gets a picture that zooms and pans without `<kazoku-view-controls>` and without wiring. A page that already has the bar is unchanged: the bar handles the input while it is bound. `readLimits` is the attributes-to-limits arithmetic both use, and the slider's marks are the powers of ten over a range of 100× or more.
 
 ## To 0.18
 
 - **The wheel moves.** The plain wheel over the view moves it, and no longer zooms. Shift and the wheel moves sideways, and a two-finger swipe moves too. Ctrl, Command or Alt with the wheel, and a pinch, zoom about the pointer. Space and a drag, or the middle button, moves the view, and the pointer is a hand while Space is held. A plain left drag still turns. At Fit, with nothing to move to, the wheel scrolls the page. A page that tells readers the wheel zooms should now say the wheel moves, and that Ctrl, Command or Alt with the wheel zooms. `wheelMove` and `wheelPanPixels` are the new arithmetic. `key-tilt="wheel"` still swaps the up and down keys.
-- **Roll follows the hand.** Shift and a left drag rolls, and a two-finger twist rolls. Shift and Left or Right rolls by 15 degrees. The Roll slider shows the angle. A plain drag leaves roll alone. `dragRoll` is the arithmetic.
+- **A drag can roll the view.** Shift and a left drag rolls, and a two-finger twist rolls. Shift and Left or Right rolls by 15 degrees. The Roll slider shows the angle. A plain drag leaves roll alone. `dragRoll` is the arithmetic.
 - **An options window.** `<kazoku-options-window>` is a small window a package fills. `variant="card"` floats it, `shelf` docks it to the right, and `inspector` makes it wider. The controls in the slot stay as they are. On a phone it is a sheet. [The guide](options-window.md) says how a page picks the frame.
 
 ## To 0.16
 
-Two things can change what a page does; neither asks for anything.
+Two things can change what a page does; neither needs a change in your code.
 
 - **Auto-turn has a direction.** Under More, beside the speed buttons, Left and Right choose which way it goes, kept in the new `direction` attribute and in the address as `?direction=left`. A page that has its own Reverse button or its own `?dir=` can drop it. A negative `speed` still starts the turn to the left.
 - **`autoplay-for` limits every turn, not only the one `autoplay` starts.** A turn the Auto-turn button or `play()` starts now stops after those seconds of turning too. A page that sets `autoplay-for` and wants its button unlimited should leave the attribute off and keep its own timer.
@@ -45,7 +45,7 @@ The family's `templates/docs-site.demo.mjs` is the documentation site's browser 
 
 ## To 0.15
 
-Nothing is asked of you. A new part, `<kazoku-embed-panel>` from `@johnmorrisdotca/kazoku-ui/embed-panel/define`, is the family's one "Put it in your page" panel; see [The embed panel](embed-panel.md). The family's must-have list has a new item, `embed-panel`, in `templates/check-standard.mjs`: a package that copies the new check into its repository needs the panel in its demo (or a reason in `family.notApplicable`). The demo server, `scripts/dev.mjs`, no longer stops on a missing file.
+No change is needed. A new part, `<kazoku-embed-panel>` from `@johnmorrisdotca/kazoku-ui/embed-panel/define`, is the family's shared "Put it in your page" panel; see [The embed panel](embed-panel.md). The family's must-have list has a new item, `embed-panel`, in `templates/check-standard.mjs`: a package that copies the new check into its repository needs the panel in its demo (or a reason in `family.notApplicable`). The demo server, `scripts/dev.mjs`, no longer stops on a missing file.
 
 ## To 0.14
 
@@ -60,7 +60,7 @@ Nothing is asked of you. A new part, `<kazoku-embed-panel>` from `@johnmorrisdot
 
 ## To 0.12
 
-Nothing is asked of you. The new `layout` attribute (`horizontal`, `vertical`, `compact`) and the zoom slider are opt-in, and a page that names no layout looks exactly as before. The slider's arithmetic is exported (`zoomMarks`, `zoomPosition`, `zoomAtPosition`, `zoomStep`, `zoomToMark`, `zoomSnap`, `COMMON_ZOOMS`, `MARK_GAP`, `SLIDER_STEP`, `SNAP_PX`). See [Layouts and the zoom slider](layouts-and-zoom.md).
+No change is needed. The new `layout` attribute (`horizontal`, `vertical`, `compact`) and the zoom slider are opt-in, and a page that names no layout looks exactly as before. The slider's arithmetic is exported (`zoomMarks`, `zoomPosition`, `zoomAtPosition`, `zoomStep`, `zoomToMark`, `zoomSnap`, `COMMON_ZOOMS`, `MARK_GAP`, `SLIDER_STEP`, `SNAP_PX`). See [Layouts and the zoom slider](layouts-and-zoom.md).
 
 ## To 0.11
 
@@ -115,7 +115,7 @@ From 1.0.0 the package follows [semantic versioning](https://semver.org/):
 | --- | --- |
 | Patch (1.0.**1**) | Fixes: a part does what its documentation says again. Nothing public is added, removed or renamed. |
 | Minor (1.**1**.0) | New parts, subpaths, elements, attributes, events, properties, exports, labels, CSS custom properties and options, and new behaviour that a page switches on. Nothing that exists changes. |
-| Major (**2**.0.0) | Removing or renaming anything public, or a breaking change to it: a changed default, argument, type, event detail, label key, custom property or part that asks something of a page. |
+| Major (**2**.0.0) | Removing or renaming anything public, or a breaking change to it: a changed default, argument, type, event detail, label key, custom property or part that needs a change in a page. |
 
 **What is public API.** Pages build on these, and a major version is the only time one is removed or breaks:
 

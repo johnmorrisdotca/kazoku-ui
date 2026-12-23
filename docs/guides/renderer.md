@@ -2,16 +2,16 @@
 title: The shared renderer
 section: how-to
 order: 9
-description: One WebGL context for a whole page, handed to the view that has the focus, with stills for the rest, shared assets, drawing on demand, a pixel budget, and the freeze checks.
+description: One WebGL context for a whole page, used by the view that has the focus, with stills for the rest, shared assets, drawing on demand, a pixel budget, and the freeze checks.
 ---
 
-`@johnmorrisdotca/kazoku-ui/renderer` gives a page one WebGL context, handed to the view that has the focus, with every other view showing a still. It is for a page that holds many 3D views: a wall of cards, a binder, a list of devices. three.js stays the page's own dependency; this part never imports it.
+`@johnmorrisdotca/kazoku-ui/renderer` gives a page one WebGL context, used by the view that has the focus, while every other view shows a still. It is for a page that holds many 3D views: a wall of cards, a binder, a list of devices. three.js stays the page's own dependency; this part never imports it.
 
 ![The renderer demo: thirty views on one renderer, one of them live](../images/renderer-light.webp)
 
 ## Why one context
 
-A browser keeps about 16 WebGL contexts and silently kills the older ones, so 40 live views is 24 broken ones and 36,000 draws a second (measured in headless Chromium on 40 cards). Before this part, three packages each solved it alone and got it wrong in three ways: a draw loop that asked for two frames for every one it drew, GPU buffers that were never freed, and a canvas with no pixel limit (24 MP on a 5K screen at ratio 2).
+A browser keeps about 16 WebGL contexts and silently kills the older ones, so with 40 live views 24 are broken, and the page makes 36,000 draws a second (measured in headless Chromium on 40 cards). Before this part, three packages each had their own solution, with three faults between them: a draw loop that asked for two frames for every one it drew, GPU buffers that were never freed, and a canvas with no pixel limit (24 MP on a 5K screen at ratio 2).
 
 ## Use it
 
@@ -55,11 +55,11 @@ A package that imports `/renderer` from its own element lists this package as a 
 | | |
 |---|---|
 | One renderer | `view.focus()` moves the single canvas into that view's host and builds its scene; the view that had it goes back to its still. It resolves `true` when the view is live and `false` if another view took the focus meanwhile or WebGL is not available. |
-| Shared assets | Everything a scene needs goes through `assets.acquire(key, make, dispose)`: made once for the first asker, shared by key, counted, disposed `lingerMs` (1 s) after the last view lets go. `disposeDeep(model)` frees a loaded model's geometries, materials and textures. |
+| Shared assets | Everything a scene needs goes through `assets.acquire(key, make, dispose)`: made once, on the first request, shared by key, counted, and disposed `lingerMs` (1 s) after the last view releases it. `disposeDeep(model)` frees a loaded model's geometries, materials and textures. |
 | Stills | `view.showStill()` renders the item once from the same renderer into a PNG blob and shows it in an `<img>` in the host. Items with the same `key` share a picture, in a least-recently-used list with a byte budget (`stillBytes`, 32 MB decoded). |
 | Drawing on demand | One scheduler for every view. A page at rest asks the browser for nothing: no animation frame, no draw. Exactly one frame is requested at a time, and a frame has a budget: at most 2 draws and 10 ms before a new draw starts, the focused view first. |
 | At most 30 frames a second | A view is drawn at most `MAX_FPS` (30) times a second, whatever the screen's refresh rate: a view that drew less than a frame gap ago (1000/30 ms, less 2 ms for the browser's timing) stays dirty and is skipped this frame, which still asks for the next one. A 60 Hz screen draws every second frame (30 a second), 120 Hz every fourth (30), 144 Hz every fifth (28.8). A view at rest, or one that comes back from a hidden tab, is drawn on the very next frame. `dt` is still the time since the view's last real draw, so the motion keeps its speed. |
-| Out of sight | The live view's host and the tab's visibility are watched: out of sight or in a hidden tab no frame is requested. After `releaseMs` (30 s) out of sight the context itself is let go, the views keep their stills, and the context is made again when the view is seen. The same goes for `releaseMs` after `blur()` with no other view in focus: the context is let go, and made again at the next `focus()`. |
+| Out of sight | The live view's host and the tab's visibility are watched: out of sight or in a hidden tab no frame is requested. After `releaseMs` (30 s) out of sight the context itself is released, the views keep their stills, and the context is made again when the view is seen. The same goes for `releaseMs` after `blur()` with no other view in focus: the context is released, and made again at the next `focus()`. |
 | Pixel budget | At most 6 million pixels, 4096 on a side and ratio 2. A 5K screen at ratio 2 is drawn at about 1.5 and scaled up by CSS, not at 24 MP. All three are options. |
 | Context loss | `webglcontextlost` is prevented, drawing stops, the still is shown, and `onContext("lost")` is called; on restore the view draws again and `onContext("restored")` is called. If the browser does not restore the context (iOS Safari under memory pressure), the renderer creates a new one after `restoreMs` (3 s) and calls `onContext("restored")`. It tries up to three times, then calls `onContext("unavailable")`. |
 
@@ -70,7 +70,7 @@ A package that imports `/renderer` from its own element lists this package as a 
 - `renderer.focused`, `renderer.stats` (`contexts`, `draws`, `snapshots`, `live`, `lost`, `canvas`, `frames`, `assets`, `stills`), `renderer.assets`, `renderer.stills`, `renderer.scheduler`, `renderer.dispose()`.
 - An item is `{ key, build({ three, assets, width, height }) }` returning `{ scene, camera, update?, resize?, render?, dispose? }`; `update(dt, now)` returns true while something moves, and the view is then drawn again at the next frame the cap lets it have (at 30 a second). `render(gl)`, if the scene has it, draws the view in place of the renderer's single `gl.render(scene, camera)`, for a scene that draws in passes (a sky, then far bodies, then near ones with the depth cleared between): it is called for each draw and for the view's still, after `update`, and uses `gl.autoClear` and `gl.clearDepth()` (both optional on `GLRenderer`) and puts `autoClear` back. [The shared scene](scene.md) is made this way.
 
-The host needs a size (CSS) and is made `position: relative` if it is static; the canvas fills its padding box. Several visible live views at once are not supported, which is the point: a package that needs them renders to the one canvas and copies into each host's own 2D canvas.
+The host needs a size (CSS) and is made `position: relative` if it is static; the canvas fills its padding box. Several visible live views at once are not supported, by design: a package that needs them renders to the one canvas and copies into each host's own 2D canvas.
 
 ## The parts alone
 
@@ -121,9 +121,9 @@ console.log(scheduler.pending, JSON.stringify(scheduler.stats), drawn.length);
 - `stillKeyFor(key, side, base)` is the key a still is kept under: `key` at the renderer's own size and `key@side` at any other, so one thing asked for at two sizes is two pictures.
 - `MAX_FPS` (30) is the most draws of one job in a second; it is not an option, because the family's rule for live 3D is 30.
 - `createScheduler({ clock, maxDraws, budgetMs })` gives `invalidate(job, priority?)`, `remove(job)`, `pause()`, `resume()` and the counts in `stats`. A `Job` is `{ draw(now, dt) }`, and a `draw` that returns true is drawn again at the next frame the 30 a second cap allows. `browserClock()` is the real clock and `FrameClock` the shape of a stand-in.
-- `createAssetCache({ lingerMs, timers })` gives `acquire(key, make, dispose?)`, `release(key)`, `scope()` (what one view takes, let go with one `release()`), `clear()` and `stats()`.
+- `createAssetCache({ lingerMs, timers })` gives `acquire(key, make, dispose?)`, `release(key)`, `scope()` (what one view takes, released with one `release()`), `clear()` and `stats()`.
 - `createStillCache({ maxBytes, free, onEvict })` is the byte-budgeted list of pictures: `get`, `set`, `delete`, `clear`, `bytes`, `size`, `keys()`.
-- `disposeDeep(root)` frees what a loaded model holds, duck-typed so it needs no three import.
+- `disposeDeep(root)` frees what a loaded model holds, without importing three.
 
 ## The freeze checks
 
@@ -167,7 +167,7 @@ console.log(withinPixelBudget({ pixels: 5_000_000, side: 4000, count: 1 }), with
 
 `drainGpu(page)` waits until the graphics processor has finished everything the page asked it to draw, and returns how long that took in milliseconds. Software drawing (SwiftShader) is far slower than the 30 frames a second a view asks for, so a test that draws for a few seconds ends with the GPU tens of seconds behind the page (33 seconds after a 14-second run of frame-rate windows in chikyu-earth's CI), and Chromium then makes the next test wait for that backlog while the next test's own clock is running. **Call it at the end of any test that draws for seconds**, so each test pays for its own drawing. It reads one pixel from every WebGL canvas on the page, shadow roots included, and that synchronous read waits for every command before it; `gl.finish()` does not, because Chromium turns it into a flush. It asks each canvas for its WebGL context, so a canvas that has none gets one: call it on a page whose canvases are WebGL.
 
-`untilStill(page, read, { quietMs, timeoutMs })` waits until what `read` returns has stayed the same for `quietMs` (1000 by default) and throws if it is still changing after `timeoutMs` (20000), which is the bug it is there to find. `read` returns a number or a list of numbers, and `drawCounts` is the ready-made one: the draws and the animation-frame requests. Holding a clock or stopping a turn leaves one last frame already queued, and that frame is drawn, rightly; under software drawing it can land more than a second later. A test of "nothing is drawn while held" takes its first reading after `untilStill`, so it measures rest and not that last frame.
+`untilStill(page, read, { quietMs, timeoutMs })` waits until what `read` returns has stayed the same for `quietMs` (1000 by default) and throws if it is still changing after `timeoutMs` (20000), which is the bug it is there to find. `read` returns a number or a list of numbers, and `drawCounts` is the ready-made one: the draws and the animation-frame requests. Holding a clock or stopping a turn leaves one last frame already queued, and it is correct to draw that frame; under software drawing it can land more than a second later. A test of "nothing is drawn while held" takes its first reading after `untilStill`, so it measures rest and not that last frame.
 
 ```js no-check
 import { COUNT_SCRIPT, drainGpu, drawCounts, readCounts, untilStill } from "@johnmorrisdotca/kazoku-ui/testing";
@@ -193,8 +193,8 @@ The focus policy (which view is live) and each item's scene and still framing st
 
 ## At a glance
 
-A page with many 3D views gets one WebGL context, handed to the focused view; the others are stills made once from the same renderer, kept in a budgeted list. Shared geometries,
-materials, textures and models are counted and freed when the last view lets go. Nothing is drawn while the page rests or the view is out of sight, one animation frame is
+A page with many 3D views gets one WebGL context, used by the focused view; the others are stills made once from the same renderer, kept in a budgeted list. Shared geometries,
+materials, textures and models are counted and freed when the last view releases them. Nothing is drawn while the page rests or the view is out of sight, one animation frame is
 requested at a time, and a canvas never passes 6 million pixels or 4096 a side. Context loss is handled in one place. **three.js is a peer dependency and is never bundled**:
 your page passes `load: () => import("three")`, so it loads only when the first view goes live. How a package uses it, the API and the freeze checks: [docs/renderer.md](../renderer.md). Demo: `renderer.html`.
 

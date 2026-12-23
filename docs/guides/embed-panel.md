@@ -2,10 +2,10 @@
 title: The embed panel
 section: how-to
 order: 16
-description: One "Put it in your page" panel for every package of the family, with a compact picker, a size, a tab for each way a page is made, a live picture that fits its box, Copy, the embed page, the docs and the credit line.
+description: One "Put it in your page" panel for every package of the family, with a compact picker, a size, a tab for each type of code, a live picture that fits its box, Copy, the embed page, the docs and the credit line.
 ---
 
-`<kazoku-embed-panel>` is the family's one "Put it in your page" panel. A package gives it the things a reader can embed, the code for each way a page is made and the picture that code makes; the panel supplies everything around them, so every package's panel looks, reads and works the same. It draws nothing of the package's own.
+`<kazoku-embed-panel>` is the family's shared "Put it in your page" panel. A package gives it the things a reader can embed, the code for each tab and the picture that code makes. The panel supplies the rest, so every package's panel looks and works the same. It does not draw the package's own pictures.
 
 ![The panel in the demo: a picker of fourteen badges in three groups with a search box, the size buttons, the ring choice, eight tabs from HTML to Image address, the picture of the badge beside its code, Copy, Open the embed page, Read the docs, Download the SVG and the credit line](../images/embed-panel-light.webp)
 
@@ -13,10 +13,10 @@ What is in it, top to bottom:
 
 - **A compact picker** for the thing being embedded: chips for the groups, a search box (from twelve things up) and a wrapping list of buttons that scrolls inside its own box. Or your own picker, in the `picker` slot.
 - **A size**: 160, 240, 320 or 480 pixels by default, as buttons.
-- **Your own choices**, in the `options` slot: a package's "Turning", "Look" or "Ring" sits here, so nothing a package had is lost.
-- **A tab for each way a page is made**: HTML (a script tag from a CDN), ES module, React, Vue, Angular, Svelte and iframe, and any tab you add (an image address, an SVG).
+- **Your own choices**, in the `options` slot: such as a package's "Turning", "Look" or "Ring".
+- **A tab for each type of code**: HTML (a script tag from a CDN), ES module, React, Vue, Angular, Svelte and iframe, and any tab you add (an image address, an SVG).
 - **The picture beside the code**, built from the same choices, scaled to fit its box at every size and on every screen.
-- **Copy**, with its name written on it, and a polite "Copied" beside it. **Open the embed page**. **Read the docs**. Your own buttons (Download, Save PNG) in the `actions` slot.
+- **Copy**, a button with a text label, and the message "Copied" beside it. **Open the embed page**. **Read the docs**. Your own buttons (Download, Save PNG) in the `actions` slot.
 - **The credit line** the picture needs.
 
 ## Use it
@@ -50,7 +50,7 @@ What is in it, top to bottom:
 </script>
 ```
 
-The credit line can link what it names: give `credits` its pieces, a text or `{ text, href }`, or a function of the choices that returns them. A licence and its source can then each be a link, as CC BY asks:
+The credit line can contain links: give `credits` a list of pieces, each a text or `{ text, href }`, or a function of the choices that returns the list. A licence and its source can then each be a link, as CC BY asks:
 
 ```js no-check
 panel.credits = [
@@ -63,9 +63,9 @@ panel.credits = [
 
 A link is kept only when its address is http, https or relative; any other (javascript:, data:) shows as its text. Each opens in a tab of its own (`target="_blank"`, `rel="noopener noreferrer"`), so a credit inside someone else's frame never takes the frame away. The links are the `credit-link` part, and the credit is never in the code the reader copies.
 
-`generate` is the one thing the panel cannot do without: it is the text of the tab shown. `preview` returns the picture (a node), or nothing: the iframe tab then draws the iframe of the text, so a package need only write its live picture. Call `panel.update()` whenever the package's own choices change (a look, a colour, a toggle); the panel reads everything again and rebuilds the picture only when what it shows has changed.
+`generate` is required: it returns the code for the tab shown. `preview` returns the picture (a node), or nothing: the iframe tab then draws the iframe of the text, so a package need only write its live picture. Call `panel.update()` whenever the package's own choices change (a look, a colour, a toggle); the panel reads everything again and rebuilds the picture only when what it shows has changed.
 
-## The code for each way a page is made
+## The code for each tab
 
 `embedSnippet(kind, spec)` writes all seven from one description of the element, so a package does not write seven generators:
 
@@ -79,7 +79,7 @@ A link is kept only when its address is http, https or relative; any other (java
 | `svelte` | A component that imports it in `onMount`. |
 | `iframe` | The embed page as an `<iframe>` at the size chosen, lazy and without a border. |
 
-`EMBED_KINDS` lists them in the order the tabs show. `SnippetSpec` is the description: `package` and `cdn` (with its version), `tag`, `element` (the subpath that defines the tag, or an empty text for the main entry), `entries` (more subpaths, for data or looks), `attrs` (a value of `""` is a bare attribute), `name` (for `Dial`, `DialComponent` and `#dial`) and `iframe`. `attrText(attrs)` writes the attributes as they stand in a tag. A tab that is not one of the seven (an image address, an SVG) is the package's own: put its id in `kinds`, give its words in `labels`, and `generate` answers for it.
+`EMBED_KINDS` lists them in the order the tabs show. `SnippetSpec` is the description: `package` and `cdn` (with its version), `tag`, `element` (the subpath that defines the tag, or an empty text for the main entry), `entries` (more subpaths, for data or looks), `attrs` (a value of `""` is a bare attribute), `name` (for `Dial`, `DialComponent` and `#dial`) and `iframe`. `attrText(attrs)` writes the attributes as they stand in a tag. A tab that is not one of the seven (an image address, an SVG) is the package's own: put its id in `kinds`, give its label in `labels`, and return its code from `generate`.
 
 Leave a choice out of the code when it is the element's own default (the demo above leaves `size` out at 320): the code stays short and a later default change reaches the reader.
 
@@ -102,7 +102,7 @@ The text for the **picture** (`preview: true`) may differ from the text the read
 </script>
 ```
 
-`items` is a list of `PickItem`: an `id`, a `label`, an optional `group` (the chips above the list; an item with none is only under All) and optional `words` the search also reads. There is one button per item, pressed when it is the `value`; the chips and the search narrow the list without choosing anything, and a press changes `value`, the code and the picture and tells the page (`reason: "pick"`). The search ignores case and accents and needs every word typed. It shows from twelve items (`SEARCH_FROM`); `search` and `no-search` override that. `renderItem` puts a small picture inside a button. `filterItems` and `groupsOf` are the same logic without the element. A package with a richer picker of its own (tiles with live thumbnails) puts it in the `picker` slot and keeps it.
+`items` is a list of `PickItem`: an `id`, a `label`, an optional `group` (the chips above the list; an item with none is only under All) and optional `words` the search also reads. There is one button per item, pressed when it is the `value`; the chips and the search narrow the list without choosing anything, and a press changes `value`, the code and the picture and tells the page (`reason: "pick"`). The search ignores case and accents and needs every word typed. It shows from twelve items (`SEARCH_FROM`); `search` and `no-search` override that. `renderItem` puts a small picture inside a button. `filterItems` and `groupsOf` are the same logic without the element. A package with a richer picker of its own (tiles with live thumbnails) can keep it, in the `picker` slot.
 
 ## A package's own choices and buttons
 
@@ -123,11 +123,11 @@ The text for the **picture** (`preview: true`) may differ from the text the read
 </script>
 ```
 
-The slots keep what a package had before the shared panel. `options` sits between the size and the tabs (a Look, Turning or Ring choice, with its own state: call `update()` after it changes); `actions` sits beside Copy (Save SVG, Save PNG, Download); `lede` is a line under the heading; `picker` replaces the built-in picker. A line above the code for the tab shown ("The embed page is for a site that cannot run script.") is `note`, a text or a function of the choices; the credit is `credits`, the same.
+The slots are for the package's own controls. `options` sits between the size and the tabs (a Look, Turning or Ring choice, with its own state: call `update()` after it changes); `actions` sits beside Copy (Save SVG, Save PNG, Download); `lede` is a line under the heading; `picker` replaces the built-in picker. A line above the code for the tab shown ("The embed page is for a site that cannot run script.") is `note`, a text or a function of the choices; the credit is `credits`, the same.
 
 ## A package that draws nothing
 
-A package with no picture (a table of data, a calculator with no element) adds `no-preview` and `no-size`, lists the tabs that make sense (`kinds="html module"`), and says so in its README. It still gets the picker, Copy, the docs link and the credit. A panel is never left out of a package's demo because it has nothing to draw.
+A package with no picture (a table of data, a calculator with no element) adds `no-preview` and `no-size`, lists the tabs that apply (`kinds="html module"`), and says so in its README. It still gets the picker, Copy, the docs link and the credit. Every package's demo has the panel, even when there is nothing to draw.
 
 ## Attributes and properties
 
@@ -136,7 +136,7 @@ A package with no picture (a table of data, a calculator with no element) adds `
 | `kinds` | The tabs, `html module react vue angular svelte iframe` by default. Add your own ids (`image`). The property `kinds` takes a list or a text. |
 | `kind` | The tab to start on (the first by default). |
 | `sizes`, `size` | The size buttons (whole numbers from 16 to 4096, `160 240 320 480` by default) and the one to start on (320). `no-size` leaves the choice out. A size that is not a button takes the nearest. |
-| `value` | The picker's choice (an item's `id`). It follows the reader's choice, so the attribute is always true. |
+| `value` | The picker's choice (an item's `id`). It follows the reader's choice, so the attribute is always up to date. |
 | `open-href`, `docs-href` | Where Open the embed page and Read the docs go. An empty one hides its button. `panel.openHref` follows the choices (set it when they change). |
 | `aspect` | The picture's height over its width: 1 by default. |
 | `no-preview` | No picture. |
@@ -149,7 +149,7 @@ Properties: `generate`, `preview`, `credits`, `note` (as described), `items`, `r
 
 ## The events
 
-`kazoku-embedchange` (bubbles, crosses shadow roots) says what the reader chose: `detail.kind`, `detail.size`, `detail.value`, `detail.code` and `detail.reason`, one of `init` (once, when it comes up), `kind`, `size`, `pick` or `set` (a property or an attribute). `update()` tells no one, because the page called it. `kazoku-embedcopy` is sent after Copy, with the kind, the size and the code. When the browser will not copy (a blocked clipboard), the code is selected and the panel says to copy it by hand.
+`kazoku-embedchange` (bubbles, crosses shadow roots) reports the reader's choice: `detail.kind`, `detail.size`, `detail.value`, `detail.code` and `detail.reason`, one of `init` (once, when it comes up), `kind`, `size`, `pick` or `set` (a property or an attribute). `update()` sends no event, because the page called it. `kazoku-embedcopy` is sent after Copy, with the kind, the size and the code. When the browser will not copy (a blocked clipboard), the code is selected and the panel says to copy it by hand.
 
 ## The picture always fits
 
@@ -180,7 +180,7 @@ The module imports on a server: nothing in it touches the page. The labels (`WOR
 
 ## Accessibility
 
-The tabs are a tab list: Left and Right move between them (round at the ends), Home and End go to the first and last, and only the tab shown is in the tab order. The size buttons and the picker's buttons are buttons with a pressed state, never a menu; every one is at least 44 px tall for a finger and 36 px with a mouse (30 px for a size in its tray). The code box can be focused and scrolled by keyboard. "Copied" and "Nothing matches" are announced politely. Colours come from the family's, in light and dark, and the pressed and Copy buttons keep a contrast of at least 4.5 to 1 in both.
+The tabs are a tab list: Left and Right move between them (from the last to the first and back), Home and End go to the first and last, and only the tab shown is in the tab order. The size buttons and the picker's buttons are buttons with a pressed state, never a menu; every one is at least 44 px tall for a finger and 36 px with a mouse (30 px for a size in its tray). The code box can be focused and scrolled by keyboard. Screen readers announce "Copied" and "No matches" without interrupting (`aria-live="polite"`). Colours come from the family's, in light and dark, and the pressed and Copy buttons keep a contrast of at least 4.5 to 1 in both.
 
 ## Adopting it in a package
 
@@ -191,7 +191,7 @@ The tabs are a tab list: Left and Right move between them (round at the ends), H
 
 ## A package's builder page
 
-The family's shared files hold the builder page that most packages have (`builder.html`, "The code"): `familyEmbedBuilder` in `scripts/family-template.mjs`. Its source is kazoku-ui's `templates/family-template.mjs` (FAMILY_TEMPLATE_VERSION 2026-11-12), copied unchanged into each package. When the builder page holds the panel, the builder fills it: a tab for each way a page is made that the maker offers, with the builder's own names (Custom element, iframe, ES module, React 19, Vue, Svelte, Angular, Plain HTML, iframe URL), the code of the choices that differ from the defaults, Copy, Open the embed page with the choices, the note that only differing choices are in the code, and the builder config's `docsHref` and `credits`. The panel shows no picture and no size of its own: the builder's preview and its choices (a size among them) are the package's. The tab shown is kept in the address as before (`show=`). A builder page without the panel keeps its own code section, so a package moves when it is ready.
+The family's shared files include the builder page that most packages have (`builder.html`, "The code"): `familyEmbedBuilder` in `scripts/family-template.mjs`. Its source is kazoku-ui's `templates/family-template.mjs` (FAMILY_TEMPLATE_VERSION 2026-11-12), copied unchanged into each package. When the builder page contains the panel, the builder fills it: a tab for each type of code that the builder offers, with the builder's own names (Custom element, iframe, ES module, React 19, Vue, Svelte, Angular, Plain HTML, iframe URL), the code of the choices that differ from the defaults, Copy, Open the embed page with the choices, the note that only differing choices are in the code, and the builder config's `docsHref` and `credits`. The panel shows no picture and no size of its own: the builder's preview and its choices (a size among them) are the package's. The tab shown is kept in the address as before (`show=`). A builder page without the panel keeps its own code section, so a package moves when it is ready.
 
 The code section of `builder.html` becomes the panel, with the builder's two buttons in its `actions` slot:
 
@@ -211,7 +211,7 @@ The page's script defines the panel (`import "@johnmorrisdotca/kazoku-ui/embed-p
 
 ## At a glance
 
-`<kazoku-embed-panel>` is the "Put it in your page" panel every package of the family shares: a compact picker for the thing being embedded, a size, a tab for each way a page is made, the picture the code makes (scaled to fit its box), Copy with its name on it, Open the embed page, Read the docs and the credit line. The package gives it `generate` (the code of a tab) and `preview` (the picture); `embedSnippet` writes all seven tabs from one description of the element.
+`<kazoku-embed-panel>` is the "Put it in your page" panel every package of the family shares: a compact picker for the thing being embedded, a size, a tab for each type of code, the picture the code makes (scaled to fit its box), a Copy button, Open the embed page, Read the docs and the credit line. The package gives it `generate` (the code of a tab) and `preview` (the picture); `embedSnippet` writes all seven tabs from one description of the element.
 
 ```html
 <kazoku-embed-panel id="panel" kinds="html module react vue angular svelte iframe" docs-href="docs/"></kazoku-embed-panel>

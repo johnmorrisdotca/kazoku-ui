@@ -11,7 +11,7 @@ Address state reads, writes and watches URL parameters with `replaceState`, so a
 
 ## Use it
 
-In a page, `createAddressState` needs nothing. These examples hand it a stand-in for `window`, which is also how its own tests run:
+In a page, `createAddressState` needs no options. These examples pass it a stand-in for `window`, which is also how its own tests run:
 
 ```js
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -51,8 +51,8 @@ Options: `defaults` (a key's start: a value equal to it leaves the address, and 
 | `get(key)` | The value as the page will have it: a change still waiting counts, else the address, else the default, else `null`. |
 | `has(key)` | Whether the address (or a change waiting) holds the key. |
 | `all()` | Every parameter as `get` sees them. |
-| `set(key, value)`, `setMany({ ... })`, `remove(key)` | A string or number sets; `null`, `undefined` or the default takes off. Subscribers hear it at once; the address is written after the delay. `setMany` is one write. |
-| `subscribe(listener, keys?)` | Hears every change made through a state on this page and the reader going back or forward. `keys` limits it. Returns the function that stops it. |
+| `set(key, value)`, `setMany({ ... })`, `remove(key)` | A string or number sets; `null`, `undefined` or the default takes off. Subscribers are called at once; the address is written after the delay. `setMany` is one write. |
+| `subscribe(listener, keys?)` | Calls `listener` on every change made through a state on this page, and when the reader goes back or forward. `keys` limits it. Returns the function that stops it. |
 | `flush()`, `destroy()` | Write what waits now; `destroy` also stops listening. |
 
 A change is `{ key, value, previous, source }`: `value` and `previous` are what the address holds (`null` when the key is not there), and `source` is `set` or `navigation`. A change that sets what the address already holds is not announced.
@@ -63,7 +63,7 @@ The address is changed in place with `replaceState`. The path, the `#hash` and t
 
 ## Smaller pieces
 
-The pure core is exported for a page that wants only the arithmetic:
+The pure functions are exported for a page that needs only them:
 
 ```js
 import { applyParams, createAddressWriter, readParam, readParams } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -84,14 +84,14 @@ console.log(where.search);
 ```
 
 - `readParams(search?)` and `readParam(key, search?)`: the parameters of an address; the first of a repeated one.
-- `applyParams(search, changes, defaults?)`: a search string with the changes made (`?a=1` or an empty string), the pure core of every write.
+- `applyParams(search, changes, defaults?)`: a search string with the changes made (`?a=1` or an empty string), the pure function behind every write.
 - `createAddressWriter({ delay, host })`: `write(compute)`, `flush()`, `cancel()`. `compute` gets the search string when the write happens, and the latest of the calls inside the delay is the one that runs. The view controls write their address through this.
 
 The types are `AddressState`, `AddressStateOptions`, `AddressChange`, `AddressValue`, `AddressHost`, `AddressWriter` and `AddressWriterOptions`; `AddressHost` is the part of `window` a stand-in needs: `location` and `history.replaceState`, with optional `popstate` listeners.
 
 ## The readings switch
 
-The family has one spelling for a page's readings switch, the small kana readings beside kanji (ふりがな, furigana): `?readings=on` in the address, and `kazoku-readings` on the device. A package draws its own switch with its display options (not in the view controls, which are for the camera), shows it only where there is kanji to read, and labels it with the interface word `readings`: Readings in English, ふりがな in Japanese (`WORDS` from `@johnmorrisdotca/kazoku-ui/interface`). The readings are off by default and on when the address holds the key.
+The whole family uses the same names for a page's readings switch, which shows the small kana readings beside kanji (ふりがな, furigana): `?readings=on` in the address, and `kazoku-readings` on the device. A package draws its own switch with its display options (not in the view controls, which are for the camera), shows it only where there is kanji to read, and labels it with the interface word `readings`: Readings in English, ふりがな in Japanese (`WORDS` from `@johnmorrisdotca/kazoku-ui/interface`). The readings are off by default and on when the address holds the key.
 
 ```js
 import { applyParams, readingsParams, readReadings } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -107,14 +107,14 @@ console.log(WORDS.en.readings, WORDS.ja.readings);
 
 - `readReadings({ search, storage })`: whether the readings start on. The address comes first: `on`, `1`, `true`, `yes` or the bare key (`?readings`) mean on, `off`, `0`, `false` or `no` mean off, and any other value is ignored. Next comes the choice stored on this device, and otherwise the readings are off.
 - `readingsParams(on)`: the address change, `{ readings: "on" }` or `{ readings: null }`, for `applyParams` or a state's `setMany`.
-- `keepReadings(on)`: keeps a press of the switch on the device. Keep only a press, so a link someone sent does not change the reader's own choice.
+- `keepReadings(on)`: stores the choice on the device. Call it only when the reader presses the switch, so a link someone sent does not change the reader's own choice.
 - `parseReadings(value)` reads an address value, `readingsStorage()` is this browser's localStorage (or nothing where it is blocked), and `READINGS_KEY`, `READINGS_ON` and `READINGS_STORAGE_KEY` are the names.
 
 The choice is written back to the address only while the switch is shown, so a page with no kanji to read gets no `readings` in its links. The first user is hoshi-stars' Chinese sky in Japanese.
 
 ## In the family's parts
 
-The element's own `address` attribute uses the same pieces, with its own keys: `?theme=`, `?lang=`, `?yaw=`, `?tilt=`, `?zoom=`, `?speed=`. Several parts on one page share the address and agree, because every state on the page hears every change. See [View controls](view-controls.md) for the view's keys and `address-keys` to rename them.
+The element's own `address` attribute uses the same pieces, with its own keys: `?theme=`, `?lang=`, `?yaw=`, `?tilt=`, `?zoom=`, `?speed=`. Several parts on one page share the address and stay in step, because every state on the page is told of every change. See [View controls](view-controls.md) for the view's keys and `address-keys` to rename them.
 
 ## At a glance
 

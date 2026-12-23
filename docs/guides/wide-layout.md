@@ -71,7 +71,7 @@ T changes the layout from anywhere on the page, as on YouTube. It has no effect 
 
 ## Without the element
 
-`parseWide`, `wideOf`, `applyWide` and `readWide` parse the choice, read and set it on a target, and read the stored one. They can be imported on a server. `WIDE_ATTRIBUTE`, `WIDE_ADDRESS_KEY` and `WIDE_STORAGE_KEY` are the names of the attribute and the two keys, and `WIDE_MIN_WIDTH_PX` is the width above which the layout is not the phone's. `WORDS`, `wordsFor` and `languageOf` are for the labels. See the [labels](../labels.md).
+`parseWide`, `wideOf`, `applyWide` and `readWide` parse the choice, read and set it on a target, and read the stored one. They can be imported on a server. `WIDE_ATTRIBUTE`, `WIDE_ADDRESS_KEY` and `WIDE_STORAGE_KEY` are the names of the attribute and the two keys, and `WIDE_MIN_WIDTH_PX` is the smallest width at which Wide has an effect. `WORDS`, `wordsFor` and `languageOf` are for the labels. See the [labels](../labels.md).
 
 ## Tests
 

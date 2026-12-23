@@ -5,7 +5,7 @@ order: 23
 description: The header line and the credit line every demo page shows without opening a menu (what the page is, a way home, the printable sheets, who is credited), and the helpers that write a real title and description from the same words.
 ---
 
-A visitor does not always arrive at a demo's home page. A search, a shared link or a README can drop them on any page. So every page of every family demo shows five things, on a desk and on a phone, with no menu to open:
+A visitor does not always arrive at a demo's home page. A search, a shared link or a README can drop them on any page. So every page of every family demo has five things, on a computer and on a phone, with no menu to open:
 
 1. one line saying what it is: the package's name and what this page shows;
 2. a way home;
@@ -13,7 +13,7 @@ A visitor does not always arrive at a demo's home page. A search, a shared link 
 4. its credits: this page's data credits, or one link to them;
 5. a real `<title>` and description, so a search result or a shared link reads properly.
 
-This part is those five, built once. `<kazoku-page-header>` is the first three, `<kazoku-page-credits>` is the fourth, and `pageHeadHtml`, `applyPageMeta` and `watchPageMeta` are the fifth.
+This part supplies all five. `<kazoku-page-header>` is the first three, `<kazoku-page-credits>` is the fourth, and `pageHeadHtml`, `applyPageMeta` and `watchPageMeta` are the fifth.
 
 ## Use it
 
@@ -37,7 +37,7 @@ Put the header inside the page's top bar, as one more row of it (it has no backg
 </script>
 ```
 
-Both elements read the page's `lang` (the language picker writes it on `<html>`) and say their words again when it changes. An attribute with `-ja` after its name (`what-ja`) is the Japanese; a language without one gets the English.
+Both elements read the page's `lang` (the language picker writes it on `<html>`) and change their text when it changes. An attribute with `-ja` after its name (`what-ja`) is the Japanese; a language without one gets the English.
 
 ## The header line
 
@@ -65,7 +65,7 @@ The line reads "Hoshi Stars: The 88 constellations" (a full-width colon in Japan
 | `href` | A link to the full credits. |
 | `embed` | The small form. |
 
-The line can link what it names, as CC BY asks for the licence's address: give it in pieces, each a text or `{ text, href }`. In a script, set the element's `credits` (one list, or `{ en, ja }`); in a build, give `pageCreditsHtml` the pieces and it writes them into `credit-parts` and the no-script text, links included. Only an http, https or relative address links; any other shows as its text. Each piece's link is the `credit-link` part and opens in a tab of its own (`rel="noopener noreferrer"`).
+The line can contain links, because CC BY asks for the licence's address: give it in pieces, each a text or `{ text, href }`. In a script, set the element's `credits` (one list, or `{ en, ja }`); in a build, give `pageCreditsHtml` the pieces and it writes them into `credit-parts` and the no-script text, links included. Only an http, https or relative address links; any other shows as its text. Each piece's link is the `credit-link` part and opens in a tab of its own (`rel="noopener noreferrer"`).
 
 ```js
 import { pageCreditsHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
@@ -75,7 +75,7 @@ pageCreditsHtml({ en: ["Flag: ", { text: "CC BY 2.5", href: "https://creativecom
 
 ## A real title and description
 
-The title, the description and the header line are made from the same words, so they cannot disagree. A build writes them into the HTML, so the built file carries them before any script runs:
+The title, the description and the header line are made from the same words, so they always agree. A build writes them into the HTML, so they are there before any script runs:
 
 ```js
 import { pageHeadHtml, pageHeaderHtml, pageCreditsHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
@@ -105,7 +105,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 }
 ```
 
-`templates/check-standard.mjs` holds the same rule at the source: its `page-frame` item asks that every `demo/*.html` page, other than embed and test pages, uses the header and the credit line (the tags, or the placeholders `<!--frame:header-->` and `<!--frame:credits-->` that a build replaces with `pageHeaderHtml` and `pageCreditsHtml`) and has a title (or `<!--frame:head-->`). [The package standard](../package-standard.md) says how a package adopts it.
+`templates/check-standard.mjs` checks the same rule in the source: its `page-frame` item requires that every `demo/*.html` page, other than embed and test pages, uses the header and the credit line (the tags, or the placeholders `<!--frame:header-->` and `<!--frame:credits-->` that a build replaces with `pageHeaderHtml` and `pageCreditsHtml`) and has a title (or `<!--frame:head-->`). [The package standard](../package-standard.md) says how a package adopts it.
 
 ## Registering the tags
 
@@ -113,13 +113,13 @@ Importing `page-frame/define` registers both tags, leaving a taken tag alone. `d
 
 Under a strict Content-Security-Policy the styles are adopted as a constructable stylesheet, so `style-src 'self'` is enough; a browser that cannot adopt one uses a `<style>` carrying the element's `nonce`. The look follows the family's variables (`--kazoku-ink`, `--kazoku-surface`, `--kazoku-line`, `--kazoku-accent`) and one more, `--kazoku-muted`, for the embed form's colour.
 
-## Taps are presses
+## Double taps
 
-A page with the frame asks the browser to treat a tap as a press, by setting `touch-action: manipulation` on the document. On an iPhone a quick second tap on a button zooms the page in, so a double tap on a demo's button did not press twice; with this, every button and control on the page, the package's own as well as the kazoku-ui parts, presses on each tap. Pinch zoom, scrolling and panning are as they were. The style is set from a script through the DOM, so a `style-src 'self'` policy does not stop it, it is put back when the last frame element leaves the page, and a page that sets its own `touch-action` on the document is left alone. The tests read the computed `touch-action` of the document, because a browser under test cannot do the double-tap zoom itself.
+A page with the frame asks the browser to treat a tap as a press, by setting `touch-action: manipulation` on the document. On an iPhone a quick second tap on a button zooms the page in, so a double tap on a demo's button did not press twice; with this, every button and control on the page, the package's own as well as the kazoku-ui parts, presses on each tap. Pinch zoom, scrolling and panning are as they were. The style is set from a script through the DOM, so a `style-src 'self'` policy does not stop it, it is removed when the last frame element leaves the page, and a page that sets its own `touch-action` on the document is left alone. The tests read the computed `touch-action` of the document, because a browser under test cannot do the double-tap zoom itself.
 
 ## What it does not do
 
-It does not draw the page's heading (the page has its own `<h1>`), it does not choose where the sheets or the credits live, and it never hides the credit line in a fold. [The demo](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html) shows the three forms of the credit line.
+It does not draw the page's heading (the page has its own `<h1>`), it does not choose where the sheets or the credits are, and it never hides the credit line in a fold. [The demo](https://johnmorrisdotca.github.io/kazoku-ui/page-frame.html) shows the three forms of the credit line.
 
 ## At a glance
 

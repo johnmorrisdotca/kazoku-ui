@@ -5,21 +5,21 @@ order: 2
 description: "The view-controls element in full: what the reader gets, every attribute, the event it sends, the keys and gestures, the address and what to do with each."
 ---
 
-`<kazoku-view-controls>` gives any 3D or zoomable view a turn, a tilt, a zoom and a way to move it. It draws no scene of its own. It reports what the reader chose, in one event, and your page applies it to a canvas, WebGL, SVG or CSS 3D.
+`<kazoku-view-controls>` adds turn, tilt, zoom and move controls to any 3D or zoomable view. It draws no scene of its own. It reports the reader's choices in one event, and your page applies them to a canvas, WebGL, SVG or CSS 3D.
 
 ![The demo at a desk's width: the Space Shuttle turned a little and tipped, with the bar under it](../images/hero-light.webp)
 
 ## What the reader gets
 
 - **Two levels, so the bar stays simple.** The default, `controls="basic"`, shows one slider and the Auto-turn axis (Angle, Tilt, Roll or All). The slider sets the axis the chips name, and All keeps the angle. Then Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it to go back to Fit), Fit and a small More button. More adds the speed buttons (0.5×, 1×, 2×), which way the turn goes, Front and the arrow pad, and the choice is remembered.
-- A plain left drag, and one finger, turn the view at every zoom (a finger does not tilt, so the page can still scroll at Fit); the hand never changes with the zoom. Shift and a drag rolls, and a two-finger twist rolls. The wheel moves the view, and Shift and the wheel moves it sideways; a two-finger swipe moves it too. Ctrl, Command or Alt with the wheel, or a pinch, zooms about the pointer. Ctrl or Command and a left drag, the middle or right button and a drag, or Space and a drag, moves it, and two fingers dragging together move it too; the pointer is a hand while Space is held. A plain left drag leaves roll alone. At Fit, with nothing to move to, the wheel scrolls the page; once zoomed in, the wheel moves the view, and a new turn that starts at the edge of that move scrolls the page again. With `free-pan` every one of these moves the view at any zoom, zoomed out too, and the view takes every touch.
-- **A pinch is always the view's.** Over a bound view, a trackpad pinch (Ctrl or Command and the wheel) is taken at every zoom, including both ends of the range, so the browser never zooms the whole page. Safari's own pinch (its `gesturestart`, `gesturechange` and `gestureend`) is taken the same way, and its scale zooms the view. At an end, the plain wheel and Alt and the wheel can still pass to the page.
-- **The turn speeds say how long one turn of the view takes.** They are the family's [speed buttons](speed-buttons.md) at paces of 0.125, 0.25, 0.5 and 1 times `speed`, and each shows its turn's time: 4 min, 2 min, 1 min, 30 s (4分 … 30秒 under 1周 in Japanese), and "The view turns once in 30 seconds" to a screen reader, so they cannot be taken for a clock's speed buttons and their `1×`. While the view turns in the basic level, one small button shows "One turn in" over the time and a press steps to the next. The choice is kept in the `pace` attribute and in the address as `?pace=0.5`. A page that wants faster turns names them in `paces` (`paces="1 4 8"`), and each still shows its time.
-- **A control never stops or resets the turn.** Zoom, tilt, pan, Fit and Front all leave Auto-turn running (Front only sets the angle to 0, and the turn goes on from there). A hand on the angle slider, or a drag on the view, holds the turn while it is down, and the turn carries on from where the hand left it. Only the Auto-turn button pauses it.
+- A plain left drag, and one finger, turn the view at every zoom (a finger does not tilt, so the page can still scroll at Fit); a drag does the same at every zoom. Shift and a drag rolls, and a two-finger twist rolls. The wheel moves the view, and Shift and the wheel moves it sideways; a two-finger swipe moves it too. Ctrl, Command or Alt with the wheel, or a pinch, zooms about the pointer. Ctrl or Command and a left drag, the middle or right button and a drag, or Space and a drag, moves it, and two fingers dragging together move it too; the pointer is a hand while Space is held. A plain left drag leaves roll alone. At Fit, with nothing to move to, the wheel scrolls the page; once zoomed in, the wheel moves the view, and a new turn that starts at the edge of that move scrolls the page again. With `free-pan` every one of these moves the view at any zoom, zoomed out too, and the view takes every touch.
+- **A pinch always goes to the view.** Over a bound view, a trackpad pinch (Ctrl or Command and the wheel) is taken at every zoom, including both ends of the range, so the browser never zooms the whole page. Safari's own pinch (its `gesturestart`, `gesturechange` and `gestureend`) is taken the same way, and its scale zooms the view. At an end, the plain wheel and Alt and the wheel can still pass to the page.
+- **The turn speeds show how long one turn of the view takes.** They are the family's [speed buttons](speed-buttons.md) at paces of 0.125, 0.25, 0.5 and 1 times `speed`, and each shows its turn's time: 4 min, 2 min, 1 min, 30 s (4分 … 30秒 under 1周 in Japanese), and "The view turns once in 30 seconds" to a screen reader, so nobody confuses them with a clock's speed buttons and their `1×`. While the view turns in the basic level, one small button shows "One turn in" over the time and a press steps to the next. The choice is kept in the `pace` attribute and in the address as `?pace=0.5`. A page that wants faster turns lists them in `paces` (`paces="1 4 8"`), and each still shows its time.
+- **A control never stops or resets the turn.** Zoom, tilt, pan, Fit and Front all leave Auto-turn running (Front only sets the angle to 0, and the turn goes on from there). Dragging the angle slider or the view holds the turn until the reader lets go, and the turn goes on from there. Only the Auto-turn button pauses it.
 - **A press that chooses how to turn also starts the turn.** When the view is still, a reader's press of an axis (Angle, Tilt, Roll or All), a way (Left or Right) or a turn speed starts it, as the Auto-turn button does, even for a reader who prefers reduced motion. While it turns, the press only changes how. A value the page sets, one read from the address or one given to `set()` does not start it.
 - Keys on the view: arrows turn and tip it, Shift and Left or Right rolls, `+` and `-` zoom, `0` or Home is Front and Fit.
 - English and Japanese labels, light and dark, 44 px touch targets (36 px with a mouse), a compact bar on a phone, and no automatic turn for a reader who prefers reduced motion.
-- Once the view is zoomed or moved, a **Centre** button (`中央`) puts the object back in the middle at Fit and the default angle, with a quarter of a second's move (at once for a reader who prefers reduced motion); a hand on the view stops the move where it is. `element.centre()` does the same from code, ending with a change whose `reason` is `centre`. The pan is held so the object cannot be lost: the picture keeps covering the view, or, with `object-size`, a quarter of the object stays in view.
+- Once the view is zoomed or moved, a **Centre** button (`中央`) puts the object back in the middle at Fit and the default angle, with a quarter of a second's move (at once for a reader who prefers reduced motion); a press on the view stops the move where it is. `element.centre()` does the same from code, ending with a change whose `reason` is `centre`. The pan is limited so the object stays in sight: the picture keeps covering the view, or, with `object-size`, a quarter of the object stays in view.
 - The zoom readout is the view's `zoom` (1× is Fit), the one zoom number on the bar, and follows every way the zoom changes. A screen reader is told it ("Zoom level 2.4×") once the zoom has settled for a moment, not at every step of a pinch. The steps of one turn of the wheel that zooms stay with the view even when the zoom reaches its end part-way through, so the page does not jump; a new turn at that end scrolls the page.
 
 ## Use it
@@ -41,7 +41,7 @@ description: "The view-controls element in full: what the reader gets, every att
 </script>
 ```
 
-Put the element on the view or right beside it, so it is on screen with the view. `for` names the element the hands bind to (the pointer, pinch, wheel and keys); give that element a `tabindex` if you want the keys to work, or set `element.view = someElement`.
+Put the element on the view or right beside it, so it is on screen with the view. `for` names the element that gets the pointer, pinch, wheel and key input; give that element a `tabindex` if you want the keys to work, or set `element.view = someElement`.
 
 ## The event
 
@@ -65,7 +65,7 @@ An `init` event is sent once, a moment after the element connects, with the star
 
 | Attribute | What it does |
 |---|---|
-| `for` | The id of the view the hands bind to. Or set `element.view = someElement`. |
+| `for` | The id of the view that gets the input. Or set `element.view = someElement`. |
 | `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English. |
 | `yaw`, `tilt`, `roll` | The starting angle, tilt and roll. |
 | `zoom` | The starting zoom: `fit` (the default) or a scale where 1 is the scene's natural size; it opens at that number divided by `fit-scale`. |
@@ -76,7 +76,7 @@ An `init` event is sent once, a moment after the element connects, with the star
 | `stop-turn` | A press, the wheel or a key stops the automatic turn. Off by default; buttons and sliders never stop it. |
 | `upright` | Keep the view the right way up while it turns by itself, for a view such as a solar system. Angle and Tilt turn about one axis at a time, Tilt swings back at least 10 degrees before a pole (80 degrees at the most), All turns the angle only, and the roll changes only when the reader chooses Roll. Off by default: with `tilt-max` 90 or more, Tilt rolls over a pole and All tumbles. Or pass `upright: true` to `createViewController` or `carryControls`. |
 | `double-press` | A double-click or a double tap zooms to 2× about that point, and the next one back to 1×. `off` switches that off. Before the zoom, the view fires `kazoku-doublepress` (`DOUBLE_PRESS_EVENT`), which can be cancelled. `detail` is `{ x, y, zoom, next }`: the point, the zoom now, and the zoom the built-in step would use. `preventDefault` skips that step, so a page can use its own stops. On unless the value is `off`. The controller's `doublePress` is the same switch. |
-| `immersive` | For a view that fills the screen. A plain wheel zooms about the pointer. A finger drag turns the view and tips it, instead of scrolling the page. Ctrl, Command, Alt or Shift with the wheel stays as it is. Set the attribute, pass `immersive: true` to `carryControls`, or set the controller's `immersive`. `checkGestures(page, view, { immersive: true })` then checks the plain wheel as a zoom, and still checks Shift and the wheel as a move, so a test does not name `wheel-pan` as lacked. |
+| `immersive` | For a view that fills the screen. A plain wheel zooms about the pointer. A finger drag turns the view and tips it, instead of scrolling the page. Ctrl, Command, Alt or Shift with the wheel stays as it is. Set the attribute, pass `immersive: true` to `carryControls`, or set the controller's `immersive`. `checkGestures(page, view, { immersive: true })` then checks the plain wheel as a zoom, and still checks Shift and the wheel as a move, so a test does not list `wheel-pan` in `lacks`. |
 | `zooming` | How a reader may zoom the view. `always` (the default): the wheel with Ctrl, Command or Alt, a pinch, a double press, the buttons and the keys. `focus`: the wheel is the page's, and scrolls it, until the view has the focus (a press on it, or Tab); then it is `always`. `buttons`: the wheel and the pinch are the page's; the buttons, the slider and the keys still zoom. `none`: no zoom by hand (no wheel, pinch, double press, or plus and minus keys), and the zoom buttons, slider and readout are not shown. Turn, move and Fit are not affected, and a page's own `set({ zoom })` still zooms. `carryControls` takes the same attribute or a `zooming` option; the controller's `zooming` is the same setting, and `parseZooming` and `ZOOMINGS` (from `view-controls`) read and list the four words. |
 | `tilt-step` | Round the tilt of a drag to a multiple of this many degrees. 0 by default: not rounded. |
 | `object-size` | `w,h`: the object's size at Fit in CSS pixels when it is smaller than the view; a pan then keeps at least a quarter of it in view. |
@@ -105,7 +105,7 @@ Methods are `play()`, `pause()`, `front()`, `fit()`, `centre()`, `set({ yaw, til
 
 ## The address
 
-Only what a reader chose is kept: angle, tilt, zoom, the auto-turn speed (`pace=0.5` or `pace=0.125`; the page's own start pace leaves the address: 1, unless the page's `pace` attribute starts elsewhere, and then a chosen 1 is kept as `pace=1`) and the way it turns (`direction=left` or `direction=right`; the page's own start leaves the address). A page's own `speed` parameter is never touched. The pan is in pixels of one screen and the turning is of a moment, so neither is. A value at its start leaves the address.
+Only what a reader chose is kept: angle, tilt, zoom, the auto-turn speed (`pace=0.5` or `pace=0.125`; the page's own start pace leaves the address: 1, unless the page's `pace` attribute starts elsewhere, and then a chosen 1 is kept as `pace=1`) and the way it turns (`direction=left` or `direction=right`; the page's own start leaves the address). A page's own `speed` parameter is never touched. The pan (in pixels of one screen) and whether the view is turning are not kept. A value at its start leaves the address.
 
 ```js
 import { DEFAULT_KEYS, formatAddress, parseAddress, parseKeys } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -132,9 +132,9 @@ controls.setFitScale(0.4); // the scale the scene is drawn at when it fits
 // the event's zoom is now 2.5; draw at event.detail.zoom * controls.fitScale
 ```
 
-## The pose maths
+## Pose functions
 
-The element's turning is plain functions in `view-controls`, with no DOM, for a page or a test that needs the same numbers.
+The calculations for turning are plain functions in `view-controls`, with no DOM, for a page or a test that needs the same numbers.
 
 | Export | What it gives |
 | --- | --- |
@@ -150,11 +150,11 @@ The element's turning is plain functions in `view-controls`, with no DOM, for a 
 
 ## Why the tag is only defined when it is free
 
-`customElements.define` throws when a name is taken, and a page can meet that without any fault: two copies of this package, the script loaded twice, or a page that registered the tag to supply its own element. So `defineViewControls` (what the `define` import runs) calls `customElements.get` first, and the first one wins. The class, `ViewControlsElement`, is in `view-controls/element` if you want to register it yourself.
+`customElements.define` throws when a name is taken, and that can happen without a mistake on the page: two copies of this package, the script loaded twice, or a page that registered the tag to supply its own element. So `defineViewControls` (what the `define` import runs) calls `customElements.get` first, and the first one wins. The class, `ViewControlsElement`, is in `view-controls/element` if you want to register it yourself.
 
 ## Gestures, and the check every package runs
 
-Every interactive view in the family answers the same gestures, so a reader never has to learn a page.
+Every interactive view in the family uses the same gestures, so a reader learns them once.
 
 | Gesture | Action |
 |---|---|
@@ -168,9 +168,9 @@ Every interactive view in the family answers the same gestures, so a reader neve
 
 The controller does all of it, so a page that binds `<kazoku-view-controls>` (or calls `carryControls`) has every row and only has to draw `panX`, `panY`, `zoom`, `yaw`, `tilt` and `roll` from the change event. `panX` and `panY` are CSS pixels from the middle of the view: the picture must move by that many. On a Mac, Ctrl and a click opens the browser's context menu; the controller holds the menu back while a Ctrl or right-button drag is moving the view, and leaves it alone otherwise.
 
-`checkGestures` in `@johnmorrisdotca/kazoku-ui/testing` proves a page does. It takes Playwright's `page` and the selector of the view the hands are bound to, does each gesture with a real mouse and keyboard (two fingers with pointer events), reads the view from the controls' own change events, and checks each gesture changed the view as the table says. For the moves it also photographs the view and checks the picture moved by as many pixels as the controls say, so a page that ignores the move fails. The view needs a `tabindex` for the key rows. Every failing gesture is named in one error. A view that carries its own hands with `carryControls` and has no `<kazoku-view-controls>` on the page is checked too: its element sends the same `kazoku-viewchange` events (it does not bubble, and not while a bar is bound) and has `controller`, `state` and `pause` for the check to read (each only if the element has no property of that name); `checkGestures` reads the element itself when the page has no bar, or give `controls` the element's selector.
+`checkGestures` in `@johnmorrisdotca/kazoku-ui/testing` tests this. It takes Playwright's `page` and the selector of the bound view, does each gesture with a real mouse and keyboard (two fingers with pointer events), reads the view from the controls' own change events, and checks each gesture changed the view as the table says. For the moves it also photographs the view and checks the picture moved by as many pixels as the controls say, so a page that ignores the move fails. The view needs a `tabindex` for the key rows. Every failing gesture is named in one error. A view that has its controls built in with `carryControls` and has no `<kazoku-view-controls>` on the page is checked too: its element sends the same `kazoku-viewchange` events (it does not bubble, and not while a bar is bound) and has `controller`, `state` and `pause` for the check to read (each only if the element has no property of that name); `checkGestures` reads the element itself when the page has no bar, or give `controls` the element's selector.
 
-A view that makes its own controller (`createViewController(...).bind(view)`) and has no bar and no `carryControls` has nothing for the check to read on its element: no event, no `controller`, no `state`. Give the check the page's controller with the `controller` option, as a path from `window` (`"earth.controller"`, or an object that holds it as `controller`). The check then reads `controller.state` after each gesture and sets the view with `controller.set`, so the page needs no `kazoku-viewchange` event; without events there is no change reason to check, and every other check, the picture too, is the same. A page keeps its controller out of reach in a closure, so for a test expose it as a property of `window` (the demo's `own-controller.html` sets `window.ownView`). The option is explicit and never a guess: with no bar, no `controls` and no `controller`, the check reads the view's own element as before, and says what to give it when that has no controller. Pages with a bar are unchanged.
+A view that makes its own controller (`createViewController(...).bind(view)`) and has no bar and no `carryControls` has nothing for the check to read on its element: no event, no `controller`, no `state`. Give the check the page's controller with the `controller` option, as a path from `window` (`"earth.controller"`, or an object that holds it as `controller`). The check then reads `controller.state` after each gesture and sets the view with `controller.set`, so the page needs no `kazoku-viewchange` event; without events there is no change reason to check, and every other check, the picture too, is the same. A page keeps its controller out of reach in a closure, so for a test expose it as a property of `window` (the demo's `own-controller.html` sets `window.ownView`). The check never guesses the controller: with no bar, no `controls` and no `controller`, the check reads the view's own element as before, and says what to give it when that has no controller. Pages with a bar are unchanged.
 
 A view whose Fit is not zoom 1 (for example one with `zoom-max` 0.8, so that the default start of 1 is above its nearest zoom) tells the check where it fits with `startZoom`: `checkGestures(page, "#earth", { controller: "views.earth", startZoom: 0.4 })`. Every zoom the check puts the view at, and every change of zoom it expects, is a multiple of `startZoom`, so the zoom range needs room above it: a top of at least 2.2 times `startZoom`. The moves are made at 3 times `startZoom` unless `zoom` says otherwise.
 
@@ -206,7 +206,7 @@ Everything that moves a view without the element: [The view controller and its a
   | Keys | The arrows turn and tip, `+` and `-` zoom |
   | Fit | A double-click when zoomed in, or Home or 0 |
 
-  Every page that binds the controls answers every row the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](#gestures-and-the-check-every-package-runs)).
+  Every row works the same way on every page that binds the controls; a package tests it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](#gestures-and-the-check-every-package-runs)).
 
 - **Four layouts** (`layout`: classic, horizontal, vertical, compact) and a **zoom slider** with marks: see [Layouts and the zoom slider](layouts-and-zoom.md) and the [layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html).
 - Labels in English and Japanese; light and dark; 44 px touch targets (36 px with a mouse); a compact bar on a phone; no automatic turn for a reader who prefers reduced motion.
@@ -233,7 +233,7 @@ Everything that moves a view without the element: [The view controller and its a
 </script>
 ```
 
-Put the element on the view or beside it. `for` names the element the hands bind to (pointer, pinch, wheel and keys): give it a `tabindex` for the keys, and size it to the view. With `overlay` the bar sits over the bottom of its positioned parent.
+Put the element on the view or beside it. `for` names the element that gets the input (pointer, pinch, wheel and keys): give it a `tabindex` for the keys, and size it to the view. With `overlay` the bar sits over the bottom of its positioned parent.
 
 More in the guides: [in a framework](frameworks-and-csp.md) (a ref and one listener); [without the element](view-controller.md) (`createViewController`: the same hands with no markup, buttons inside the view, zooming about a point of your own, Centre, keys and the wheel); [an element with the controls built in](element-controls.md) (`carryControls`); [the drag rule and exact grab](../drag-rule.md); [opening at the scene's natural size](#opening-at-the-scenes-natural-size).
 
@@ -259,7 +259,7 @@ The essentials; the [full table above](#attributes) has them all (`ignore`, `anc
 
 | Attribute |  |
 |---|---|
-| `for` | The id of the view the hands bind to. Or set `element.view = someElement`. |
+| `for` | The id of the view that gets the input. Or set `element.view = someElement`. |
 | `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English. |
 | `yaw`, `tilt`, `zoom` | Where it starts: the angle, the tilt and the zoom (`fit`, the default, or a number where 1 is the scene's natural size, with `fit-scale`). |
 | `speed` | Degrees a second at a pace of 1 (12). A negative number starts the turn to the left. |

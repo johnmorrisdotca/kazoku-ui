@@ -5,12 +5,12 @@ order: 23
 description: A full-screen view of one item, with its drawing as large as the screen allows and never scrolled away, the player under it, the name and tabs beside it on a wide screen or under it on a phone, and the keys for the next item, the tabs and closing.
 ---
 
-`<kazoku-detail-view>` is a full-screen view of one item (a crest, a flag, a planet, a word). It is a view, not a pop-up: it covers the page, the rest of the page cannot be reached while it is open, and Close, or Esc, goes back to the list. The point of it is the subject: the drawing is the first and largest thing, fully in sight on a laptop (1280×800) and on a phone (390×844), and everything else comes after it.
+`<kazoku-detail-view>` is a full-screen view of one item (a crest, a flag, a planet, a word). It is a view, not a pop-up: it covers the page, the rest of the page cannot be reached while it is open, and Close, or Esc, goes back to the list. The drawing comes first and is the largest thing, fully visible on a laptop (1280×800) and on a phone (390×844).
 
 - **A wide screen (over 800 px): two panes.** On the left the drawing, as large as the height allows, with a slim player under it. On the right a bar (previous, next, Close), the header (the title, a line under it, small marks), the tabs and a panel that scrolls by itself. The drawing never scrolls away.
-- **A phone (800 px and under): one column.** The drawing the page's full width on top, then the player, the header and the tabs. Scrolling takes the drawing up into a small sticky header (72 px) instead of losing it, with the tabs under it.
+- **A phone (800 px and under): one column.** The drawing the page's full width on top, then the player, the header and the tabs. When the page scrolls, the drawing shrinks into a small sticky header (72 px), with the tabs under it.
 
-The element lays out and keeps the keys. It draws nothing of the item and does not touch the address: a page that keeps `?open=<id>` there answers the events (see below).
+The element handles the layout and the keys. It does not draw the item or change the address: a page that keeps `?open=<id>` there handles the events (see below).
 
 ## Use it
 
@@ -35,7 +35,7 @@ The slotted children stay in your page: your ids, your CSS and your scripts keep
 
 ## Sizing the drawing
 
-The element sets three custom properties on itself, in pixels, from the room the subject has (and again when the window changes, or on a phone when the page scrolls): `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size`, the largest square in that room. Size your drawing by them:
+The element sets three custom properties on itself, in pixels, from the space the subject has (and again when the window changes, or on a phone when the page scrolls): `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size`, the largest square in that space. Size your drawing by them:
 
 ```css
 #drawing { width: var(--kazoku-subject-size); height: var(--kazoku-subject-size); }
@@ -61,7 +61,7 @@ Each child with `slot="tab"` is one section and one tab. `data-tab` is its id (i
 
 | | |
 |---|---|
-| `open` | Shown. The `open` property does the same. While it is open the rest of the page is inert and the page behind does not scroll; closing gives the focus back to what had it. |
+| `open` | Shown. The `open` property does the same. While it is open the rest of the page is inert and the page behind does not scroll; closing returns the focus to the element that had it. |
 | `tab` | The tab shown. |
 | `has-prev`, `has-next` | The page has an item before, or after, this one. |
 | `label` | The view's name for a screen reader when there is no title. |
@@ -78,7 +78,7 @@ Each child with `slot="tab"` is one section and one tab. `data-tab` is its id (i
 
 ## The address and Back
 
-Keep the open item in the address (`?open=<id>`) with `history.pushState` when an item is opened or the next one is shown, and answer `popstate` by showing that item, or closing the view when there is none. Then Back steps back through the items and ← → and the links inside the view work as the reader expects. [The demo](../../demo/detail.html) does it in about thirty lines.
+Keep the open item in the address (`?open=<id>`) with `history.pushState` when an item is opened or the next one is shown, and handle `popstate` by showing that item, or closing the view when there is none. Then Back steps back through the items and ← → and the links inside the view work as the reader expects. [The demo](../../demo/detail.html) does it in about thirty lines.
 
 ## Parts and pure functions
 
