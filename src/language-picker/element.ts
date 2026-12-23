@@ -102,6 +102,13 @@ export class LanguagePickerElement extends HTMLElement {
       this.#styled = true;
     }
     this.#stop.push(watchScheme(this));
+    const onResize = (): void => {
+      const panel = this.#root.querySelector<HTMLElement>("#languages");
+      const opener = this.#root.querySelector<HTMLElement>(".opener");
+      if (opener !== null && panel?.matches(":popover-open")) this.#place(panel, opener);
+    };
+    window.addEventListener("resize", onResize);
+    this.#stop.push(() => window.removeEventListener("resize", onResize));
     this.#list = parseLanguages(this.getAttribute("languages"));
     this.#aim(resolveTarget(this, this.getAttribute("target")));
     this.#lang = startingLanguage({
@@ -256,14 +263,21 @@ export class LanguagePickerElement extends HTMLElement {
         <div id="languages" popover role="dialog" aria-labelledby="language-title">
           <div class="head">
             <h2 id="language-title"><span lang="en">${WORDS.en.group}</span><span class="title-local"></span></h2>
-            <button type="button" class="close" popovertarget="languages" popovertargetaction="hide"></button>
           </div>
+          <button type="button" class="close" popovertarget="languages" popovertargetaction="hide"></button>
         </div>`;
       const panel = frame.querySelector<HTMLElement>("#languages") as HTMLElement;
       const button = frame.querySelector<HTMLButtonElement>(".opener") as HTMLButtonElement;
-      panel.addEventListener("toggle", (event) => button.setAttribute("aria-expanded", String((event as ToggleEvent).newState === "open")));
+      panel.addEventListener("beforetoggle", (event) => {
+        if ((event as ToggleEvent).newState === "open") this.#place(panel, button);
+      });
+      panel.addEventListener("toggle", (event) => {
+        const open = (event as ToggleEvent).newState === "open";
+        button.setAttribute("aria-expanded", String(open));
+        if (open) this.#place(panel, button);
+      });
       panel.addEventListener("keydown", (event) => this.#onListKey(event, panel, button));
-      panel.append(group);
+      panel.querySelector(".close")?.before(group);
       this.#root.append(frame);
     }
     const code = this.#lang.toUpperCase();
@@ -281,6 +295,21 @@ export class LanguagePickerElement extends HTMLElement {
       close.lang = language;
       close.textContent = MENU_WORDS[language].close;
     }
+  }
+
+  /** Puts the open list under its button, its right edge on the button's, or above it when there is only room there, and at least 8 px inside the window. The sheet on a phone is left where it is. */
+  #place(panel: HTMLElement, button: HTMLElement): void {
+    panel.style.top = "";
+    panel.style.left = "";
+    if (window.matchMedia("(max-width: 700px)").matches) return;
+    const at = button.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const width = panel.offsetWidth || Math.min(24 * rem, clientWidth - 16);
+    const height = panel.offsetHeight;
+    const above = at.bottom + 8 + height > clientHeight && at.top - 8 - height >= 0;
+    panel.style.left = `${Math.round(Math.max(8, Math.min(at.right, clientWidth - 8) - width) + window.scrollX)}px`;
+    panel.style.top = `${Math.round((above ? at.top - 8 - height : at.bottom + 8) + window.scrollY)}px`;
   }
 
   // Escape is handled here, not left to the browser: a menu around the picker listens for it too, and would close instead of the list.

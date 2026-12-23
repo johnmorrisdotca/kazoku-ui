@@ -87,6 +87,29 @@ test("the globe, the default, opens a list with native and English names", async
   await expect(picker.getByRole("button", { name: "ZH-HANT, Language" })).toHaveText("ZH-HANT");
 });
 
+test("the list opens where the Menu's panel does: under its own button, or as a sheet from the bottom on a phone", async ({ page }) => {
+  await page.goto("/family-look.html");
+  const header = page.locator("header").first();
+  const opener = header.locator(`${PICKER} .opener`);
+  const list = header.locator(PICKER).getByRole("dialog");
+  const menu = header.locator('kazoku-menu[which="menu"]');
+  const place = async (button, panel) => {
+    await button.click();
+    await expect(panel).toBeVisible();
+    const [from, to] = [await button.boundingBox(), await panel.boundingBox()];
+    const { width, height } = page.viewportSize();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toBeHidden();
+    return width <= 700
+      ? { left: Math.round(to.x), right: Math.round(width - to.x - to.width), bottom: Math.round(height - to.y - to.height) }
+      : { gap: Math.round(to.y - from.y - from.height), right: Math.round(to.x + to.width - from.x - from.width) };
+  };
+  const expected = await place(menu.locator(".opener"), menu.locator("#panel"));
+  expect(await place(opener, list)).toEqual(expected);
+  await page.evaluate(() => window.scrollTo(0, 60));
+  expect(await place(opener, list)).toEqual(expected);
+});
+
 test("the list keeps its English title word with a custom label", async ({ page }) => {
   await page.goto("/family-look.html");
   const picker = page.locator(`${PICKER}:not([inline])`);

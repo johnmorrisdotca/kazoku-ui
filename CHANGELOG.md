@@ -9,6 +9,7 @@
 
 ### Changed
 
+- **The language list opens under its button.** It opened in the middle of the page, far from the globe, while Menu and Resources open under theirs. All three now open in the same way, with Close in the same corner, and on a phone all three are a sheet from the bottom.
 - **Microma JP's links go to its demo.** Its site is up at https://johnmorrisdotca.github.io/michroma-jp/, so headers, footers and README blocks no longer send its reader to GitHub.
 
 ## [1.12.1] - 2026-12-23
