@@ -11753,10 +11753,10 @@ function familyCssPath(): string;
 
 ## `@johnmorrisdotca/kazoku-ui/family-template`
 
-19 values and 5 types.
+20 values and 5 types.
 
 ```js
-import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
+import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
 ```
 
 ### FAMILY
@@ -11765,6 +11765,14 @@ import { FAMILY, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMIL
 
 ```ts
 const FAMILY: FamilyMember[];
+```
+
+### FAMILY_APPS
+
+*constant*. The ids of members that are applications, never npm packages: no npm pill, and a footer that says they run on the reader's own computer.
+
+```ts
+const FAMILY_APPS: string[];
 ```
 
 ### FAMILY_CLOTHS
