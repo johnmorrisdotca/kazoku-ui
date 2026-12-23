@@ -87,7 +87,7 @@ try {
     { name: "save-image", viewport: { width: 1000, height: 700 }, url: "/save-image.html", selector: ".targets", ready: () => [...document.querySelectorAll("kazoku-save-image")].every((el) => el.shadowRoot?.querySelector("button")) },
     { name: "speed-buttons", viewport: { width: 900, height: 700 }, url: "/speed.html?turn=2&days=10&replay=0.5", selector: ".targets", ready: () => [...document.querySelectorAll("kazoku-speed-buttons")].every((el) => el.shadowRoot?.querySelector("button")) },
     { name: "embed-panel", viewport: { width: 900, height: 900 }, url: "/embed-panel.html?embed=react&size=240", selector: '[data-testid="panel"]', ready: () => document.querySelector('[data-testid="panel"]')?.shadowRoot?.querySelector('[part="preview"] demo-badge') },
-    { name: "renderer", viewport: { width: 1000, height: 900 }, url: "/renderer.html", selector: "main", ready: () => document.querySelector('.host[data-live="1"]') && document.querySelectorAll(".host img").length > 8, settle: 1500 },
+    { name: "renderer", viewport: { width: 1000, height: 1100 }, url: "/renderer.html", selector: "main", ready: () => document.querySelector('.host[data-live="1"]') && document.querySelectorAll(".host img").length > 8, settle: 1500 },
     { name: "builder", viewport: { width: 1100, height: 900 }, url: "/builder.html?kazoku-view-controls.layout=horizontal&kazoku-view-controls.level=advanced", selector: "main", ready: () => document.querySelector("#stage kazoku-view-controls")?.shadowRoot?.querySelector(".bar") },
   ];
   for (const scheme of onlyThumbnail ? [] : ["light", "dark"]) {
