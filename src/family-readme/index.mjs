@@ -101,7 +101,7 @@ export function familyReadmeBlock(id) {
     `${own.name} is one of ${count} packages, each made for the same site, each at`,
     `[github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). ${own.licence === undefined ? "The code of every one is MIT." : `${own.name} is under ${own.licence.name}; the others are MIT unless they say otherwise.`}`,
     "",
-    `${own.name} は、同じサイトのために作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあり、${own.licence === undefined ? "コードはすべて MIT ライセンスです。" : `${own.name} のライセンスは ${own.licence.name} です。ほかは、特に書かれていなければ MIT ライセンスです。`}`,
+    `${own.name} は、同じサイトのために作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2か所のいずれかにあ${own.licence === undefined ? "り、コードはすべて MIT ライセンスです。" : `ります。${own.name} のライセンスは ${own.licence.name} です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。`}`,
     "",
     ...lines,
     "",
