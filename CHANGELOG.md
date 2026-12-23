@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-23
+
+### Fixed
+
+- **Beige buttons no longer turn pink in Chrome 159.** Since 1.11.0 the colours of buttons, trays and fields are worked out from the page's own. Chromium 159 loses the hue of a very pale colour on the way, so on a beige page they were drawn pinkish. They are now worked out in a way that keeps the hue, and look the same in Chromium 156 and 159. A package that copied `family.css` from 1.11.0 or 1.12.0 needs the new copy.
+
 ### Changed
 
 - **The demo turns a real 3D model.** The view controls turn the Space Shuttle from Uchusen Rockets, with Saturn from Wakusei Planets one press away, in place of a drawn card with a circle and a triangle. The layouts, the builder, the README's pictures, the thumbnail and the icon show it too. A flat picture stands in until the model has loaded, and stays where there is no WebGL. Only the demo changes: the package still has no runtime dependencies, and the models are not in it.
