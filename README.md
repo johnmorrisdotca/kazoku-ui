@@ -75,7 +75,7 @@ console.log(zoomText(2.44)); // 2.4×
   **選択ボタン**は、ドロップダウンの代わりに一組のボタンですべての選択肢を同時に表示します。画像も添えられ、選択を属性とアドレスに保存できます。`choiceFromSelect` で `<select>` を置き換えられます。[ガイド](docs/guides/choice-buttons.md)
 - **Speed buttons**: one row of 0.5×, 1×, 2×, or your own steps (days per second for a solar system, speeds for a replay), for the whole family. The speed is stored in an attribute and the address.
   **速さのボタン**はファミリー共通の一列のボタンです。0.5×、1×、2×、または指定した段階（太陽系なら1秒あたりの日数、リプレイなら再生速度）から選べます。選択は属性とアドレスに保存されます。
-- **Embed panel**: the family's "Put it in your page" panel. It has a compact picker, a size, tabs for HTML, ES module, React, Vue, Angular, Svelte and iframe (and your own, such as an image), a live preview that fits its box, Copy, and links to the embed page, the docs and the credit line.
+- **Embed panel**: the family's "Put it in your page" panel. It has a compact picker, a size, tabs for HTML, ES module, React, Vue, Angular, Svelte and iframe (and your own, such as an image), a live preview that fits its box, Copy, links to the embed page and the docs, and the credit line.
   **埋め込みパネル**は、ファミリー共通の「自分のページに入れる」パネルです。小さな選択欄、サイズ、HTML、ES module、React、Vue、Angular、Svelte、iframe のタブ（画像など独自のタブも可）、枠に収まるプレビュー、「コードをコピー」、埋め込みページ、ドキュメント、クレジットがそろっています。
 - **Print layout**: printable sheets for any package on A4, US Letter, A3 or Tabloid, with safe margins, a header, an info box, a footer with a QR code, a poster split over several pages with cut marks, large type for children, and a Print / save PDF button. It has no custom element and uses no PDF library.
   **印刷レイアウト**は、どのパッケージでも A4、US Letter、A3、Tabloid の印刷用紙面を作れます。余白、見出し、情報欄、QR コード付きのフッター、切り取り線付きで複数ページに分けたポスター、子ども向けの大きな文字、「いんさつ / PDFで ほぞん」ボタンが使えます。要素や PDF ライブラリは使いません。
