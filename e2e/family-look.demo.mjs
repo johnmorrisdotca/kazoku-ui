@@ -34,3 +34,22 @@ test("the light palette's text has enough contrast", async ({ page, browserName 
   const { violations } = await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze();
   expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 });
+
+test("a row of choices looks the same in a fieldset, and an embed panel takes the page's colours", async ({ page }) => {
+  await page.goto("/family-look.html");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  const seen = await page.evaluate(() => {
+    const add = (name, className) => {
+      const made = document.createElement(name);
+      if (className) made.className = className;
+      document.querySelector("main").append(made);
+      return getComputedStyle(made);
+    };
+    const row = (style) => [style.borderTopWidth, style.paddingTop, style.marginLeft, style.minInlineSize];
+    const panel = add("kazoku-embed-panel");
+    return { group: row(add("fieldset", "fam-seg")), plain: row(add("div", "fam-seg")), ink: panel.getPropertyValue("--kazoku-ink"), page: getComputedStyle(document.documentElement).getPropertyValue("--ink") };
+  });
+  expect(seen.group.slice(0, 3)).toEqual(seen.plain.slice(0, 3));
+  expect(seen.group[0]).toBe("0px");
+  expect(seen.ink.trim()).toBe(seen.page.trim());
+});

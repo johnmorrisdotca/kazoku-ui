@@ -117,8 +117,8 @@ nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items:
 .fam-menu-label { min-width: 6.5rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .fam-menu-links { gap: 8px; }
 
-/* 4. The Menu, the language picker and the theme switch (kazoku-ui parts), in the page's colours. */
-kazoku-menu, kazoku-language-picker, kazoku-theme-switch { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--felt); }
+/* 4. The Menu, the language picker, the theme switch and the embed panel (kazoku-ui parts), in the page's colours. */
+kazoku-menu, kazoku-language-picker, kazoku-theme-switch, kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--felt); }
 :root { --kazoku-on: var(--on); --kazoku-primary: var(--primary); --kazoku-primary-ink: var(--primary-ink); --kazoku-control-height: var(--control-height); --kazoku-control-radius: var(--control-radius); }
 /* The older two-button language chooser (.lang), for a header written before the Menu. A header with <kazoku-menu> never uses it. */
 .lang { display: inline-flex; border-radius: calc(var(--control-radius) + 1px); padding: 3px; background: var(--tray); }
@@ -148,7 +148,7 @@ footer .family a[aria-current="page"] { color: var(--ink); font-weight: 600; tex
 /* 7. Segmented choices, and chips. */
 .fam-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .fam-label { font-size: .85rem; color: var(--muted); min-width: 3.2rem; }
-.fam-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--tray); border-radius: calc(var(--control-radius) + 1px); padding: 3px; }
+.fam-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--tray); min-inline-size: 0; margin: 0; border: 0; border-radius: calc(var(--control-radius) + 1px); padding: 3px; }
 .fam-seg button { border: 0; background: transparent; color: color-mix(in srgb, var(--ink) 80%, var(--tray)); border-radius: calc(var(--control-radius) - 2px); min-width: var(--control-height); min-height: var(--choice-height); padding: 0 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .15s, color .15s; }
 .fam-seg button[aria-pressed="true"] { background: var(--raise); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 22%); }
 .fam-seg button:hover:not([aria-pressed="true"]):not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
