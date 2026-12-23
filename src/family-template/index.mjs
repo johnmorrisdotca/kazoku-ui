@@ -93,7 +93,7 @@ export const FAMILY = [
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
-  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
+  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" }, repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
   { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
