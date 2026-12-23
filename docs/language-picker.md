@@ -66,6 +66,6 @@ The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `de
 
 ## Looking at it
 
-48 px buttons, light and dark (it follows the page's `data-theme`, so it is dark when the theme switch forces dark). `pnpm test:demo` plays it in Chromium and WebKit at a phone's width and a desk's
+Buttons 44 px tall for a finger and 36 px with a mouse, light and dark (it follows the page's `data-theme`, so it is dark when the theme switch forces dark). `pnpm test:demo` plays it in Chromium and WebKit at a phone's width and a desk's
 (`e2e/language-picker.demo.mjs`): the globe button and its list, the inline row, each name, `lang` on the page, the event for each reason, a reader whose browser asks for Japanese, the address, the store, a browser with no store,
 another writer of `lang`, a changed list, a picker inside another element's shadow root. The demo's own page, view controls and theme switch answer to it.

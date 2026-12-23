@@ -1,3 +1,5 @@
+import { CONTROL_STYLES, CONTROL_VARS } from "../shared/base.ts";
+
 // The element's styles. Colours are custom properties on the host, so a page can set its own:
 // --kazoku-ink, --kazoku-surface, --kazoku-line, --kazoku-accent. Light and dark follow the page's colour scheme unless `theme="light"` or `theme="dark"` is set.
 const CLASSIC = ':host([data-layout="classic"])';
@@ -7,12 +9,13 @@ const C = ':host([data-layout="compact"])';
 /** Read by a screen reader, not shown. */
 const UNSEEN = "position: absolute; width: 1px; min-width: 0; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;";
 
-export const STYLES = `
+export const STYLES = `${CONTROL_VARS}
 :host {
   --_ink: var(--kazoku-ink, #1b1b1f);
   --_surface: var(--kazoku-surface, #ffffff);
   --_line: var(--kazoku-line, #c9ccd3);
   --_accent: var(--kazoku-accent, #2457d6);
+  --_thumb: 22px;
   display: block;
   box-sizing: border-box;
   color: var(--_ink);
@@ -35,6 +38,7 @@ export const STYLES = `
   color-scheme: dark;
 }
 :host([theme="light"]) { color-scheme: light; }
+@media (pointer: coarse) { :host { --_thumb: 28px; } }
 :host([overlay]) { position: absolute; inset-inline: 0; bottom: 0; z-index: 1; }
 :host([overlay]) .bar { background: color-mix(in srgb, var(--_surface) 88%, transparent); }
 [hidden] { display: none !important; }
@@ -43,24 +47,20 @@ export const STYLES = `
 .field { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; }
 /* One slider stands for the axis the chips name. The other two stay in the tree for the address and the tests that read them, and take no room. The chips take their own row, so the speed button can come in beside Auto-turn without moving it. */
 .field.tilt, .field.roll { display: none; }
-.axes { order: 8; flex: 1 0 100%; }
+.axes { order: 8; justify-self: start; }
+${CLASSIC} .bar::after { content: ""; order: 7; flex: 1 0 100%; height: 0; }
 .axes button { padding: 0 12px; }
 .field label { flex: none; }
 .field output { flex: none; min-width: 3.2em; text-align: end; font-variant-numeric: tabular-nums; }
 .group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; width: 100%; min-width: 60px; height: 48px; margin: 0; padding: 0; background: transparent; cursor: pointer; }
+input[type="range"] { -webkit-appearance: none; appearance: none; flex: 1 1 auto; width: 100%; min-width: 60px; height: var(--_h); margin: 0; padding: 0; background: transparent; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--_line); }
 input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--_line); }
-input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--_accent); border: 3px solid var(--_surface); box-shadow: 0 0 0 1px var(--_ink); }
-input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--_accent); border: 3px solid var(--_surface); box-shadow: 0 0 0 1px var(--_ink); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--_thumb); height: var(--_thumb); margin-top: calc((6px - var(--_thumb)) / 2); border-radius: 50%; background: var(--_accent); border: 3px solid var(--_surface); box-shadow: 0 0 0 1px var(--_ink); }
+input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: var(--_thumb); height: var(--_thumb); border-radius: 50%; background: var(--_accent); border: 3px solid var(--_surface); box-shadow: 0 0 0 1px var(--_ink); }
 input[type="range"]:focus-visible { outline: 2px solid var(--_ink); outline-offset: -4px; border-radius: 8px; }
-button { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; margin: 0; padding: 0 14px; border: 1px solid var(--_line); border-radius: 24px; background: var(--_surface); color: var(--_ink); font: inherit; cursor: pointer; white-space: nowrap; }
-button:hover:not(:disabled) { border-color: var(--_ink); }
-button:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
-button[aria-pressed="true"] { background: var(--_ink); color: var(--_surface); border-color: var(--_ink); }
-button[aria-expanded="true"] { border-color: var(--_ink); box-shadow: inset 0 0 0 1px var(--_ink); }
-button:disabled { opacity: 0.4; cursor: default; }
+${CONTROL_STYLES}button[aria-expanded="true"] { background: color-mix(in srgb, var(--_btn), var(--_ink) 10%); }
 svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 button[aria-pressed="true"] .i-play, button[aria-pressed="false"] .i-pause { display: none; }
 .zoom button.level { min-width: 64px; padding: 0 8px; font-variant-numeric: tabular-nums; }
@@ -78,7 +78,9 @@ button[aria-pressed="true"] .i-play, button[aria-pressed="false"] .i-pause { dis
 .more { margin-inline-start: auto; }
 /* The classic bar on a phone: two rows to start with (angle, Auto-turn and More; the zoom), more rows when the reader asks for more; labels read only by a screen reader. */
 @media (max-width: 640px) {
-  ${CLASSIC} .bar { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; grid-template-areas: "angle play more" "tilt tilt front" "roll roll roll" "axes axes axes" "pace pace pace" "zoom zoom zoom" "pan pan pan"; gap: 0 8px; padding: 2px 8px; }
+  ${CLASSIC} .bar { display: grid; grid-template-columns: minmax(0, 1fr) var(--_h) var(--_h); grid-template-areas: "angle play more" "tilt tilt front" "roll roll roll" "axes axes axes" "pace pace pace" "zoom zoom zoom" "pan pan pan"; gap: 0 8px; padding: 0 8px; }
+  ${CLASSIC} .bar > * { margin-block: 2px; }
+  ${CLASSIC} .bar::after { display: none; }
   ${CLASSIC} .field.angle { grid-area: angle; }
   ${CLASSIC} .field.tilt { grid-area: tilt; }
   ${CLASSIC} .field.roll { grid-area: roll; }
@@ -107,14 +109,14 @@ ${CLASSIC} { container-type: inline-size; }
 /* The zoom slider (horizontal, vertical and compact): a logarithmic track with ticks at its marks, the labels under it, and the part from the least zoom to the zoom now filled. */
 .zslide { display: none; }
 ${H} .zslide, ${V} .zslide, ${C} .zslide { display: flex; }
-.zbox { position: relative; flex: 1 1 auto; min-width: 96px; height: 52px; }
+.zbox { position: relative; flex: 1 1 auto; min-width: 96px; height: calc((var(--_h) + var(--_thumb)) / 2 + 14px); }
 .zbox input { position: absolute; inset: 0 0 auto; z-index: 1; min-width: 0; }
 .zbox input::-webkit-slider-runnable-track { background: transparent; }
 .zbox input::-moz-range-track { background: transparent; }
-.ztrack { position: absolute; inset-inline: 14px; top: 21px; height: 6px; border-radius: 3px; background: var(--_line); }
+.ztrack { position: absolute; inset-inline: 14px; top: calc(var(--_h) / 2 - 3px); height: 6px; border-radius: 3px; background: var(--_line); }
 .zfill { position: absolute; inset-block: 0; left: 0; width: calc(var(--pos, 0) * 100%); border-radius: 3px; background: var(--_accent); }
 .ztick { position: absolute; top: 50%; left: calc(var(--at) * 100%); width: 2px; height: 14px; border-radius: 1px; background: var(--_ink); opacity: 0.5; transform: translate(-50%, -50%); }
-.zmarks { position: absolute; inset-inline: 14px; top: 36px; height: 16px; pointer-events: none; }
+.zmarks { position: absolute; inset-inline: 14px; top: calc((var(--_h) + var(--_thumb)) / 2 - 2px); height: 16px; pointer-events: none; }
 .zmark { position: absolute; left: calc(var(--at) * 100%); transform: translateX(-50%); font-size: 0.72rem; font-weight: 500; line-height: 16px; opacity: 0.85; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .zmark[data-end="start"] { transform: translateX(-35%); }
 .zmark[data-end="end"] { transform: translateX(-65%); }
@@ -194,8 +196,8 @@ ${C} { display: block; }
 /* Over a card, an open More never reaches past the card's top: the controls scroll inside themselves. */
 :host([data-layout="compact"][overlay]) { display: flex; flex-direction: column; max-height: calc(100% - 16px); }
 :host([data-layout="compact"][overlay]) .bar { min-height: 0; overflow-y: auto; }
-${C} .bar { width: fit-content; max-width: 100%; grid-template-columns: repeat(5, auto); grid-template-areas: "play out level in more" "zs zs zs zs fit" "centre centre centre centre centre" "angle angle angle angle angle" "tilt tilt tilt tilt tilt" "roll roll roll roll roll" "axes axes axes axes axes" "pace pace pace pace pace" "front front front front front" "pan pan pan pan pan"; column-gap: 2px; padding: 2px 4px; border: 1px solid var(--_line); border-radius: 28px; background: var(--_surface); }
-:host([data-layout="compact"][data-level="advanced"]) .bar { border-radius: 20px; padding: 2px 8px 6px; column-gap: 4px; }
+${C} .bar { width: fit-content; max-width: 100%; grid-template-columns: repeat(5, auto); grid-template-areas: "play out level in more" "zs zs zs zs fit" "centre centre centre centre centre" "angle angle angle angle angle" "tilt tilt tilt tilt tilt" "roll roll roll roll roll" "axes axes axes axes axes" "pace pace pace pace pace" "front front front front front" "pan pan pan pan pan"; column-gap: 2px; padding: 2px 4px; border: 1px solid var(--_line); border-radius: calc(var(--_r) + 4px); background: var(--_surface); }
+:host([data-layout="compact"][data-level="advanced"]) .bar { padding: 2px 8px 6px; column-gap: 4px; }
 :host([data-layout="compact"][data-flat]) .bar { grid-template-areas: "out level in more ." "zs zs zs fit fit" "centre centre centre centre centre" "pan pan pan pan pan"; }
 ${C} .zoom { display: contents; }
 ${C} .zslide { grid-area: zs; }
@@ -204,7 +206,8 @@ ${C} [data-b="level"] { grid-area: level; }
 ${C} [data-b="in"] { grid-area: in; }
 ${C} [data-b="fit"] { grid-area: fit; }
 ${C} .play, ${C} .more, ${C} [data-b="out"], ${C} [data-b="level"], ${C} [data-b="in"] { border-color: transparent; }
-${C} .play:hover:not(:disabled), ${C} .more:hover:not(:disabled), ${C} .zoom button:hover:not(:disabled) { border-color: var(--_ink); }
+${C} .play:not([aria-pressed="true"]), ${C} .more:not([aria-expanded="true"]), ${C} [data-b="out"], ${C} [data-b="level"], ${C} [data-b="in"] { background: transparent; }
+${C} .play:hover:not(:disabled), ${C} .more:hover:not(:disabled), ${C} .zoom button:hover:not(:disabled) { background: color-mix(in srgb, var(--_btn), var(--_ink) 7%); }
 ${C} .play .text, ${C} .more .text { ${UNSEEN} }
 ${C} .play, ${C} .more { padding: 0; }
 ${C} .pace-now { display: none; }

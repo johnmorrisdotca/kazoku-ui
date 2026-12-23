@@ -194,6 +194,7 @@ export class LanguagePickerElement extends HTMLElement {
       group.setAttribute("role", "group");
       this.#root.append(group);
     }
+    group.classList.toggle("seg", !compact);
     group.setAttribute("aria-label", words.group);
     group.lang = language;
     this.#renderFrame(group, language, words.group);

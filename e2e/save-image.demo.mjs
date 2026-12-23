@@ -40,7 +40,7 @@ test("a button for each format the picture can give, a finger wide and in the pa
       id: el.id,
       formats: buttons.map((b) => b.dataset.v),
       names: buttons.map((b) => b.textContent),
-      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 47.5 || r.width < 47.5; }).length,
+      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || r.width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5); }).length,
       plain: buttons.filter((b) => getComputedStyle(b).appearance !== "none").length,
       group: el.shadowRoot.querySelector(".group").getAttribute("aria-label"),
     };

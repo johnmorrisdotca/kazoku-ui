@@ -5,7 +5,7 @@ order: 28
 description: One button that opens a panel of the page's own controls, and a sheet from the bottom on a phone.
 ---
 
-`<kazoku-menu>` is one 48 px button. The page puts its own controls inside it, a theme switch, a help switch or a link, and the button opens them in a panel. Those controls keep their own address and their own store. `MenuElement` is the class and `defineMenu` registers the tag. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window, and on a phone it is a sheet from the bottom.
+`<kazoku-menu>` is one button, 36 px tall with a mouse and 44 px for a finger. The page puts its own controls inside it, a theme switch, a help switch or a link, and the button opens them in a panel. Those controls keep their own address and their own store. `MenuElement` is the class and `defineMenu` registers the tag. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window, and on a phone it is a sheet from the bottom.
 
 ## Use it
 

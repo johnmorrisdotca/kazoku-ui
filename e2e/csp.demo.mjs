@@ -36,14 +36,16 @@ const saverStyled = (page) => page.evaluate(() => {
   if (root?.querySelector("button") == null) return {};
   return { height: getComputedStyle(root.querySelector("button")).minHeight, adopted: root.adoptedStyleSheets.length, styleElements: root.querySelectorAll("style").length };
 });
+// A button's own height: 44 px for a finger, 36 px for a mouse, and 30 px for a mouse on a choice in a tray.
+const tall = (page, tray = false) => page.evaluate((inTray) => (matchMedia("(pointer: coarse)").matches ? "44px" : inTray ? "30px" : "36px"), tray);
 const blocked = (page) => page.evaluate(() => Number(document.body.dataset.violations));
 
 test("a strict style-src: the controls are styled from an adopted stylesheet and nothing is blocked", async ({ page }) => {
   const errors = await visit(page, "/csp.html");
-  await expect.poll(() => styled(page)).toMatchObject({ height: "48px", appearance: "none", adopted: 1, styleElements: 0 });
-  await expect.poll(() => switchStyled(page)).toMatchObject({ height: "48px", adopted: 1, styleElements: 0 });
-  await expect.poll(() => pickerStyled(page)).toMatchObject({ height: "48px", adopted: 1, styleElements: 0 });
-  await expect.poll(() => saverStyled(page)).toMatchObject({ height: "48px", adopted: 1, styleElements: 0 });
+  await expect.poll(() => styled(page)).toMatchObject({ height: await tall(page), appearance: "none", adopted: 1, styleElements: 0 });
+  await expect.poll(() => switchStyled(page)).toMatchObject({ height: await tall(page, true), adopted: 1, styleElements: 0 });
+  await expect.poll(() => pickerStyled(page)).toMatchObject({ height: await tall(page), adopted: 1, styleElements: 0 });
+  await expect.poll(() => saverStyled(page)).toMatchObject({ height: await tall(page), adopted: 1, styleElements: 0 });
   await page.waitForTimeout(300);
   expect(await blocked(page)).toBe(0);
   expect(errors).toEqual([]);
@@ -84,10 +86,10 @@ test("two elements share one adopted stylesheet", async ({ page }) => {
 
 test("without constructable stylesheets, a nonce lets the <style> route through a strict style-src", async ({ page }) => {
   const errors = await visit(page, "/csp-nonce.html?fallback");
-  await expect.poll(() => styled(page)).toMatchObject({ height: "48px", appearance: "none", adopted: 0, styleElements: 1 });
-  await expect.poll(() => switchStyled(page)).toMatchObject({ height: "48px", adopted: 0, styleElements: 1 });
-  await expect.poll(() => pickerStyled(page)).toMatchObject({ height: "48px", adopted: 0, styleElements: 1 });
-  await expect.poll(() => saverStyled(page)).toMatchObject({ height: "48px", adopted: 0, styleElements: 1 });
+  await expect.poll(() => styled(page)).toMatchObject({ height: await tall(page), appearance: "none", adopted: 0, styleElements: 1 });
+  await expect.poll(() => switchStyled(page)).toMatchObject({ height: await tall(page, true), adopted: 0, styleElements: 1 });
+  await expect.poll(() => pickerStyled(page)).toMatchObject({ height: await tall(page), adopted: 0, styleElements: 1 });
+  await expect.poll(() => saverStyled(page)).toMatchObject({ height: await tall(page), adopted: 0, styleElements: 1 });
   await page.waitForTimeout(300);
   expect(await blocked(page)).toBe(0);
   expect(errors).toEqual([]);
@@ -95,12 +97,12 @@ test("without constructable stylesheets, a nonce lets the <style> route through 
 
 test("a nonce page also takes the adopted route when the browser has it", async ({ page }) => {
   await visit(page, "/csp-nonce.html");
-  await expect.poll(() => styled(page)).toMatchObject({ height: "48px", adopted: 1, styleElements: 0 });
+  await expect.poll(() => styled(page)).toMatchObject({ height: await tall(page), adopted: 1, styleElements: 0 });
   expect(await blocked(page)).toBe(0);
 });
 
 test("without constructable stylesheets and without a nonce, a strict style-src blocks the <style> (the page is told)", async ({ page }) => {
   await visit(page, "/csp.html?fallback");
   await expect.poll(() => blocked(page)).toBeGreaterThan(0);
-  expect((await styled(page)).height).not.toBe("48px");
+  expect((await styled(page)).height).not.toBe(await tall(page));
 });

@@ -37,7 +37,7 @@ A part never draws the page's scene or applies the page's choice: it reports wha
 
 ## The shared internals
 
-`src/shared/` is what the elements have in common and is not exported: `base.ts` (the styles every part starts from: the colours as custom properties, light and dark, the 48 px button and the focus ring), `adopt.ts` (putting the styles into the shadow root in a way a strict policy allows: a constructable stylesheet, or a `<style>` with the nonce where there is none), `scheme.ts` (keeping `data-scheme` the same as the colours the page is in: its forced `data-theme` or else the device's), `store.ts` (a `localStorage` that may throw, so a private window or a sandboxed frame is the same as an empty store) and `target.ts` (finding the element a part writes to by selector, in the element's own tree first, then the document, with no selector meaning `<html>`).
+`src/shared/` is what the elements have in common and is not exported: `base.ts` (the styles every part starts from: the colours as custom properties, light and dark, the button (36 px tall, 44 px for a finger) and the focus ring), `adopt.ts` (putting the styles into the shadow root in a way a strict policy allows: a constructable stylesheet, or a `<style>` with the nonce where there is none), `scheme.ts` (keeping `data-scheme` the same as the colours the page is in: its forced `data-theme` or else the device's), `store.ts` (a `localStorage` that may throw, so a private window or a sandboxed frame is the same as an empty store) and `target.ts` (finding the element a part writes to by selector, in the element's own tree first, then the document, with no selector meaning `<html>`).
 
 ## How the view controls work
 
@@ -47,7 +47,7 @@ The controller (`controller.ts`) owns the camera `{ yaw, tilt, zoom, panX, panY 
 
 - **No runtime dependencies.** A dependency is not added for convenience.
 - **Registering a tag leaves a taken tag alone.**
-- **Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; a compact bar on phones; reduced motion respected; light and dark; 48 px touch targets; no browser-default controls.**
+- **Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; a compact bar on phones; reduced motion respected; light and dark; 44 px touch targets (36 px with a mouse); no browser-default controls.**
 - **Labels in English and Japanese,** every key in both (a test holds that).
 - **No marks.** No brand, league, federation or sponsor mark.
 - **Test what you change.** Unit tests in `test/` (the maths, the address, the controller with a clock the test turns by hand), and the demo in a real browser in `e2e/`, in Chromium and WebKit at a phone's width and a desk's, Chromium drawing in software.

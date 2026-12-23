@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 import { FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, familyFooter, familyHead, familyHeader } from "../src/family-template/index.mjs";
 
 // The family's header (src/family-template and src/family-style/family.css) on a page made the way a package's site makes one:
@@ -50,7 +51,7 @@ test("the header has the language button, and the Menu holds the cloth, the them
   await expect(opener(page)).toHaveText("Menu");
   await expect(opener(page)).toHaveAttribute("aria-expanded", "false");
   const box = await opener(page).boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(await least(page));
   await opener(page).click();
   await expect(opener(page)).toHaveAttribute("aria-expanded", "true");
   await expect(menu(page).locator(".fam-menu-label")).toHaveText(["Table cloth", "Theme"]);

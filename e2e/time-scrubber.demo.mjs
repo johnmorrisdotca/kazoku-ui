@@ -1,6 +1,7 @@
 // <kazoku-time-scrubber>: keys, a pointer and a finger, the date field, the address, both languages, and inside the replay bar.
 // Events are recorded in the page (window.heard) and read afterwards, so a slow machine cannot slip between a read and an action. Nothing here depends on today's date or a clock.
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 test.beforeEach(async ({ page, browserName }) => {
   // KU_THROTTLE=4 runs the page with a CPU four times slower (Chromium only), for the load check.
@@ -158,8 +159,8 @@ test("targets are a finger wide, the page does not scroll sideways and nothing n
   const boxes = await page.locator('[data-testid="scrub"], [data-testid="moment"], [data-testid="bar"]').evaluateAll((hosts) => hosts.flatMap((host) => [...host.shadowRoot.querySelectorAll('button, input, [role="slider"]')].map((node) => { const r = node.getBoundingClientRect(); return [node.tagName, r.width, r.height]; })));
   expect(boxes.length).toBeGreaterThanOrEqual(14);
   for (const [, width, height] of boxes) {
-    expect(width).toBeGreaterThanOrEqual(47.5);
-    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(width).toBeGreaterThanOrEqual(await least(page, true));
+    expect(height).toBeGreaterThanOrEqual(await least(page, true));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
@@ -292,8 +293,8 @@ test("with reduced motion and at a phone's width an instant range still fits and
   const boxes = await moment(page).evaluate((host) => [...host.shadowRoot.querySelectorAll('button, input, [role="slider"]')].map((node) => { const box = node.getBoundingClientRect(); return [Math.round(box.left), Math.round(box.right), box.width, box.height]; }));
   expect(boxes.length).toBe(7);
   for (const [left, right, width, height] of boxes) {
-    expect(width).toBeGreaterThanOrEqual(47.5);
-    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(width).toBeGreaterThanOrEqual(await least(page, true));
+    expect(height).toBeGreaterThanOrEqual(await least(page, true));
     expect(left).toBeGreaterThanOrEqual(0);
     expect(right).toBeLessThanOrEqual(360);
   }

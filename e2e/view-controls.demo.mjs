@@ -81,7 +81,7 @@ test("the controls are visible without scrolling, a finger wide, and in the page
     const vh = window.innerHeight;
     const kids = (node) => [...node.querySelectorAll("button, input, kazoku-speed-buttons")].flatMap((n) => (n.localName === "kazoku-speed-buttons" ? [...n.shadowRoot.querySelectorAll("button")] : [n]));
     const shown = kids(root).filter((el) => !el.closest("[hidden]") && !el.getRootNode().host?.closest?.("[hidden]") && el.getClientRects().length > 0);
-    const small = shown.filter((el) => { const r = el.getBoundingClientRect(); return r.height < 47.5 || (el.tagName === "BUTTON" && r.width < 47.5); }).map((el) => el.dataset.b ?? el.id);
+    const small = shown.filter((el) => { const r = el.getBoundingClientRect(); return r.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || (el.tagName === "BUTTON" && r.width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5)); }).map((el) => el.dataset.b ?? el.id);
     const below = shown.filter((el) => el.getBoundingClientRect().bottom > vh).map((el) => el.dataset.b ?? el.id);
     const plain = shown.filter((el) => getComputedStyle(el).appearance !== "none").map((el) => el.dataset.b ?? el.id);
     return { count: shown.length, small, below, plain, scrolled: window.scrollY, wide: document.documentElement.scrollWidth > window.innerWidth + 1 };

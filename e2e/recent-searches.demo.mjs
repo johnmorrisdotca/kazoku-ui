@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 test("saves submitted searches, filters history, and replays a pick", async ({ page }) => {
   await page.goto("/recent-searches.html");
@@ -78,8 +79,8 @@ test("keyboard actions, accessible buttons, theme and language", async ({ page }
   const clear = recent.getByRole("button", { name: "Clear all" });
   for (const button of [picks.first(), remove, clear]) {
     const box = await button.boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(48);
-    expect(box?.height).toBeGreaterThanOrEqual(48);
+    expect(box?.width).toBeGreaterThanOrEqual(await least(page));
+    expect(box?.height).toBeGreaterThanOrEqual(await least(page));
   }
   await remove.click();
   await expect(picks).toHaveText(["cedar"]);

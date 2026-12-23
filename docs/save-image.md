@@ -74,6 +74,6 @@ so the entry imports on a server.
 
 ## Looking at it
 
-48 px buttons; on a phone the words are left to a screen reader and the download icon stays. Labels in English and Japanese ([labels.md](labels.md)). `demo/save-image.html` saves a canvas, an SVG and a piece of the page and
+Buttons 44 px tall for a finger and 36 px with a mouse; on a phone the words are left to a screen reader and the download icon stays. Labels in English and Japanese ([labels.md](labels.md)). `demo/save-image.html` saves a canvas, an SVG and a piece of the page and
 shows what came back. `pnpm test:demo` plays it in Chromium and WebKit at a phone's width and a desk's (`e2e/save-image.demo.mjs`): each file read from disk (the PNG header and size, pixels drawn back from the saved file, the SVG
 drawn with none of the page's styles), the colour asked for, the scale and its limits, `manual`, the error event, Japanese, a target inside a shadow root, and the same under a strict policy.

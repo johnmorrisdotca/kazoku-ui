@@ -50,7 +50,7 @@ Both elements read the page's `lang` (the language picker writes it on `<html>`)
 | `sheets` | The printable sheets. Without it there is no Sheets link. |
 | `meta` | Also set the document's `<title>` and description from these words, in the reader's language, each time it changes. |
 
-The line reads "Hoshi Stars: The 88 constellations" (a full-width colon in Japanese). The links are a 48 px row; on a phone the line takes the width and the links go under it. `element.texts = { en: { name, what, description }, ja: { … } }` takes the same words as one table, and `element.words = { sheets: "Sheets to print" }` changes the words of Home and the sheets link.
+The line reads "Hoshi Stars: The 88 constellations" (a full-width colon in Japanese). The links are a row, 36 px tall with a mouse and 44 px for a finger; on a phone the line takes the width and the links go under it. `element.texts = { en: { name, what, description }, ja: { … } }` takes the same words as one table, and `element.words = { sheets: "Sheets to print" }` changes the words of Home and the sheets link.
 
 ## The credit line
 

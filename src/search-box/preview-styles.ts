@@ -5,7 +5,7 @@ export const PREVIEW_STYLES = `
 .preview { box-sizing: border-box; min-width: 0; padding: 10px; border: 1px solid var(--_line); border-radius: 10px; }
 .panel[data-layout="side"] .preview { position: sticky; top: 0; min-height: 12rem; }
 .panel[data-layout="sheet"] .preview { padding: 4px; border: 0; }
-.pv-back { min-height: 36px; margin: 0 0 8px; padding: 0 12px; border-radius: 18px; font-size: 0.82rem; }
+.pv-back { min-height: 36px; margin: 0 0 8px; padding: 0 12px; border-radius: var(--_r); font-size: 0.82rem; }
 .pv-note { margin: 0; font-size: 0.8rem; font-weight: 500; }
 .pv-pic { box-sizing: border-box; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; max-height: 9.5rem; margin: 0 0 8px; overflow: hidden; border-radius: 8px; background: var(--_line); }
 .pv-pic > * { max-width: 100%; max-height: 100%; }
@@ -22,7 +22,7 @@ export const PREVIEW_STYLES = `
 .pv-facts dt { font-weight: 500; opacity: 0.8; overflow-wrap: anywhere; }
 .pv-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
 .pv-acts { display: flex; flex-wrap: wrap; gap: 6px; }
-.pv-acts button { min-width: 0; min-height: 36px; padding: 0 12px; border-radius: 18px; font-size: 0.8rem; }
+.pv-acts button { min-width: 0; min-height: 36px; padding: 0 12px; border-radius: var(--_r); font-size: 0.8rem; }
 .pv-acts button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .preview[data-stale] .pv-body { opacity: 0.6; }
 @media (pointer: coarse) { .pv-back, .pv-acts button { min-height: 44px; } }

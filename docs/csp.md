@@ -34,4 +34,4 @@ only `style="..."` in markup and `setAttribute("style", ...)` are blocked.
 
 `demo/csp.html` runs under `style-src 'self'` (a `<meta>` policy). `demo/csp-nonce.html` runs under `style-src 'self' 'nonce-kazoku'` with the nonce on the element.
 Add `?fallback` to either to hide `CSSStyleSheet.prototype.replaceSync` and see the `<style>` route: it is styled with the nonce and blocked without it.
-`pnpm test:demo` plays all of this in Chromium and WebKit (`e2e/csp.demo.mjs`): the buttons are 48 px tall, and no `securitypolicyviolation` event is raised.
+`pnpm test:demo` plays all of this in Chromium and WebKit (`e2e/csp.demo.mjs`): the buttons have their full height, and no `securitypolicyviolation` event is raised.

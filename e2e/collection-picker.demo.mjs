@@ -24,7 +24,7 @@ test("typing a name offers it, Enter adds it, and move and remove change the ord
   await expect(page.locator("#out")).toHaveText("vega, mars");
   await shadow(page, 'button[data-id="mars"][data-act="remove"]').click();
   await expect(page.locator("#out")).toHaveText("vega");
-  const small = await page.locator("kazoku-collection-picker").locator("button").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height < 47.5).length);
+  const small = await page.locator("kazoku-collection-picker").locator("button").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5)).length);
   expect(small).toBe(0);
   expect(errors).toEqual([]);
 });

@@ -7,7 +7,7 @@ description: ライト、ダーク、自動を1列のボタンで選び、ペー
 
 [English](../theme-switch.md)
 
-`<kazoku-theme-switch>`は、ライト、ダーク、自動を、48 pxのボタンの1列で選ばせます。選択を、対象（名前を指定しなければページの`<html>`）の`data-theme`として書き込み、アドレスに残し、頼まれれば`localStorage`にも残して、イベントでページに知らせます。ページ自体は描きません。`data-theme`を読むのは、ページのCSSです。
+`<kazoku-theme-switch>`は、ライト、ダーク、自動を、1つの枠に1列に並んだボタンで選ばせます。選んだボタンは浮き上がって見えます。選択を、対象（名前を指定しなければページの`<html>`）の`data-theme`として書き込み、アドレスに残し、頼まれれば`localStorage`にも残して、イベントでページに知らせます。ページ自体は描きません。`data-theme`を読むのは、ページのCSSです。
 
 ![デモのヘッダー。言語の選択とテーマの切り替え](../../images/switches-light.webp)
 
@@ -108,7 +108,7 @@ console.log(JSON.stringify(target.attributes), themeOf(target));
 
 ## 概要
 
-`<kazoku-theme-switch>` はライト・ダーク・自動を選ぶ48 px のボタンを一列に並べます。ページの `<html>` または指定した `target` に `data-theme` を書き込みます。自動では属性を外して端末の設定に従います。選択をアドレス（`address`）と、指定すれば `localStorage`（`storage`）に保存し、`kazoku-themechange` を送ります。
+`<kazoku-theme-switch>` はライト・ダーク・自動を選ぶボタンを、1つの枠の中に一列に並べます。選んだボタンは浮き上がって見えます。ページの `<html>` または指定した `target` に `data-theme` を書き込みます。自動では属性を外して端末の設定に従います。選択をアドレス（`address`）と、指定すれば `localStorage`（`storage`）に保存し、`kazoku-themechange` を送ります。
 
 ```html
 <kazoku-theme-switch address storage></kazoku-theme-switch>

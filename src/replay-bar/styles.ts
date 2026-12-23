@@ -7,5 +7,4 @@ export const STYLES = `${BASE_STYLES}
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .row { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 kazoku-time-scrubber { flex: 1 1 100%; }
-button[aria-pressed="true"] { background: var(--_ink); color: var(--_surface); }
 `;

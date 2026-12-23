@@ -178,7 +178,7 @@ export class SpeedButtonsElement extends HTMLElement {
       label.setAttribute("part", "label");
       label.setAttribute("aria-hidden", "true");
       box = doc.createElement("div");
-      box.className = "group";
+      box.className = "group seg";
       box.setAttribute("part", "group");
       box.setAttribute("role", "group");
       this.#root.append(label, box);

@@ -875,9 +875,9 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page > * { min-width: 0; max-width: 100%; }
 .docs-page .intro { min-height: 0; }
 .docs-page [data-help-switch] { display: none; }
-.lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; min-width: 48px; min-height: 48px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }
-#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); color: var(--ink); }
+#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
 #docs-lang p { margin: 0 0 12px; font-weight: 700; }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
@@ -885,11 +885,11 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 header p.docs-brand { color: var(--ink); margin: 0; }
 .docs-brand a { text-decoration: none; }
 .docs-brand span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
-#docs-lang a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; min-height: 48px; margin-top: 8px; padding: 6px 14px; border: 1px solid var(--rule); border-radius: 24px; font-weight: 600; text-decoration: none; }
-#docs-lang a[aria-current="true"] { background: var(--ink); color: var(--page); }
+#docs-lang a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; min-height: var(--control-height); margin-top: 4px; padding: 6px 13px; border-radius: var(--control-radius); font-weight: 600; text-decoration: none; }
+#docs-lang a:hover, #docs-lang a[aria-current="true"] { background: color-mix(in srgb, var(--surface), var(--ink) 10%); }
 .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (min-width: 960px) { .docs-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 36px; } }
-.docs-menu > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--rule); border-radius: 12px; padding: 0 14px; background: var(--surface); list-style: none; }
+.docs-menu > summary { min-height: var(--control-height); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--control-line); border-radius: var(--control-radius); padding: 0 13px; background: var(--control); list-style: none; }
 .docs-menu > summary::-webkit-details-marker { display: none; }
 .docs-menu > summary::before { content: "☰"; }
 @media (min-width: 960px) {

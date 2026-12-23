@@ -92,14 +92,13 @@ for (const scheme of ["light", "dark"]) {
       const colour = (el) => getComputedStyle(el).color;
       const bg = getComputedStyle(document.body).backgroundColor;
       const of = (host, selector) => host.shadowRoot.querySelector(selector);
-      const sheets = of(document.querySelector("kazoku-page-header"), "a");
-      const pill = getComputedStyle(sheets).backgroundColor;
+      const sheets = of(document.querySelector("kazoku-page-header"), "a:not([aria-current])");
       const credits = document.querySelectorAll("kazoku-page-credits");
       const embed = [...credits].find((el) => el.hasAttribute("embed"));
-      return { bg, line: colour(of(document.querySelector("kazoku-page-header"), ".line")), link: colour(sheets), pill, credit: colour(of(credits[0], "p")), embed: colour(embed), embedSize: getComputedStyle(embed).fontSize, creditSize: getComputedStyle(credits[0]).fontSize };
+      return { bg, line: colour(of(document.querySelector("kazoku-page-header"), ".line")), link: colour(sheets), credit: colour(of(credits[0], "p")), embed: colour(embed), embedSize: getComputedStyle(embed).fontSize, creditSize: getComputedStyle(credits[0]).fontSize };
     });
     expect(contrast(ratios.line, ratios.bg)).toBeGreaterThanOrEqual(7);
-    expect(contrast(ratios.link, ratios.pill)).toBeGreaterThanOrEqual(7);
+    expect(contrast(ratios.link, ratios.bg)).toBeGreaterThanOrEqual(7);
     expect(contrast(ratios.credit, ratios.bg)).toBeGreaterThanOrEqual(7);
     expect(contrast(ratios.embed, ratios.bg), "the embed form's colour is dark, not a pale grey").toBeGreaterThanOrEqual(7);
     expect(parseFloat(ratios.creditSize)).toBeGreaterThanOrEqual(15);

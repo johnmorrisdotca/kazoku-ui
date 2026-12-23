@@ -190,7 +190,7 @@ export class TimeScrubberElement extends HTMLElement {
     track.addEventListener("lostpointercapture", () => { this.#drag = undefined; track.removeAttribute("data-drag"); });
     slider.append(track, this.#el("div", "ticks"));
     const scales = doc.createElement("div");
-    scales.className = "scales";
+    scales.className = "seg scales";
     scales.setAttribute("role", "group");
     this.#drawnInstant = this.#instant;
     for (const scale of this.#instant ? INSTANT_SCALES : SCALES) {

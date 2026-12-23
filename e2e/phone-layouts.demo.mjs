@@ -26,7 +26,7 @@ const problems = (page, forced) => page.evaluate(([tag, forced]) => {
   }
   for (const x of seen) {
     if (x.box.right > host.right + 1 || x.box.left < host.left - 1) found.push(`${x.name} is outside the controls`);
-    if (x.tag === "BUTTON" && x.box.height < 47.5) found.push(`${x.name} is ${Math.round(x.box.height)} px tall`);
+    if (x.tag === "BUTTON" && x.box.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5)) found.push(`${x.name} is ${Math.round(x.box.height)} px tall`);
     if (x.tag === "INPUT" && x.box.width < 60) found.push(`${x.name} is squashed to ${Math.round(x.box.width)} px`);
   }
   if (!forced && document.documentElement.scrollWidth > window.innerWidth + 1) found.push("the page scrolls sideways");

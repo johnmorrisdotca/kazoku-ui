@@ -180,7 +180,7 @@ The module imports on a server: nothing in it touches the page. The labels (`WOR
 
 ## Accessibility
 
-The tabs are a tab list: Left and Right move between them (round at the ends), Home and End go to the first and last, and only the tab shown is in the tab order. The size buttons and the picker's buttons are buttons with a pressed state, never a menu; every one is at least 48 px square. The code box can be focused and scrolled by keyboard. "Copied" and "Nothing matches" are announced politely. Colours come from the family's, in light and dark, and the pressed and Copy buttons keep a contrast of at least 4.5 to 1 in both.
+The tabs are a tab list: Left and Right move between them (round at the ends), Home and End go to the first and last, and only the tab shown is in the tab order. The size buttons and the picker's buttons are buttons with a pressed state, never a menu; every one is at least 44 px tall for a finger and 36 px with a mouse (30 px for a size in its tray). The code box can be focused and scrolled by keyboard. "Copied" and "Nothing matches" are announced politely. Colours come from the family's, in light and dark, and the pressed and Copy buttons keep a contrast of at least 4.5 to 1 in both.
 
 ## Adopting it in a package
 

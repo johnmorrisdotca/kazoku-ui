@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The buttons have a new, softer look.** Every part and `family.css` now share one style: 8 px corners in place of full rounds, a row of choices in a tray where the one chosen is raised, a tint and a green line on a switch that is on, header links without boxes, and one green main button (`data-primary="true"`). A danger button is quiet until the pointer is over it. A package gets the look by taking this version and building its site again; one that keeps its own copy of `family.css` gets it when that copy is replaced.
+- **Controls are 36 px tall with a mouse and 44 px for a finger.** They were 48 px on every device. A choice inside its tray is 30 px with a mouse. A test that expects 48 px, or 44 px on a desk, needs the new sizes, and reference pictures that show a control are taken again.
+- **The colours of the buttons are worked out from the page's own.** They follow `--surface`, `--ink` and `--rule` (`--kazoku-surface`, `--kazoku-ink` and `--kazoku-line` on a part), so a palette of a package's own keeps working.
+
+### Added
+
+- **Settings for the buttons.** `--primary`, `--primary-ink`, `--control-height` and `--control-radius` in `family.css`, and `--kazoku-primary`, `--kazoku-primary-ink`, `--kazoku-on`, `--kazoku-control-height` and `--kazoku-control-radius` on a part. See “The buttons” in the guide on the family's look.
+
 ## [1.10.3] - 2026-12-23
 
 ### Added

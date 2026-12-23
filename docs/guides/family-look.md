@@ -27,6 +27,21 @@ kazoku-family-css site
 
 A bundler can also take it from the package: `import "@johnmorrisdotca/kazoku-ui/family.css"`. The older two-button language chooser (`.lang`) is still styled, for a header written before the Menu.
 
+### The buttons
+
+The buttons are soft: 8 px corners, 36 px tall with a mouse and 44 px for a finger. A row of choices sits in a tray, and the one chosen is raised. A page has one green main button (`.fam-button` with `data-primary="true"`); the others are quiet.
+
+The colours of the buttons are worked out from the page's own `--surface`, `--ink` and `--rule`, so a package with a palette of its own needs nothing more. Four settings can be changed on `:root`, after `family.css`:
+
+| Setting | What it is | Starts as |
+|---|---|---|
+| `--primary` | the main button, and the line round a choice that is on | `#2f5d4a`, dark `#39755c` |
+| `--primary-ink` | the words on the main button | `#fff` |
+| `--control-height` | the height of a button or a field | `36px`, `44px` for a finger |
+| `--control-radius` | the corners | `8px` |
+
+`family.css` passes them on to the parts as `--kazoku-primary`, `--kazoku-primary-ink`, `--kazoku-control-height` and `--kazoku-control-radius`. A page without `family.css` can set those itself.
+
 ## The header
 
 `familyHeader` writes the `<header>`: the name with its kana, the pitch, a line on the name, the page tabs, and the one Menu. It is written once, for every package, so a package passes only its own links and its own words.

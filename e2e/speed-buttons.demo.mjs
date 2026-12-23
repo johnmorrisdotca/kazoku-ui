@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // <kazoku-speed-buttons> on its own page: the default 0.5×, 1×, 2×, any other steps, the attribute, the address, the event, the words, and with reduced motion.
 const tid = (page, id) => page.locator(`[data-testid="${id}"]`);
@@ -20,8 +21,8 @@ test("the default buttons are 0.5×, 1× and 2×, 1× is on, each is a finger wi
   expect(await tid(page, "turn-speed").locator("select, option").count()).toBe(0);
   const boxes = await tid(page, "turn-speed").locator("button").evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
   for (const [width, height] of boxes) {
-    expect(width).toBeGreaterThanOrEqual(47.5);
-    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(width).toBeGreaterThanOrEqual(await least(page, true));
+    expect(height).toBeGreaterThanOrEqual(await least(page, true));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);

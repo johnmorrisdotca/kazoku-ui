@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // <kazoku-choice-buttons> on its own page: a radio group of buttons in place of a drop-down, its keys, size, wrapping, address, words, colours and a swapped <select>.
 const tid = (page, id) => page.locator(`[data-testid="${id}"]`);
@@ -31,8 +32,8 @@ test("every button is a finger tall and wide, and the group spans the width of i
   for (const id of ["view", "units", "when-buttons"]) {
     const boxes = await radios(page, id).evaluateAll((all) => all.map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; }));
     for (const [width, height] of boxes) {
-      expect(width).toBeGreaterThanOrEqual(47.5);
-      expect(height).toBeGreaterThanOrEqual(47.5);
+      expect(width).toBeGreaterThanOrEqual(await least(page));
+      expect(height).toBeGreaterThanOrEqual(await least(page));
     }
   }
   const spans = await tid(page, "view").evaluate((host) => {

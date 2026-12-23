@@ -27,7 +27,7 @@ test("Light, Dark and Auto are three finger-wide buttons in the page's own style
     return {
       values: buttons.map((b) => b.dataset.v),
       pressed: buttons.map((b) => b.getAttribute("aria-pressed")),
-      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 47.5 || r.width < 47.5; }).length,
+      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || r.width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5); }).length,
       plain: buttons.filter((b) => getComputedStyle(b).appearance !== "none").length,
       names: buttons.map((b) => b.textContent),
       group: root.querySelector(".group").getAttribute("aria-label"),
@@ -82,7 +82,7 @@ test("Auto follows the device, and tells the page when it changes", async ({ pag
 test("the switch itself is dark in a page forced dark on a light device", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await ready(page);
-  const surface = () => page.evaluate(() => getComputedStyle(document.querySelector("kazoku-theme-switch").shadowRoot.querySelector("button[data-v=light]")).backgroundColor);
+  const surface = () => page.evaluate(() => getComputedStyle(document.querySelector("kazoku-theme-switch").shadowRoot.querySelector("button[aria-pressed=true]")).backgroundColor);
   const before = await surface();
   await button(page, "dark").click();
   await expect.poll(surface).not.toBe(before);

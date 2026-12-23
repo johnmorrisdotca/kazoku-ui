@@ -19,7 +19,7 @@ export const HTML = `
   <div class="field angle" part="field angle"><label data-w="angle" for="yaw"></label><input id="yaw" type="range" min="-180" max="180" step="1" value="0" part="slider" /><output for="yaw" data-o="yaw">0°</output></div>
   <div class="field tilt" part="field tilt"><label data-w="tilt" for="tilt"></label><input id="tilt" type="range" min="-30" max="30" step="1" value="0" part="slider" /><output for="tilt" data-o="tilt">0°</output></div>
   <div class="field roll" part="field roll"><label data-w="roll" for="roll"></label><input id="roll" type="range" min="-180" max="180" step="1" value="0" part="slider" /><output for="roll" data-o="roll">0°</output></div>
-  <div class="group axes" role="group" data-g="axes">
+  <div class="group seg axes" role="group" data-g="axes">
     <button type="button" data-b="axis-angle" aria-pressed="true" part="button"><span data-w="angle"></span></button>
     <button type="button" data-b="axis-tilt" aria-pressed="false" part="button"><span data-w="tilt"></span></button>
     <button type="button" data-b="axis-roll" aria-pressed="false" part="button"><span data-w="roll"></span></button>
@@ -29,7 +29,7 @@ export const HTML = `
   <button type="button" class="play" data-b="play" aria-pressed="false" part="button">${ICON.play}${ICON.pause}<span class="text" data-w="autoTurn"></span></button>
   <div class="pacing adv" data-g="pacing">
     <kazoku-speed-buttons class="pace" data-g="pace"></kazoku-speed-buttons>
-    <div class="group dir" role="group" data-g="direction">
+    <div class="group seg dir" role="group" data-g="direction">
       <button type="button" data-b="turn-left" aria-pressed="false" part="button">${ICON.left}<span data-w="turnLeft"></span></button>
       <button type="button" data-b="turn-right" aria-pressed="true" part="button">${ICON.right}<span data-w="turnRight"></span></button>
     </div>

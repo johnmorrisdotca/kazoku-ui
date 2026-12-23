@@ -189,7 +189,7 @@ export class ThemeSwitchElement extends HTMLElement {
     let group = this.#root.querySelector<HTMLElement>(".group");
     if (group === null) {
       group = this.ownerDocument.createElement("div");
-      group.className = "group";
+      group.className = "group seg";
       group.setAttribute("part", "group");
       group.setAttribute("role", "group");
       this.#root.append(group);

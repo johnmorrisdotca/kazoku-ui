@@ -52,7 +52,7 @@ description: どのデモページにも、メニューを開かなくても見�
 | `sheets` | 印刷用シート。指定がなければ、シートへのリンクは出ません。 |
 | `meta` | 読み手の言語に合わせて、ドキュメントの`<title>`と説明も、この言葉から設定します。言語が変わるたびに行います。 |
 
-行は「Hoshi Stars: The 88 constellations」のように読めます（日本語では全角のコロンです）。リンクは高さ48pxの一列で、スマホでは、見出しの文が幅いっぱいに表示され、リンクはその下の行に移ります。`element.texts = { en: { name, what, description }, ja: { … } }`で、同じ言葉を一つの表として渡せます。`element.words = { sheets: "Sheets to print" }`で、ホームとシートのリンクの言葉を変えられます。
+行は「Hoshi Stars: The 88 constellations」のように読めます（日本語では全角のコロンです）。リンクは一列に並び、高さはマウスのときは36px、指で使うときは44pxです。スマホでは、見出しの文が幅いっぱいに表示され、リンクはその下の行に移ります。`element.texts = { en: { name, what, description }, ja: { … } }`で、同じ言葉を一つの表として渡せます。`element.words = { sheets: "Sheets to print" }`で、ホームとシートのリンクの言葉を変えられます。
 
 ## クレジットの行
 

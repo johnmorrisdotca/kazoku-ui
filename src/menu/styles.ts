@@ -9,7 +9,7 @@ export const STYLES = `${BASE_STYLES}
   .opener .chevron { transition: transform 0.15s; }
 }
 .opener[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-.opener[aria-current="page"] { background: var(--_ink); color: var(--_surface); border-color: var(--_ink); }
+.opener[aria-current="page"] { background: color-mix(in srgb, var(--_btn), var(--_ink) 10%); }
 .panel {
   position: absolute;
   z-index: 30;
@@ -25,7 +25,7 @@ export const STYLES = `${BASE_STYLES}
   overflow: auto;
   padding: 12px;
   border: 1px solid var(--_line);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--_surface);
   box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
 }

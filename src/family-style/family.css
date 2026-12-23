@@ -24,6 +24,16 @@
   --accent: #b5452c; --accent-ink: #fff; --good: #2f7a4f; --bad: #b5452c;
   --gold: #e0b43b; --gold-ink: #1f2320;
   --radius: 16px;
+  /* The buttons. --primary is the one main button of a page; the rest is worked out from the colours above, so a page that sets its own --surface and --ink needs nothing more. */
+  --primary: #2f5d4a; --primary-ink: #fff;
+  --control-height: 36px; --choice-height: 30px; --control-radius: 8px;
+  --control: oklch(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .045)) c h);
+  --control-line: color-mix(in srgb, var(--rule), var(--ink) 10%);
+  --tray: oklch(from var(--page) calc(l - clamp(0, (l - .5) * 9, .055) + clamp(0, (.5 - l) * 9, .07)) c h);
+  --raise: oklch(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .14)) c h);
+  --on: var(--primary);
+  /* How tall a row of choices and the zoom slider are: the room kept for the view controls below. */
+  --tray-height: 36px; --zoom-height: 43px;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. 10.5rem holds the longest family pitch and a name line at 320px wide; a page whose words run longer sets its own. */
@@ -34,6 +44,7 @@
     --page: #141614; --ink: #ece8dc; --muted: #a09d93; --rule: #3a3d38;
     --surface: #1d201e;
     --felt: #214337; --felt-deep: #152c24;
+    --primary: #39755c; --on: color-mix(in srgb, var(--primary) 45%, var(--ink));
   }
 }
 :root[data-theme="dark"] {
@@ -41,8 +52,12 @@
   --page: #141614; --ink: #ece8dc; --muted: #a09d93; --rule: #3a3d38;
   --surface: #1d201e;
   --felt: #214337; --felt-deep: #152c24;
+  --primary: #39755c; --on: color-mix(in srgb, var(--primary) 45%, var(--ink));
 }
 :root[data-theme="light"] { color-scheme: light; }
+
+/* A finger needs more room than a mouse. */
+@media (pointer: coarse) { :root { --control-height: 44px; --choice-height: 44px; --tray-height: 50px; --zoom-height: 50px; } }
 
 /* 2. The page. */
 *, *::before, *::after { box-sizing: border-box; }
@@ -69,78 +84,82 @@ header p { margin: 2px 0 0; color: var(--muted); }
 .intro { min-height: var(--intro-room); }
 @media (min-width: 700px) { .intro { min-height: var(--intro-room-wide); } }
 .name { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-/* 44px inside a 1px border: 46px under border-box. */
-nav a { text-decoration: none; color: inherit; border: 1px solid var(--rule); border-radius: 999px; padding: 0 14px; min-height: 46px; display: inline-flex; align-items: center; font-size: .9rem; font-weight: 600; }
-nav a:hover { border-color: var(--ink); }
-nav a[aria-current="page"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+nav a { text-decoration: none; color: var(--muted); border-radius: var(--control-radius); padding: 0 10px; min-height: var(--control-height); display: inline-flex; align-items: center; font-size: .9rem; font-weight: 600; }
+nav a:hover { color: var(--ink); }
+nav a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }
 /* Until the Menu's script has run, keep its place and show none of its links, so nothing below moves when it does. Without script the links stay. */
 @media (scripting: enabled) {
-  kazoku-menu:not(:defined) { display: inline-block; min-height: 48px; min-width: 6rem; }
+  kazoku-menu:not(:defined) { display: inline-block; min-height: var(--control-height); min-width: 6rem; }
   kazoku-menu:not(:defined) > * { display: none; }
-  nav kazoku-language-picker:not(:defined) { display: inline-block; min-height: 48px; min-width: 5rem; }
+  nav kazoku-language-picker:not(:defined) { display: inline-block; min-height: var(--control-height); min-width: 5rem; }
 }
-/* The page header and the view controls keep the least height they have once defined, so nothing below them moves when their script arrives: the header 48px (72px at 640px wide or less), and the bar 108px (148px at 640px wide or less). A bar with layout="horizontal" has the heights its own width gives it: 220px up to 439px wide, 168px up to 1039px, 116px above. */
+/* The page header and the view controls keep the least height they have once defined, so nothing below them moves when their script arrives: the header one button (and a line of words at 640px wide or less), and the bar its rows: a button, a row of choices and, at 640px wide or less, the zoom. A bar with layout="horizontal" has the rows its own width gives it. */
 @media (scripting: enabled) {
-  kazoku-page-header:where(:not(:defined)) { display: block; min-height: 48px; }
-  kazoku-view-controls:where(:not(:defined)) { display: block; min-height: 108px; }
+  kazoku-page-header:where(:not(:defined)) { display: block; min-height: var(--control-height); }
+  kazoku-view-controls:where(:not(:defined)) { display: block; min-height: calc(var(--control-height) + var(--tray-height) + 16px); }
   kazoku-view-controls:where(:not(:defined))[layout="horizontal"] { container-type: inline-size; min-height: 0; }
-  kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { content: ""; display: block; height: 168px; }
+  kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { content: ""; display: block; height: calc(var(--control-height) + var(--tray-height) + var(--zoom-height) + 20px); }
 }
 @media (scripting: enabled) and (max-width: 640px) {
-  kazoku-page-header:where(:not(:defined)) { min-height: 72px; }
-  kazoku-view-controls:where(:not(:defined)) { min-height: 148px; }
+  kazoku-page-header:where(:not(:defined)) { min-height: calc(var(--control-height) + 24px); }
+  kazoku-view-controls:where(:not(:defined)) { min-height: calc(2 * var(--control-height) + var(--tray-height) + 12px); }
 }
 @container (max-width: 439px) {
-  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: 220px; } }
+  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: calc(2 * var(--control-height) + var(--tray-height) + var(--zoom-height) + 24px); } }
 }
 @container (min-width: 1040px) {
-  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: 116px; } }
+  @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: calc(var(--tray-height) + var(--zoom-height) + 16px); } }
 }
 /* The Menu's rows: a small label, then the control. */
 .fam-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.fam-menu-label { min-width: 6.5rem; font-size: .72rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.fam-menu-label { min-width: 6.5rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 .fam-menu-links { gap: 8px; }
 
 /* 4. The Menu, the language picker and the theme switch (kazoku-ui parts), in the page's colours. */
 kazoku-menu, kazoku-language-picker, kazoku-theme-switch { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--felt); }
+:root { --kazoku-on: var(--on); --kazoku-primary: var(--primary); --kazoku-primary-ink: var(--primary-ink); --kazoku-control-height: var(--control-height); --kazoku-control-radius: var(--control-radius); }
 /* The older two-button language chooser (.lang), for a header written before the Menu. A header with <kazoku-menu> never uses it. */
-.lang { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; padding: 2px; }
-.lang button { font: inherit; font-size: .9rem; font-weight: 600; color: var(--muted); background: transparent; border: 0; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 14px; cursor: pointer; }
-.lang button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+.lang { display: inline-flex; border-radius: calc(var(--control-radius) + 1px); padding: 3px; background: var(--tray); }
+.lang button { font: inherit; font-size: .9rem; font-weight: 600; color: color-mix(in srgb, var(--ink) 80%, var(--tray)); background: transparent; border: 0; border-radius: calc(var(--control-radius) - 2px); min-width: var(--control-height); min-height: var(--choice-height); padding: 0 13px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--raise); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 22%); }
 .unreviewed { margin: 14px 0 0; font-size: .85rem; color: var(--muted); }
 
 /* 5. The footer: a note, the install line and the licence, and the family. */
 footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: .85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
 footer code { font-family: monospace; font-size: .8rem; }
 footer .family { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
-footer .family a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 6px; }
+footer .family a { display: inline-flex; align-items: center; justify-content: center; min-width: var(--control-height); min-height: var(--control-height); padding: 0 6px; }
 footer .family a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
 
-/* 6. Buttons and pills, 44px to the touch. */
-.fam-button { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 999px; min-height: 44px; min-width: 44px; padding: 0 14px; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
-.fam-button:hover:not(:disabled) { border-color: var(--ink); }
-.fam-button[data-primary="true"], .fam-button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+/* 6. Buttons: 36px with a mouse, 44px to the touch. One data-primary button a page; the rest are quiet. */
+.fam-button { border: 1px solid var(--control-line); background: var(--control); color: var(--ink); border-radius: var(--control-radius); min-height: var(--control-height); min-width: var(--control-height); padding: 0 13px; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+.fam-button:hover:not(:disabled) { background: color-mix(in srgb, var(--control), var(--ink) 7%); }
+.fam-button[aria-pressed="true"], .fam-button[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--control), var(--on) 16%); border-color: var(--on); }
+.fam-button[data-primary="true"] { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+.fam-button[data-primary="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--primary), var(--ink) 14%); }
 .fam-button[data-accent="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.fam-button[data-danger="true"] { border-color: var(--bad); color: var(--bad); }
+.fam-button[data-accent="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--accent), var(--ink) 14%); }
+.fam-button[data-danger="true"] { background: transparent; border-color: transparent; color: color-mix(in srgb, var(--bad), var(--ink) 25%); }
+.fam-button[data-danger="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .fam-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* 7. Segmented choices, and chips. */
 .fam-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.fam-label { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 3.2rem; }
-.fam-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface); border: 1px solid var(--rule); border-radius: 26px; padding: 3px; }
-.fam-seg button { border: 0; background: transparent; border-radius: 999px; min-width: 44px; min-height: 44px; padding: 0 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .15s, color .15s; }
-.fam-seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.fam-label { font-size: .85rem; color: var(--muted); min-width: 3.2rem; }
+.fam-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; background: var(--tray); border-radius: calc(var(--control-radius) + 1px); padding: 3px; }
+.fam-seg button { border: 0; background: transparent; color: color-mix(in srgb, var(--ink) 80%, var(--tray)); border-radius: calc(var(--control-radius) - 2px); min-width: var(--control-height); min-height: var(--choice-height); padding: 0 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 5px; transition: background .15s, color .15s; }
+.fam-seg button[aria-pressed="true"] { background: var(--raise); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 22%); }
 .fam-seg button:hover:not([aria-pressed="true"]):not(:disabled) { background: color-mix(in srgb, var(--ink) 8%, transparent); }
-.fam-chip { min-width: 0; min-height: 44px; border: 1px solid var(--rule); background: var(--surface); border-radius: 999px; padding: 0 10px; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.fam-chip[data-lit="true"] { border-color: var(--ink); }
+.fam-chip { min-width: 0; min-height: var(--control-height); border: 1px solid var(--control-line); background: var(--control); color: var(--ink); border-radius: var(--control-radius); padding: 0 10px; font-weight: 700; font-size: .9rem; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.fam-chip[data-lit="true"], .fam-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--control), var(--on) 16%); border-color: var(--on); }
 .fam-badge { display: inline-block; border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: .8rem; background: var(--ink); color: var(--surface); }
 .fam-badge[data-tone="good"] { background: var(--gold); color: var(--gold-ink); }
 .fam-badge[data-tone="bad"] { background: var(--bad); color: #fff; }
 
 /* 8. Fields. */
-.fam-field { min-height: 44px; border: 1px solid var(--rule); border-radius: 10px; padding: 0 10px; background: var(--surface); color: var(--ink); font: inherit; min-width: 0; }
+.fam-field { min-height: var(--control-height); border: 1px solid var(--control-line); border-radius: var(--control-radius); padding: 0 11px; background: var(--control); color: var(--ink); font: inherit; min-width: 0; }
 textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-field[data-mono="true"] { font-family: var(--mono); }
 .fam-field[aria-invalid="true"] { border-color: var(--bad); }
@@ -149,7 +168,7 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 /* 9. Panels and tabs. */
 .fam-panels { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .fam-tabs { display: flex; border-bottom: 1px solid var(--rule); }
-.fam-tabs button { flex: 1; border: 0; background: transparent; min-height: 44px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
+.fam-tabs button { flex: 1; border: 0; background: transparent; min-height: var(--control-height); font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
 .fam-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .fam-panel { padding: 14px; display: grid; gap: 14px; }
 .fam-panel > * { min-width: 0; max-width: 100%; }
@@ -162,7 +181,7 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .more h2 { margin: 0 0 4px; font-size: 1.05rem; }
 .more p { margin: 0 0 12px; color: var(--muted); font-size: .9rem; }
 .more ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
-.more li > button { width: 100%; min-height: 44px; text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; cursor: pointer; display: grid; gap: 2px; }
+.more li > button { width: 100%; min-height: var(--control-height); text-align: left; font: inherit; color: inherit; background: transparent; border: 1px solid var(--rule); border-radius: 12px; padding: 8px 12px; cursor: pointer; display: grid; gap: 2px; }
 .more li > button:hover { border-color: var(--ink); }
 .more code { font-family: var(--mono); font-weight: 700; }
 .more li span { color: var(--muted); font-size: .85rem; }
@@ -179,6 +198,9 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-felt > * { position: relative; z-index: 3; }
 .fam-felt .fam-button { background: rgba(0,0,0,.28); color: var(--felt-ink); border-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
 .fam-felt .fam-button[aria-pressed="true"], .fam-felt .fam-button[data-primary="true"] { background: var(--felt-ink); color: var(--felt-deep); box-shadow: none; }
+.fam-felt .fam-button[data-primary="true"]:hover:not(:disabled), .fam-felt .fam-button[aria-pressed="true"]:hover:not(:disabled) { background: color-mix(in srgb, var(--felt-ink), var(--felt-deep) 12%); }
+.fam-felt .fam-button[data-danger="true"] { color: var(--felt-ink); }
+.fam-felt nav a { color: var(--felt-ink); }
 .fam-felt nav a[aria-current="page"] { background: var(--felt-ink); color: var(--felt-deep); border-color: transparent; }
 .fam-hint { font-size: .85rem; opacity: .85; letter-spacing: .02em; text-align: center; min-height: 1.3em; }
 
@@ -204,10 +226,11 @@ td[data-number="true"], th[data-number="true"] { text-align: right; }
 .fam-good { color: var(--good); }
 .fam-bad { color: var(--bad); }
 .fam-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-details.fam-fold > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: .85rem; }
+details.fam-fold > summary { min-height: var(--control-height); display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; font-size: .85rem; }
 details.fam-fold > summary::before { content: "▸"; }
 details.fam-fold[open] > summary::before { content: "▾"; }
 details.fam-fold > summary::-webkit-details-marker { display: none; }
 
 /* 15. Focus. Motion is each package's own: under prefers-reduced-motion it stills what it animates. */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+@media (forced-colors: active) { .fam-seg button[aria-pressed="true"], .fam-button[aria-pressed="true"], .lang button[aria-pressed="true"], nav a[aria-current="page"] { outline: 2px solid Highlight; outline-offset: -2px; } }

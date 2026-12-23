@@ -19,7 +19,7 @@ test("every control is a finger wide and in the page's own style, with nothing w
     const all = [...own, ...shared];
     return {
       count: all.length,
-      small: all.filter((el) => { const r = el.getBoundingClientRect(); return r.height < 47.5 || (el.tagName === "BUTTON" && r.width < 47.5); }).length,
+      small: all.filter((el) => { const r = el.getBoundingClientRect(); return r.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || (el.tagName === "BUTTON" && r.width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5)); }).length,
       plain: all.filter((el) => getComputedStyle(el).appearance !== "none").length,
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     };

@@ -380,7 +380,7 @@ export class EmbedPanelElement extends HTMLElement {
     const sizeRow = make("div", "row");
     const sizeLabel = make("span", "lbl");
     sizeLabel.setAttribute("aria-hidden", "true");
-    const sizeGroup = make("div", "group", "size");
+    const sizeGroup = make("div", "group seg", "size");
     sizeGroup.setAttribute("role", "group");
     sizeRow.append(sizeLabel, sizeGroup);
     const tabs = make("div", "tabs", "tabs");

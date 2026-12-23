@@ -24,7 +24,7 @@ A 2D or 3D view choice that keeps `?view=` in the address (the start, 2D, leaves
 </script>
 ```
 
-The group is one radio group: `role="radiogroup"` named by `label`, each button `role="radio"` with `aria-checked`. It has one tab stop (the chosen button); the arrow keys move the choice and the focus together, going round at the ends, and Home and End go to the first and last. Every button is at least 48 px tall, the group spans the width of its box, and a row that does not fit wraps onto more rows, so a phone never scrolls sideways.
+The group is one radio group: `role="radiogroup"` named by `label`, each button `role="radio"` with `aria-checked`. It has one tab stop (the chosen button); the arrow keys move the choice and the focus together, going round at the ends, and Home and End go to the first and last. Every button is at least 44 px tall for a finger and 36 px with a mouse, the group spans the width of its box, and a row that does not fit wraps onto more rows, so a phone never scrolls sideways.
 
 ## Options
 
@@ -52,7 +52,7 @@ The markup is parsed as an SVG fragment and its nodes are imported (never `inner
 | `address`, `address-key` | Keep the choice in the page's address under the key `address-key` names, else the element's `name`, else `choice`. The start is left off, and other parameters are kept. |
 | `lang`, `theme` | `en` or `ja` (otherwise the page's `lang`); `light` or `dark` (otherwise the page's). |
 
-`element.value` reads and sets the choice; `element.options`, `element.icons` and `element.words` (your own labels over the language's, `{ group }`) are set from script. The colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, the corner is `--kui-radius-control` (12px), and the parts are `label`, `group`, `button`, `icon` and `text`. Reduced motion is respected: nothing animates under it.
+`element.value` reads and sets the choice; `element.options`, `element.icons` and `element.words` (your own labels over the language's, `{ group }`) are set from script. The colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, the corner is `--kui-radius-control` (8px), and the parts are `label`, `group`, `button`, `icon` and `text`. Reduced motion is respected: nothing animates under it.
 
 ## The event
 

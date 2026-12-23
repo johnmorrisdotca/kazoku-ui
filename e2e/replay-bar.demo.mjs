@@ -1,5 +1,6 @@
 // <kazoku-replay-bar>: play, pause, back to the start, repeat and the speed buttons. The page moves; the bar only reports.
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 const bar = (page) => page.locator('[data-testid="bar"]');
 const act = (page, name) => bar(page).locator(`button[data-act="${name}"]`);
@@ -57,8 +58,8 @@ test("play, pause, start and repeat are one row, a finger wide, and play is in t
   const boxes = await bar(page).locator("button").evaluateAll((all) => all.map((node) => { const box = node.getBoundingClientRect(); return [box.width, box.height]; }));
   expect(boxes.length).toBeGreaterThanOrEqual(4);
   for (const [width, height] of boxes) {
-    expect(width).toBeGreaterThanOrEqual(47.5);
-    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(width).toBeGreaterThanOrEqual(await least(page, true));
+    expect(height).toBeGreaterThanOrEqual(await least(page, true));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 

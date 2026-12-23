@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // <kazoku-language-picker> on the demo page, in a real browser at a phone's width and a desk's, in Chromium and WebKit.
 const PICKER = "kazoku-language-picker";
@@ -104,7 +105,7 @@ test("by default there is one button, a finger wide, and no row of languages", a
   const opener = page.locator(`${PICKER} .opener`);
   await expect(opener).toHaveText("EN");
   const box = await opener.boundingBox();
-  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(47.5);
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(await least(page));
   await expect(page.locator(`${PICKER} .group button:visible`)).toHaveCount(0);
 });
 
@@ -121,7 +122,7 @@ test("inline: a button for each language, each in its own name and a finger wide
       names: buttons.map((b) => b.textContent),
       langs: buttons.map((b) => b.lang),
       pressed: buttons.map((b) => b.getAttribute("aria-pressed")),
-      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < 47.5 || r.width < 47.5; }).length,
+      small: buttons.filter((b) => { const r = b.getBoundingClientRect(); return r.height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || r.width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5); }).length,
       plain: buttons.filter((b) => getComputedStyle(b).appearance !== "none").length,
       group: root.querySelector(".group").getAttribute("aria-label"),
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,

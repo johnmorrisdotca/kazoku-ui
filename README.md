@@ -91,8 +91,8 @@ console.log(zoomText(2.44)); // 2.4×
   **共有3Dレンダラー**とその**フリーズテスト**では、一つの WebGL コンテキスト、共有素材、静止画、ピクセル数の上限を扱います。
 - **A family clock** and **a shared scene**: one moment, speed and play for every view, and one scene, camera and clock from many packages' layers on the one context.
   **ファミリーの時計**と**共有シーン**を使うと、すべてのビューで時刻、速さ、再生状態を共有できます。複数のパッケージのレイヤーを、一つのコンテキストで同じシーン、カメラ、時計にまとめられます。
-- **Labels in English and Japanese**, light and dark, 48 px touch targets, reduced motion respected.
-  **ラベルは英語と日本語**です。ライトとダーク、48 px のタッチ領域、動きを減らす設定に対応します。
+- **Labels in English and Japanese**, light and dark, 44 px touch targets (36 px with a mouse), reduced motion respected.
+  **ラベルは英語と日本語**です。ライトとダーク、44 px のタッチ領域（マウスでは36 px）、動きを減らす設定に対応します。
 - **A strict Content-Security-Policy is fine:** styles are adopted as constructable stylesheets.
   **厳格な Content-Security-Policy にも対応します。** スタイルは構築可能なスタイルシートとして適用します。
 
@@ -241,9 +241,9 @@ Every part follows the page's colours: `data-theme="light"` or `"dark"` on the p
 
 ## Accessibility / アクセシビリティ
 
-Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; every control is 48 px; the choices are radio groups with one tab stop and the arrow keys; the zoom is announced politely once it has settled; each language name carries its own `lang`; reduced motion gets no automatic turn. The rules and the labels are in [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md).
+Controls are on or right beside the view and visible without scrolling; changing a control never stops or resets the turn; every control is 44 px tall for a finger and 36 px with a mouse; the choices are radio groups with one tab stop and the arrow keys; the zoom is announced politely once it has settled; each language name carries its own `lang`; reduced motion gets no automatic turn. The rules and the labels are in [Accessibility and labels](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md).
 
-操作はスクロールせず見えるようにビューの上かすぐ横に置きます。操作を変えても回転は停止もリセットもしません。すべての操作は48 px、選択肢は Tab で一か所に移動し、矢印キーで選ぶラジオグループです。ズームが落ち着いてから倍率を読み上げに通知し、各言語の名前にはその言語の `lang` を付けます。動きを減らす設定では自動回転しません。ルールとラベルは[アクセシビリティとラベル](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md)にあります。
+操作はスクロールせず見えるようにビューの上かすぐ横に置きます。操作を変えても回転は停止もリセットもしません。すべての操作の高さは、指で使うときは44 px、マウスのときは36 pxです。選択肢は Tab で一か所に移動し、矢印キーで選ぶラジオグループです。ズームが落ち着いてから倍率を読み上げに通知し、各言語の名前にはその言語の `lang` を付けます。動きを減らす設定では自動回転しません。ルールとラベルは[アクセシビリティとラベル](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/accessibility-and-labels.md)にあります。
 
 ## Limits / 制限
 

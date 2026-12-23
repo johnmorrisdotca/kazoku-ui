@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 test("Settings opens the page's theme switch, and Escape closes it", async ({ page }) => {
   await page.goto("/menu.html");
@@ -6,7 +7,7 @@ test("Settings opens the page's theme switch, and Escape closes it", async ({ pa
   const opener = menu.locator("button.opener");
   await expect(opener).toBeVisible();
   const box = await opener.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(47.5);
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(await least(page));
   await opener.click();
   await expect(menu.locator("kazoku-theme-switch")).toBeVisible();
   await page.keyboard.press("Escape");

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // <kazoku-filter-bar> on demo/filters.html: chips and menus on a desk (keys, outside click, the right edge), the Filters button and the sheet on a phone, the address, both languages, light and dark.
 const DESK = { width: 1280, height: 900 };
@@ -41,14 +42,13 @@ test("on a desk each filter is a chip that says its choice, and the Filters butt
   expect(errors).toEqual([]);
 });
 
-test("a chip is 48 px for a finger and 36 px for a mouse, and the page never scrolls sideways", async ({ page }) => {
+test("a chip is 44 px for a finger and 36 px for a mouse, and the page never scrolls sideways", async ({ page }) => {
   await ready(page, DESK);
-  const coarse = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
   const heights = await bar(page).locator(".chip-button").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
-  for (const height of heights) expect(height).toBeGreaterThanOrEqual(coarse ? 47.5 : 35.5);
+  for (const height of heights) expect(height).toBeGreaterThanOrEqual(await least(page));
   await chipButton(page, "month").click();
   const items = await menu(page, "month").locator(".item").evaluateAll((all) => all.map((b) => b.getBoundingClientRect().height));
-  for (const height of items) expect(height).toBeGreaterThanOrEqual(47.5);
+  for (const height of items) expect(height).toBeGreaterThanOrEqual(await least(page));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
 
@@ -208,21 +208,23 @@ test("Japanese labels, in the chips, the menus and the sheet", async ({ page }) 
 
 test("light and dark: the colours come from the family variables, and the text stays readable", async ({ page }) => {
   await ready(page, DESK);
-  const paint = () => chipButton(page, "month").evaluate((el) => { const s = getComputedStyle(el); return { background: s.backgroundColor, color: s.color }; });
+  const paint = () => chipButton(page, "month").evaluate((el) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); const rgb = (css) => { c.clearRect(0, 0, 1, 1); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return `rgb(${[...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(", ")})`; }; const s = getComputedStyle(el); return { background: rgb(s.backgroundColor), color: rgb(s.color) }; });
   await page.emulateMedia({ colorScheme: "light" });
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "light"));
   await expect.poll(async () => (await paint()).background).toBe("rgb(255, 255, 255)");
   expect((await paint()).color).toBe("rgb(27, 27, 31)");
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-  await expect.poll(async () => (await paint()).background).toBe("rgb(28, 29, 34)");
+  await expect.poll(async () => (await paint()).background).toBe("rgb(39, 40, 45)");
   expect((await paint()).color).toBe("rgb(241, 242, 246)");
   await chipButton(page, "month").click();
   await item(page, "month", "jan").click();
-  const checked = await item(page, "month", "jan").evaluate((el) => { const s = getComputedStyle(el); return { background: s.backgroundColor, color: s.color }; });
-  expect(checked.background).toBe("rgb(241, 242, 246)");
-  expect(checked.color).toBe("rgb(28, 29, 34)");
+  await page.mouse.move(0, 0);
+  const checked = await item(page, "month", "jan").evaluate((el) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); const rgb = (css) => { c.clearRect(0, 0, 1, 1); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return `rgb(${[...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(", ")})`; }; const s = getComputedStyle(el); return { background: rgb(s.backgroundColor), color: rgb(s.color) }; });
+  expect(checked.background).toBe("rgb(49, 50, 55)");
+  expect(checked.color).toBe("rgb(241, 242, 246)");
+  await item(page, "month", "jan").click();
   await bar(page).evaluate((el) => el.style.setProperty("--kazoku-surface", "rgb(10, 20, 30)"));
-  await expect.poll(async () => (await paint()).background).toBe("rgb(10, 20, 30)");
+  await expect.poll(async () => (await paint()).background).toBe("rgb(20, 30, 41)");
 });
 
 test("on a phone one Filters button replaces the chips, with a badge for the filters that are on", async ({ page }) => {
@@ -232,7 +234,7 @@ test("on a phone one Filters button replaces the chips, with a badge for the fil
   await expect(opener(page)).toHaveText("Filters");
   await expect(opener(page).locator(".badge")).toHaveCount(0);
   const box = await opener(page).boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(47.5);
+  expect(box.height).toBeGreaterThanOrEqual(await least(page));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -247,7 +249,7 @@ test("the sheet is a dialog with every filter as toggle buttons, Show N, Clear a
   await expect(sheet(page).locator(".clear")).toBeDisabled();
   for (const target of await sheet(page).locator(".choice").all()) {
     const height = (await target.boundingBox()).height;
-    expect(height).toBeGreaterThanOrEqual(47.5);
+    expect(height).toBeGreaterThanOrEqual(await least(page));
   }
   await choice(page, "month", "jan").click();
   await choice(page, "month", "feb").click();

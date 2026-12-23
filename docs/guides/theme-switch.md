@@ -5,7 +5,7 @@ order: 5
 description: Light, Dark and Auto as one row of buttons that writes data-theme on the page, keeps the choice in the address and in storage, and sends one event.
 ---
 
-`<kazoku-theme-switch>` is Light, Dark and Auto as a row of 48 px buttons. It writes the choice as `data-theme` on a target (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It never draws the page: your CSS reads `data-theme`.
+`<kazoku-theme-switch>` is Light, Dark and Auto as a row of buttons in a tray, where the one chosen is raised. It writes the choice as `data-theme` on a target (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It never draws the page: your CSS reads `data-theme`.
 
 ![The demo's header: the language picker and the theme switch](../images/switches-light.webp)
 
@@ -106,7 +106,7 @@ The styles are adopted as a constructable stylesheet, so a page with `style-src 
 
 ## At a glance
 
-`<kazoku-theme-switch>` is Light, Dark and Auto as one row of 48 px buttons. It writes `data-theme` on the page's `<html>` (or a `target` you name; Auto takes it off, so the device decides), keeps the choice in the address (`address`) and optionally in `localStorage` (`storage`), and sends `kazoku-themechange`.
+`<kazoku-theme-switch>` is Light, Dark and Auto as one row of buttons in a tray, where the one chosen is raised. It writes `data-theme` on the page's `<html>` (or a `target` you name; Auto takes it off, so the device decides), keeps the choice in the address (`address`) and optionally in `localStorage` (`storage`), and sends `kazoku-themechange`.
 
 ```html
 <kazoku-theme-switch address storage></kazoku-theme-switch>

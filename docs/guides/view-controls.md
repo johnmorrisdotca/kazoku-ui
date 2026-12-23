@@ -18,7 +18,7 @@ description: "The view-controls element in full: what the reader gets, every att
 - **A control never stops or resets the turn.** Zoom, tilt, pan, Fit and Front all leave Auto-turn running (Front only sets the angle to 0, and the turn goes on from there). A hand on the angle slider, or a drag on the view, holds the turn while it is down, and the turn carries on from where the hand left it. Only the Auto-turn button pauses it.
 - **A press that chooses how to turn also starts the turn.** When the view is still, a reader's press of an axis (Angle, Tilt, Roll or All), a way (Left or Right) or a turn speed starts it, as the Auto-turn button does, even for a reader who prefers reduced motion. While it turns, the press only changes how. A value the page sets, one read from the address or one given to `set()` does not start it.
 - Keys on the view: arrows turn and tip it, Shift and Left or Right rolls, `+` and `-` zoom, `0` or Home is Front and Fit.
-- English and Japanese labels, light and dark, 48 px touch targets, a compact bar on a phone, and no automatic turn for a reader who prefers reduced motion.
+- English and Japanese labels, light and dark, 44 px touch targets (36 px with a mouse), a compact bar on a phone, and no automatic turn for a reader who prefers reduced motion.
 - Once the view is zoomed or moved, a **Centre** button (`中央`) puts the object back in the middle at Fit and the default angle, with a quarter of a second's move (at once for a reader who prefers reduced motion); a hand on the view stops the move where it is. `element.centre()` does the same from code, ending with a change whose `reason` is `centre`. The pan is held so the object cannot be lost: the picture keeps covering the view, or, with `object-size`, a quarter of the object stays in view.
 - The zoom readout is the view's `zoom` (1× is Fit), the one zoom number on the bar, and follows every way the zoom changes. A screen reader is told it ("Zoom level 2.4×") once the zoom has settled for a moment, not at every step of a pinch. The steps of one turn of the wheel that zooms stay with the view even when the zoom reaches its end part-way through, so the page does not jump; a new turn at that end scrolls the page.
 
@@ -209,7 +209,7 @@ Everything that moves a view without the element: [The view controller and its a
   Every page that binds the controls answers every row the same way; a package proves it with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the check](#gestures-and-the-check-every-package-runs)).
 
 - **Four layouts** (`layout`: classic, horizontal, vertical, compact) and a **zoom slider** with marks: see [Layouts and the zoom slider](layouts-and-zoom.md) and the [layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html).
-- Labels in English and Japanese; light and dark; 48 px touch targets; a compact bar on a phone; no automatic turn for a reader who prefers reduced motion.
+- Labels in English and Japanese; light and dark; 44 px touch targets (36 px with a mouse); a compact bar on a phone; no automatic turn for a reader who prefers reduced motion.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-dark.webp">

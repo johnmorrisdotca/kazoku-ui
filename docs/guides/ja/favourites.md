@@ -36,7 +36,7 @@ IDは変わらない文字列で、パッケージ名を頭に付けた `package
 | `store-key` | localStorageのキー。省くと `kazoku-favourites` です。パッケージごとに別の一覧を持つこともできます |
 | `lang`、`theme` | ほかのパーツと同じで、省くとページから引き継ぎます |
 
-ボタンは `aria-pressed` を持ち、大きさは48 px四方以上です。押すと `kazoku-favouritechange`（`{ id, saved, reason }`、バブリングし、シャドウルートを越えます）を送ります。スクリプトからは `toggle()` と `saved` で同じことができます。
+ボタンは `aria-pressed` を持ち、大きさは、指で使うときは44 px四方以上、マウスのときは36 px四方以上です。押すと `kazoku-favouritechange`（`{ id, saved, reason }`、バブリングし、シャドウルートを越えます）を送ります。スクリプトからは `toggle()` と `saved` で同じことができます。
 
 ## 一覧
 

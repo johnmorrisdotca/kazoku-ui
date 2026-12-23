@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // The layouts (horizontal, vertical, compact; classic is every other file) and the zoom slider, in a real browser at a phone's width and a desk's.
 const BAR = "kazoku-view-controls";
@@ -44,7 +45,7 @@ test("horizontal: the turn on one row and the zoom slider on the next, finger wi
   // On a phone the slider has a row of its own, so its marks have room, and the buttons sit under it.
   const rows = phone ? 4 : 3;
   expect(still.rows).toBe(rows);
-  expect(still.least).toBeGreaterThanOrEqual(47.5);
+  expect(still.least).toBeGreaterThanOrEqual(await least(page, true));
   expect(still.fits).toBe(true);
   const where = await button(page, "play").boundingBox();
   await button(page, "play").click();
@@ -74,7 +75,7 @@ test("vertical: a column beside the view, Auto-turn and More at the top, and Mor
   const still = await look(page);
   expect(still.shown).toEqual(["yaw", "axis-angle", "axis-tilt", "axis-roll", "axis-all", "play", "zoom", "out", "level", "in", "fit", "more"]);
   expect(still.width).toBeLessThanOrEqual(16 * 16 + 1);
-  expect(still.least).toBeGreaterThanOrEqual(47.5);
+  expect(still.least).toBeGreaterThanOrEqual(await least(page, true));
   const top = (name) => button(page, name).evaluate((node) => Math.round(node.getBoundingClientRect().top));
   expect(await top("more")).toBe(await top("play"));
   const more = await button(page, "more").boundingBox();
@@ -90,7 +91,7 @@ test("compact: one row, the same row while it turns, and the rest one press of M
   expect(still.shown).toEqual(["play", "out", "level", "in", "more"]);
   expect(still.rows).toBe(1);
   expect(still.height, "a button, its 2 px above and below, the padding and the border").toBeLessThanOrEqual(60);
-  expect(still.least).toBeGreaterThanOrEqual(47.5);
+  expect(still.least).toBeGreaterThanOrEqual(await least(page, true));
   expect(still.width).toBeLessThanOrEqual(330);
   await button(page, "play").click();
   const turning = await look(page);
@@ -123,7 +124,7 @@ test("Centre comes in beside the zoom once the view is zoomed, adding no row to 
       await button(page, "more").click();
     }
     await expect(button(page, "centre"), layout).toBeVisible();
-    expect((await look(page)).least, layout).toBeGreaterThanOrEqual(47.5);
+    expect((await look(page)).least, layout).toBeGreaterThanOrEqual(await least(page, true));
     await button(page, "centre").click();
     await expect.poll(async () => (await stateOf(page)).zoom, { message: layout }).toBe(1);
     await expect(button(page, "centre")).toBeHidden();

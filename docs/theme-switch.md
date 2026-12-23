@@ -80,6 +80,6 @@ The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `de
 
 ## Looking at it
 
-48 px buttons; on a phone the words are left to a screen reader and the icons stay. Labels in English and Japanese ([labels.md](labels.md)). `pnpm test:demo` plays it in Chromium and WebKit
+Buttons 44 px tall for a finger and 36 px with a mouse; on a phone the words are left to a screen reader and the icons stay. Labels in English and Japanese ([labels.md](labels.md)). `pnpm test:demo` plays it in Chromium and WebKit
 at a phone's width and a desk's (`e2e/theme-switch.demo.mjs`): each button, the page's colours changing, the event for each reason, the address, the store, a browser with no store,
 another writer of `data-theme`, a switch inside another element's shadow root.

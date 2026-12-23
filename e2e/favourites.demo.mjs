@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // <kazoku-favourite-button> and <kazoku-favourites> on demo/favourites.html: saving, the shared list, search, notes, removal, export and import, both languages, and a reload.
 const panel = (page) => page.locator('[data-testid="panel"]');
@@ -19,14 +20,14 @@ const ready = async (page, query = "") => {
   return errors;
 };
 
-test("a heart is a toggle button with a name that says what it does, 48 px for a finger", async ({ page }) => {
+test("a heart is a toggle button with a name that says what it does, 44 px for a finger", async ({ page }) => {
   const errors = await ready(page);
   const button = heart(page, MARS);
   await expect(button).toHaveAttribute("aria-pressed", "false");
   await expect(button).toHaveAttribute("aria-label", "Add Mars to favourites");
   const box = await button.boundingBox();
-  expect(box.width).toBeGreaterThanOrEqual(47.5);
-  expect(box.height).toBeGreaterThanOrEqual(47.5);
+  expect(box.width).toBeGreaterThanOrEqual(await least(page));
+  expect(box.height).toBeGreaterThanOrEqual(await least(page));
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(button).toHaveAttribute("aria-label", "Remove Mars from favourites");

@@ -36,7 +36,7 @@ An id is stable and namespaced by the package, `package:kind:key`: `wakusei:body
 | `store-key` | The localStorage key. `kazoku-favourites` when left out; a package may keep a list of its own |
 | `lang`, `theme` | As for the other parts: from the page when left out |
 
-The button is `aria-pressed`, at least 48 px square, and sends `kazoku-favouritechange` (`{ id, saved, reason }`, bubbling and composed). `toggle()` and `saved` do the same from script.
+The button is `aria-pressed`, at least 44 px square for a finger and 36 px with a mouse, and sends `kazoku-favouritechange` (`{ id, saved, reason }`, bubbling and composed). `toggle()` and `saved` do the same from script.
 
 ## The panel
 

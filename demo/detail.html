@@ -14,7 +14,7 @@
     kazoku-detail-view { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--line); --kazoku-accent: var(--accent); }
     kazoku-detail-view .shape { width: var(--kazoku-subject-size, 240px); height: var(--kazoku-subject-size, 240px); display: block; }
     kazoku-detail-view [slot="player"] { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    kazoku-detail-view [slot="player"] button { min-height: 48px; min-width: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+    kazoku-detail-view [slot="player"] button { min-height: var(--pill); min-width: var(--pill); padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
     kazoku-detail-view [slot="tab"] { min-height: 90vh; }
     kazoku-detail-view [slot="tab"] p { margin: 0 0 10px; }
     kazoku-detail-view [slot="title"] { margin: 0; }

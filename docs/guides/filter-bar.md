@@ -40,7 +40,7 @@ Each filter is a small chip that shows its choice: `Month: any`, `Month: Jan`, `
 | Escape | Closes the menu and puts the focus back on the chip. |
 | Tab, or a click outside | Closes the menu. |
 
-A menu that would run off the right edge of the page opens to the left of its chip. A group with more than six options shows its menu as a grid. A chip is 48 px tall for a finger and 36 px for a mouse.
+A menu that would run off the right edge of the page opens to the left of its chip. A group with more than six options shows its menu as a grid. A chip is 44 px tall for a finger and 36 px for a mouse.
 
 ## On a phone
 

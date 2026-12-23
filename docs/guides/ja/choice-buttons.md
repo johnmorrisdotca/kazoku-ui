@@ -26,7 +26,7 @@ description: ドロップダウンの代わりに使うボタンの組です。�
 </script>
 ```
 
-この組は1つのラジオグループです。`role="radiogroup"`で、名前は`label`から付き、各ボタンは`role="radio"`と`aria-checked`を持ちます。Tabで止まる場所は1つ（選ばれているボタン）です。矢印キーで、選択とフォーカスが一緒に動き、端まで来ると反対の端へ回ります。Homeで最初、Endで最後に移ります。どのボタンも高さは48px以上で、組は枠の幅いっぱいに広がり、収まらないときは次の行に折り返すので、スマートフォンでも横にスクロールしません。
+この組は1つのラジオグループです。`role="radiogroup"`で、名前は`label`から付き、各ボタンは`role="radio"`と`aria-checked`を持ちます。Tabで止まる場所は1つ（選ばれているボタン）です。矢印キーで、選択とフォーカスが一緒に動き、端まで来ると反対の端へ回ります。Homeで最初、Endで最後に移ります。どのボタンも、高さは指で使うときは44px以上、マウスのときは36px以上で、組は枠の幅いっぱいに広がり、収まらないときは次の行に折り返すので、スマートフォンでも横にスクロールしません。
 
 ## 選択肢
 
@@ -54,7 +54,7 @@ view.icons = {
 | `address`, `address-key` | 選んだ値を、ページのアドレスに残します。キーは`address-key`で決め、なければ要素の`name`、それもなければ`choice`です。開始値のときはアドレスから外し、ほかのパラメーターは残します。 |
 | `lang`, `theme` | `en`か`ja`（なければページの`lang`）。`light`か`dark`（なければページの設定）。 |
 
-`element.value`で、選択を読み書きできます。`element.options`、`element.icons`、`element.words`（言語のラベルより優先される自分のラベル、`{ group }`）はスクリプトから設定します。色は`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`、角の丸みは`--kui-radius-control`（12px）で、パーツ名は`label`、`group`、`button`、`icon`、`text`です。動きを減らす設定を尊重し、その設定のときは何もアニメーションしません。
+`element.value`で、選択を読み書きできます。`element.options`、`element.icons`、`element.words`（言語のラベルより優先される自分のラベル、`{ group }`）はスクリプトから設定します。色は`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`、角の丸みは`--kui-radius-control`（8px）で、パーツ名は`label`、`group`、`button`、`icon`、`text`です。動きを減らす設定を尊重し、その設定のときは何もアニメーションしません。
 
 ## イベント
 

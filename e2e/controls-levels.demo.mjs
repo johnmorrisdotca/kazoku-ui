@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // The controls' two levels, the zoom readout and the auto-turn speed, in a real browser at a phone's width and a desk's.
 const BAR = "kazoku-view-controls";
@@ -39,7 +40,7 @@ test("the controls start basic: turn, Auto-turn, zoom, Fit and More, and nothing
   expect(await shown(page)).toEqual(["yaw", "axis-angle", "axis-tilt", "axis-roll", "axis-all", "play", "out", "level", "in", "fit", "more"]);
   await expect(button(page, "more")).toHaveAttribute("aria-expanded", "false");
   const sizes = await page.evaluate(() => [...document.querySelector("kazoku-view-controls").shadowRoot.querySelectorAll("button, input")].filter((el) => el.getClientRects().length > 0).map((el) => el.getBoundingClientRect().height));
-  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(47.5);
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(await least(page, true));
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   expect(errors).toEqual([]);
 });

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { COUNT_SCRIPT, readCounts } from "../dist/testing/index.js";
+import { least } from "./least.mjs";
 
 // <kazoku-embed-panel> on its own page: the picker, the size, every tab, the picture that fits its box, Copy with its label, the two links, the credit line, the address, the words, light and dark.
 const P = '[data-testid="panel"]';
@@ -39,10 +40,10 @@ test("every control is a finger wide, and the search box is not the browser's ow
   const boxes = await page.locator(`${P} button, ${P} a.btn, ${P} input`).evaluateAll((all) => all.filter((el) => el.getBoundingClientRect().width > 0).map((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { tag: el.tagName, h: r.height, w: r.width, radius: s.borderTopLeftRadius, appearance: s.appearance, text: el.textContent.trim() }; }));
   expect(boxes.length).toBeGreaterThan(20);
   for (const box of boxes) {
-    expect(box.h, `${box.tag} ${box.text}`).toBeGreaterThanOrEqual(47.5);
-    expect(box.w, `${box.tag} ${box.text}`).toBeGreaterThanOrEqual(47.5);
+    expect(box.h, `${box.tag} ${box.text}`).toBeGreaterThanOrEqual(await least(page, true));
+    expect(box.w, `${box.tag} ${box.text}`).toBeGreaterThanOrEqual(await least(page, true));
     expect(box.appearance).toBe("none");
-    expect(parseFloat(box.radius)).toBeGreaterThanOrEqual(20);
+    expect(parseFloat(box.radius)).toBeGreaterThanOrEqual(6);
   }
 });
 
@@ -263,8 +264,9 @@ for (const scheme of ["light", "dark"]) {
     const look = await page.locator(P).evaluate((host) => {
       const q = (sel) => host.shadowRoot.querySelector(sel);
       const s = (el) => getComputedStyle(el);
+      const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); const rgb = (css) => { c.clearRect(0, 0, 1, 1); c.fillStyle = css; c.fillRect(0, 0, 1, 1); return `rgb(${[...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(", ")})`; };
       const luminance = (css) => {
-        const [r, g, b] = css.match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        const [r, g, b] = rgb(css).match(/[\d.]+/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
         return 0.2126 * r + 0.7152 * g + 0.0722 * b;
       };
       const ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };

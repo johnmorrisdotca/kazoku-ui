@@ -20,7 +20,7 @@ export const STYLES = `${BASE_STYLES}
 .badge { display: flex; flex-wrap: wrap; gap: 6px; }
 .tabs { grid-column: 2; grid-row: 3; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--_line); background: var(--_surface); }
 .tabs::-webkit-scrollbar { display: none; }
-.tabs button { flex: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; padding: 0 14px; min-height: 48px; font-weight: 600; }
+.tabs button { flex: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; padding: 0 14px; min-height: var(--_h); font-weight: 600; }
 .tabs button:hover:not(:disabled) { border-color: var(--_line); }
 .tabs button[aria-selected="true"] { border-bottom-color: var(--_ink); background: transparent; color: var(--_ink); }
 .panel { grid-column: 2; grid-row: 4 / 6; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 2px var(--_gap); }

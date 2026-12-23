@@ -633,7 +633,7 @@ test("the open popup, with a row and an action active, has no accessibility viol
   }
 });
 
-test("the input's height and focus ring follow three custom properties, and are 48 px and a 2 px ink ring when none is set", async ({ page }) => {
+test("the input's height and focus ring follow three custom properties, and are a button's height and a 2 px ink ring when none is set", async ({ page }) => {
   await ready(page);
   const read = () => box(page).evaluate((input) => {
     const style = getComputedStyle(input);
@@ -641,8 +641,8 @@ test("the input's height and focus ring follow three custom properties, and are 
   });
   await box(page).focus();
   const before = await read();
-  expect(before.height).toBe(48);
-  expect(before.radius).toBe("24px");
+  expect(before.height).toBe(await page.evaluate(() => (matchMedia("(pointer: coarse)").matches ? 44 : 36)));
+  expect(before.radius).toBe("8px");
   expect(before.width).toBe("2px");
   expect(before.ring).toBe(before.ink);
   await page.locator("kazoku-search-box").evaluate((el) => {
@@ -652,7 +652,7 @@ test("the input's height and focus ring follow three custom properties, and are 
   });
   const after = await read();
   expect(after.height).toBe(64);
-  expect(after.radius).toBe("32px");
+  expect(after.radius).toBe("8px");
   expect(after.width).toBe("4px");
   expect(after.ring).toBe("rgb(255, 0, 0)");
 });

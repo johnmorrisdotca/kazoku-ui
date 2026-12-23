@@ -6,6 +6,8 @@ export const STYLES = `
   --_ink: var(--kazoku-ink, var(--ink, light-dark(#1f2320, #ece8dc)));
   --_rule: var(--kazoku-line, var(--rule, light-dark(#ddd6c6, #3a3d38)));
   --_accent: var(--kazoku-accent, var(--accent, #b5452c));
+  --_h: var(--kazoku-control-height, 36px);
+  --_r: var(--kazoku-control-radius, 8px);
 }
 :host([data-scheme="light"]), :host([theme="light"]) { color-scheme: light; }
 :host([data-scheme="dark"]), :host([theme="dark"]) { color-scheme: dark; }
@@ -16,6 +18,7 @@ export const STYLES = `
   --_ink: var(--kazoku-ink, light-dark(#1f2320, #ece8dc));
   --_rule: var(--kazoku-line, light-dark(#ddd6c6, #3a3d38));
 }
+@media (pointer: coarse) { :host { --_h: var(--kazoku-control-height, 44px); } }
 [hidden] { display: none !important; }
 button, #recent-title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 section {
@@ -36,13 +39,13 @@ ul {
   max-block-size: min(18rem, 40vh);
   overflow: auto;
 }
-li { display: grid; grid-template-columns: minmax(0, 1fr) 48px; }
+li { display: grid; grid-template-columns: minmax(0, 1fr) var(--_h); }
 button {
   box-sizing: border-box;
-  min-inline-size: 48px;
-  min-block-size: 48px;
+  min-inline-size: var(--_h);
+  min-block-size: var(--_h);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--_r);
   background: transparent;
   color: inherit;
   font: inherit;
@@ -53,6 +56,6 @@ button:hover, button[data-active] { background: color-mix(in srgb, var(--_ink) 1
 button:focus-visible { outline: 3px solid var(--_accent); outline-offset: -3px; }
 .pick { padding: 0 12px; text-align: start; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .remove { font-size: 1.25em; }
-.clear { padding: 0 12px; border-block-start: 1px solid var(--_rule); border-radius: 0 0 10px 10px; inline-size: 100%; text-align: start; }
+.clear { padding: 0 12px; border-block-start: 1px solid var(--_rule); border-radius: 0 0 var(--_r) var(--_r); inline-size: 100%; text-align: start; }
 .status { position: absolute; clip-path: inset(50%); block-size: 1px; inline-size: 1px; overflow: hidden; white-space: nowrap; }
 `;

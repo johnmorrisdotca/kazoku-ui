@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // The wide layout on demo/wide.html, in a real browser at a phone's width and a desk's: the toggle, the layout rule, the address, the T key and the view drawing again at its new size.
 const TOGGLE = "kazoku-wide-toggle";
@@ -150,8 +151,8 @@ test("the button speaks Japanese, a finger wide, and keeps its state in its name
   await button(page).click();
   await expect(button(page)).toHaveText("標準");
   const box = await button(page).boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(47.5);
-  expect(box.width).toBeGreaterThanOrEqual(47.5);
+  expect(box.height).toBeGreaterThanOrEqual(await least(page));
+  expect(box.width).toBeGreaterThanOrEqual(await least(page));
   await expect(button(page)).toHaveAttribute("aria-keyshortcuts", "T");
   await expect(button(page)).not.toHaveAttribute("aria-pressed", /.*/);
 });

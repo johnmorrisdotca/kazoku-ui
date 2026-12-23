@@ -5,7 +5,7 @@ order: 22
 description: A Wide and Normal button (theatre mode, as YouTube has it) that gives the view the page's whole width and moves the side panel below it, kept in the address and on the device, with the T key and a resize so the view draws again.
 ---
 
-`<kazoku-wide-toggle>` is one button that switches a page between **Normal** and **Wide**. In Normal the side panel is a column beside the view. In Wide the view takes the page's whole width and the panel moves below it, as a row of boxes. The button says the layout a press gives: "Wide" in Normal and "Normal" in Wide (ワイド and ふつう in Japanese), with an icon, 48 px tall. The **T** key does the same, as YouTube's does.
+`<kazoku-wide-toggle>` is one button that switches a page between **Normal** and **Wide**. In Normal the side panel is a column beside the view. In Wide the view takes the page's whole width and the panel moves below it, as a row of boxes. The button says the layout a press gives: "Wide" in Normal and "Normal" in Wide (ワイド and ふつう in Japanese), with an icon, 36 px tall with a mouse and 44 px for a finger. The **T** key does the same, as YouTube's does.
 
 The element writes `data-wide="on"` on a target (the page's `<html>` unless you name another), keeps the choice in the address (`?wide=on`) and, if asked, in localStorage, and tells the page with a `kazoku-widechange` event. The layout is the page's CSS: `wideCss()` is the rule, ready to use.
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { least } from "./least.mjs";
 
 // demo/builder.html in a real browser at a phone's width and a desk's, in Chromium and WebKit: a choice changes the part and the code, and is kept in the address.
 const ready = async (page, query = "") => {
@@ -41,11 +42,11 @@ test("the Japanese words come with the page's language", async ({ page }) => {
   await expect(page.locator('#parts [data-part="view-controls"]')).toHaveText("表示の操作");
 });
 
-test("every control is at least 44 px high and nothing is wider than the screen", async ({ page }) => {
+test("every control is tall enough and nothing is wider than the screen", async ({ page }) => {
   await ready(page);
-  const report = await page.evaluate(() => ({
-    small: [...document.querySelectorAll("#parts button, #options button, #copy")].filter((b) => b.getBoundingClientRect().height < 44).length,
+  const report = await page.evaluate((min) => ({
+    small: [...document.querySelectorAll("#parts button, #options button, #copy")].filter((b) => b.getBoundingClientRect().height < min).length,
     wide: document.documentElement.scrollWidth > window.innerWidth + 1,
-  }));
+  }), await least(page, true));
   expect(report).toEqual({ small: 0, wide: false });
 });

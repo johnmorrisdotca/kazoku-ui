@@ -82,7 +82,7 @@ test("Print / save PDF opens a print-only copy, calls window.print, and removes 
 
 test("the paper buttons are a finger wide and the preview fits the screen", async ({ page }) => {
   await ready(page);
-  const small = await page.locator(".pill").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height < 47.5 || el.getBoundingClientRect().width < 47.5).length);
+  const small = await page.locator(".pill").evaluateAll((els) => els.filter((el) => el.getBoundingClientRect().height < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5) || el.getBoundingClientRect().width < (matchMedia("(pointer: coarse)").matches ? 43.5 : 29.5)).length);
   expect(small).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const box = await page.locator("#paper").boundingBox();

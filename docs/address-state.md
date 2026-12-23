@@ -47,4 +47,4 @@ does not reach the hundred changes in thirty seconds after which Safari stops a 
 
 `demo/address.html` is a name, a size and dots kept in the address beside the theme switch and the language picker, which share the state; it lists each change it hears. `pnpm test:demo` plays it in Chromium and WebKit
 at a phone's width and a desk's (`e2e/address-state.demo.mjs`): a plain address for the starting choices, a choice written and taken off again, Reset, a page opened on an address, other parameters kept, no history added,
-back and forward followed, typing written once after a pause, a page that cannot change its address. 48 px controls, light and dark. Unit tests in `test/address-state.test.ts` run it against a stand-in page.
+back and forward followed, typing written once after a pause, a page that cannot change its address. Controls 44 px tall for a finger and 36 px with a mouse, light and dark. Unit tests in `test/address-state.test.ts` run it against a stand-in page.
