@@ -47,7 +47,7 @@ test("the panel groups by kind, finds by word, keeps a note, and removes", async
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page).first()).toContainText("Titan");
   await panel(page).getByRole("searchbox").fill("zzz");
-  await expect(panel(page).locator(".empty")).toHaveText("No favourite matches.");
+  await expect(panel(page).locator(".empty")).toHaveText("No matching favourites.");
   await panel(page).getByRole("searchbox").fill("");
   const note = panel(page).getByLabel("Note for Mars");
   await note.fill("the red one");

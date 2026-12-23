@@ -181,7 +181,7 @@ test("the picker: chips by group, a search box, and a click changes the code, th
   await page.locator(`${P} [part="search"]`).fill("sl");
   await expect(page.locator(`${P} [part="item"]`)).toHaveText(["Slate"]);
   await page.locator(`${P} [part="search"]`).fill("zzz");
-  await expect(page.locator(`${P} .none`)).toHaveText("Nothing matches");
+  await expect(page.locator(`${P} .none`)).toHaveText("No matches");
   await page.locator(`${P} [part="search"]`).fill("");
   await page.evaluate(() => { window.heard = []; document.querySelector('[data-testid="panel"]').addEventListener("kazoku-embedchange", (e) => window.heard.push(e.detail.reason + ":" + e.detail.value)); });
   await item(page, "iris").click();

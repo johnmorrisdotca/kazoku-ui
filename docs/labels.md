@@ -1,7 +1,7 @@
 # Labels
 
-The labels of the view controls, the theme switch, the language picker, the save-image buttons, the speed buttons and the embed panel, in English and Japanese. `lang="ja"` (on the element or on a parent) chooses Japanese; anything else is English. Every key is in both
-languages, and `test/controller.test.ts` holds that. Your own words go over either set: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`.
+The labels of the view controls, the theme switch, the language picker, the save-image buttons, the speed buttons and the embed panel, in English and Japanese. `lang="ja"` (on the element or on a parent) selects Japanese; any other value gives English. Every key is in both
+languages, and `test/controller.test.ts` checks this. You can replace any label with your own words: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`.
 
 The Japanese is written for the interface and has not yet been read by a native speaker.
 
@@ -14,7 +14,7 @@ The Japanese is written for the interface and has not yet been read by a native 
 | `front` | Front | 正面 | shōmen, front |
 | `zoom` | Zoom | ズーム | zūmu, zoom |
 | `zoomOut` | Zoom out | 縮小 | shukushō, make smaller |
-| `zoomTwo` | Zoom to 2 times | 2倍にする | nibai ni suru, make it 2 times (not shown any more; kept for a page's own `words`) |
+| `zoomTwo` | Zoom to 2 times | 2倍にする | nibai ni suru, make it 2 times (no longer shown; still accepted in a page's own `words`) |
 | `zoomIn` | Zoom in | 拡大 | kakudai, make larger |
 | `fit` | Fit | 全体表示 | zentai hyōji, show the whole |
 | `centre` | Centre | 中央 | chūō, the middle |
@@ -120,7 +120,7 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `showResults` | Show results | 結果を表示 | kekka o hyōji, show the results (the same button when the page gives no count) |
 | `clear` | Clear all | すべて解除 | subete kaijo, release all (turns every filter off) |
 | `close` | Close | 閉じる | tojiru, close (closes the sheet) |
-| `active` | {n} on | {n}項目を指定中 | {n} kōmoku o shitei-chū, {n} items specified (said by a screen reader after the phone's button, for the filters that are on) |
+| `active` | {n} active | {n}項目を指定中 | {n} kōmoku o shitei-chū, {n} items specified (said by a screen reader after the phone's button, for the filters that are on) |
 
 ## Favourites
 
@@ -128,8 +128,8 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 |---|---|---|---|
 | `title` | My favourites | お気に入り | o-ki-ni-iri, favourites (the panel's title) |
 | `search` | Search favourites | お気に入りを検索 | o-ki-ni-iri o kensaku, search favourites |
-| `empty` | No favourites yet. Press the heart on anything to keep it here. | お気に入りはまだありません。ハートを押すと、ここに残ります。 | the empty panel |
-| `noMatch` | No favourite matches. | 一致するお気に入りはありません。 | ichi-suru o-ki-ni-iri wa arimasen, nothing matches the search |
+| `empty` | No favourites yet. Press the heart on an item to save it here. | お気に入りはまだありません。ハートを押すと、ここに残ります。 | the empty panel |
+| `noMatch` | No matching favourites. | 一致するお気に入りはありません。 | ichi-suru o-ki-ni-iri wa arimasen, nothing matches the search |
 | `note` | Note | メモ | memo, note (the note box's placeholder) |
 | `added` | Added | 追加した日 | tsuika-shita hi, the day added |
 | `exportAll` | Export | 書き出す | kaki-dasu, write out (downloads the file) |
@@ -203,11 +203,11 @@ The words on a printed sheet. The Japanese is plain, mostly hiragana, for childr
 |---|---|---|---|
 | `title` | Put it in your page | 自分のページに入れる | jibun no pēji ni ireru, put it in your own page |
 | `size` | Size | 大きさ | ōkisa, size |
-| `kinds` | How your page is made | ページの作り方 | pēji no tsukurikata, how the page is made |
-| `pick` | What to put in | 入れるもの | ireru mono, the thing to put in |
+| `kinds` | Type of code | コードの種類 | kōdo no shurui, the type of code |
+| `pick` | What to embed | 入れるもの | ireru mono, the thing to put in |
 | `search` | Search | 検索 | kensaku, search |
 | `all` | All | すべて | subete, all |
-| `none` | Nothing matches | 見つかりません | mitsukarimasen, nothing was found |
+| `none` | No matches | 見つかりません | mitsukarimasen, nothing was found |
 | `preview` | Preview | プレビュー | purebyū, preview |
 | `code` | Code | コード | kōdo, code |
 | `copy` | Copy code | コードをコピー | kōdo o kopī, copy the code |

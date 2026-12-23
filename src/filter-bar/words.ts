@@ -21,7 +21,7 @@ export interface FilterWords {
 export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, FilterWords> = {
-  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} on" },
+  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} active" },
   ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中" },
   fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}" },
 };

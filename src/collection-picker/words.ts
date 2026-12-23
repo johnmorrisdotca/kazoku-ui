@@ -22,7 +22,7 @@ export const WORDS: Record<Language, CollectionWords> = {
     remove: "Remove",
     up: "Move up",
     down: "Move down",
-    empty: "Nothing matches",
+    empty: "No matches",
     none: "Nothing chosen yet",
   },
   ja: {

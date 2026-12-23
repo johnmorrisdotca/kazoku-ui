@@ -42,11 +42,11 @@ export const WORDS: Record<Language, PanelWords> = {
   en: {
     title: "Put it in your page",
     size: "Size",
-    kinds: "How your page is made",
-    pick: "What to put in",
+    kinds: "Type of code",
+    pick: "What to embed",
     search: "Search",
     all: "All",
-    none: "Nothing matches",
+    none: "No matches",
     preview: "Preview",
     code: "Code",
     copy: "Copy code",
@@ -70,7 +70,7 @@ export const WORDS: Record<Language, PanelWords> = {
   ja: {
     title: "自分のページに入れる",
     size: "大きさ",
-    kinds: "ページの作り方",
+    kinds: "コードの種類",
     pick: "入れるもの",
     search: "検索",
     all: "すべて",
@@ -98,7 +98,7 @@ export const WORDS: Record<Language, PanelWords> = {
   fr: {
     title: "Intégrez-le à votre page",
     size: "Taille",
-    kinds: "Comment votre page est faite",
+    kinds: "Type de code",
     pick: "Quoi intégrer",
     search: "Rechercher",
     all: "Tous",

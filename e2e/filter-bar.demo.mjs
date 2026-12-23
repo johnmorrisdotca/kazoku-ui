@@ -264,7 +264,7 @@ test("the sheet is a dialog with every filter as toggle buttons, Show N, Clear a
   await expect(sheet(page)).toHaveJSProperty("open", false);
   await expect(opener(page)).toBeFocused();
   await expect(opener(page).locator(".badge")).toHaveText("2");
-  await expect(opener(page)).toHaveAttribute("aria-label", "Filters, 2 on");
+  await expect(opener(page)).toHaveAttribute("aria-label", "Filters, 2 active");
   await opener(page).click();
   await sheet(page).locator(".clear").click();
   await expect(opener(page).locator(".badge")).toHaveCount(0);

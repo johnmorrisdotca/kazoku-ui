@@ -83,7 +83,7 @@ test("control bar: the design's order, the clock's two lines, the keyboard, the 
   await ready(page, "interface-parts.html#bar");
   const bar = page.getByTestId("bar");
   const labels = await bar.locator("kazoku-icon-button").evaluateAll((els) => els.map((el) => el.shadowRoot.querySelector("button").getAttribute("aria-label")));
-  expect(labels.map((label) => label.split(":")[0])).toEqual(["Slower", "Pause", "Faster", "Back to now", "Your place", "Layers", "Look", "Free flight"]);
+  expect(labels.map((label) => label.split(":")[0])).toEqual(["Slower", "Pause", "Faster", "Back to now", "Your location", "Layers", "Look", "Free flight"]);
   expect(await bar.locator(".clock").evaluate((el) => el.nextElementSibling.localName)).toBe("kazoku-icon-button");
   expect(await bar.locator(".divider").count()).toBe(phone(page) ? 1 : 1);
   // The clock: the moment, then the speed in plain words, both in mono.

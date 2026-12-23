@@ -27,8 +27,8 @@ export const WORDS: Record<Language, FavouritesWords> = {
   en: {
     title: "My favourites",
     search: "Search favourites",
-    empty: "No favourites yet. Press the heart on anything to keep it here.",
-    noMatch: "No favourite matches.",
+    empty: "No favourites yet. Press the heart on an item to save it here.",
+    noMatch: "No matching favourites.",
     note: "Note",
     added: "Added",
     exportAll: "Export",

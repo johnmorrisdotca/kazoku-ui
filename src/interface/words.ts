@@ -24,7 +24,7 @@ export interface InterfaceWords {
 
 export const WORDS: Record<Language, InterfaceWords> = {
   en: {
-    slower: "Slower", play: "Play", pause: "Pause", faster: "Faster", now: "Back to now", place: "Your place", layers: "Layers", look: "Look", flight: "Free flight", close: "Close", search: "Search", menu: "Menu",
+    slower: "Slower", play: "Play", pause: "Pause", faster: "Faster", now: "Back to now", place: "Your location", layers: "Layers", look: "Look", flight: "Free flight", close: "Close", search: "Search", menu: "Menu",
     lookLine: "Line", lookRealistic: "Realistic", lookPainted: "Painted",
     controlBar: "Time and view controls", clockButton: "Change the date and time", pickerTitle: "Set the date and time", pickerField: "Date and time", pickerSet: "Set", pickerCancel: "Cancel", paused: "Paused", realTime: "Real time", backwards: "backwards",
     scale: "Scale", surface: "Surface", moons: "Moons", solar: "Solar system", stars: "Stars", galaxy: "Galaxy",
@@ -33,7 +33,7 @@ export const WORDS: Record<Language, InterfaceWords> = {
     languageGroup: "Language", cultureGroup: "Sky culture", western: "Western", japanese: "Japanese", chinese: "Chinese",
     topBar: "Site", trail: "You are here", searchField: "Search", home: "Home",
     readings: "Readings",
-    rightNow: "Right now", theNumbers: "The numbers", measure: "Measure", value: "Value", comparison: "Compared, and source", related: "Related", sourceWord: "source", tapNote: "Tap a number for its source.",
+    rightNow: "Right now", theNumbers: "The numbers", measure: "Measure", value: "Value", comparison: "Comparison and source", related: "Related", sourceWord: "source", tapNote: "Tap a number for its source.",
   },
   ja: {
     slower: "速度を下げる", play: "再生", pause: "一時停止", faster: "速度を上げる", now: "現在の時刻に戻す", place: "現在地", layers: "レイヤー", look: "見た目", flight: "自由飛行", close: "閉じる", search: "検索", menu: "メニュー",

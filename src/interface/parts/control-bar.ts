@@ -1,5 +1,5 @@
 // <kazoku-control-bar>: part 2. One floating panel, bottom centre on a desk and fixed full width at the bottom of a phone (116 px), in the design's fixed order: Slower, Play or Pause, Faster, the clock
-// (two lines in mono: the moment shown, and the speed in plain words; a button that opens a date and time picker), Back to now, a divider, Your place, Layers, Look, Free flight.
+// (two lines in mono: the moment shown, and the speed in plain words; a button that opens a date and time picker), Back to now, a divider, Your location, Layers, Look, Free flight.
 // It drives the family clock (a `BarClock`); the other buttons tell the page, which does the work.
 import { type BarClock, canStep, formatMoment, fromInputValue, SPEED_LADDER, speedWords, stepSpeed, toInputValue } from "../clock.ts";
 import { CONTROL_ORDER, type ControlName, lookName, nextLook, parseControls, parseLooks, TIME_CONTROLS, type Look } from "../controls.ts";
@@ -48,7 +48,7 @@ ${PHONE} {
  * Give it the family clock in the `clock` property (a `BarClock`: a moment, a speed, play and pause). It drives that clock and shows it; with no clock it still tells the page what was pressed.
  *
  * Attributes: `controls` (the ones this view has, for example `play clock layers`; all nine by default, always in the design's order, so a view that cannot do one just leaves it out), `looks` (`line realistic painted`,
- * the ones this view has), `look` (the one now), `layers-open` (the Layers button is on), `flight` (Free flight is on), `place-on` (Your place is on: the view shows the sky from where the reader is), `timezone` (the time shown is the device's own, with the zone named, "10 Nov 2026 · 21:14 MST"; `utc` shows UTC instead), `placement` (`fixed`, `absolute`, `static`), `lang`.
+ * the ones this view has), `look` (the one now), `layers-open` (the Layers button is on), `flight` (Free flight is on), `place-on` (Your location is on: the view shows the sky from where the reader is), `timezone` (the time shown is the device's own, with the zone named, "10 Nov 2026 · 21:14 MST"; `utc` shows UTC instead), `placement` (`fixed`, `absolute`, `static`), `lang`.
  * Every press also fires `kazoku-control` with `{ action, value }`. Reduced motion is the clock's to honour (it opens paused with Play ready); the bar never starts anything by itself.
  * Parts: `bar`, `clock`, `picker`.
  *
