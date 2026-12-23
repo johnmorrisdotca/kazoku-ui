@@ -273,6 +273,7 @@ test("a capture draws the view on demand, scrolled out of sight or not live, and
   await quiet(page);
   await page.evaluate(() => window.scrollTo(0, 3500));
   await page.waitForTimeout(300);
+  await quiet(page);
   const before = await demo(page);
   const picture = (index) => page.evaluate(async (n) => {
     const { views } = window.kazokuDemo;
