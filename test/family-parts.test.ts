@@ -141,3 +141,12 @@ test("a package that is not MIT says so in its footer and its README block", asy
   assert.ok(readme.familyReadmeBlock("asanova").includes("Asanova is under OFL 1.1"));
   assert.ok(template.familyFooter({ id: "kuni" }).includes('/kuni/blob/main/LICENSE" data-say="licence">'));
 });
+
+test("the colours worked out from a page's own keep their hue", () => {
+  // A pale colour read back through oklch() has no hue in Chromium 159, and is then drawn pink.
+  const parts = readFileSync(new URL("../src/shared/base.ts", import.meta.url), "utf8");
+  for (const css of [readFileSync(style.familyCssPath(), "utf8"), parts]) {
+    assert.ok(css.includes("oklab(from "));
+    assert.ok(!css.includes("oklch(from "));
+  }
+});

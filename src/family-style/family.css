@@ -27,10 +27,10 @@
   /* The buttons. --primary is the one main button of a page; the rest is worked out from the colours above, so a page that sets its own --surface and --ink needs nothing more. */
   --primary: #2f5d4a; --primary-ink: #fff;
   --control-height: 36px; --choice-height: 30px; --control-radius: 8px;
-  --control: oklch(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .045)) c h);
+  --control: oklab(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .045)) a b);
   --control-line: color-mix(in srgb, var(--rule), var(--ink) 10%);
-  --tray: oklch(from var(--page) calc(l - clamp(0, (l - .5) * 9, .055) + clamp(0, (.5 - l) * 9, .07)) c h);
-  --raise: oklch(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .14)) c h);
+  --tray: oklab(from var(--page) calc(l - clamp(0, (l - .5) * 9, .055) + clamp(0, (.5 - l) * 9, .07)) a b);
+  --raise: oklab(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .14)) a b);
   --on: var(--primary);
   /* How tall a row of choices and the zoom slider are: the room kept for the view controls below. */
   --tray-height: 36px; --zoom-height: 43px;

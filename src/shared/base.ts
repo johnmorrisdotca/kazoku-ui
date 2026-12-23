@@ -5,10 +5,10 @@ export const CONTROL_VARS = `
   --_h: var(--kazoku-control-height, 36px);
   --_seg: calc(var(--_h) - 6px);
   --_r: var(--kazoku-control-radius, 8px);
-  --_btn: oklch(from var(--_surface) calc(max(l, min(0.992, l + clamp(0, (l - 0.9) * 9, 0.02))) + clamp(0, (0.5 - l) * 9, 0.045)) c h);
+  --_btn: oklab(from var(--_surface) calc(max(l, min(0.992, l + clamp(0, (l - 0.9) * 9, 0.02))) + clamp(0, (0.5 - l) * 9, 0.045)) a b);
   --_btn-line: color-mix(in srgb, var(--_line), var(--_ink) 10%);
-  --_tray: oklch(from var(--_surface) calc(l - clamp(0, (l - 0.5) * 9, 0.08) + clamp(0, (0.5 - l) * 9, 0.03)) c h);
-  --_raise: oklch(from var(--_surface) calc(max(l, min(0.992, l + clamp(0, (l - 0.9) * 9, 0.02))) + clamp(0, (0.5 - l) * 9, 0.14)) c h);
+  --_tray: oklab(from var(--_surface) calc(l - clamp(0, (l - 0.5) * 9, 0.08) + clamp(0, (0.5 - l) * 9, 0.03)) a b);
+  --_raise: oklab(from var(--_surface) calc(max(l, min(0.992, l + clamp(0, (l - 0.9) * 9, 0.02))) + clamp(0, (0.5 - l) * 9, 0.14)) a b);
   --_on: var(--kazoku-on, color-mix(in srgb, var(--_accent), var(--_ink) 25%));
   --_main: var(--kazoku-primary, var(--_accent));
   --_main-ink: var(--kazoku-primary-ink, var(--_surface));
