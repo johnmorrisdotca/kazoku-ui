@@ -80,7 +80,19 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     assert.match(readFileSync(join(out, "docs/ja/guides/tutorial.html"), "utf8"), /<html lang="ja"/);
     assert.match(readFileSync(join(out, "docs/changelog.html"), "utf8"), /A change\./);
     assert.match(readFileSync(join(out, "llms.txt"), "utf8"), /docs\/guides\/tutorial\.md/);
-    assert.ok(messages.some((message) => /5 guides have no Japanese yet/.test(message)));
+    assert.ok(messages.some((message) => /6 guides have no Japanese yet/.test(message)));
+
+    const home = () => readFileSync(join(out, "docs/index.html"), "utf8");
+    assert.match(home(), /<h2 id="install">/);
+    assert.match(home(), /<h3 id="learn">Learn<\/h3>/);
+    put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package", home: "explanation" }));
+    await build();
+    assert.match(home(), /<h2 id="next"[\s\S]*More about the package\.[\s\S]*<h2 id="start-here">/);
+    assert.doesNotMatch(home(), /<h2 id="install">|docs-lead/);
+    assert.match(readFileSync(join(out, "docs/ja/index.html"), "utf8"), /<div lang="en">[\s\S]*More about the package\./);
+    put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package", home: "absent" }));
+    assert.ok(docs.docsProblems(root).some((problem) => problem.includes("docs/guides/absent.md is not there")));
+    put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package" }));
 
     put("docs/guides/tutorial.md", guide("Tutorial", "tutorial", "[Broken](explanation.md#absent)."));
     await assert.rejects(build(), /explanation\.md#absent.*names no heading/);

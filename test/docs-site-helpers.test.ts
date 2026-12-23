@@ -168,3 +168,8 @@ test("the reference describes each export from its declaration and doc comment, 
     rmSync(root, { recursive: true, force: true });
   }
 }, 30_000);
+
+test("an HTML comment stays off the page, and other HTML is shown as it is written", () => {
+  assert.equal(docs.renderMarkdown("<!-- table:sizes -->\n<!-- /table:sizes -->\n\nOne <!-- note --> two.").trim(), "<p>One  two.</p>");
+  assert.ok(docs.renderMarkdown("<!-- a --> <b>bold</b>").includes("&lt;b&gt;"));
+});

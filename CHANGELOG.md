@@ -31,6 +31,15 @@
 
 - **The demo turns a real 3D model.** The view controls turn the Space Shuttle from Uchusen Rockets, with Saturn from Wakusei Planets one press away, in place of a drawn card with a circle and a triangle. The layouts, the builder, the README's pictures, the thumbnail and the icon show it too. A flat picture stands in until the model has loaded, and stays where there is no WebGL. Only the demo changes: the package still has no runtime dependencies, and the models are not in it.
 
+### Added
+
+- **The home page of the docs can show a guide.** `"home": "overview"` in `docs/site.json` puts `docs/guides/overview.md` on it, pictures, tables and examples included, in place of the pitch and the install line. The check says so when that guide is not there.
+- **Guides that teach the subject have a group of their own.** `section: learn` puts them under “Learn” (基礎から学ぶ), after the explanations. A package may do without it.
+
+### Fixed
+
+- **An HTML comment in a guide is no longer printed on the page.** Comments that mark a part a script fills in, such as `<!-- table:sizes -->`, stay out of sight.
+
 ## [1.12.0] - 2026-12-23
 
 ### Added
