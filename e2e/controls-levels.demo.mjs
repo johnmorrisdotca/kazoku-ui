@@ -412,9 +412,64 @@ test("with reduced motion the speed buttons still step, and a pressed Auto-turn 
   await ready(page, "?controls=advanced");
   await speed(page, 0.5).click();
   await expect(speed(page, 0.5)).toHaveAttribute("aria-pressed", "true");
-  await button(page, "play").click();
+  await expect(button(page, "play")).toHaveAttribute("aria-pressed", "true");
   expect((await stateOf(page)).turning).toBe(true);
   expect(await page.evaluate(() => document.querySelector("kazoku-view-controls").controller.speed)).toBe(6);
+});
+
+/** Keep the reasons of the play and pause changes the bar tells the page, from now on. */
+const hearTurns = (page) => page.evaluate((tag) => {
+  window.__turns = [];
+  document.querySelector(tag).addEventListener("kazoku-viewchange", (event) => ["play", "pause"].includes(event.detail.reason) && window.__turns.push(event.detail.reason));
+}, BAR);
+const turns = (page) => page.evaluate(() => window.__turns.splice(0));
+
+test("a reader's press of a way, a pace or an axis starts a still view, and says so", async ({ page }) => {
+  await ready(page, "?controls=advanced");
+  await hearTurns(page);
+  const presses = {
+    Right: button(page, "turn-right"),
+    Left: button(page, "turn-left"),
+    "the pace already chosen": speed(page, 1),
+    "another pace": speed(page, 0.5),
+    Angle: button(page, "axis-angle"),
+    Tilt: button(page, "axis-tilt"),
+    Roll: button(page, "axis-roll"),
+    All: button(page, "axis-all"),
+  };
+  for (const [name, control] of Object.entries(presses)) {
+    await control.click();
+    expect((await stateOf(page)).turning, name).toBe(true);
+    await expect(button(page, "play"), name).toHaveAttribute("aria-pressed", "true");
+    expect(await turns(page), name).toEqual(["play"]);
+    await button(page, "play").click();
+    expect(await turns(page), name).toEqual(["pause"]);
+  }
+});
+
+test("a press of a way, a pace or an axis while the view turns neither restarts nor stops it", async ({ page }) => {
+  await ready(page, "?controls=advanced");
+  await button(page, "play").click();
+  await hearTurns(page);
+  for (const control of [button(page, "turn-left"), speed(page, 0.5), speed(page, 0.5), button(page, "axis-tilt")]) await control.click();
+  await button(page, "more").click();
+  await button(page, "pace-now").click();
+  expect((await stateOf(page)).turning).toBe(true);
+  expect(await turns(page)).toEqual([]);
+});
+
+test("a value from the address, an attribute the page sets and `set()` do not start the turn", async ({ page }) => {
+  await ready(page, "?controls=advanced&direction=left&pace=0.5&axis=tilt&tiltDirection=left&rollDirection=left");
+  await hearTurns(page);
+  await page.evaluate((tag) => {
+    const el = document.querySelector(tag);
+    for (const [name, value] of [["direction", "right"], ["tilt-direction", "right"], ["roll-direction", "right"], ["axis", "all"], ["pace", "0.25"], ["paces", "0.25 1"], ["speed", "20"]]) el.setAttribute(name, value);
+    el.set({ yaw: 30, tilt: 10, zoom: 2 });
+  }, BAR);
+  await expect(speed(page, 0.25)).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "play")).toHaveAttribute("aria-pressed", "false");
+  expect((await stateOf(page)).turning).toBe(false);
+  expect(await turns(page)).toEqual([]);
 });
 
 test("a page opened on a pace starts at it", async ({ page }) => {

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.10.3] - 2026-12-23
+
+### Changed
+
+- **A press of a direction, a pace or an axis now starts the turn.** In `<kazoku-view-controls>`, Left, Right, a turn speed and Angle, Tilt, Roll or All only stored the choice while the view was still, so nothing moved until Auto-turn was pressed, and the control looked broken. A reader's press now starts the turn as the Auto-turn button does, within `autoplay-for` if set, and even under reduced motion. While the view turns, the press changes how it turns, as before. A value the page sets, one read from the address or one given to `set()` does not start it.
+
 ## [1.10.2] - 2026-12-23
 
 - **The words on a control can no longer be selected.** A drag, a double click or a long press across a part's buttons, labels, captions and readouts painted a text selection over them, because `family.css` does not reach inside a shadow root. Every part now sets `user-select: none` on its own controls, and `family.css` covers `summary`, `select`, `label`, the control roles, sliders, checkboxes, radios and the family's captions as well as buttons. Names, descriptions, tables, code and text fields stay selectable. One browser test walks every element's shadow root.
