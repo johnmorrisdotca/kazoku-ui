@@ -5,7 +5,7 @@
 ## How it is built
 
 - Above the line `<!-- repo-specific: ... -->` are the family rules, identical in every repo: read spx-stats `docs/package-work.md` first; the board and ticket rules; one agent per repo in a worktree; ports; commits; the checks, release and hand-off path; how to report.
-- Below the line is the repo's own: a **Facts** table (package, repo, board, title prefix and `--area`, port block, checks, release path, hand-off project) and a short "This repo" section for rules true only there.
+- Below the line is the repo's own: a **Facts** table (package, repo, board, title prefix and `--area`, port block, checks, release path, hand-off project) and a short "This repo" section for rules true only there. In the Ports row the first port ends in 00, 25, 50 or 75 and the block is 25 ports (100 for an app), from the table in the owner's projects rule file.
 - It is public: no private host, address, home path, login or key. `test/template.test.ts` holds the marker, the table's rows and that.
 
 ## Adopting it
