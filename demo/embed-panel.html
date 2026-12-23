@@ -19,12 +19,12 @@
     <kazoku-page-header name="Kazoku UI" what="the embed panel" what-ja="埋め込みパネル" description="The family's &quot;Put it in your page&quot; panel: pick a size and a tab, see the picture, and copy the code for HTML, a module, React, Vue, Angular, Svelte or an iframe." description-ja="ファミリー共通の「自分のページに入れる」パネルです。大きさとタブを選び、絵を見て、HTML、モジュール、React、Vue、Angular、Svelte、iframeのコードをコピーできます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html" data-say="back">The view controls</a> · <a href="speed.html" data-say="speed">Speed buttons</a></p>
-  <p class="intro" data-say="intro">The one "Put it in your page" panel of the family. A package gives it a list of things, the code for each way a page is made and the picture the code makes. Pick a badge, choose a size and a tab, and copy.</p>
+  <p class="intro" data-say="intro">The family's shared "Put it in your page" panel. A package gives it a list of things, the code for each tab and the picture the code makes. Pick a badge, choose a size and a tab, and copy.</p>
 
   <section aria-labelledby="one-h">
     <h2 id="one-h" data-say="oneTitle">A badge, with every part</h2>
     <kazoku-embed-panel id="panel" heading address kinds="html module react vue angular svelte iframe image" open-href="embed.html" docs-href="https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/embed-panel.md" data-testid="panel">
-      <p slot="lede" class="lede" data-say="lede">Pick a badge, choose how big, then how your page is made. The picture is the code, running.</p>
+      <p slot="lede" class="lede" data-say="lede">Pick a badge, a size and a type of code. The picture shows the code running.</p>
       <div slot="options" class="own" data-testid="own">
         <span class="own-label" data-say="ring">Ring</span>
         <div class="seg" role="group" data-say-label="ring">
@@ -38,7 +38,7 @@
 
   <section aria-labelledby="two-h">
     <h2 id="two-h" data-say="twoTitle">A package that draws nothing</h2>
-    <p class="intro" data-say="twoText">No picture, no size, two tabs: a data package says what it has and the panel keeps the rest.</p>
+    <p class="intro" data-say="twoText">No picture, no size, two tabs: a data package gives what it has, and the panel supplies the rest.</p>
     <kazoku-embed-panel id="data" no-preview no-size kinds="html module" docs-href="https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/embed-panel.md" data-testid="data"></kazoku-embed-panel>
   </section>
   <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page draws its own shapes and uses no outside data." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の図形を描き、外部のデータは使っていません。" data-testid="page-credits"></kazoku-page-credits>

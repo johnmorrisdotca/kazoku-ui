@@ -11,7 +11,7 @@ const THINGS = [
 ].map(([pkg, kind, key, title, titleJa]) => ({ id: favouriteId(pkg, kind, key), kind, title, titleJa }));
 const KINDS = { body: { en: "Planets and moons", ja: "惑星と衛星" }, star: { en: "Stars", ja: "恒星" }, "deep-sky": { en: "Deep sky", ja: "星雲・星団・銀河" } };
 const SAY = {
-  en: { title: "favourites", intro: "Press a heart to keep a thing. The list below is the same store: search it, add a note, remove one, or export the lot." },
+  en: { title: "favourites", intro: "Press a heart to save an item. The list below shows the saved items: search it, add a note, remove one, or export them all." },
   ja: { title: "お気に入り", intro: "ハートを押すと、気に入ったものを残せます。下の一覧は同じ保存先を使っています。検索したり、メモを付けたり、外したり、まとめて書き出したりできます。" },
 };
 const language = () => (document.documentElement.lang === "ja" ? "ja" : "en");

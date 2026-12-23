@@ -5,7 +5,7 @@ import "./dist/theme-switch/define.js";
 
 const $ = (id) => document.getElementById(id);
 const SAY = {
-  en: { title: "detail view", back: "The view controls", intro: "Pick one. The drawing fills the screen's height, the player sits under it, and the tabs hold the rest. ← and → move to the next one, Esc or Close comes back, and the address keeps the one that is open.", play: "Play", turn: "Turn", about: "What it is, in a line or two.", draw: "How it is drawn, step by step.", similar: "Others like it.", use: "How to use it in a page.", mark: "Example" },
+  en: { title: "detail view", back: "The view controls", intro: "Pick one. The drawing fills the screen's height, the player is under it, and the rest is in the tabs. ← and → move to the next one, Esc or Close goes back to the list, and the address keeps the one that is open.", play: "Play", turn: "Turn", about: "What it is, in a line or two.", draw: "How it is drawn, step by step.", similar: "Others like it.", use: "How to use it in a page.", mark: "Example" },
   ja: { title: "詳細ビュー", back: "表示の操作", intro: "一つ選んでください。絵は画面の高さいっぱいに広がり、その下に操作、残りはタブにあります。← と → で前後へ、Esc か「閉じる」で戻り、開いているものはアドレスに残ります。", play: "再生", turn: "回す", about: "これが何か、一、二行で。", draw: "どう描くか、順を追って。", similar: "似たもの。", use: "ページでの使い方。", mark: "例" },
 };
 const ITEMS = [
