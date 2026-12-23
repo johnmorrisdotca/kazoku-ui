@@ -2,10 +2,10 @@
 title: Speed buttons
 section: how-to
 order: 15
-description: One row of speed buttons for the whole family (0.5×, 1×, 2× by default, or the steps you name), kept in an attribute and the address, for Auto-turn, a solar system's days a second or a replay bar.
+description: One row of speed buttons for the whole family (0.5×, 1×, 2× by default, or your own steps), stored in an attribute and the address, for Auto-turn, the days per second of a solar system or a replay bar.
 ---
 
-`<kazoku-speed-buttons>` is one button for each speed, side by side, with the chosen one on. There is no menu. It is the one speed control of the family: the view controls use it for Auto-turn, and a solar system's days a second or a replay bar's speeds are the same element with other steps, so a speed reads and looks the same everywhere. It moves nothing itself; the page applies the number it is told.
+`<kazoku-speed-buttons>` is a row with one button for each speed. The family uses it for every speed: for Auto-turn in the view controls and, with other steps, for the days per second of a solar system or the speeds of a replay bar, so that speeds look the same everywhere. The page applies the chosen number.
 
 ![The speed buttons three ways in the demo: Auto-turn's 0.5×, 1× and 2×, a solar system's days a second, and a replay bar](../images/speed-buttons-light.webp)
 
@@ -21,7 +21,7 @@ description: One row of speed buttons for the whole family (0.5×, 1×, 2× by d
 </script>
 ```
 
-| Use | Steps | Looks like |
+| Use | Steps | Buttons |
 |---|---|---|
 | Auto-turn | `0.5 1 2` (the default) | 0.5×, 1×, 2× |
 | A solar system's time | `1 10 100`, `unit=""`, `label="Days a second"` | 1, 10, 100 |
@@ -33,23 +33,23 @@ description: One row of speed buttons for the whole family (0.5×, 1×, 2× by d
 | Attribute | |
 |---|---|
 | `steps` | The speeds, as numbers in a list (`0.5 1 2`, or with commas). Any numbers: zero for Paused, a negative one for Back. The default is `0.5 1 2`. |
-| `value` | The speed that is on. It is the start, and it follows the reader's choice, so the attribute is always true. A value that is not a step takes the nearest step. |
-| `unit` | The word after each number: `×` by default; an empty one leaves the bare number. |
-| `label` | The group's name, shown before the buttons and said by a screen reader. "Speed" (速さ in Japanese) by default. `no-label` hides it from the eye. |
-| `address`, `address-key` | Keep the choice in the page's address under `speed`, or the key named. The start is left off, and other parameters are kept. |
+| `value` | The current speed. The first value is the default, and the attribute changes with the user's choice. If the value is not a step, the nearest step is used. |
+| `unit` | The text after each number: `×` by default. An empty value shows only the number. |
+| `label` | The group's label, shown before the buttons and read by screen readers. "Speed" (速さ in Japanese) by default. `no-label` hides it on the screen only. |
+| `address`, `address-key` | Store the choice in the page's address, with the key `speed` or your own key. The default speed is not stored, and other parameters stay. |
 | `lang`, `theme` | `en` or `ja`; `light` or `dark`. |
 
-`element.format = (value, language) => ({ text, label })` gives each step words of your own in place of its number and unit: `text` on the button and, if given, `label` for a screen reader. The view controls use it to say how long one turn of the view takes ("30 s", "The view turns once in 30 seconds") so their speeds are not read as the speed of time; `null` brings the numbers back.
+`element.format = (value, language) => ({ text, label })` sets your own text for each step in place of its number and unit: `text` for the button and, optionally, `label` for screen readers. The view controls use it to show how long one turn of the view takes ("30 s", "The view turns once in 30 seconds"), so that the speeds are not mistaken for the speed of time. `null` restores the numbers.
 
-`element.value` reads and sets the speed; `element.steps` reads and sets the steps; `element.step(1)` goes to the next speed, round at the ends (`-1` for the one before), which is what a single button that cycles does. The colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`; the parts are `label`, `group` and `button`.
+`element.value` gets and sets the speed, and `element.steps` the steps. `element.step(1)` goes to the next speed and `element.step(-1)` to the previous one. After the last step comes the first, so one button can go through all speeds. The colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`; the parts are `label`, `group` and `button`.
 
 ## The event
 
-`kazoku-speedchange` (bubbles, crosses shadow roots) has `detail.value` (a step), `detail.steps` and `detail.reason`: `init` once when it comes up, `user` for a button or `step()`, `set` for the property or the attribute. Reduced motion changes nothing here: the buttons step as always. A page that moves things by itself decides for itself whether it moves at all.
+`kazoku-speedchange` (bubbles, crosses shadow roots) has `detail.value` (a step), `detail.steps` and `detail.reason`: `init` once at the start, `user` for a button or `step()`, `set` for the property or the attribute. Reduced motion does not change the buttons. The page decides whether anything moves.
 
 ## In the view controls
 
-`<kazoku-view-controls>` shows the same buttons under More as the Auto-turn speed. The attribute `pace` is the speed as a multiple of `speed` (1 by default), `paces` names the buttons, and a reader's choice is written back to `pace` and kept in the address as `?pace=2`. See [View controls](view-controls.md). While the view turns with the controls at their basic level, one small button beside Auto-turn shows the speed and steps to the next one.
+`<kazoku-view-controls>` shows the same buttons under More as the Auto-turn speed. The attribute `pace` is the speed as a multiple of `speed` (1 by default), `paces` lists the buttons, and the user's choice is written to `pace` and stored in the address as `?pace=2`. See [View controls](view-controls.md). While the view turns and the controls are at their basic level, one small button beside Auto-turn shows the speed, and a press goes to the next one.
 
 ## Without the element
 
@@ -66,11 +66,11 @@ console.log(parseSpeed("fast", [0.5, 1, 2]), parseSpeed("nope", [0.5, 1, 2]));
 // 2 undefined
 ```
 
-`parseSteps(text, fallback?)` reads a list, `speedText(value, unit?)` writes a speed as a button shows it, `nearestStep(value, steps)` finds the step nearest a value (by ratio above zero), `startStep(steps)` is 1 where there is a 1, else the first, `stepFrom(value, steps, direction?)` goes round, and `parseSpeed(text, steps)` reads an address or attribute (the words `slow`, `medium` and `fast` of the first view controls still mean 0.5, 1 and 2). `SPEED_ADDRESS_KEY`, `DEFAULT_UNIT`, `EVENT` and `TAG` are the names; the labels are `WORDS` and `wordsFor`. Nothing touches the DOM at import, so the entry imports on a server.
+`parseSteps(text, fallback?)` parses a list. `speedText(value, unit?)` returns the text of a button. `nearestStep(value, steps)` returns the step nearest to a value (by ratio above zero). `startStep(steps)` returns 1 if it is a step, otherwise the first step. `stepFrom(value, steps, direction?)` returns the next step, and continues from the other end after the last. `parseSpeed(text, steps)` parses an address or attribute value; `slow`, `medium` and `fast` from the first view controls still mean 0.5, 1 and 2. `SPEED_ADDRESS_KEY`, `DEFAULT_UNIT`, `EVENT` and `TAG` are constants, and `WORDS` and `wordsFor` have the labels. The entry can be imported on a server.
 
 ## At a glance
 
-`<kazoku-speed-buttons>` is one button for each speed (0.5×, 1×, 2× by default, no menu): the same element for Auto-turn in the view controls, a solar system's days a second (`steps="1 10 100"`) and a replay bar. The chosen speed is the `value` attribute, can be kept in the address, and is announced as `kazoku-speedchange`.
+`<kazoku-speed-buttons>` has one button for each speed (0.5×, 1×, 2× by default). It is used for Auto-turn in the view controls, the days per second of a solar system (`steps="1 10 100"`) and a replay bar. The chosen speed is the `value` attribute, can be stored in the address, and is sent with `kazoku-speedchange`.
 
 ```html
 <kazoku-speed-buttons steps="0.5 1 2" value="1" address></kazoku-speed-buttons>

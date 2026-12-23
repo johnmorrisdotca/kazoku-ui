@@ -2,10 +2,10 @@
 title: Frameworks and CSP
 section: how-to
 order: 10
-description: Use the parts in plain HTML, React, Vue, Svelte and Angular, render on a server safely, register a tag yourself, and run under a strict Content-Security-Policy.
+description: Use the parts in plain HTML, React, Vue, Svelte and Angular, render on a server, register a tag yourself, and use a strict Content-Security-Policy.
 ---
 
-Every part is a standard custom element, so any framework that can render a custom tag can use it. The element is plain DOM: give it a ref, listen for one event, and let it draw its own buttons. The pure modules beside the elements (`view-controls`, `theme-switch`, `language-picker`, `save-image` and `address-state`) have no DOM at import, so they are safe on a server.
+Every part is a standard custom element, so it works in any framework that can render a custom tag. Get a reference to the element and listen for one event; the element draws its own buttons. The pure modules beside the elements (`view-controls`, `theme-switch`, `language-picker`, `save-image` and `address-state`) do not use the DOM when they are imported, so they work on a server.
 
 ## Plain HTML
 
@@ -21,7 +21,7 @@ Every part is a standard custom element, so any framework that can render a cust
 </script>
 ```
 
-Without a bundler, the browser needs to find the package by name. An import map says where each subpath lives:
+Without a bundler, the browser needs an import map with the address of each subpath:
 
 ```html
 <script type="importmap">
@@ -34,7 +34,7 @@ Without a bundler, the browser needs to find the package by name. An import map 
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
 
-Each `define` file imports the files it needs by relative path, so only the names you write need a mapping. The same files are served by every bundler from `node_modules` with no mapping at all.
+Each `define` file imports the files it needs by relative path, so only the names in your own code need a mapping. With a bundler, no mapping is needed.
 
 ## React
 
@@ -120,7 +120,7 @@ export class LanguageComponent implements AfterViewInit {
 
 ## On a server
 
-The elements extend `HTMLElement` when their module is evaluated, so a `define` or `element` import fails on a server with "HTMLElement is not defined". Import those only in the browser (in React, inside an effect or a dynamic import with server rendering off). The pure modules are safe anywhere:
+The elements extend `HTMLElement` when their module is evaluated, so a `define` or `element` import fails on a server with "HTMLElement is not defined". Import those only in the browser (in React, inside an effect or a dynamic import with server rendering off). The pure modules work anywhere:
 
 ```js
 import { applyTheme, themeOf } from "@johnmorrisdotca/kazoku-ui/theme-switch";
@@ -138,11 +138,11 @@ console.log(PARTS.length > 5);
 // true
 ```
 
-`PARTS` lists the subpaths of the parts in the order they were added. To render the right language and colours on the server before the page loads, read the request's address and cookies with `startingLanguage` and `readTheme`, and write `lang` and `data-theme` on the `<html>` in the markup.
+`PARTS` lists the subpaths of the parts in the order they were added. To render the right language and theme on the server, read the request's address and cookies with `startingLanguage` and `readTheme`, and set `lang` and `data-theme` on `<html>` in the markup.
 
 ## Registering a tag yourself
 
-`define` files register a tag once and only if it is free: they call `customElements.get` first. The function a `define` import runs is exported from it too: `defineViewControls`, `defineThemeSwitch`, `defineLanguagePicker`, `defineSaveImage`, `defineSpeedButtons` and `defineEmbedPanel`. Calling one registers its tag if it is free. A page that wants to register a tag itself, or under another name, imports the class from the `element` path and registers it:
+`define` files register a tag once, if it is not already registered: they call `customElements.get` first. The function that the import runs is also exported: `defineViewControls`, `defineThemeSwitch`, `defineLanguagePicker`, `defineSaveImage`, `defineSpeedButtons` and `defineEmbedPanel`. To register a tag yourself, or with another name, import the class from the `element` path and register it:
 
 ```html
 <script type="module">
@@ -156,9 +156,9 @@ console.log(PARTS.length > 5);
 
 ## Content-Security-Policy
 
-The package works on a page with a strict `style-src`: no `'unsafe-inline'`, no style hashes. Each element keeps its styles in its shadow root, written once as a constructable stylesheet and adopted with `adoptedStyleSheets`. That is not inline markup, so `style-src` has nothing to block. Chrome, Edge, Firefox and Safari 16.4 or later have it.
+The package works on a page with a strict `style-src`: no `'unsafe-inline'`, no style hashes. The styles of each element are in its shadow root, as a constructable stylesheet in `adoptedStyleSheets`. `style-src` does not block these, because they are not inline markup. Chrome, Edge, Firefox and Safari 16.4 or later support them.
 
-Where a browser has no constructable stylesheets (older Safari), the element writes the same text into a `<style>` in its shadow root, which a strict `style-src` blocks unless it carries the page's nonce. So the element copies its own `nonce` onto that `<style>`: give the element the nonce your server sends.
+In a browser without constructable stylesheets (older Safari), the element adds a `<style>` with the same styles to its shadow root. A strict `style-src` blocks that unless it has the page's nonce. The element copies its own `nonce` to the `<style>`, so give the element the nonce from your server.
 
 ```html no-check
 <meta http-equiv="content-security-policy" content="style-src 'self' 'nonce-r4nd0m'">
@@ -167,17 +167,17 @@ Where a browser has no constructable stylesheets (older Safari), the element wri
 <script type="module">import "@johnmorrisdotca/kazoku-ui/view-controls/define";</script>
 ```
 
-A page that sets the nonce from a script uses `element.nonce = "r4nd0m"` before the element connects.
+To set the nonce from a script, use `element.nonce = "r4nd0m"` before the element is connected.
 
 | Directive | Value | Why |
 |---|---|---|
-| `script-src` | `'self'` (or where you serve the package from) | the package is plain modules; it never uses `eval` or inline script |
+| `script-src` | `'self'` (or where you serve the package from) | the package consists of modules and does not use `eval` or inline scripts |
 | `style-src` | `'self'`, and `'nonce-...'` only to support browsers without constructable stylesheets | the elements add no external stylesheet and no inline style of their own |
-| `img-src` | `data:`, only to save an SVG or an element as a PNG | the picture is drawn through an image with a `data:` URL; a canvas needs nothing |
+| `img-src` | `data:`, only to save an SVG or an element as a PNG | the picture is drawn through an image with a `data:` URL; a canvas does not need this |
 | `connect-src`, `font-src` | nothing | the package loads nothing from the network |
 
-No part sets a `style` attribute through markup. The controller sets `touch-action` on the view through the CSSOM, which a strict `style-src` allows. The demo's `csp.html` runs under `style-src 'self'` and `csp-nonce.html` under a nonce; add `?fallback` to either to see the `<style>` route. The repository's [CSP notes](../csp.md) and the demos are played in Chromium and WebKit by `pnpm test:demo`.
+No part sets a `style` attribute through markup. The controller sets `touch-action` on the view through the CSSOM, which a strict `style-src` allows. The demo's `csp.html` runs under `style-src 'self'` and `csp-nonce.html` under a nonce; add `?fallback` to either to test the `<style>` version. `pnpm test:demo` tests these demos in Chromium and WebKit. See also the repository's [CSP notes](../csp.md).
 
-## The policy a page needs
+## Summary
 
-The styles are adopted as a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` and no `'unsafe-inline'` needs no hash and no allowance. A browser without it gets a `<style>` carrying the element's `nonce`. What a page needs is in [docs/csp.md](../csp.md), and the demo's `csp.html` runs under a strict policy.
+The styles are a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` needs no `'unsafe-inline'` and no hash. A browser without support for them gets a `<style>` with the element's `nonce`. The full policy is in [docs/csp.md](../csp.md), and the demo's `csp.html` runs under a strict policy.
