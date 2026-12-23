@@ -51,6 +51,7 @@ const TAGLINES = {
   kuni: ["countries and their regions", "国とその地域"],
   kinshu: ["currencies, cash and exchange rates", "通貨、現金、為替レート"],
   "kamon-crests": ["Japanese family crests as SVG", "日本の家紋を SVG で"],
+  "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かな書体"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
@@ -65,7 +66,7 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and months as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
-const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five"];
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine", "fifty"];
 const numberWord = (n) => {
   const word = NUMBER_WORDS[n];
   if (word === undefined) throw new Error(`family-readme has no word for ${n} packages: add it to NUMBER_WORDS`);
@@ -86,7 +87,7 @@ export function familyReadmeBlock(id) {
       const [en, ja] = tagline;
       const unpublished = FAMILY_NOT_ON_NPM.includes(one.id);
       return [
-        `- [${one.name}](${familyRepo(one.id)}) (${one.kana}), [demo](${familySite(one.id)}): ${en}.${unpublished ? " Not on npm yet." : ""}`,
+        `- [${one.name}](${familyRepo(one.id)}) (${one.kana})${familySite(one.id) === familyRepo(one.id) ? "" : `, [demo](${familySite(one.id)})`}: ${en}.${unpublished ? " Not on npm yet." : ""}`,
         `  ${ja}。${unpublished ? "npm ではまだ公開していません。" : ""}`,
       ].join("\n");
     }),
