@@ -226,10 +226,14 @@ export class LanguagePickerElement extends HTMLElement {
         const own = this.ownerDocument.createElement("span");
         own.lang = code;
         own.textContent = name;
-        const english = this.ownerDocument.createElement("span");
-        english.lang = "en";
-        english.textContent = englishName(code);
-        button.replaceChildren(own, english);
+        button.replaceChildren(own);
+        if (englishName(code) !== name) {
+          const english = this.ownerDocument.createElement("span");
+          english.lang = "en";
+          english.className = "english";
+          english.textContent = englishName(code);
+          button.append(english);
+        }
       } else {
         button.lang = code;
         button.textContent = name;
@@ -261,6 +265,9 @@ export class LanguagePickerElement extends HTMLElement {
         </div>`;
       const panel = frame.querySelector<HTMLElement>("#languages") as HTMLElement;
       const button = frame.querySelector<HTMLButtonElement>(".opener") as HTMLButtonElement;
+      panel.addEventListener("beforetoggle", (event) => {
+        if ((event as ToggleEvent).newState === "open") this.#place(panel, button);
+      });
       panel.addEventListener("toggle", (event) => button.setAttribute("aria-expanded", String((event as ToggleEvent).newState === "open")));
       panel.addEventListener("keydown", (event) => this.#onListKey(event, panel, button));
       panel.append(group);
@@ -281,6 +288,19 @@ export class LanguagePickerElement extends HTMLElement {
       close.lang = language;
       close.textContent = MENU_WORDS[language].close;
     }
+  }
+
+  /** Puts the list under its button, or above it when there is little room below. It is placed on the page, so it scrolls with the button. */
+  #place(panel: HTMLElement, opener: HTMLElement): void {
+    const { clientWidth, clientHeight } = this.ownerDocument.documentElement;
+    const { scrollX, scrollY } = this.ownerDocument.defaultView ?? window;
+    const at = opener.getBoundingClientRect();
+    const above = clientHeight - at.bottom < 240 && at.top > clientHeight - at.bottom;
+    const room = Math.floor((above ? at.top : clientHeight - at.bottom) - 16);
+    panel.style.setProperty("--_right", `${Math.round(clientWidth - at.right - scrollX)}px`);
+    panel.style.setProperty("--_room", `${room}px`);
+    panel.style.setProperty("--_top", `${Math.round(scrollY + (above ? at.top : at.bottom) + (above ? -8 : 8))}px`);
+    panel.style.translate = above ? "0 -100%" : "";
   }
 
   // Escape is handled here, not left to the browser: a menu around the picker listens for it too, and would close instead of the list.

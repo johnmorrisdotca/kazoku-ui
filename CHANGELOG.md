@@ -13,6 +13,8 @@
 
 ### Fixed
 
+- **The language list opens under its button.** It opened in the middle of the window, over the page. `<kazoku-language-picker>` and the globe of the docs site now place it as the Menu places its panel: under the button on a desk, and as a sheet from the bottom on a phone. A package gets this by taking this version and building its site again.
+- **The language list says “English” once.** Each row had the language's own name and its English name side by side, so English stood there twice. The English name is now in small text under the own name, and only where the two differ.
 - **An HTML comment in a guide is no longer printed on the page.** Comments that mark a part a script fills in, such as `<!-- table:sizes -->`, stay out of sight.
 
 ## [1.12.0] - 2026-12-23

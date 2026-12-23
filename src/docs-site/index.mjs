@@ -881,16 +881,18 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page [data-help-switch] { display: none; }
 .lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }
-#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); }
-#docs-lang p { margin: 0 0 12px; font-weight: 700; }
+#docs-lang { box-sizing: border-box; position: absolute; inset: var(--docs-lang-top, 72px) clamp(8px, var(--docs-lang-right, 8px), calc(100% - 8px - min(24rem, 100% - 16px))) auto auto; margin: 0; width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgb(0 0 0 / 18%); }
+@media (max-width: 700px) { #docs-lang { position: fixed; inset: auto 0 0; width: auto; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
+#docs-lang p { margin: 0 0 12px; color: var(--ink); font-weight: 700; }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
 .docs-brand { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
 header p.docs-brand { color: var(--ink); margin: 0; }
 .docs-brand a { text-decoration: none; }
 .docs-brand span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
-#docs-lang a { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; min-height: var(--control-height); margin-top: 4px; padding: 6px 13px; border-radius: var(--control-radius); font-weight: 600; text-decoration: none; }
+#docs-lang a { box-sizing: border-box; display: grid; align-content: center; gap: 2px; min-height: var(--control-height); margin-top: 4px; padding: 6px 13px; border-radius: var(--control-radius); color: var(--ink); font-size: .9rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
 #docs-lang a:hover, #docs-lang a[aria-current="true"] { background: color-mix(in srgb, var(--surface), var(--ink) 10%); }
+#docs-lang .english { color: color-mix(in srgb, var(--ink), var(--surface) 25%); font-size: .8rem; font-weight: 500; }
 .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (min-width: 960px) { .docs-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 36px; } }
 .docs-menu > summary { min-height: var(--control-height); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--control-line); border-radius: var(--control-radius); padding: 0 13px; background: var(--control); list-style: none; }
@@ -994,6 +996,13 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 
 /** The script every page carries: the language links remember the choice, the menu folds on a phone, a set of tabs shows one block at a time, and / focuses search. */
 const docsScript = (id) => `(function docsPage() {
+  var languages = document.getElementById("docs-lang");
+  if (languages !== null) languages.addEventListener("beforetoggle", function (event) {
+    if (event.newState !== "open") return;
+    var at = document.querySelector("header .lang-opener").getBoundingClientRect();
+    languages.style.setProperty("--docs-lang-top", Math.round(at.bottom + scrollY + 8) + "px");
+    languages.style.setProperty("--docs-lang-right", Math.round(document.documentElement.clientWidth - at.right - scrollX) + "px");
+  });
   document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not remembered; still followed. */ } });
   });
@@ -1130,8 +1139,9 @@ const searchScript = (words) => `(function docsSearch() {
 })();`;
 
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
+const languageTitle = (lang) => (lang === "en" ? "Language" : "Language / 言語");
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
-const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="Language / 言語"><p>Language / 言語</p><button type="button" data-lang="en" lang="en"><span>English</span><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span lang="en">Japanese</span></button></div></div>`;
+const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><p>${languageTitle(lang)}</p><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button></div></div>`;
 
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {

@@ -24,7 +24,7 @@ const listen = (page) => page.evaluate(() => {
 const heard = (page) => page.evaluate(() => window.__langs);
 const intro = (page) => page.locator('[data-say="intro"]').textContent();
 
-test("the globe, the default, opens a list with native and English names", async ({ page }) => {
+test("the globe, the default, opens a list of native names, with the English name under each one that differs", async ({ page }) => {
   await page.goto("/family-look.html");
   const picker = page.locator(`${PICKER}:not([inline])`);
   const opener = picker.getByRole("button", { name: "EN, Language" });
@@ -55,14 +55,28 @@ test("the globe, the default, opens a list with native and English names", async
   await expect(opener).toBeFocused();
   await opener.press("Space");
   await expect(list.getByRole("heading")).toHaveText("Language");
-  await expect(list.locator('button[data-v="en"] span')).toHaveText(["English", "English"]);
+  await expect(list.locator('button[data-v="en"] span')).toHaveText(["English"]);
   await expect(list.locator('button[data-v="ja"] span[lang="ja"]')).toHaveText("日本語");
   await expect(list.locator('button[data-v="ja"] span[lang="en"]')).toHaveText("Japanese");
   await expect(list.locator('button[data-v="zh-tw"] span[lang="zh-tw"]')).toHaveText("繁體中文");
   await expect(list.locator('button[data-v="zh-tw"] span[lang="en"]')).toHaveText("Chinese (Taiwan)");
+  // Both names start at the same place in every row.
+  const starts = await list.locator(".group span").evaluateAll((spans) => spans.map((span) => Math.round(span.getBoundingClientRect().left)));
+  expect(new Set(starts).size).toBe(1);
   const box = await list.boundingBox();
   expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
   expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+  // It opens where the Menu does: under its button, or as a sheet at the bottom of a phone.
+  const button = await opener.boundingBox();
+  const window = page.viewportSize();
+  if (window.width > 700) {
+    expect(Math.abs(box.y - (button.y + button.height + 8))).toBeLessThanOrEqual(1);
+    expect(box.x).toBeLessThanOrEqual(button.x);
+    expect(box.x + box.width).toBeGreaterThanOrEqual(button.x + button.width - 1);
+  } else {
+    expect(Math.abs(box.y + box.height - window.height)).toBeLessThanOrEqual(1);
+    expect(Math.round(box.width)).toBe(window.width);
+  }
 
   await listen(page);
   await list.locator('button[data-v="ja"]').click();
