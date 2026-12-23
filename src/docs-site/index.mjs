@@ -873,7 +873,7 @@ export function sizeBadge(site, gzip) {
 export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-site, over the family's family.css. */
 .docs-page { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
 .docs-page > * { min-width: 0; max-width: 100%; }
-.docs-page .intro { min-height: 0; }
+.docs-page .intro { min-height: 0; flex: 1 1 20rem; }
 .docs-page [data-help-switch] { display: none; }
 .lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }

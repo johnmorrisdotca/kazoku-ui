@@ -172,7 +172,7 @@ test.describe("the documentation site", () => {
     const [from, to] = [await opener.boundingBox(), await list.boundingBox()];
     const { width, height } = page.viewportSize();
     if (width <= 700) expect([Math.round(to.x), Math.round(to.width), Math.round(to.y + to.height)]).toEqual([0, width, height]);
-    else expect([Math.round(to.y - from.y - from.height), Math.round(to.x + to.width - from.x - from.width)]).toEqual([8, 0]);
+    else expect([Math.round(to.y - from.y - from.height), Math.round(to.x)]).toEqual([8, Math.round(Math.max(8, from.x + from.width - to.width))]);
     await list.locator(".lang-close").click();
     await expect(list).toBeHidden();
   });

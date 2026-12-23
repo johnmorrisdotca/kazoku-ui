@@ -18,6 +18,7 @@
 
 - **A row of choices in a `fieldset` has no grey border.** `.fam-seg` kept the browser's own border, margin and least width when the row was a `fieldset`, which is the right element for a group of buttons.
 - **In the docs site too, the language list opens under its button,** with Close in the corner, and as a sheet from the bottom on a phone. It opened in the middle of the page. Take the new `templates/docs-site.demo.mjs`, which checks it.
+- **The docs site's links, language and Menu stay at the top right.** A long line of description pushed them under itself.
 - **The embed panel takes the page's colours from `family.css`,** as the Menu, the language picker and the theme switch do. Its trays and fields were a cool grey on a beige page.
 
 ## [1.12.1] - 2026-12-23
