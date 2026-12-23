@@ -32,22 +32,22 @@ Place `<kazoku-recent-searches>` directly below the input. Give `for` the input'
 </script>
 ```
 
-Typing filters the list. A plain Enter saves the query and leaves the form's usual search in place. Call `remember(text)` when the reader searches another way, such as clicking a submit button. Picking a past query fills the input and sends `kazoku-recentpick` with `{ text }`. Handle that event to run your search again.
+Typing filters the list. A plain Enter saves the query, and the form submits as usual. Call `remember(text)` when the user searches another way, such as clicking a submit button. Picking a past query fills the input and sends `kazoku-recentpick` with `{ text }`. Handle that event to run your search again.
 
 | Key | Action |
 |---|---|
 | Down / Up | Move the highlight through matching entries |
-| Enter | Use the highlighted query, or submit what is typed |
+| Enter | Use the highlighted query, or submit the input |
 | Delete | Remove the highlighted query |
 | Escape | Close the list |
 | Tab | Reach each search button, its remove button and Clear all |
 
-History is newest first. A repeated query moves back to the top. Matching and deduplication ignore case and character-width differences. `remove(text)` removes one query, and `clear()` removes all queries under the active key. Calling `remove()` without an argument removes the element itself. Each actual change sends `kazoku-recentchange` with `{ items, reason }`. The reason is `remember`, `remove` or `clear`. Both events bubble across shadow roots.
+History is newest first. A repeated query moves back to the top. Matching and deduplication ignore case and character-width differences. `remove(text)` removes one query, and `clear()` removes all queries under the active key. Calling `remove()` without an argument removes the element itself. Each change sends `kazoku-recentchange` with `{ items, reason }`. The reason is `remember`, `remove` or `clear`. Both events bubble across shadow roots.
 
 | Attribute | Effect |
 |---|---|
 | `for` | ID of the search input |
-| `store-key` | Local storage key. With no key or with storage unavailable, history lasts in memory |
+| `store-key` | Local storage key. Without a key or without storage, the history is in memory only |
 | `max` | Positive whole number of entries to keep. Defaults to 10 |
 | `lang` | `en` or `ja`, inherited from the page when omitted |
 | `theme` | `light` or `dark`, inherited from the page or the device when omitted |

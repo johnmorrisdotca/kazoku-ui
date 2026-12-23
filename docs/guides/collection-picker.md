@@ -2,10 +2,10 @@
 title: Collection picker
 section: how-to
 order: 28
-description: Search a list the page passes in, and keep a chosen list the reader can add to, remove from and reorder. Labels in English and Japanese.
+description: Search a list from the page, and add, remove and reorder the chosen items. Labels in English and Japanese.
 ---
 
-Search a list the page passes in, and keep a chosen list. The page decides what the items are. The picker searches them and reports the chosen ids, in order.
+The page provides a list of items. The picker searches it, shows the chosen items, and reports their ids in order.
 
 ```html
 <script type="module">
@@ -21,15 +21,15 @@ Search a list the page passes in, and keep a chosen list. The page decides what 
 <kazoku-collection-picker lang="en"></kazoku-collection-picker>
 ```
 
-Each item is `{ kind, id, name, group, keywords }`. `name` is what the reader sees, already in their language. `group` and `keywords` are extra words the search finds. `value` is the chosen ids, in order. Setting `items` or `value` from the page does not add a duplicate, and setting `value` reports `reason: "set"`. A press or the Enter key reports `reason: "user"`.
+Each item is `{ kind, id, name, group, keywords }`. `name` is the displayed name, in the user's language. The search also uses `group` and `keywords`. `value` is the list of chosen ids, in order. Duplicates in `items` and `value` are ignored, and setting `value` reports `reason: "set"`. A press or the Enter key reports `reason: "user"`.
 
-The search is one pass over a line prepared when `items` is set, so a list of about 17,000 items stays in the browser's time. An empty box lists nothing. A query shows at most 8 suggestions (`limit` changes that). Every word of the query must match, and case and accents are ignored.
+The search text is prepared when `items` is set, and each search scans it once, which is fast enough for about 17,000 items. An empty query shows no suggestions. A query shows at most 8 (`limit` changes that). Every word of the query must match, and case and accents are ignored.
 
 The chosen rows have Move up, Move down and Remove. Move up on the first row and Move down on the last do nothing.
 
-`lang="ja"` uses the Japanese labels. Left out, the page's language is used, and anything other than Japanese is English.
+`lang="ja"` selects the Japanese labels. By default the page's language is used, and any language other than Japanese is English.
 
-`CollectionPickerElement` is the class. `defineCollectionPicker` registers the tag, and does nothing if the tag is already taken.
+`CollectionPickerElement` is the class. `defineCollectionPicker` registers the tag, if it is not already registered.
 
 ```ts
 import { addId, indexItems, moveId, removeId, searchItems, SUGGEST_LIMIT } from "@johnmorrisdotca/kazoku-ui/collection-picker";

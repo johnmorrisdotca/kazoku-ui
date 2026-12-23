@@ -20,7 +20,7 @@ Use the reading for the exact spelling you display. When you know how the readin
 
 Set `text` to the written form and `reading` to the kana. Set the `parts` property of `RubyElement` after registration to supply the individual readings. When changing the pronunciation, update `parts` too or set it to `[]` to use the whole reading. Omit `reading` to display plain text. Set `lang="ja"` when the surrounding page uses another language.
 
-The registration subpath calls `defineRuby`, which leaves a taken tag alone. The `/ruby/element` subpath exports the class without registering it. Both the pure and element subpaths export `TAG`, the element's name.
+The `/ruby/define` subpath calls `defineRuby`, which registers the tag if it is not already registered. The `/ruby/element` subpath exports the class without registering it. Both the pure and element subpaths export `TAG`, the element's name.
 
 ## HTML from code
 

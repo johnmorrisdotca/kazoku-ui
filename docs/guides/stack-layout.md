@@ -2,10 +2,10 @@
 title: Stack layout
 section: how-to
 order: 32
-description: "Where the cards of a stack lie, from neat to messy, the same every time for the same seed. Numbers only: it draws nothing."
+description: "The positions of the cards in a stack, from neat to messy, always the same for the same seed. It returns numbers and does not draw."
 ---
 
-`@johnmorrisdotca/kazoku-ui/stack-layout` gives each card of a stack a place: how far it is nudged across and down, in card widths, and how far it is turned, in degrees. It is plain numbers, with no DOM, so a page, a canvas or a 3D scene can use it.
+`@johnmorrisdotca/kazoku-ui/stack-layout` returns a position for each card of a stack: the offset across and down, in card widths, and the rotation, in degrees. It returns numbers and does not use the DOM, so it works for a page, a canvas or a 3D scene.
 
 ```js no-run
 import { stackLayout } from "@johnmorrisdotca/kazoku-ui/stack-layout";
@@ -18,12 +18,12 @@ const places = stackLayout(52, { messiness: 0.4, seed: 7 });
 
 | Option | What it does |
 | --- | --- |
-| `messiness` | From 0 (squared up) to 1 (very messy). 0.3 by default. |
-| `seed` | The stack's own seed: the same seed lays the same stack the same way. 1 by default. |
-| `depth` | How many cards under the top one are laid out at most, so a stack of 52 costs no more than one of 11. 10 by default. |
-| `top` | When true, the list ends with the top card's own place. False by default: the top card is drawn on its own, live, and lies square. |
-| `edge` | For a stack drawn without a real thickness: how many card widths each card below the top sits further down (and 0.6 of that across), so a neat stack still shows its edge. 0 by default. |
+| `messiness` | From 0 (neat) to 1 (very messy). 0.3 by default. |
+| `seed` | The seed of the stack: the same seed always gives the same stack. 1 by default. |
+| `depth` | The most cards under the top one to include, so a stack of 52 takes no more work than one of 11. 10 by default. |
+| `top` | If true, the list ends with the position of the top card. False by default, because the top card is usually drawn separately and is not rotated. |
+| `edge` | For a stack drawn without real thickness: how far down each card below the top is moved, in card widths (and 0.6 of that across), so that a neat stack still shows its edge. 0 by default. |
 
-A card's place depends only on its number from the bottom and the seed, so a card put on top moves none of those under it. A stack of none or one has nothing under the top. `seededRandom(seed)` is the stream of numbers in [0, 1) the places are made from (mulberry32).
+A card's position depends only on the seed and its number from the bottom, so a card added on top does not move the cards under it. A stack of no cards or one card has no cards under the top. `seededRandom(seed)` is the random number generator for the positions (mulberry32, numbers in [0, 1)).
 
-A stack with a true thickness (a card as thick as a card is) uses the defaults. A stack that fakes thickness by moving each card down the page asks for `{ top: true, edge: 0.012 }`.
+For a stack with real thickness, use the defaults. For a stack that shows thickness by moving each card down the page, use `{ top: true, edge: 0.012 }`.
