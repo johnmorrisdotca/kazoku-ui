@@ -92,7 +92,7 @@ export const FAMILY = [
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
-  { id: "michroma-jp", name: "Microma JP", kana: "マイクロマJP", repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
+  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", repo: "https://github.com/johnmorrisdotca/michroma-jp", site: "https://github.com/johnmorrisdotca/michroma-jp" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
 ];
 
@@ -191,7 +191,7 @@ export const FAMILY_PITCH_JA = {
   "hata": "国と行政区画の旗を、実際の縦横比のSVGで収録。ISOコードで引けます",
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kinshu": "世界の通貨を、名前・記号・硬貨・紙幣・使われている国と、毎日の為替レートつきで収録",
-  "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の表記、惑星名に使えます",
+  "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
   "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",
   "uchusen-rockets": "出典つきの寸法からロケットを描きます。線画と3Dで、分解して回して見られ、ロケットが本当に組み合わさるかも確かめられます",

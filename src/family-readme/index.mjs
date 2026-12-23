@@ -51,7 +51,7 @@ const TAGLINES = {
   kuni: ["countries and their regions", "国とその地域"],
   kinshu: ["currencies, cash and exchange rates", "通貨、現金、為替レート"],
   "kamon-crests": ["Japanese family crests as SVG", "日本の家紋を SVG で"],
-  "michroma-jp": ["a wide Latin and kana display font", "欧文と仮名の横長ディスプレイ書体"],
+  "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かな書体"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rockets as drawings and 3D", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
