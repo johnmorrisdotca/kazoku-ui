@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Ludishtein Match is in the family.** `ludishtein-match` is listed under “Language” / 「ことばと文字」 in headers, footers and README blocks.
+
 ## [1.18.1] - 2026-12-25
 
 ### Fixed

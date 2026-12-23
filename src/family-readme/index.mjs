@@ -55,6 +55,7 @@ const TAGLINES = {
   "kamon-font": ["Japanese family crests as a font", "日本の家紋を収録したフォント"],
   "moji-editor": ["an open-source glyph editor", "フォントの字形を描くオープンソースのエディター"],
   "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かなの見出し用書体"],
+  "ludishtein-match": ["the closest word in a list", "いちばん近い単語の検索"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rocket drawings and 3D views", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
