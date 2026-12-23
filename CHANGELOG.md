@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-23
+
 ### Added
 
 - **Kamon Font is in the family.** `kamon-font` is listed under “Fonts” / 「フォント」 in headers, footers and README blocks. It is not on npm yet, so its line says so.
