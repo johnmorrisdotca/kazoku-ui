@@ -12,6 +12,7 @@ export const STYLES = `${BASE_STYLES}
 .grab { display: none; width: 36px; height: 4px; margin: 6px auto 0; border-radius: 2px; background: var(--_line); }
 :host(.as-sheet) .grab { display: block; }
 .bar { display: flex; align-items: center; flex-wrap: nowrap; gap: 6px; padding: 4px 6px; touch-action: none; cursor: grab; }
+.bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .handle { display: grid; grid-template-columns: 3px 3px; gap: 2px; width: 8px; padding: 4px; cursor: grab; }
 .handle i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
 .name { flex: 1 1 auto; align-self: stretch; display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab; }

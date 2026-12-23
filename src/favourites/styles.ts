@@ -18,6 +18,7 @@ export const STYLES = `
 }
 :host(kazoku-favourite-button) { display: inline-block; }
 [hidden] { display: none !important; }
+button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 button, input, a { font: inherit; color: inherit; }
 button {
   box-sizing: border-box;

@@ -12,6 +12,7 @@ export const UI_BASE = `
 :host([hidden]) { display: none !important; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], .group { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .mono { font-family: ${MONO}; font-variant-numeric: tabular-nums; }
 .label { margin: 0; color: ${kui("text-quiet")}; font-size: 11px; font-weight: 500; line-height: 1.3; letter-spacing: 0.08em; text-transform: uppercase; }

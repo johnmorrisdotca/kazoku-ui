@@ -27,6 +27,7 @@ button[aria-pressed="true"] { background: ${kui("line")}; color: ${kui("text")};
 button[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: ${kui("sun")}; }
 .pill { display: block; overflow: hidden; text-overflow: ellipsis; }
 .title { margin: 0; padding: 14px 14px 4px; }
+.title { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 ${PHONE} {
   :host { position: fixed; left: 0; right: 0; top: var(--kui-top-offset, ${SIZES.topBarPhone}px); width: auto; transform: none; }
   :host([placement="absolute"]) { position: absolute; }

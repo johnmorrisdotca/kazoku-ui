@@ -9,6 +9,7 @@ export const STYLES = `${BASE_STYLES}
 .title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.25; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .lbl { font-weight: 600; }
+.chips, .tabs, .items, .actions, a.btn { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .pick { display: grid; gap: 8px; min-width: 0; }
 .builtin { display: grid; gap: 8px; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }

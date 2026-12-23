@@ -39,6 +39,7 @@ export const STYLES = `
 :host([overlay]) .bar { background: color-mix(in srgb, var(--_surface) 88%, transparent); }
 [hidden] { display: none !important; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; box-sizing: border-box; }
+.bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .field { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; }
 /* One slider stands for the axis the chips name. The other two stay in the tree for the address and the tests that read them, and take no room. The chips take their own row, so the speed button can come in beside Auto-turn without moving it. */
 .field.tilt, .field.roll { display: none; }

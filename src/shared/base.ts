@@ -29,6 +29,8 @@ export const BASE_STYLES = `
 }
 :host([theme="light"]) { color-scheme: light; }
 [hidden] { display: none !important; }
+/* A control's words are a label, not text to select: a drag or a long press across a row of them selects nothing. A part adds its own captions and readouts. */
+button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], .group, .lbl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 button { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 48px; min-height: 48px; margin: 0; padding: 0 14px; border: 1px solid var(--_line); border-radius: 24px; background: var(--_surface); color: var(--_ink); font: inherit; cursor: pointer; white-space: nowrap; }

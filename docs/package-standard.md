@@ -18,6 +18,12 @@ README は短い入口のページです。パッケージの紹介、画像、�
 
 Apply the [shared UX guidelines](ux-guidelines.md) to the demo and site. Each guideline gives a check for the corresponding visitor experience. `check-standard.mjs` checks only the language control's form (`language-picker`, below).
 
+## Controls are not selectable
+
+A drag or a double click across a control must not paint its words as selected text. Buttons, tabs, chips, segmented choices, steppers, `summary`, `select`, sliders, checkboxes, radio buttons and their labels, the captions and readouts in a control panel, and the labels drawn over a draggable map, canvas or 3D view carry `-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;`. `family.css` and every kazoku-ui part already do; a package adds it for the controls it draws itself. Text people copy (names, descriptions, prose, tables, code) and text fields stay selectable, so never put it on `body`, a page wrapper or a whole element.
+
+操作部品の上をドラッグしたりダブルクリックしたりしても、文字が選択されないようにします。ボタン、タブ、チップ、切り替えボタン、ステッパー、`summary`、`select`、スライダー、チェックボックス、ラジオボタンとそのラベル、操作パネルの見出しと数値の表示、ドラッグできる地図・キャンバス・3D表示に重ねた文字には、`-webkit-user-select: none; user-select: none; -webkit-touch-callout: none;` を指定します。`family.css` と kazoku-ui の部品には、すでに指定してあります。パッケージが自分で作る操作部品には、そのパッケージで指定します。名前、説明、本文、表、コードなど、コピーして使う文字と、入力欄は、選択できるままにします。そのため、`body`、ページ全体を囲む要素、要素全体には指定しません。
+
 ## The check
 
 `templates/check-standard.mjs` is copied unchanged into each repository as `scripts/check-standard.mjs`, like the family's other shared files, and a test in the repository holds it to one recorded hash and fails when anything is missing. It reads files and runs nothing:
