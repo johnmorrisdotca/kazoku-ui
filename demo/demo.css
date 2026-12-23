@@ -35,7 +35,7 @@ h1 { margin: 0; font-size: 1.25rem; }
 .scene.space { --ink: #f1f2f6; --surface: #0c0f16; --grid: #232a38; --accent: #8fb0ff; background: #0c0f16; border-color: #2b3242; }
 .viewbox { position: relative; }
 .which { --ink: #f1f2f6; --surface: #1b202b; --line: #3a4356; --accent: #8fb0ff; position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
-@media (max-width: 640px) { .which { flex-direction: column; } }
+@media (max-width: 640px) { .which { flex-direction: column; } .card { width: 110px; height: 192px; } }
 .which[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .model { transition: none; } }
 kazoku-view-controls { margin-top: 6px; }
