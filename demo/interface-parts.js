@@ -17,7 +17,7 @@ const SAY = {
     barH: "Control bar", barT: "The same on every view, in this order. A view omits the controls it does not support. Press the clock to pick any date and time.", barSmall: "Without Your location and Free flight:",
     scaleH: "Scale switch", scaleT: "Five steps, always in this order: a panel on the left on a computer, a row of pills on a phone.",
     cardH: "Object card", cardT: "One layout for a star, a planet, a moon, a galaxy, a black hole or a rocket. Every number links to its source; a number calculated for the time shown is never blank.",
-    layersH: "Layers panel", layersT: "Native checkboxes in two columns. It also lists the data door's external sources, each with its credit and licence, so that you can turn one off.",
+    layersH: "Layers panel", layersT: "Native checkboxes in two columns. It also lists the external data sources, each with its credit and licence, so that you can turn one off.",
     segH: "Segmented switch", segT: "For the language and for the sky culture. The chosen segment is filled; each is a button with aria-pressed.",
     buttonsH: "Buttons", buttonsT: "One filled button per screen, for the main action. Everything else is outlined or an icon.",
     topH: "Top bar", topT: "The brand, your location in the site, search and the language. A sky view adds the sky culture switch to the bar itself.",

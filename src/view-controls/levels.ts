@@ -1,6 +1,6 @@
 // The control levels, paces and other option parsers. They are pure, so a server or a test can use them.
 
-/** `basic`, the default, has turn, zoom with its readout, Fit and Auto-turn, and the speed while the view turns. `advanced` adds tilt, the speed buttons, Front and the pan pad. */
+/** `basic`, the default, has turn, zoom with its readout, Fit and Auto-turn, and the speed while the view turns. `advanced` adds the speed buttons, the turn direction, Front and the pan pad. */
 export type Level = "basic" | "advanced";
 
 export const parseLevel = (text: string | null | undefined): Level | undefined => (text === "basic" || text === "advanced" ? text : undefined);

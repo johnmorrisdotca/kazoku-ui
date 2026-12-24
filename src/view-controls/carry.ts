@@ -23,7 +23,7 @@ export interface CarryOptions extends Omit<ViewControllerOptions, "onChange"> {
 export interface ElementControls {
   /** The controller that handles the gestures, for the element's own `set`, `fit` and `state`. */
   readonly controller: ViewController;
-  /** Changes the package's own limits after setup, for a view whose level of detail changes (new map tiles are found, or the camera rides a body). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still override them. A zoom outside the new limits is clamped, and a bound bar receives the new limits (`CARRY_EVENT`). */
+  /** Changes the package's own limits after setup, for a view whose level of detail changes (new map tiles load, or the camera is attached to a moving body). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still override them. A zoom outside the new limits is clamped, and a bound bar receives the new limits (`CARRY_EVENT`). */
   setLimits(limits: Partial<Limits>): void;
   /**
    * Tells the controls the view the element is now showing, after the element moved it (for example to a chosen place, not by a drag). The controller applies it without calling `onChange`.

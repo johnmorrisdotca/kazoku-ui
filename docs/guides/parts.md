@@ -1,5 +1,5 @@
 ---
-title: Every part and subpath
+title: Parts and subpaths
 section: explanation
 order: 40
 description: What each subpath contains, and whether it can be imported on a server.
@@ -7,7 +7,7 @@ description: What each subpath contains, and whether it can be imported on a ser
 
 ## The parts
 
-Each part has its own subpath. Planned: picture-tile pickers, Help, GitHub and npm buttons, and the family's backgrounds.
+Each part has its own subpath. The table does not list them all; the [API reference](../API.md) has every export. Planned: picture-tile pickers, Help, GitHub and npm buttons, and the family's backgrounds.
 
 | Subpath | Contents |
 |---|---|
@@ -29,7 +29,7 @@ Each part has its own subpath. Planned: picture-tile pickers, Help, GitHub and n
 | `@johnmorrisdotca/kazoku-ui/favourites` | The store, ids, merging, filtering and labels. Can be imported on a server. |
 | `@johnmorrisdotca/kazoku-ui/favourites/element` | The `FavouriteButtonElement` and `FavouritesElement` classes (need a browser). |
 | `@johnmorrisdotca/kazoku-ui/favourites/define` | Registers `<kazoku-favourite-button>` and `<kazoku-favourites>` if the tags are not already registered. |
-| `@johnmorrisdotca/kazoku-ui/save-image` | The formats, file name, size and the functions that render and download a canvas, SVG or element as PNG or SVG. Can be imported on a server. |
+| `@johnmorrisdotca/kazoku-ui/save-image` | The formats, file name, size and the functions that render and download a canvas or element as PNG, and an SVG as PNG or SVG. Can be imported on a server. |
 | `@johnmorrisdotca/kazoku-ui/save-image/element` | The `SaveImageElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/save-image/define` | Registers `<kazoku-save-image>` (once, if the tag is not already registered). |
 | `@johnmorrisdotca/kazoku-ui/speed-buttons` | The speed buttons' steps, speed text, nearest step and address key. Can be imported on a server. |
@@ -53,7 +53,7 @@ Each part has its own subpath. Planned: picture-tile pickers, Help, GitHub and n
 | `@johnmorrisdotca/kazoku-ui/pan-zoom` | Pan and zoom for a flat chart or map (`createPanZoomController`): a view `{ x, y, zoom }` moved by one-finger drag, two-finger pinch, the wheel about the pointer and the keys, within your limits. It does not draw. |
 | `@johnmorrisdotca/kazoku-ui/stack-layout` | Positions for the cards in a stack, from neat to messy (`stackLayout`). The same seed gives the same stack, and adding a card on top does not move the cards below. It does not draw. |
 | `@johnmorrisdotca/kazoku-ui/scene` | One scene, camera and clock from the layers of many packages (`composeScene`) on the renderer's single WebGL context, with float64 kilometre coordinates in the SPX frame, a floating origin (`placeInFrame`) and two depth slices (`planSlices`). Your page supplies three.js. No DOM. Can be imported on a server. |
-| `@johnmorrisdotca/kazoku-ui/testing` | The gesture test (`checkGestures`: every gesture of the view controls, on any view); freeze tests for a 3D package's end-to-end tests (counts of contexts, GPU objects, draws and frames, and the canvas size against the budget); and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`), so that one headless browser runs at a time on a machine, with `kazoku-ci-image` for several runs at once in CI's Playwright image. It does not depend on a test framework. |
+| `@johnmorrisdotca/kazoku-ui/testing` | The gesture test (`checkGestures`: every gesture of the view controls, on any view); freeze tests (checks for drawing and GPU memory leaks) for a 3D package's end-to-end tests (counts of contexts, GPU objects, draws and frames, and the canvas size against the budget); and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`), so that one headless browser runs at a time on a machine, with `kazoku-ci-image` for several runs at once in CI's Playwright image. It does not depend on a test framework. |
 | `@johnmorrisdotca/kazoku-ui/address-state` | Choices stored in the address: read, write and subscribe to URL parameters using `replaceState`. No custom element. Can be imported on a server. |
 | `@johnmorrisdotca/kazoku-ui/recent-searches` | History parsing, filtering, deduplication and labels. Can be imported on a server. |
 | `@johnmorrisdotca/kazoku-ui/recent-searches/element` | The `RecentSearchesElement` class. |

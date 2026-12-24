@@ -29,7 +29,7 @@ export interface ClockChange {
 export interface FamilyClock {
   /** The time at the last update, in milliseconds since 1970 (UTC, as in JavaScript). */
   readonly time: number;
-  /** Game seconds per real second: 1 is real time, negative runs backwards. Kept while paused. */
+  /** Clock seconds per real second: 1 is real time, negative runs backwards. Kept while paused. */
   readonly speed: number;
   /** True while time is moving: not paused and the speed is not 0. */
   readonly running: boolean;
@@ -60,7 +60,7 @@ export interface FamilyClockOptions {
   start?: number | "now";
   /** The speed the user or a link chose. If omitted, the clock opens at `openingSpeed`, and the user has not yet chosen a speed. */
   speed?: number;
-  /** The opening speed of the body in focus, in game seconds per real second (1). */
+  /** The opening speed of the body in focus, in clock seconds per real second (1). */
   openingSpeed?: number;
   /** Starts paused (for a link with a pause). If omitted, the clock runs unless `reducedMotion` is true. */
   paused?: boolean;

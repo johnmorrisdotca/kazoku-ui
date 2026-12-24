@@ -44,7 +44,9 @@ function between(from: Camera, to: Camera, fraction: number): Camera;
 
 ### carryControls
 
-*function*. Adds the shared view gestures to `element`. Call it from `connectedCallback`. A drag turns the view, two fingers pinch, Ctrl or Command with the wheel zooms about the pointer, and a plain wheel moves the view or, at Fit, scrolls the page.
+*function*. Adds the shared view gestures to `element`. Call it from `connectedCallback`. A drag turns the view, two fingers pinch, Ctrl or Command with the wheel zooms about the pointer, and a plain wheel moves the view or, at Fit, scrolls the page. The arrow keys, + and -, 0 and Home work once the element has focus, so it gets `tabindex="0"` unless it has one (also when a bar was bound to it first). `touch-action` follows the zoom, and an inline element is made a block, because touch gestures would not reach it otherwise. Nothing moves by itself, so there is nothing to disable for reduced motion.
+
+The element's attributes are read now and watched. `controls="none"` turns the gestures off. `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` override the `limits` option, which overrides `DEFAULT_LIMITS`. `immersive` (the attribute, or `immersive: true`) makes a plain wheel zoom about the pointer and a finger drag turn and tip; a bound bar follows it (`CARRY_EVENT`). `double-press="off"` (or `doublePress: false`) disables the double-tap zoom. Each is read again only when its attribute changes, so a value set directly on the controller survives a later `zoom-min` change. A `<kazoku-view-controls>` for the same element takes over while it is there. The bar has its own `double-press`; the element's applies only to the element's own gestures, which are off while a bar is bound.
 
 ```ts
 function carryControls(element: HTMLElement, options: CarryOptions): ElementControls;
@@ -60,7 +62,7 @@ const clamp: (value: number, low: number, high: number) => number;
 
 ### clampPan
 
-*function*. Limits the pan so the object cannot be dragged out of sight.
+*function*. Limits the pan so the object cannot be dragged out of sight. By default the object is the picture, which fills the view at Fit. At zoom z it may move (z - 1) / 2 of the view's size either way, so it still covers the view. If the object is smaller than the view, pass `object` (its size at Fit in CSS pixels). Once zoomed in, it may move until only a quarter of it is still in view, whatever the view's size. To allow movement at any zoom (for a 3D space whose zoom is far below 1), pass `free`, a fraction of the view's size. The view may then move that fraction of its width and height either way at every zoom, and never less than the limits above.
 
 ```ts
 function clampPan(camera: Camera, size: Size | undefined, object?: Size, free?: number): Camera;
@@ -124,7 +126,7 @@ const DOUBLE_PRESS_EVENT = "kazoku-doublepress";
 
 ### dragRoll
 
-*function*. A sideways drag that rolls about the view axis. Positive `dx` rolls clockwise, so the surface above the middle moves with the pointer.
+*function*. A sideways drag that rolls about the view axis. Positive `dx` rolls clockwise, so the surface above the middle moves with the pointer. The degrees per pixel are the same as a turn (`dragTurn`).
 
 ```ts
 function dragRoll(start: Camera, dx: number, size: Size, grabRadius?: number): number;
@@ -132,7 +134,7 @@ function dragRoll(start: Camera, dx: number, size: Size, grabRadius?: number): n
 
 ### dragTurn
 
-*function*. The camera after a one-pointer turning drag of `dx` and `dy` pixels in a view of `size`. The tilt changes only if `tips` is true (a finger drag normally leaves vertical movement to page scrolling). A `step` above 0 rounds the tilt to a multiple of it.
+*function*. The camera after a one-pointer turning drag of `dx` and `dy` pixels in a view of `size`. The tilt changes only if `tips` is true (a finger drag normally leaves vertical movement to page scrolling). A `step` above 0 rounds the tilt to a multiple of it. A `grabRadius` above 0 is the on-screen radius, in pixels, of a globe or other turnable object. Both axes then turn so that a point at the centre of its face follows the drag (`degreesPerPixel`), instead of turning a fixed angle across the view.
 
 ```ts
 function dragTurn(start: Camera, dx: number, dy: number, size: Size, tips: boolean, limits?: Limits, step?: number, grabRadius?: number): Pick<Camera, "yaw" | "tilt">;
@@ -160,7 +162,7 @@ const EVENT = "kazoku-viewchange";
 
 ### formatAddress
 
-*function*. Returns a query string (with its `?`, or empty) that stores `choices` and keeps every other parameter of `search`. A choice at its starting value is left out, so an unchanged view has a plain address.
+*function*. Returns a query string (with its `?`, or empty) that stores `choices` and keeps every other parameter of `search`. A choice at its starting value is left out, so an unchanged view has a plain address. Set `leaveYaw` while the view turns by itself to leave the angle, tilt and roll in the address as they are (they would change every frame). `startZoom` is the zoom the view opens at (1, Fit, unless the page starts elsewhere). `startPace` is the pace the page starts at (1 unless the page sets another). Only that pace is left out, so a page that starts at 1440 still stores a chosen 1.
 
 ```ts
 function formatAddress(search: string, choices: AddressChoices, keys?: AddressKeys, leaveYaw?: boolean, startZoom?: number, startPace?: number): string;
@@ -320,7 +322,7 @@ const rateSign: (value: number) => number;
 
 ### readLimits
 
-*function*. Reads the limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, falling back to `base` for any that is missing or not a positive number. `zoomMin` is at most 1,
+*function*. Reads the limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, falling back to `base` for any that is missing or not a positive number. `zoomMin` is at most 1, and `zoomMax` is at least `zoomMin`.
 
 ```ts
 function readLimits(get: (name: string) => string | null | undefined, base?: Limits): Limits;
@@ -376,7 +378,7 @@ const TILT_ACROSS = 60;
 
 ### tumbleRates
 
-*function*. Degrees a second for a tumble. The three rates differ, and each drifts on its own incommensurate wave, so the motion does not repeat.
+*function*. Degrees a second for a tumble. The three rates differ, and each drifts on its own incommensurate wave, so the motion does not repeat. `speed` is the size of the angle's rate. A sign below 0 reverses that axis.
 
 ```ts
 function tumbleRates(seconds: number, speed: number, signs: TumbleSigns): TumbleSigns;
@@ -408,7 +410,7 @@ const WHEEL_GESTURE_MS = 300;
 
 ### wheelMove
 
-*function*. What one wheel event should do. With Ctrl, Command or Alt it zooms about the pointer (a trackpad pinch arrives as Ctrl and small steps).
+*function*. What one wheel event should do. With Ctrl, Command or Alt it zooms about the pointer (a trackpad pinch arrives as Ctrl and small steps). A plain wheel moves the view, and Shift with the wheel moves it sideways. A positive delta moves the picture up or to the left, the way a page scrolls.
 
 ```ts
 function wheelMove(event: {
@@ -436,7 +438,7 @@ const wheelPanPixels: (delta: number, deltaMode: number, page?: number) => numbe
 
 ### wheelZoomFactor
 
-*constant*. The zoom factor for a wheel event. Scrolling up (a negative `deltaY`) zooms in. `deltaMode` 1 is lines and 2 is pages. `kind` `"pinch"` (the default) is a
+*constant*. The zoom factor for a wheel event. Scrolling up (a negative `deltaY`) zooms in. `deltaMode` 1 is lines and 2 is pages. `kind` `"pinch"` (the default) is a trackpad's pinch, which arrives as Ctrl and the wheel in small steps. `"wheel"` is Alt and a mouse wheel, whose steps are larger (about 100 pixels a notch), so one notch zooms about 1.2 times, close to the + key, and one such event never zooms more than 2 times either way.
 
 ```ts
 const wheelZoomFactor: (deltaY: number, deltaMode: number, kind?: "pinch" | "wheel") => number;
@@ -672,7 +674,7 @@ interface Clock {
 interface ElementControls {
     /** The controller that handles the gestures, for the element's own `set`, `fit` and `state`. */
     readonly controller: ViewController;
-    /** Changes the package's own limits after setup, for a view whose level of detail changes (new map tiles are found, or the camera rides a body). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still override them. A zoom outside the new limits is clamped, and a bound bar receives the new limits (`CARRY_EVENT`). */
+    /** Changes the package's own limits after setup, for a view whose level of detail changes (new map tiles load, or the camera is attached to a moving body). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still override them. A zoom outside the new limits is clamped, and a bound bar receives the new limits (`CARRY_EVENT`). */
     setLimits(limits: Partial<Limits>): void;
     /**
      * Tells the controls the view the element is now showing, after the element moved it (for example to a chosen place, not by a drag). The controller applies it without calling `onChange`.
@@ -694,7 +696,7 @@ type Language = "en" | "ja" | "fr";
 
 ### Layout
 
-*type*. The layout of the controls (the `layout` attribute). `classic`, the default, is the bar as it was in 0.10 and earlier. `horizontal` is a bar under the view with the zoom slider.
+*type*. The layout of the controls (the `layout` attribute). `classic`, the default, is the bar as it was in 0.10 and earlier. `horizontal` is a bar under the view with the zoom slider. `vertical` is a column beside the view. `compact` is one short row for a card or a phone, with the rest behind More. The level (`controls`) sets what is shown, and the layout sets where.
 
 ```ts
 type Layout = "classic" | "horizontal" | "vertical" | "compact";
@@ -702,7 +704,7 @@ type Layout = "classic" | "horizontal" | "vertical" | "compact";
 
 ### Level
 
-*type*. `basic`, the default, has turn, zoom with its readout, Fit and Auto-turn, and the speed while the view turns. `advanced` adds tilt, the speed buttons, Front and the pan pad.
+*type*. `basic`, the default, has turn, zoom with its readout, Fit and Auto-turn, and the speed while the view turns. `advanced` adds the speed buttons, the turn direction, Front and the pan pad.
 
 ```ts
 type Level = "basic" | "advanced";
@@ -1038,7 +1040,7 @@ interface ViewWords {
 
 ### Zooming
 
-*type*. How the user may zoom the view (the `zooming` attribute). `always`, the default, allows the wheel with Ctrl, Command or Alt, a pinch, a double press, the buttons and the keys.
+*type*. How the user may zoom the view (the `zooming` attribute). `always`, the default, allows the wheel with Ctrl, Command or Alt, a pinch, a double press, the buttons and the keys. `focus` leaves the wheel to the page until the view has focus (from a press or Tab), then behaves like `always`. `buttons` leaves the wheel and pinch to the page and zooms only with the buttons, slider and keys. `none` allows no user zoom and hides the zoom buttons, slider and readout.
 
 ```ts
 type Zooming = "always" | "focus" | "buttons" | "none";
@@ -1082,7 +1084,7 @@ const TAG = "kazoku-view-controls";
 
 ### ViewControlsElement
 
-*class*. Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1
+*class*. Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1 is the scene's natural size). `fit-scale` (the page's drawing scale at Fit, zoom 1). `ignore` (a selector for what a pointer press ignores inside the view; buttons, links and form controls by default). `autoplay` (turn by itself from the start, unless the user prefers reduced motion). `autoplay-for` (stop the turn after this many seconds, whether `autoplay`, the Play button, a direction, pace or axis button, or `play()` started it). `speed` (degrees a second at a pace of 1; a negative value turns left). `direction` (`left` or `right`, the Auto-turn direction. The user's choice, from the Left and Right buttons or the address, is written here and stored in the address as `direction`. The turn continues from the current angle at the same speed). `pace` (the auto-turn speed as a multiple of `speed`, 1 by default. The user's choice, from the buttons or the opening address, is written here and stored in the address as `pace`). `paces` (the speeds on the buttons, `0.125 0.25 0.5 1` by default). `anchor` (`x,y`, the point the zoom buttons and keys zoom about, in pixels from the view's centre at Fit). `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips). `controls` (`basic`, the default, or `advanced`, which controls are shown. Both show the zoom readout, and the speed while the view turns. The user's choice with the More button is stored in localStorage, under `kazoku-view-controls` or the key `storage` names, and takes precedence). `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`, where the controls sit. All but classic have the zoom slider). `stop-turn` (a press, the wheel or a key on the view stops the automatic turn). `double-press` (`off` disables the double-click and double-tap zoom; otherwise the view fires a cancelable `kazoku-doublepress` and then zooms to 2× and back). `immersive` (a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling). `zooming` (`always`, the default, `focus` (the wheel zooms only once the view has focus), `buttons` (no wheel or pinch) or `none` (no user zoom, and no zoom controls)). `tilt-step` (round a drag's tilt to a multiple of this many degrees). `object-size` (`w,h`, the object's size at Fit in pixels if it is smaller than the view, so a pan keeps a quarter of it in view). `free-pan` (the view moves at any zoom, including zoomed out, by up to this fraction of its size either way; a bare attribute means 0.5; for a 3D space whose zoom is far below 1). `grab-radius` (exact grab: the on-screen radius of the object in pixels, or `fit`; a drag then keeps the touched point under the pointer). `flat` (the view cannot turn). `tilt-max`, `zoom-min`, `zoom-max`. `address` (store the choices in the page's address). `address-keys` (`yaw:a,tilt:b`). `theme` (light or dark). `overlay` (sit over the bottom of a positioned parent). `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving. It does not change the angle, and a still view requests no frames).
 
 ```ts
 class ViewControlsElement extends HTMLElement {
@@ -1354,7 +1356,7 @@ const TAG = "kazoku-theme-switch";
 
 ### ThemeSwitchElement
 
-*class*. Attributes: `value` (`light`, `dark` or `auto`; the choice), `target` (a CSS selector for the element that gets `data-theme`; the page's <html> by default),
+*class*. Attributes: `value` (`light`, `dark` or `auto`; the choice), `target` (a CSS selector for the element that gets `data-theme`; the page's <html> by default), `modes` (which buttons: `light dark` leaves Auto out), `address` (keep the choice in `?theme=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses `kazoku-theme`), `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own appearance; otherwise the page's). The starting choice comes from the first of: the address, the store, `value`, then the target's current value.
 
 ```ts
 class ThemeSwitchElement extends HTMLElement {
@@ -1513,7 +1515,7 @@ const EVENT = "kazoku-menutoggle";
 
 ### MenuElement
 
-*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button.
+*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button. Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open). The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
 
 ```ts
 class MenuElement extends HTMLElement {
@@ -1760,7 +1762,7 @@ const EVENT = "kazoku-languagechange";
 
 ### LanguagePickerElement
 
-*class*. Attributes: `languages` (the codes, `en ja` by default), `value` (the starting language), `target` (a CSS selector for the element that gets `lang`; the page's <html>
+*class*. Attributes: `languages` (the codes, `en ja` by default), `value` (the starting language), `target` (a CSS selector for the element that gets `lang`; the page's <html> by default), `address` (keep the choice in `?lang=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses `kazoku-lang`), `theme` (`light` or `dark`: its own appearance), `inline` (a row of language buttons in place of the globe button and its list; `compact`, the default, is still accepted). The starting language is taken from the first of: the address, the store, `value`, the user's languages (`navigator.languages`), the target's own `lang`, then the first code.
 
 ```ts
 class LanguagePickerElement extends HTMLElement {
@@ -1883,7 +1885,7 @@ function removeId(ids: readonly string[], id: string): string[];
 
 ### searchItems
 
-*function*. The first `limit` items whose search string contains every word of `query`.
+*function*. The first `limit` items whose search string contains every word of `query`. An empty query matches nothing, so an empty box does not list every item.
 
 ```ts
 function searchItems(index: readonly IndexedItem[], query?: string, limit?: number): CollectionItem[];
@@ -1987,7 +1989,7 @@ import { CollectionPickerElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/
 
 ### CollectionPickerElement
 
-*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order).
+*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order). `lang` picks the labels. `theme` is `light`, `dark` or left out. `limit` is the number of suggestions to show (default 8).
 
 ```ts
 class CollectionPickerElement extends HTMLElement {
@@ -2060,7 +2062,7 @@ import { actionsFit, actionsOf, announcement, chipsOf, countPhrase, createPrevie
 
 ### actionsFit
 
-*function*. How many of a row's actions to draw on its line. `room` is the width available for actions (the row's width less the name's smallest share), `widths` is the width of each action,
+*function*. How many of a row's actions to draw on its line. `room` is the width available for actions (the row's width less the name's smallest share), `widths` is the width of each action, `moreWidth` the width of the "more" button that holds the rest, and `gap` the space between buttons. All actions are shown if they fit; otherwise as many as leave room for "more", and at least one. A single action is never put behind "more".
 
 ```ts
 function actionsFit(room: number, widths: readonly number[], moreWidth: number, gap: number): number;
@@ -2104,7 +2106,7 @@ function countPhrase(words: SearchBoxWords, n: number): string;
 
 ### createPreviewLoader
 
-*function*. Creates the preview loader. A preview object on the row is shown at once. A function on the row, or the page's `fallback`, is called after the delay, if the row is still highlighted. Each request has its own `AbortController`,
+*function*. Creates the preview loader. A preview object on the row is shown at once. A function on the row, or the page's `fallback`, is called after the delay, if the row is still highlighted. Each request has its own `AbortController`, and highlighting another row aborts it; a late answer is ignored. Answers are cached by key (the least recently used removed first), so highlighting a row again shows it at once. While a request is pending only `onWait` and, later, `onStale` are called. A failed request shows no preview and is not cached. The row is requested again only if it is highlighted after another row.
 
 ```ts
 function createPreviewLoader(options: PreviewLoaderOptions): PreviewLoader;
@@ -2112,7 +2114,7 @@ function createPreviewLoader(options: PreviewLoaderOptions): PreviewLoader;
 
 ### createSearchRunner
 
-*function*. Creates a runner that ignores stale answers. Each call to the source has its own `AbortController`. A new request aborts the previous one, and a late answer is
+*function*. Creates a runner that ignores stale answers. Each call to the source has its own `AbortController`. A new request aborts the previous one, and a late answer is ignored even if the source ignored the abort. Only `request` calls the source, and the caller must skip empty queries.
 
 ```ts
 function createSearchRunner(options: SearchRunnerOptions): SearchRunner;
@@ -2128,7 +2130,7 @@ const EVENT = "kazoku-search-pick";
 
 ### highlight
 
-*function*. Splits `text` into pieces and marks the parts that match `query`. It looks for the whole query first, then for each word. Case, accents, width and kana
+*function*. Splits `text` into pieces and marks the parts that match `query`. It looks for the whole query first, then for each word. Case, accents, width and kana folding are as in `rank`, and the pieces always join back into `text` exactly. With no match there is one unmarked piece.
 
 ```ts
 function highlight(text: string, query: string): Segment[];
@@ -2136,7 +2138,7 @@ function highlight(text: string, query: string): Segment[];
 
 ### iconPaths
 
-*function*. The path data to draw for an action's `icon`, or `undefined` if it has none (the action is then a text button). A built-in name returns its paths. An unknown name, or path data
+*function*. The path data to draw for an action's `icon`, or `undefined` if it has none (the action is then a text button). A built-in name returns its paths. An unknown name, or path data that is not safe, returns the dot, so a typo is visible and nothing unsafe is drawn.
 
 ```ts
 function iconPaths(icon: SearchIcon | undefined): readonly string[] | undefined;
@@ -2256,7 +2258,7 @@ const MAX_TITLE = 160;
 
 ### planLines
 
-*function*. Plans the lines to draw for an answer. When not narrowed, each group gets a header, its first `perGroup` rows, and `See all` if it has more results than that. When narrowed
+*function*. Plans the lines to draw for an answer. When not narrowed, each group gets a header, its first `perGroup` rows, and `See all` if it has more results than that. When narrowed to one group, that group gets a header, its first `drawn` rows (`windowSize` by default) and `Show more` while rows remain. Groups with no rows are left out.
 
 ```ts
 function planLines(groups: readonly SearchGroup[], narrowed: string, perGroup: number, windowSize: number, drawn?: number): PlanLine[];
@@ -2272,7 +2274,7 @@ const PREVIEW_ACTION_ID = "kazoku-preview";
 
 ### previewView
 
-*function*. A row's preview as the pane draws it. The title and the kind come from the row and its group unless the preview has its own, and the row's icon is checked here. `preview` may be `undefined` or anything the page's code
+*function*. A row's preview as the pane draws it. The title and the kind come from the row and its group unless the preview has its own, and the row's icon is checked here. `preview` may be `undefined` or anything the page's code returned (see `sanitizePreview`). An invalid value gives just the row's name, kind and icon.
 
 ```ts
 function previewView(row: SearchRow, groupLabel: string, preview: SearchPreview | undefined): PreviewView;
@@ -2280,7 +2282,7 @@ function previewView(row: SearchRow, groupLabel: string, preview: SearchPreview 
 
 ### rank
 
-*function*. How well `query` matches a name or any of its aliases: `RANK.exact` (4) for the whole name, then `RANK.prefix` (3), `RANK.wordStart` (2) for the start of a later word,
+*function*. How well `query` matches a name or any of its aliases: `RANK.exact` (4) for the whole name, then `RANK.prefix` (3), `RANK.wordStart` (2) for the start of a later word, `RANK.contains` (1), and `RANK.none` (0) for no match. The best of the name and the aliases counts. An empty query matches nothing.
 
 ```ts
 function rank(query: string, name: string, aliases?: readonly string[]): Rank;
@@ -2310,7 +2312,7 @@ const ROW_ICON_NAMES: readonly ["disc", "ring", "star", "dot", "square"];
 
 ### rowIconSpec
 
-*function*. What to draw for a row's `icon`, or `undefined` if there is nothing to draw. A built-in name gives its shape (an unknown name gives the dot). Path data is validated as for an action icon.
+*function*. What to draw for a row's `icon`, or `undefined` if there is nothing to draw. A built-in name gives its shape (an unknown name gives the dot). Path data is validated as for an action icon. Text is trimmed and cut to `MAX_ICON_TEXT` characters. A URL must pass `isSafeImageUrl`. A colour that fails `isSafeColor` is dropped, so the row's text colour is used.
 
 ```ts
 function rowIconSpec(icon: RowIcon | undefined | null): RowIconSpec | undefined;
@@ -2318,7 +2320,7 @@ function rowIconSpec(icon: RowIcon | undefined | null): RowIconSpec | undefined;
 
 ### sanitizePreview
 
-*function*. Returns a validated copy of a page's preview, or `undefined` if it is not an object. Text is trimmed and cut (`MAX_TITLE`, `MAX_KIND`, `MAX_FACT_LABEL`, `MAX_FACT_VALUE`, `MAX_PICTURE_ALT`). It drops `facts` that is not an array,
+*function*. Returns a validated copy of a page's preview, or `undefined` if it is not an object. Text is trimmed and cut (`MAX_TITLE`, `MAX_KIND`, `MAX_FACT_LABEL`, `MAX_FACT_VALUE`, `MAX_PICTURE_ALT`). It drops `facts` that is not an array, any fact without a text label and value, and a picture with an unsafe URL. It keeps at most `MAX_FACTS` facts, and `element` only if it is an object. It never throws, so a bad answer just gives a sparse preview. The loader caches this form.
 
 ```ts
 function sanitizePreview(preview: unknown): SearchPreview | undefined;
@@ -2599,7 +2601,7 @@ interface SearchAction {
     icon?: SearchIcon;
     /** Set to true or false to make this a toggle. The pick event then reports the new state. When omitted, it is a plain button. */
     pressed?: boolean;
-    /** Set to true when the action is not available (a kind with nothing to do yet). It is dimmed and marked `aria-disabled`. Enter, a press and (for the first action) a press on the row's text do nothing and fire no event. The arrow keys still reach it, so a screen reader user hears why. */
+    /** Set to true when the action is not available (a kind with nothing to do yet). It is dimmed and marked `aria-disabled`. Pressing Enter or clicking it does nothing and fires no event; for the first action, the same applies to clicking the row's text. The arrow keys still reach it, so a screen reader user hears why. */
     disabled?: boolean;
     /** Why the action is disabled, or what it does. Used as the button's tooltip and its description for screen readers. */
     title?: string;
@@ -2839,7 +2841,7 @@ interface SearchRunnerOptions {
 
 ### SearchSource
 
-*type*. The page's search function, which returns groups or a promise of them. When `group` is set, return as many rows as you can for that group (the box draws them in batches). Other groups
+*type*. The page's search function, which returns groups or a promise of them. When `group` is set, return as many rows as you can for that group (the box draws them in batches). Other groups may be sent with `rows: []` and their `total`, so the chips keep their counts.
 
 ```ts
 type SearchSource = (query: string, context: SearchContext) => Promise<readonly SearchGroup[]> | readonly SearchGroup[];
@@ -2885,7 +2887,7 @@ const EVENT = "kazoku-search-pick";
 
 ### SearchBoxElement
 
-*class*. A search box that shows results in groups. The page sets `source` (an async function `(query, { signal, group }) => groups`) and listens for `kazoku-search-pick` with `{ id, group, action }`.
+*class*. A search box that shows results in groups. The page sets `source` (an async function `(query, { signal, group }) => groups`) and listens for `kazoku-search-pick` with `{ id, group, action }`. `lang` picks the labels. `theme` is `light`, `dark` or omitted. `debounce` is the delay in ms after typing before the source is called (120). `per-group` is how many rows each group shows (3). `window` is how many rows a narrowed group draws at a time (20). `shortcut` names keys that focus the box (`/`, `mod+k`; off when omitted). `placeholder` replaces the box's hint (by default the word for Search). An action with `disabled` (and a `title` saying why) does nothing when pressed. A toggle's change is announced politely (`Favourite Mars, on`). A row may have an `icon` (drawn before its name) and a `preview`. `loadPreview` is the page's function for rows without a preview. With either, the highlighted row's preview is shown beside the list in a wide popup (about 540 px or more; the popup grows to this if the page has room), or in a narrow one in a sheet opened by a Details button. `preview="off"` turns previews off. Nothing is requested for a row that is not highlighted.
 
 ```ts
 class SearchBoxElement extends HTMLElement {
@@ -3288,7 +3290,7 @@ const EVENT = "kazoku-timechange";
 
 ### fieldText
 
-*function*. Formats a date for the user's language: `2026-11-17` in English and French, `2026`年`11`月`17`日`` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026`年`11`月`17`日` 9:30 UTC`.
+*function*. Formats a date for the user's language: `2026-11-17` in English and French, `2026年11月17日` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026年11月17日 9:30 UTC`.
 
 ```ts
 function fieldText(ms: number, language: Language, timed?: boolean): string;
@@ -3379,7 +3381,7 @@ function momentAt(fraction: number, scale: Scale, current: number, from: number,
 
 ### parseDate
 
-*function*. Parses a date typed by a user: `2026-11-17`, `2026/11/17`, `2026.11.17`, `2026`年`11`月`17`日``, `2026-11` (the 1st) or `2026` (January 1st). Full-width digits are fine.
+*function*. Parses a date typed by a user: `2026-11-17`, `2026/11/17`, `2026.11.17`, `2026年11月17日`, `2026-11` (the 1st) or `2026` (January 1st). Full-width digits are fine.
 
 ```ts
 function parseDate(text: string | null | undefined): number | null;
@@ -3387,7 +3389,7 @@ function parseDate(text: string | null | undefined): number | null;
 
 ### parseInstant
 
-*function*. Parses a date, or a date and time, typed by a user or set by a page: `2026-11-17`, `2026-11-17T09:30`, `2026-11-17 09:30:15`, `2026-11-17T09:30:15Z`, `2026-11-17T18:30+09:00`, `2026`年`11`月`17`日` 9:30`.
+*function*. Parses a date, or a date and time, typed by a user or set by a page: `2026-11-17`, `2026-11-17T09:30`, `2026-11-17 09:30:15`, `2026-11-17T09:30:15Z`, `2026-11-17T18:30+09:00`, `2026年11月17日 9:30`. A time without an offset is UTC. A date alone is its UTC midnight.
 
 ```ts
 function parseInstant(text: string | null | undefined): number | null;
@@ -3431,7 +3433,7 @@ const SHORT_RANGE_MS: number;
 
 ### stepBy
 
-*function*. Moves a time by `n` years, months, days, hours or minutes. If the result would be past the end of the month (31 March plus a month), it uses the last day of that month.
+*function*. Moves a time by `n` years, months, days, hours or minutes. If the result would be past the end of the month (31 March plus a month), it uses the last day of that month. Year and month steps go to midnight unless `keepTime` is true (for an instant range).
 
 ```ts
 function stepBy(ms: number, unit: Scale, n: number, keepTime?: boolean): number;
@@ -3469,7 +3471,7 @@ function utc(year: number, month: number, day: number): number;
 
 ### valueText
 
-*function*. The text a screen reader reads for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026`年`11`月`17`日`` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`.
+*function*. The text a screen reader reads for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026年11月17日` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`.
 
 ```ts
 function valueText(ms: number, scale: Scale, language: Language, timed?: boolean): string;
@@ -3582,7 +3584,7 @@ const TAG = "kazoku-time-scrubber";
 
 ### TimeScrubberElement
 
-*class*. Attributes: `from` and `to` (the range, `YYYY-MM-DD`; 1900-01-01 to 2100-12-31 by default), `value` (the day), `scale` (`year`, `month` or `day`),
+*class*. Attributes: `from` and `to` (the range, `YYYY-MM-DD`; 1900-01-01 to 2100-12-31 by default), `value` (the day), `scale` (`year`, `month` or `day`), `instant` (an instant range: also on when `from` or `to` has a time, `2026-11-17T09:30:00Z`; `value` may then have one too, the scales add `hour` and `minute`, and the field shows the UTC time of day), `no-field` (the slider alone), `address` and `address-key` (`date` by default; the scale is kept under `<key>-scale`), `label`, `lang`, `theme`. Properties: `value` (milliseconds), `scale`, `words`. The part does not draw the page's scene.
 
 ```ts
 class TimeScrubberElement extends HTMLElement {
@@ -3655,7 +3657,7 @@ const CHOICE_ADDRESS_KEY = "choice";
 
 ### choiceFromSelect
 
-*function*. Replaces a <select> with `<kazoku-choice-buttons>` and returns the element. Each `<option>` becomes a button (the text is the English label and `data-label-ja` the Japanese one); an option with
+*function*. Replaces a <select> with `<kazoku-choice-buttons>` and returns the element. Each `<option>` becomes a button (the text is the English label and `data-label-ja` the Japanese one); an option with no value (such as a "Choose..." placeholder), or a disabled or hidden one, is left out. The select is hidden and its value follows the buttons (it gets `input` and `change` events when the user chooses, so existing listeners keep working); setting `select.value` in script does not move the buttons: set `element.value` instead, or dispatch a `change` event on the select. Throws if the tag is not defined (`import "@johnmorrisdotca/kazoku-ui/choice-buttons/define"` first).
 
 ```ts
 function choiceFromSelect(select: HTMLSelectElement, options?: ChoiceFromSelectOptions): HTMLElement;
@@ -3695,7 +3697,7 @@ const LAYOUTS: readonly ["row", "tiles"];
 
 ### moveChoice
 
-*function*. The value a key moves to, as in a group of radio buttons: Arrow Right and Arrow Down go to the next, Arrow Left and Arrow Up to the previous (both wrap around at the
+*function*. The value a key moves to, as in a group of radio buttons: Arrow Right and Arrow Down go to the next, Arrow Left and Arrow Up to the previous (both wrap around at the ends), Home to the first and End to the last. Returns `undefined` for any other key, or if there is nothing to move to.
 
 ```ts
 function moveChoice(key: string, values: readonly string[], current: string): string | undefined;
@@ -3830,7 +3832,7 @@ import { ChoiceButtonsElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/cho
 
 ### ChoiceButtonsElement
 
-*class*. Attributes: `value` (the selected value; sets the starting choice and follows the user's choice; defaults to the first option), `label` (the group's name, shown above the buttons and read by a screen
+*class*. Attributes: `value` (the selected value; sets the starting choice and follows the user's choice; defaults to the first option), `label` (the group's name, shown above the buttons and read by a screen reader; "Choice" or `選択` by default), `no-label` (hides the name visually), `layout` (`row`, the default, puts a picture beside its label; `tiles` stacks it over), `address` (keep the choice in the address under `address-key`, else `name`, else `choice`; the starting value is left out of the address), `lang` (`en` or `ja`), `theme` (`light` or `dark`). Options come from child `<option value="2d" data-label-ja="2次元">2D</option>` elements (the text is the English label), or from the `options` property, which wins.
 
 ```ts
 class ChoiceButtonsElement extends HTMLElement {
@@ -4530,7 +4532,7 @@ const wordsFor: (language: Language, overrides?: Partial<FilterWords>) => Filter
 
 ### writeAddress
 
-*function*. Writes the value into a search string: one key per group id, values joined with commas, other parameters kept. A group still at its starting value (`start`, the choice the page opened with)
+*function*. Writes the value into a search string: one key per group id, values joined with commas, other parameters kept. A group still at its starting value (`start`, the choice the page opened with) is left out. A group that started with a choice and is now empty is written as `id=`, so a reload does not restore the starting choice.
 
 ```ts
 function writeAddress(search: string, groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>>, start?: Readonly<Record<string, readonly string[] | undefined>>): string;
@@ -4623,7 +4625,7 @@ const EVENT = "kazoku-filterchange";
 
 ### FilterBarElement
 
-*class*. Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip only; the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
+*class*. Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip only; the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount` (the number on the sheet's "Show N" button) and `words` (overrides for the built-in labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part does not filter or draw the page's list.
 
 ```ts
 class FilterBarElement extends HTMLElement {
@@ -4692,7 +4694,7 @@ import { applyParams, createAddressState, createAddressWriter, keepReadings, par
 
 ### applyParams
 
-*function*. Applies `changes` to a search string. A value sets the parameter. `null`, `undefined` or the key's value in `defaults` removes it
+*function*. Applies `changes` to a search string. A value sets the parameter. `null`, `undefined` or the key's value in `defaults` removes it (so default choices do not appear in the URL). Other parameters keep their order. Returns a string such as `?a=1`, or an empty string.
 
 ```ts
 function applyParams(search: string, changes: Readonly<Record<string, AddressValue>>, defaults?: Readonly<Record<string, string>>): string;
@@ -4708,7 +4710,7 @@ function createAddressState(options?: AddressStateOptions): AddressState;
 
 ### createAddressWriter
 
-*function*. Creates a writer that updates the URL in place (`replaceState`), keeping the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer
+*function*. Creates a writer that updates the URL in place (`replaceState`), keeping the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer logs a warning (only once) and gives up on that change. On a page that cannot change its URL (a sandboxed frame), nothing throws and the choices still work.
 
 ```ts
 function createAddressWriter(options?: AddressWriterOptions): AddressWriter;
@@ -4969,7 +4971,7 @@ const FORMATS: readonly ["png", "svg"];
 
 ### formatsFor
 
-*constant*. The formats each kind of target supports: an SVG both, a canvas or other element only PNG.
+*constant*. The formats each kind of target supports: an SVG can be saved as PNG or SVG, and a canvas or other element only as PNG.
 
 ```ts
 const formatsFor: (kind: TargetKind) => readonly Format[];
@@ -5229,7 +5231,7 @@ const EVENT = "kazoku-save";
 
 ### SaveImageElement
 
-*class*. Attributes: `for` (the id of the canvas, SVG or element to save; or set `element.target`), `formats` (`png svg`, the buttons, in order; formats the target does not support are left out),
+*class*. Attributes: `for` (the id of the canvas, SVG or element to save; or set `element.target`), `formats` (`png svg`, the buttons, in order; formats the target does not support are left out), `name` (the file name without its extension; `image` by default), `scale` (PNG pixels for each CSS pixel of an SVG or element; 2 by default; a canvas is saved at its own size), `background` (a CSS colour behind a PNG; transparent without it), `manual` (make the picture and send the event, but do not download), `no-inline-styles` (leave the computed styles out of what is saved), `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own appearance; otherwise the page's).
 
 ```ts
 class SaveImageElement extends HTMLElement {
@@ -5677,7 +5679,7 @@ const EVENT = "kazoku-replay";
 
 ### ReplayBarElement
 
-*class*. Attributes: `playing` (present, or `on`, while playing), `repeat` (the loop), `no-repeat` (no Repeat button, and a repeat is never reported), `back-label` (the text of the back-to-start button), `steps` and `speed` (passed to the speed buttons),
+*class*. Attributes: `playing` (present, or `on`, while playing), `repeat` (the loop), `no-repeat` (no Repeat button, and a repeat is never reported), `back-label` (the text of the back-to-start button), `steps` and `speed` (passed to the speed buttons), `scrub` (a date slider and field under the buttons: `range-from` and `range-to` are the range, `date` and `date-scale` the day and its scale, passed to `<kazoku-time-scrubber>`; the page listens for its `kazoku-timechange`; moving it never plays or pauses), `address` (keep play, repeat and the speed in the address), `address-keys` (`play:p,repeat:r`), `speed-key` (the speed's own key, `replay-speed` by default), `user-play` (kept for older pages; it has no effect, because Play always works with reduced motion), `lang`, `theme`. With reduced motion the view starts still with Play ready: `playing`, `play=on` in the address and the property do not start it. Only a press on Play does.
 
 ```ts
 class ReplayBarElement extends HTMLElement {
@@ -5827,7 +5829,7 @@ const PLACE_KEY = "place";
 
 ### settle
 
-*function*. Places a window dragged to `at`, kept inside the view. Within `snapPx` of an edge it snaps to it, and near two edges to the corner.
+*function*. Places a window dragged to `at`, kept inside the view. Within `snapPx` of an edge it snaps to it, and near two edges to the corner. With `snapPx` 0 it stays where the drag ended, still inside the view.
 
 ```ts
 function settle(view: ViewSize, size: ViewSize, at: Point, snapPx?: number): Place;
@@ -5970,7 +5972,7 @@ import { OptionsWindowElement, TAG } from '@johnmorrisdotca/kazoku-ui/options-wi
 
 ### OptionsWindowElement
 
-*class*. Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address),
+*class*. Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address), `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `lang`, `theme`. The default slot holds the page's controls. The `help` slot holds this window's help, below the shared gesture instructions.
 
 ```ts
 class OptionsWindowElement extends HTMLElement {
@@ -6062,7 +6064,7 @@ const EMBED_KINDS: readonly ["html", "module", "react", "vue", "angular", "svelt
 
 ### embedSnippet
 
-*function*. Returns the code that adds an element to a page, for one kind of code: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
+*function*. Returns the code that adds an element to a page, for one kind of code: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular standalone component, a Svelte component, or an iframe.
 
 ```ts
 function embedSnippet(kind: EmbedKind, spec: SnippetSpec): string;
@@ -6296,7 +6298,7 @@ import { EmbedPanelElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/embed-
 
 ### EmbedPanelElement
 
-*class*. Attributes: `kinds` (the tabs, `html module react vue angular svelte iframe` by default; you can add your own, such as `image`), `kind` (the initial tab), `sizes` (`160 240 320 480`) and
+*class*. Attributes: `kinds` (the tabs, `html module react vue angular svelte iframe` by default; you can add your own, such as `image`), `kind` (the initial tab), `sizes` (`160 240 320 480`) and `size` (the initial size, 320), `no-size` (hide the size choice), `value` (the picker's selection), `open-href` (the embed page), `docs-href` (the docs), `aspect` (the preview's height divided by its width, 1), `no-preview` (hide the preview), `heading` (show the shared heading), `search` / `no-search` (force the picker's search box on or off), `pick-label` (the picker's name), `address` (keep the tab and the size in the address under `kind-key`, `embed`, and `size-key`, `size`; initial values are omitted), `lang` (`en` or `ja`), `theme` (`light` or `dark`). Slots: `lede` (a line under the heading), `picker` (your own picker in place of the built-in one), `options` (your own choices between the size and the tabs), `actions` (more buttons beside Copy: Save SVG, Download). Parts: `panel`, `title`, `picker`, `size`, `tabs`, `tab`, `preview`, `note`, `code`, `copy`, `open`, `docs`, `credits`, `credit-link`. Custom properties: `--kazoku-preview-bg` (behind the preview, the page's surface colour by default), `--kazoku-preview-width` (the preview column, 260px).
 
 ```ts
 class EmbedPanelElement extends HTMLElement {
@@ -6380,7 +6382,7 @@ const TAG = "kazoku-embed-panel";
 
 ### CreditPart
 
-*type*. One piece of a credit line: a string or a link. A link's `href` is used only if it is http, https or
+*type*. One piece of a credit line: a string or a link. A link's `href` is used only if it is http, https or relative; otherwise (javascript:, data:) only its text is shown. Links open in a new tab.
 
 ```ts
 type CreditPart = string | {
@@ -6391,7 +6393,7 @@ type CreditPart = string | {
 
 ### Credits
 
-*type*. The credit line: a string, a list of pieces (some of them links), or a function of the choices that returns either. If the function
+*type*. The credit line: a string, a list of pieces (some of them links), or a function of the choices that returns either. If the function returns anything else, no credit is shown.
 
 ```ts
 type Credits = string | readonly CreditPart[] | ((context: EmbedContext) => string | readonly CreditPart[]);
@@ -6547,7 +6549,7 @@ const WIDE_STORAGE_KEY = "kazoku-wide";
 
 ### wideCss
 
-*function*. The layout CSS for a page. A `.kazoku-stage` holds a `.kazoku-view` and a `.kazoku-side`. In Normal the panel is a column beside the view. When an ancestor (the page's <html> by
+*function*. The layout CSS for a page. A `.kazoku-stage` holds a `.kazoku-view` and a `.kazoku-side`. In Normal the panel is a column beside the view. When an ancestor (the page's <html> by default) has `data-wide="on"` the stage is one column: the view takes the full width, 16:9 and no taller than `maxHeight` (a view limited by the maximum height stays full width, so it is wider than 16:9), and the panel moves below it as a row that wraps into a grid. On a phone the stage is always one column. The page's container must not limit its width in Wide (`[data-wide="on"] main { max-width: none }`).
 
 ```ts
 function wideCss(options?: WideCssOptions): string;
@@ -6654,7 +6656,7 @@ const TAG = "kazoku-wide-toggle";
 
 ### WideToggleElement
 
-*class*. Attributes: `value` (`on` or `off`; the choice), `target` (a CSS selector for the element that gets `data-wide`; the page's <html> by default), `address` (keep the choice in `?wide=`, or the key
+*class*. Attributes: `value` (`on` or `off`; the choice), `target` (a CSS selector for the element that gets `data-wide`; the page's <html> by default), `address` (keep the choice in `?wide=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses `kazoku-wide`), `keys` (`off` turns the T key off), `resize` (`off` stops the window `resize` event after a change), `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own appearance; otherwise the page's). The starting choice comes from the first of: the address, the store, `value`, then the target's current value. On a phone the toggle is hidden, because the layout is already one column.
 
 ```ts
 class WideToggleElement extends HTMLElement {
@@ -6934,7 +6936,7 @@ import { DetailViewElement, TAG } from '@johnmorrisdotca/kazoku-ui/detail-view/e
 
 ### DetailViewElement
 
-*class*. Attributes: `open` (shown, full screen; the rest of the page is inert while it is), `tab` (the tab shown), `has-prev` and `has-next` (there is an item that way, which enables the buttons and the ← → keys),
+*class*. Attributes: `open` (shown, full screen; the rest of the page is inert while it is), `tab` (the tab shown), `has-prev` and `has-next` (there is an item that way, which enables the buttons and the ← → keys), `label` (the view's name for a screen reader when there is no title), `lang` (`en` or `ja`; else the page's), `theme` (`light` or `dark`). Slots: `subject`, `player`, `title`, `subtitle`, `badge`, `tab` (many; each with `data-tab`, `data-label`, optionally `data-label-ja` and `data-off`). Events: `kazoku-detailclose` (cancelable), `kazoku-detailstep`, `kazoku-detailtab`, `kazoku-detailchange`. Custom properties it sets on itself, in pixels: `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` (the largest square in the subject's space), for sizing the drawing.
 
 ```ts
 class DetailViewElement extends HTMLElement {
@@ -7087,7 +7089,7 @@ const languageOf: (lang: string | null | undefined) => Language;
 
 ### licenceText
 
-*function*. A source's terms as text: the licence name, plus "non-commercial" or "share-alike" where they apply, so pages always show the terms of their data. In Japanese the terms follow the
+*function*. A source's terms as text: the licence name, plus "non-commercial" or "share-alike" where they apply, so pages always show the terms of their data. In Japanese the terms follow the name in full-width parentheses: "CC BY-NC 3.0 IGO`（非営利のみ、同一条件で共有）`".
 
 ```ts
 function licenceText(info: DoorSourceInfo, words: {
@@ -7098,7 +7100,7 @@ function licenceText(info: DoorSourceInfo, words: {
 
 ### pageCreditsHtml
 
-*function*. `<kazoku-page-credits>` as a string, for a build. Pass the page's credit line, an `href` to a credits page, or both. A line passed
+*function*. `<kazoku-page-credits>` as a string, for a build. Pass the page's credit line, an `href` to a credits page, or both. A line passed in pieces keeps its links, both in the `credit-parts` attributes and in the content inside the tag.
 
 ```ts
 function pageCreditsHtml(credits: PageCredits | undefined, options?: PageCreditsOptions): string;
@@ -7114,7 +7116,7 @@ function pageFooterHtml(options?: PageFooterOptions): string;
 
 ### pageHeaderHtml
 
-*function*. `<kazoku-page-header>` as a string, for a build: the package's name, what this page shows, the page's description (used by `meta`) and the links, with the same text
+*function*. `<kazoku-page-header>` as a string, for a build: the package's name, what this page shows, the page's description (used by `meta`) and the links, with the same text inside the tag as the no-script fallback. Needs no DOM.
 
 ```ts
 function pageHeaderHtml(texts: PageTexts, options?: PageHeaderOptions): string;
@@ -7122,7 +7124,7 @@ function pageHeaderHtml(texts: PageTexts, options?: PageHeaderOptions): string;
 
 ### pageHeadHtml
 
-*function*. The lines of `<head>` that name the page: `<title>`, the description, and the same two for a shared link (Open Graph). Write them at build time, so the built HTML has them
+*function*. The lines of `<head>` that name the page: `<title>`, the description, and the same two for a shared link (Open Graph). Write them at build time, so the built HTML has them and search results and link previews are correct without running any script. Needs no DOM.
 
 ```ts
 function pageHeadHtml(texts: PageTexts, language?: Language): string;
@@ -7130,7 +7132,7 @@ function pageHeadHtml(texts: PageTexts, language?: Language): string;
 
 ### pageProblems
 
-*function*. Lists the problems with one page's HTML, as strings; an empty list means there are none. A page needs a `<title>` and description in the HTML itself, a
+*function*. Lists the problems with one page's HTML, as strings; an empty list means there are none. A page needs a `<title>` and description in the HTML itself, a `<kazoku-page-header>` with a `what` attribute, and a `<kazoku-page-credits>` with a line of credits or a link to them. An embed page needs the credit line, marked `embed`.
 
 ```ts
 function pageProblems(html: string, options?: PageCheckOptions): string[];
@@ -7194,7 +7196,7 @@ const wordsFor: (language: Language, overrides?: Partial<PageFrameWords>) => Pag
 
 ### CreditPart
 
-*type*. One piece of a credit line: a string or a link. A link's `href` is used only if it is http, https or
+*type*. One piece of a credit line: a string or a link. A link's `href` is used only if it is http, https or relative; otherwise (javascript:, data:) only its text is shown. Links open in a new tab.
 
 ```ts
 type CreditPart = string | {
@@ -7226,7 +7228,7 @@ interface DoorSourceInfo {
     id: string;
     name: Bilingual;
     credit: Bilingual;
-    /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, a plain phrase is translated and an identifier is unchanged. */
+    /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, an ordinary phrase is translated automatically and an identifier is left as it is. */
     licence: {
         name: string;
         nameJa?: string;
@@ -7259,7 +7261,7 @@ interface PageCheckOptions {
 
 ### PageCredits
 
-*interface*. The page's credit line in each language: a string, or pieces (strings or `{ text, href }`) so that a
+*interface*. The page's credit line in each language: a string, or pieces (strings or `{ text, href }`) so that a licence and its source can each be a link (only http, https and relative addresses become links). English is required.
 
 ```ts
 interface PageCredits {
@@ -7415,7 +7417,7 @@ const FOOTER_TAG = "kazoku-page-footer";
 
 ### PageCreditsElement
 
-*class*. Attributes: `credits` (this page's credit line, for example "Stars: Yale Bright Star Catalogue, public domain"), `credits-ja`, `credit-parts` and `credit-parts-ja` (the line in
+*class*. Attributes: `credits` (this page's credit line, for example "Stars: Yale Bright Star Catalogue, public domain"), `credits-ja`, `credit-parts` and `credit-parts-ja` (the line in pieces, as JSON: `["Flag: ", { "text": "CC BY 2.5", "href": "https://creativecommons.org/licenses/by/2.5/" }]`, so a licence and its source can each be a link; only http, https and relative addresses become links), `href` (a link to the NOTICE or credits page, labelled "Data and credits"; with a line of credits, the link follows it), `embed` (the small form for a page embedded in someone else's: the credit line only) and `lang`. A line of credits alone is preceded by "Data and credits:". It is always visible, never collapsed. The content inside the tag is shown until the script loads, or if scripting is off. Parts: `box`, `text`, `link`, `credit-link` (a piece's link, which opens in a new tab).
 
 ```ts
 class PageCreditsElement extends HTMLElement {
@@ -7445,7 +7447,7 @@ class PageCreditsElement extends HTMLElement {
 
 ### PageFooterElement
 
-*class*. Attributes: `variant` (`view`, the default: the one-line form for a view; or `page`: the reading page's footer), `note` and `note-ja` (the start of the view's line, "Positions computed for the time shown" by default),
+*class*. Attributes: `variant` (`view`, the default: the one-line form for a view; or `page`: the reading page's footer), `note` and `note-ja` (the start of the view's line, "Positions computed for the time shown" by default), `href` (the page of data and credits), `package` (the name for "Drawn with …"), `package-href`, `cite-href` (how to cite), `sheets-href` (sheets to print), `home` (a link home; `index.html` by default), `home-label` (its text; "Home" by default), `placement` (`fixed` at the bottom left for a view, `absolute` or `static`), `lang`. The `sources` property takes a view's `credits()`. The footer shows each source's credit and licence, plus "non-commercial" or "share-alike" where they apply. Parts: `line`, `footer`, `credits`.
 
 ```ts
 class PageFooterElement extends HTMLElement {
@@ -7465,7 +7467,7 @@ class PageFooterElement extends HTMLElement {
 
 ### PageHeaderElement
 
-*class*. Attributes: `name` (the package's name), `what` (what this page shows, in plain words), `home` (the demo's home page; `index.html` by default), `sheets` (the printable sheets; there is no
+*class*. Attributes: `name` (the package's name), `what` (what this page shows, in plain words), `home` (the demo's home page; `index.html` by default), `sheets` (the printable sheets; there is no Sheets link without it), `description` (the page's description) and `meta` (also set the document's `<title>` and description from this text, in the current language, each time it changes), and `lang`. `name`, `what` and `description` each have a Japanese version with `-ja` (`what-ja`); a language without one gets the English. The `texts` property takes the same text as one table (`{ en: { name, what, description }, ja: { … } }`), the same table `pageHeadHtml` uses. On the home page, Home is marked as the current page. The content inside the tag is shown until the script loads, or if scripting is off. Parts: `bar`, `line`, `link`.
 
 ```ts
 class PageHeaderElement extends HTMLElement {
@@ -7525,7 +7527,7 @@ function canStep(speed: number, direction: 1 | -1, ladder?: readonly number[]): 
 
 ### cardProblems
 
-*function*. Lists the problems with a card as text, for a test or a page's own check: a number with no source, a computed number with no value, no name, kind or stats, or a second button without a first.
+*function*. Lists the problems with a card as text, for a test or a page's own check: a number with no source, a computed number with no value, no name, kind or stats, or a second button without a first. Returns an empty list when there are no problems.
 
 ```ts
 function cardProblems(data: ObjectCardData): string[];
@@ -7601,7 +7603,7 @@ const FONTS: {
 
 ### formatMoment
 
-*function*. Formats a moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese "2026`年`11`月`10`日` 21:14". An invalid date gives "—".
+*function*. Formats a moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese `2026年11月10日 21:14`. An invalid date gives "—".
 
 ```ts
 function formatMoment(ms: number, language: Language, zone?: "utc" | "local", withZone?: boolean): string;
@@ -7609,7 +7611,7 @@ function formatMoment(ms: number, language: Language, zone?: "utc" | "local", wi
 
 ### formatValue
 
-*function*. Formats a number as the card shows it: up to six significant figures with thousands separators. Very large and very small numbers use a power of ten with a real superscript ("1.898 × 10²⁷", never "1.898e27").
+*function*. Formats a number as the card shows it: up to six significant figures with thousands separators. Very large and very small numbers use a power of ten with a real superscript ("1.898 × 10²⁷", never "1.898e27"). Text is returned unchanged and a missing value is "—". This is the plain-text form. A part that can draw markup uses `scientificParts` and puts the exponent in `<sup>`.
 
 ```ts
 function formatValue(value: string | number | null | undefined): string;
@@ -7665,7 +7667,7 @@ function iconSvg(name: IconName): string;
 
 ### installTokens
 
-*function*. Adds the tokens to a document's `:root`, once, as an adopted stylesheet where the browser supports them (no inline style, so a strict Content-Security-Policy allows it),
+*function*. Adds the tokens to a document's `:root`, once, as an adopted stylesheet where the browser supports them (no inline style, so a strict Content-Security-Policy allows it), else as a `<style>` carrying `nonce`. Calling it again does nothing.
 
 ```ts
 function installTokens(doc?: Document, nonce?: string): void;
@@ -7713,7 +7715,7 @@ const languageOf: (lang: string | null | undefined) => Language;
 
 ### licenceText
 
-*function*. A source's terms as text: the licence name, plus "non-commercial" or "share-alike" where they apply, so pages always show the terms of their data. In Japanese the terms follow the
+*function*. A source's terms as text: the licence name, plus "non-commercial" or "share-alike" where they apply, so pages always show the terms of their data. In Japanese the terms follow the name in full-width parentheses: "CC BY-NC 3.0 IGO`（非営利のみ、同一条件で共有）`".
 
 ```ts
 function licenceText(info: DoorSourceInfo, words: {
@@ -7808,7 +7810,7 @@ const READABLE_PAIRS: readonly (readonly [ColourName, ColourName])[];
 
 ### readingProblems
 
-*function*. Lists the problems with a reading page's data as text: no name, no summary, no buttons, a number with no source, or a "Right now" row that does not have three tiles or has a blank one.
+*function*. Lists the problems with a reading page's data as text: no name, no summary, no buttons, a number with no source, or a "Right now" row that does not have three tiles or has a blank one. Returns an empty list when there are no problems.
 
 ```ts
 function readingProblems(data: ReadingPageData): string[];
@@ -7876,7 +7878,7 @@ const SIZES: {
 
 ### sourcesFromCredits
 
-*function*. The outside sources among a view's credits, ready for the panel; the package's own data is left out, because it cannot be switched off. `enabled` returns whether a source is on (by default, all are).
+*function*. The outside sources among a view's credits, ready for the panel; the package's own data is left out, because it cannot be switched off. `enabled` returns whether a source is on (by default, all are). Store this list in the page. A source that is switched off draws nothing and drops out of `credits()`, but it must stay in the list so it can be switched on again.
 
 ```ts
 function sourcesFromCredits(credits: readonly DoorCredit[], enabled?: (id: string) => boolean): LayerSource[];
@@ -8022,7 +8024,7 @@ function zoneName(ms: number, language: Language, zone?: "utc" | "local"): strin
 
 ### BarClock
 
-*interface*. The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (moment seconds each real second; negative runs backwards; kept while paused) and a running flag.
+*interface*. The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (clock seconds per real second; negative runs backwards; kept while paused) and a running flag.
 
 ```ts
 interface BarClock {
@@ -8132,7 +8134,7 @@ interface DoorSourceInfo {
     id: string;
     name: Bilingual;
     credit: Bilingual;
-    /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, a plain phrase is translated and an identifier is unchanged. */
+    /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, an ordinary phrase is translated automatically and an identifier is left as it is. */
     licence: {
         name: string;
         nameJa?: string;
@@ -8443,6 +8445,8 @@ const BUTTON_TAG = "kazoku-button";
 
 *class*. A button for the main action (`variant="filled"`, in `sun`; one per screen) or for any other action (outlined, the default).
 
+Attributes: `variant` (`filled` or `outlined`), `href` (makes it a link, a real `<a href>`), `target`, `rel`, `disabled` (a button only), `icon` (a built-in icon name, drawn before the words), `lang`. The text inside the tag is the label. A second filled button in a screen logs a console warning, once. When a page shows several screens at once (a gallery of examples), put `data-screen` on each one's container. Parts: `control` (the inner button or link). It is 48 px tall on a desktop and 44 px on a phone.
+
 ```ts
 class ButtonElement extends InterfacePart {
     #private;
@@ -8483,6 +8487,8 @@ const CONTROL_EVENT = "kazoku-control";
 
 *class*. Set the `clock` property to the family clock (a `BarClock`: a moment, a speed, play and pause). The bar controls and displays that clock. Without a clock it still reports presses to the page.
 
+Attributes: `controls` (the controls this view has, for example `play clock layers`; all nine by default, always in the design's order, so a view just leaves out what it does not support), `looks` (`line realistic painted`, the looks this view has), `look` (the current one), `layers-open` (the Layers button is on), `flight` (Free flight is on), `place-on` (Your location is on: the view shows the sky from the user's location), `timezone` (the time shown is the device's own, with the zone named, "10 Nov 2026 · 21:14 MST"; `utc` shows UTC instead), `placement` (`fixed`, `absolute`, `static`), `lang`. Every press also fires `kazoku-control` with `{ action, value }`. The clock is responsible for reduced motion (it starts paused); the bar never starts anything by itself. Parts: `bar`, `clock`, `picker`.
+
 ```ts
 class ControlBarElement extends InterfacePart {
     #private;
@@ -8521,6 +8527,8 @@ const ICON_BUTTON_TAG = "kazoku-icon-button";
 ### IconButtonElement
 
 *class*. An icon-only button. It is a real `<button>` with an accessible name, 44 by 44 px.
+
+Attributes: `icon` (a built-in name: slower, play, pause, faster, now, place, layers, look, flight, close, search, menu; or put your own `<svg>` inside the tag), `label` (the accessible name; a built-in icon has a default in English and Japanese), `pressed` (`true` or `false`: a toggle, read as `aria-pressed`), `expanded` (`true` or `false`: opens something, read as `aria-expanded`), `on` (looks on, but screen readers are not told; for a button whose name changes, such as Play and Pause), `disabled`, `lang`. Parts: `button`. Pressing it, by pointer, touch, Enter or Space, fires a native `click` that bubbles out of the tag.
 
 ```ts
 class IconButtonElement extends InterfacePart {
@@ -8585,7 +8593,7 @@ const LAYERS_PANEL_TAG = "kazoku-layers-panel";
 
 ### LayersPanelElement
 
-*class*. Set `layers` (each `{ id, label, checked }`) and, when the data door has outside sources, `sources` (from `sourcesFromCredits`). Each is a real `<input type="checkbox">` with a `<label>`.
+*class*. Set `layers` (each `{ id, label, checked }`) and, when the data door has outside sources, `sources` (from `sourcesFromCredits`). Each is a real `<input type="checkbox">` with a `<label>`. It fires `kazoku-layerchange` with `{ kind, id, checked }`. The page must apply the change; the panel does not. Attributes: `label` (the heading; "Layers" by default), `placement`, `lang`. Parts: `box`, `heading`, `layers`, `sources`.
 
 ```ts
 class LayersPanelElement extends InterfacePart {
@@ -8613,7 +8621,7 @@ const OBJECT_CARD_TAG = "kazoku-object-card";
 
 ### ObjectCardElement
 
-*class*. Set the `data` property (an `ObjectCardData`: the kind, the name in English and Japanese, the numbers each with a source link, and the two buttons). Setting `data` shows the card.
+*class*. Set the `data` property (an `ObjectCardData`: the kind, the name in English and Japanese, the numbers each with a source link, and the two buttons). Setting `data` shows the card. A number that is computed live must never be blank. Use `cardProblems(data)` to check a card before showing it. Closing the card hides it and fires `kazoku-cardclose`. Attributes: `placement` (`fixed` by default, `absolute` or `static`), `sources-href` (makes the word "source" in the note a link to the page of sources), `lang`. Parts: `card`, `kind`, `name`, `stats`, `stat`, `value`, `source-note`, `actions`.
 
 ```ts
 class ObjectCardElement extends InterfacePart {
@@ -8640,7 +8648,7 @@ const READING_PAGE_TAG = "kazoku-reading-page";
 
 ### ReadingPageElement
 
-*class*. Set the `data` property (a `ReadingPageData`) and put the page footer in the `footer` slot. Use `readingProblems(data)` to check the data before showing it.
+*class*. Set the `data` property (a `ReadingPageData`) and put the page footer in the `footer` slot. Use `readingProblems(data)` to check the data before showing it. Attributes: `lang`. Parts: `hero`, `breadcrumb`, `picture`, `name`, `summary`, `actions`, `now`, `numbers`, `related`.
 
 ```ts
 class ReadingPageElement extends InterfacePart {
@@ -8673,7 +8681,7 @@ const SCALE_SWITCH_TAG = "kazoku-scale-switch";
 
 ### ScaleSwitchElement
 
-*class*. Attributes: `value` (the current step: surface, moons, solar, stars or galaxy), `steps` (the steps this view offers, for example `solar stars galaxy`; all five if omitted; they are always in the
+*class*. Attributes: `value` (the current step: surface, moons, solar, stars or galaxy), `steps` (the steps this view offers, for example `solar stars galaxy`; all five if omitted; they are always in the design's order), `label` (the group's name for screen readers), `placement` (`fixed` by default, `absolute` or `static`), `lang`. Each step is a `<button>` with `aria-pressed`. It fires `kazoku-scalechange` with `{ value, previous, reason }`. Parts: `group`, `step`, `pill`.
 
 ```ts
 class ScaleSwitchElement extends InterfacePart {
@@ -8706,7 +8714,7 @@ const SEGMENTED_SWITCH_TAG = "kazoku-segmented-switch";
 
 ### SegmentedSwitchElement
 
-*class*. Attributes: `kind` (`language`: EN and `日本語`, which also sets the page's <html lang> to the choice unless `no-apply` is present; `culture`: Western, Japanese, Chinese; or leave it off and give
+*class*. Attributes: `kind` (`language`: EN and `日本語`, which also sets the page's <html lang> to the choice unless `no-apply` is present; `culture`: Western, Japanese, Chinese; or leave it off and give `options`), `options` (`western:Western|japanese:Japanese`; the `options` property takes `{ value, label }` objects), `value` (the selected segment; the language switch uses the page's `lang` instead), `label` (the group's name for screen readers), `lang`, `no-apply`. Each segment is a `<button>` with `aria-pressed`. 40 px tall on a desktop, 44 px on a phone. It fires `kazoku-segmentchange` with `{ value, previous, reason }`. Parts: `group`, `segment`.
 
 ```ts
 class SegmentedSwitchElement extends InterfacePart {
@@ -8750,7 +8758,7 @@ const TOP_BAR_TAG = "kazoku-top-bar";
 
 ### TopBarElement
 
-*class*. Attributes: `brand` (the name on the left), `home` (where the brand links; `/` by default), `culture` (the current sky culture, `western`, `japanese` or `chinese`; if present, the culture switch is shown, for sky views),
+*class*. Attributes: `brand` (the name on the left), `home` (where the brand links; `/` by default), `culture` (the current sky culture, `western`, `japanese` or `chinese`; if present, the culture switch is shown, for sky views), `no-language` (leave out the language switch), `no-search` (leave out the search), `search-text` (the field's text), `placeholder` (the empty field's placeholder; "Search" by default; "/" focuses the field), `placement` (`fixed` at the top by default, `absolute` or `static`), `lang`. Set the `trail` property to the path to the current page (`[{ label, href? }]`; a label that is `{ en, ja }` shows both names side by side). Put links in the `menu` slot for the phone's menu, which opens under the bar. It fires `kazoku-topbar` with `{ action, value }` for search, culture, language and menu actions. While connected, it sets its height as `--kui-top-offset` on the document, so the scale switch and the card sit just below it. Parts: `bar`, `brand`, `trail`, `search`, `menu`.
 
 ```ts
 class TopBarElement extends InterfacePart {
@@ -8888,7 +8896,7 @@ function clockAddress(clock: Pick<FamilyClock, "time" | "speed" | "running">): R
 
 ### createClockSlot
 
-*function*. Holds a view's clock. A view reads `slot.clock` at each draw and requests a redraw when `onChange` fires. To share one clock between views, a page calls `attach` on each.
+*function*. Holds a view's clock. A view reads `slot.clock` at each draw and requests a redraw when `onChange` fires. To share one clock between views, a page calls `attach` on each. While a clock is attached the view ignores its own `time` and `speed` attributes: writes to them go to the shared clock (`slot.clock.set`, `slot.clock.setSpeed`).
 
 ```ts
 function createClockSlot(options?: FamilyClockOptions): ClockSlot;
@@ -8896,7 +8904,9 @@ function createClockSlot(options?: FamilyClockOptions): ClockSlot;
 
 ### createFamilyClock
 
-*function*. The family's clock. It advances by the real time between two updates, not by a fixed step per frame: at 86,400 times real time it moves a day for every real second on any machine,
+*function*. The family's clock. It advances by the real time between two updates, not by a fixed step per frame: at 86,400 times real time it moves a day for every real second on any machine, however slowly it draws, so a view drawn five times a second shows the same time as one drawn sixty times. It has no limit of its own: a page that was out of sight jumps to where the speed would have taken it. Time spent paused is not counted: `play` resumes from where the clock stopped.
+
+By default it starts at the real time, running, at speed 1. A page with a body in focus passes that body's opening speed to `openAt` (or `openingSpeed`). A time, speed or pause from a link takes priority. For a user who asked for reduced motion it starts paused, with Play ready.
 
 ```ts
 function createFamilyClock(options?: FamilyClockOptions): FamilyClock;
@@ -8912,7 +8922,7 @@ function prefersReducedMotion(): boolean;
 
 ### readClockAddress
 
-*function*. Reads the clock settings from an address, as options for `createFamilyClock`. `time` is `now`, a number of milliseconds since 1970, or a date and time (`2026-11-10T12:00:00Z`);
+*function*. Reads the clock settings from an address, as options for `createFamilyClock`. `time` is `now`, a number of milliseconds since 1970, or a date and time (`2026-11-10T12:00:00Z`); `speed` is a number; `play` is `on` or `off` (`off` is a pause). Other values and missing keys are ignored, so the clock uses its default.
 
 ```ts
 function readClockAddress(search: string | URLSearchParams): FamilyClockOptions;
@@ -8984,7 +8994,7 @@ interface ClockSource {
 interface FamilyClock {
     /** The time at the last update, in milliseconds since 1970 (UTC, as in JavaScript). */
     readonly time: number;
-    /** Game seconds per real second: 1 is real time, negative runs backwards. Kept while paused. */
+    /** Clock seconds per real second: 1 is real time, negative runs backwards. Kept while paused. */
     readonly speed: number;
     /** True while time is moving: not paused and the speed is not 0. */
     readonly running: boolean;
@@ -9020,7 +9030,7 @@ interface FamilyClockOptions {
     start?: number | "now";
     /** The speed the user or a link chose. If omitted, the clock opens at `openingSpeed`, and the user has not yet chosen a speed. */
     speed?: number;
-    /** The opening speed of the body in focus, in game seconds per real second (1). */
+    /** The opening speed of the body in focus, in clock seconds per real second (1). */
     openingSpeed?: number;
     /** Starts paused (for a link with a pause). If omitted, the clock runs unless `reducedMotion` is true. */
     paused?: boolean;
@@ -9051,7 +9061,7 @@ function seededRandom(seed: number): () => number;
 
 ### stackLayout
 
-*function*. The positions of the cards in a stack of `count`, bottom first: the cards below the top one (at most `depth`), then the top card if `top` is set.
+*function*. The positions of the cards in a stack of `count`, bottom first: the cards below the top one (at most `depth`), then the top card if `top` is set. A card's position depends on its index from the bottom, so the same seed gives the same layout and adding a card on top does not move those below. With zero or one card there is nothing below the top.
 
 ```ts
 function stackLayout(count: number, options?: StackLayoutOptions): StackPlace[];
@@ -9147,7 +9157,7 @@ function wheelFactor(deltaY: number, deltaMode?: number, height?: number): numbe
 
 ### zoomAbout
 
-*function*. The view after multiplying the zoom by `factor` about the point (`px`, `py`), in CSS pixels from the element's middle: the content under that point stays under it. The zoom is kept
+*function*. The view after multiplying the zoom by `factor` about the point (`px`, `py`), in CSS pixels from the element's middle: the content under that point stays under it. The zoom is kept between `min` and `max`; when it is limited, the content moves only as much as the limited zoom requires.
 
 ```ts
 function zoomAbout(view: PanZoomView, factor: number, px: number, py: number, min: number, max: number): PanZoomView;
@@ -9239,7 +9249,7 @@ import { BODY_LABEL_FACE_WIDTH, BODY_LABEL_FONT, BODY_LABEL_FONT_BYTES, BODY_LAB
 
 ### BODY_LABEL_FACE_WIDTH
 
-*constant*. The most of the equator one copy of a name may cover, in degrees. A wider name runs past the edge of the visible side, so the body hides its ends (a planet shows only some letters, and a letter sticks out of a small moon).
+*constant*. The most of the equator one copy of a name may cover, in degrees. A wider name runs past the edge of the visible side, so the body hides its first and last letters. A wider name is shrunk until it fits on the facing side.
 
 ```ts
 const BODY_LABEL_FACE_WIDTH = 64;
@@ -9279,7 +9289,7 @@ const BODY_LABEL_MAX_LATITUDE = 70;
 
 ### bodyLabelFacing
 
-*function*. For a name that keeps facing the user: returns the rotation about the body's axis, in radians, that brings the name's middle (`longitude`) round to the camera. It takes the camera's
+*function*. For a name that keeps facing the user: returns the rotation about the body's axis, in radians, that brings the name's middle (`longitude`) round to the camera. It takes the camera's position in the globe's own frame (x and z; y is the axis). Rotating the label by this angle about +y puts its middle on the camera's side.
 
 ```ts
 function bodyLabelFacing(x: number, z: number, longitude?: number): number;
@@ -9516,7 +9526,12 @@ const AU_KM = 149597870.7;
 
 ### composeScene
 
-*function*. Combines layers from many packages into one scene with one camera and clock, on the shared renderer's single WebGL context (one per page, not one per package).
+*function*. Combines layers from many packages into one scene with one camera and clock, on the shared renderer's single WebGL context (one per page, not one per package). Give the result to `renderer.view(host, scene)`, call `scene.bind(view)` so the view draws when the clock or the camera changes, and drive the camera from the view controls with `scene.camera.look(state)`.
+
+- **One frame.** Each frame the clock advances once and every layer receives the same `ms`, the same `focusKm` (the floating origin, float64) and the same `unitKm`.
+- **True scale only.** A body too small to see is not enlarged; its layer draws a marker a few pixels across (`frame.camera.heightPx` says how big a pixel is).
+- **Two depth slices.** The sky (`layer.sky`) is drawn first with no depth; the far bodies next; the depth buffer is cleared; the near bodies last (`planSlices`). This needs the renderer's `clearDepth` and   `autoClear`; on a renderer without them the scene is drawn in one pass over the whole range.
+- **Idle when paused.** The scene requests another draw only while the clock runs or a layer is still moving, so with a paused clock no frames are requested (the renderer's limit of 30 a second applies).
 
 ```ts
 function composeScene(three: SceneThree, options: ComposeOptions): ComposedScene;
@@ -9540,7 +9555,7 @@ const lengthKm: (a: Vec3Km) => number;
 
 ### lowPrecisionSun
 
-*function*. The Sun's geocentric position in the SPX frame, in kilometres, from the Astronomical Almanac's low-precision formula (about 0.01 degrees from 1950 to 2050). A host with wakusei-planets' `frameAt`
+*function*. The Sun's geocentric position in the SPX frame, in kilometres, from the Astronomical Almanac's low-precision formula (about 0.01 degrees from 1950 to 2050). A host with wakusei-planets' `frameAt` should pass that as the scene's `sun` instead; this is the default.
 
 ```ts
 function lowPrecisionSun(ms: number): Vec3Km;
@@ -9556,7 +9571,7 @@ function orbitOffsetKm(distanceKm: number, yawDeg: number, tiltDeg: number): Vec
 
 ### placeInFrame
 
-*function*. Places an object at a body's position relative to the floating origin: `position = (place - focus) / unit`, `scale = sizeKm / unit`. Each layer calls this one function, so none
+*function*. Places an object at a body's position relative to the floating origin: `position = (place - focus) / unit`, `scale = sizeKm / unit`. Each layer calls this one function, so none puts absolute coordinates into geometry.
 
 ```ts
 function placeInFrame(object: Object3DLike, placeKm: Vec3Km, frame: Pick<SceneFrame, "focusKm" | "unitKm">, sizeKm?: number): Vec3Km;
@@ -9564,7 +9579,7 @@ function placeInFrame(object: Object3DLike, placeKm: Vec3Km, frame: Pick<SceneFr
 
 ### planSlices
 
-*function*. Splits bodies into two depth slices, instead of using a logarithmic depth buffer (which custom shaders do not support without changes). The near slice has the bodies whose surface is within `ratio`
+*function*. Splits bodies into two depth slices, instead of using a logarithmic depth buffer (which custom shaders do not support without changes). The near slice has the bodies whose surface is within `ratio` times the closest surface distance, and the far slice has the rest. The far slice is drawn first, the depth buffer is cleared and the near slice is drawn over it. Each slice's planes are set from its bodies: the near plane at half the closest surface distance and the far plane just past the farthest edge, so no body is clipped and the far-to-near ratio stays within what a 24-bit depth buffer resolves. From 400 km above the Earth with the camera a few metres from a rocket, the rocket is the near slice and the Earth and the Moon are the far one; a kilometre back, the rocket and the Earth share the near slice and only the Moon is far. Each body is drawn whole in one slice, and the near slice always draws over the far one, so a far body never hides a near one.
 
 ```ts
 function planSlices(bodies: readonly SliceBody[], options?: SliceOptions): DepthSlice[];
@@ -9921,7 +9936,7 @@ import { bodyRoom, buildSheet, cutMarks, DEFAULT_LAYOUT, DEFAULT_MARGIN_MM, fitT
 
 ### bodyRoom
 
-*function*. The width and height of `.kazoku-body` on each page `buildSheet(options)` would make (one for each of `options.pages`, or one), as the browser lays them out. The first page is shorter than the
+*function*. The width and height of `.kazoku-body` on each page `buildSheet(options)` would make (one for each of `options.pages`, or one), as the browser lays them out. The first page is shorter than the rest when it has an info box. The contents of `options.pages` are not used: each page is measured empty, so you do not need to draw anything first. Posters have no body and return an empty list. Requires a rendered document.
 
 ```ts
 function bodyRoom(options: SheetOptions, doc?: Document): PageSize[];
@@ -10593,7 +10608,7 @@ const MAX_STILL_SIDE = 2048;
 
 ### pixelRatioFor
 
-*function*. The pixel ratio for a canvas of `width` by `height` CSS pixels: the device's ratio, at most `maxRatio`, reduced until the canvas fits within `maxPixels` and
+*function*. The pixel ratio for a canvas of `width` by `height` CSS pixels: the device's ratio, at most `maxRatio`, reduced until the canvas fits within `maxPixels` and `maxSide`. It is rounded down, so `floor(width * ratio)` never exceeds a limit. A view larger than the limits gets a ratio below 1, and CSS scales it up.
 
 ```ts
 function pixelRatioFor(width: number, height: number, deviceRatio: number, limits?: PixelLimits): number;
@@ -10609,7 +10624,7 @@ const STILL_BYTES: number;
 
 ### stillAskedFor
 
-*function*. The `data-still-size` for a view: the host's own, else the nearest ancestor's, going up through shadow roots to their host elements (a custom element
+*function*. The `data-still-size` for a view: the host's own, else the nearest ancestor's, going up through shadow roots to their host elements (a custom element with a stage in its shadow root has the attribute on itself, not on the stage). The first value above 0 wins, so a page may set it on its own element. Returns `null` if none has it.
 
 ```ts
 function stillAskedFor(host: StillNode | null | undefined): string | null;
@@ -10625,7 +10640,7 @@ function stillKeyFor(key: string, side: number, base: number): string;
 
 ### stillSideFor
 
-*function*. The long side of a still, in pixels: the host's `data-still-size` (`stillAskedFor`) if it is a number above 0 (rounded and kept between 16 and `MAX_STILL_SIDE` and the renderer's side
+*function*. The long side of a still, in pixels: the host's `data-still-size` (`stillAskedFor`) if it is a number above 0 (rounded and kept between 16 and `MAX_STILL_SIDE` and the renderer's side limit), else the renderer's `base`. A large body drawn 1,600 CSS pixels wide can request a size near that; a small tile uses the renderer's default.
 
 ```ts
 function stillSideFor(asked: string | null | undefined, base: number, limits?: PixelLimits): number;
@@ -11057,7 +11072,11 @@ import { acquireBrowserLock, bestShift, browserLockStatus, browserQueueStatus, b
 
 ### acquireBrowserLock
 
-*function*. Takes a browser slot, waiting while all of the machine's slots of that kind are held. Only one headless browser should run natively at a time on a machine: with software GL, two at once make heavy tests time out.
+*function*. Takes a browser slot, waiting while all of the machine's slots of that kind are held. Only one headless browser should run natively at a time on a machine: with software GL, two at once make heavy tests time out. The lock is a file in the user's cache folder (`~/Library/Caches/kazoku-ui` on a Mac, else `$XDG_CACHE_HOME` or `~/.cache`; `KAZOKU_BROWSER_LOCK_DIR` names another folder), created atomically. A lock whose pid is gone, or that is over three hours old, is taken over.
+
+A machine can also have slots for runs in the CI image (a container with limited CPUs and memory, so several can run at once): `kind: "image"` takes one. The number of each kind is set in `~/.config/kazoku-ui/browser-slots.json` (`{ "native": 1, "image": 4 }`). Without the file a machine has one native slot and no image slots. Native and image runs never wait for each other. See `browserSlots`.
+
+Waiting runs are served in order of arrival, in a separate line for each kind. Each writes a ticket in the `queue` folder next to the lock (`queue-image` for image runs). Only the oldest live tickets, one for each free slot, may take a slot, and tickets whose pid is gone are removed. `setBrowserPriority` can put one waiter first. While it waits, a run logs once a minute how far back it is and who holds the lock. The lock is released on exit, on an error and on SIGINT, SIGTERM and SIGHUP. A child process that inherits `KAZOKU_BROWSER_LOCK` runs under it without waiting. With `CI` set this does nothing. A run on older lock code, which has no queue, still works alongside: it takes the native slot whenever it is free.
 
 ```ts
 function acquireBrowserLock(options?: BrowserLockOptions): Promise<BrowserLock>;
@@ -11086,7 +11105,7 @@ function browserLockStatus(options?: Pick<BrowserLockOptions, "maxAgeMs">): Brow
 
 ### browserQueueStatus
 
-*function*. The status of every slot: who holds it and for how long, the waiters in the order they will be served, any priorities, and a warning when a holder has
+*function*. The status of every slot: who holds it and for how long, the waiters in the order they will be served, any priorities, and a warning when a holder has had a slot for more than 45 minutes. It changes nothing, so it is safe to call while others are testing.
 
 ```ts
 function browserQueueStatus(options?: Pick<BrowserLockOptions, "maxAgeMs"> & {
@@ -11097,7 +11116,7 @@ function browserQueueStatus(options?: Pick<BrowserLockOptions, "maxAgeMs"> & {
 
 ### browserSlots
 
-*function*. The slots this machine has, from `~/.config/kazoku-ui/browser-slots.json` (`{ "native": 1, "image": 4 }`). A missing or unreadable file, or a key that is not a number,
+*function*. The slots this machine has, from `~/.config/kazoku-ui/browser-slots.json` (`{ "native": 1, "image": 4 }`). A missing or unreadable file, or a key that is not a number, gives the defaults: one native slot and no image slots. Native is never less than 1.
 
 ```ts
 function browserSlots(): BrowserSlots;
@@ -11123,7 +11142,7 @@ function canvasSize(page: PageLike): Promise<CanvasSize>;
 
 ### checkGestures
 
-*function*. Runs the family's gesture check on one view. Each gesture is performed with a real mouse and keyboard (pointer events for two fingers) and must change the view as the family's rules say.
+*function*. Runs the family's gesture check on one view. Each gesture is performed with a real mouse and keyboard (pointer events for two fingers) and must change the view as the family's rules say. All the failures are reported together in one error. Resolves with the gestures checked and those the view lacks.
 
 ```ts
 function checkGestures(page: GesturePage, view: string, options?: GestureOptions): Promise<GestureReport[]>;
@@ -11131,7 +11150,7 @@ function checkGestures(page: GesturePage, view: string, options?: GestureOptions
 
 ### ciImagePlan
 
-*function*. Builds the plan for one run (the image, the limits, the commands and the script) from the repo's lockfile, `package.json` and the options. It only reads files.
+*function*. Builds the plan for one run (the image, the limits, the commands and the script) from the repo's lockfile, `package.json` and the options. It only reads files. Throws if an option is invalid or the repo has no pnpm or npm lockfile that names `@playwright/test`.
 
 ```ts
 function ciImagePlan(options: CiImageOptions): CiImagePlan;
@@ -11157,7 +11176,7 @@ const COUNT_SCRIPT: string;
 
 ### drainGpu
 
-*function*. Waits until the GPU has finished all the drawing the page asked for, and returns how long that took (ms).
+*function*. Waits until the GPU has finished all the drawing the page asked for, and returns how long that took (ms). Software drawing (SwiftShader) is far slower than the 30 frames a second a view asks for. A test that draws for a few seconds can leave the GPU tens of seconds behind, and the next test then waits for that backlog while its own time limit runs. End such a test with this call, so it pays for its own drawing. It reads one pixel from every WebGL canvas, including those in shadow roots. The synchronous read waits for all earlier commands (`gl.finish()` does not: Chromium makes it a flush). It requests a WebGL context from each canvas, which creates one if there is none, so call it only on a page whose canvases are WebGL.
 
 ```ts
 function drainGpu(page: PageLike): Promise<number>;
@@ -11219,7 +11238,7 @@ function gpuObjects(counts: GlCounts): number;
 
 ### orderBrowserQueue
 
-*function*. Sorts tickets into the order they are served: oldest first, except that the oldest ticket from the `priority` folder (or inside it) goes to the front. It is pure: it reads
+*function*. Sorts tickets into the order they are served: oldest first, except that the oldest ticket from the `priority` folder (or inside it) goes to the front. It is pure: it reads and removes no files.
 
 ```ts
 function orderBrowserQueue(tickets: readonly BrowserQueueTicket[], priority?: string | null): BrowserQueueTicket[];
@@ -11243,7 +11262,7 @@ function readCounts(page: PageLike): Promise<GlCounts>;
 
 ### runCiImage
 
-*function*. Runs Playwright in CI's own image, in a container with limited CPUs and memory, and returns Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker is not installed or not running).
+*function*. Runs Playwright in CI's own image, in a container with limited CPUs and memory, and returns Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker is not installed or not running). It takes one of the machine's image slots (`~/.config/kazoku-ui/browser-slots.json`), waiting if they are all held. It copies in the repo's files (those git tracks or does not ignore, never the Mac's `node_modules`), installs from the lockfile and builds as CI does, runs `playwright <args>`, and copies `test-results` and `playwright-report` out. It always removes the container, including on SIGINT, SIGTERM and SIGHUP.
 
 ```ts
 function runCiImage(options: CiImageOptions): Promise<number>;
@@ -11251,7 +11270,7 @@ function runCiImage(options: CiImageOptions): Promise<number>;
 
 ### setBrowserPriority
 
-*function*. Puts one waiting run first: the oldest waiter whose folder is `cwd` (or inside it) is served before the rest. The run that holds the lock keeps it,
+*function*. Puts one waiting run first: the oldest waiter whose folder is `cwd` (or inside it) is served before the rest. The run that holds the lock keeps it, and the priority is cleared when that waiter takes the lock. Pass null to remove it. A priority is for one kind of slot: the native line unless `kind` is `"image"`.
 
 ```ts
 function setBrowserPriority(cwd: string | null, kind?: BrowserSlotKind): void;
@@ -11267,7 +11286,7 @@ const slotsFile: () => string;
 
 ### SOFTWARE_GL_ARGS
 
-*constant*. Launch arguments that make headless Chromium draw in software, never on the machine's graphics card: WebGL on ANGLE and SwiftShader, and the page's own pictures (SVG, text, a map) on the CPU.
+*constant*. Launch arguments that make headless Chromium draw in software, never on the machine's graphics card: WebGL on ANGLE and SwiftShader, and the page's own pictures (SVG, text, a map) on the CPU. Every package's Playwright config gives them to its Chromium projects: `use: { launchOptions: { args: [...SOFTWARE_GL_ARGS] } }`. A test run on a Mac's own GPU once panicked its graphics driver. Without `--disable-gpu-rasterization`, Chromium also rasterizes a page's own pictures on the emulated GPU, where one world-map SVG kept it busy for 5 to 10 seconds, during which the page drew no frame and answered no click. WebGL is drawn in software either way.
 
 ```ts
 const SOFTWARE_GL_ARGS: readonly string[];
@@ -11275,7 +11294,7 @@ const SOFTWARE_GL_ARGS: readonly string[];
 
 ### untilStill
 
-*function*. Waits until what `read` reports has stayed the same for `quietMs`. `read` returns a number or a list of numbers.
+*function*. Waits until what `read` reports has stayed the same for `quietMs`. `read` returns a number or a list of numbers. Holding a clock or stopping the controls' turn leaves one frame already queued, and that frame is rightly drawn. On a loaded machine (software drawing) it can arrive more than a second later. A test that nothing is drawn while held should take its first reading after this, so that frame is not counted. Throws if the reading is still changing after `timeoutMs`, which is the bug this is meant to find.
 
 ```ts
 function untilStill<P extends PageLike>(page: P, read: (page: P) => Promise<number | readonly number[]>, options?: UntilStillOptions): Promise<void>;
@@ -11434,7 +11453,7 @@ interface BrowserQueueTicket {
 
 ### BrowserSlotKind
 
-*type*. The kind of slot a browser run takes. A `native` run uses the machine's own browser (timing tests need the machine to themselves, so there is one native slot unless the
+*type*. The kind of slot a browser run takes. A `native` run uses the machine's own browser (timing tests need the machine to themselves, so there is one native slot unless the machine says more). An `image` run is a container of Microsoft's Playwright image with limited CPUs and memory, so several can run at once without slowing each other; the machine's `browser-slots.json` says how many.
 
 ```ts
 type BrowserSlotKind = "native" | "image";
@@ -11699,7 +11718,7 @@ import { default } from '@johnmorrisdotca/kazoku-ui/testing/global-setup';
 
 ### default
 
-*function*. A Playwright `globalSetup` that takes the browser lock before any test starts and returns a teardown that releases it. Name it in `playwright.config`;
+*function*. A Playwright `globalSetup` that takes the browser lock before any test starts and returns a teardown that releases it. Name it in `playwright.config`; the workers it starts run under the lock.
 
 ```ts
 default function globalSetup(): Promise<() => void>;
@@ -11715,7 +11734,7 @@ import { buildFamilyParts, copyFamilyCss, FAMILY_CSS_URL, FAMILY_PARTS, familyCs
 
 ### buildFamilyParts
 
-*function*. Bundle the header's parts (the language picker, the theme switch, the Menu and the page frame) into one small module, `kazoku-parts.js`, for every page of a site to load.
+*function*. Bundle the header's parts (the language picker, the theme switch, the Menu and the page frame) into one small module, `kazoku-parts.js`, for every page of a site to load. Needs `esbuild`, which the package has as a devDependency.
 
 ```ts
 function buildFamilyParts(folder?: string, resolveDir?: string): Promise<string>;

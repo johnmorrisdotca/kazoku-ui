@@ -11,7 +11,7 @@ export interface BarClockChange {
   reason: "tick" | "set" | "speed" | "play" | "pause";
 }
 
-/** The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (moment seconds each real second; negative runs backwards; kept while paused) and a running flag. */
+/** The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (clock seconds per real second; negative runs backwards; kept while paused) and a running flag. */
 export interface BarClock {
   readonly time: number;
   readonly speed: number;
@@ -107,7 +107,7 @@ function partsOf(ms: number, zone: "utc" | "local"): { year: number; month: numb
 const two = (n: number): string => String(n).padStart(2, "0");
 
 /**
- * Formats a moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese "2026年11月10日 21:14". An invalid date gives "—".
+ * Formats a moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese `2026年11月10日 21:14`. An invalid date gives "—".
  * @param zone `local` (the default) for the device's own time zone, or `utc`.
  * @param withZone Name the zone after the time: "10 Nov 2026 · 21:14 MST", "UTC".
  * @example

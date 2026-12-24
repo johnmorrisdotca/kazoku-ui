@@ -156,7 +156,7 @@ A package with nothing to show visually (a table of data, a calculator with no e
 |---|---|
 | `kinds` | The tabs. Default: `html module react vue angular svelte iframe`. You can add your own ids (`image`). The `kinds` property takes a list or a string. |
 | `kind` | The initially selected tab (default: the first). |
-| `sizes`, `size` | The size buttons (whole numbers from 16 to 4096; default `160 240 320 480`) and the initial size (320). `no-size` hides the option. A size without a button selects the nearest one. |
+| `sizes`, `size` | The size buttons (whole numbers from 16 to 4096; default `160 240 320 480`) and the initial size (320). `no-size` hides the option. A size that has no button is replaced by the nearest one that does. |
 | `value` | The selected item's `id`. It is updated as the user picks, so the attribute is always current. |
 | `open-href`, `docs-href` | The targets of Open the embed page and Read the docs. An empty value hides the button. Set `panel.openHref` when your choices change, so that the link matches them. |
 | `aspect` | The preview's height divided by its width. Default 1. |
@@ -209,7 +209,7 @@ The tabs form a tab list: Left and Right move between them (wrapping around), Ho
 
 1. `npm install --save-dev @johnmorrisdotca/kazoku-ui` (a dependency only if the package's own element imports it).
 2. Replace the demo's "Put it in your page" section with `<kazoku-embed-panel>`, keeping every option the old one had (`options`, `actions`, `picker`, `note`, `credits`), and provide `generate` and `preview`.
-3. Before you start, list what the old panel had, and afterwards check that everything is still there. [The survey](../embed-panel-survey.md) records which package did each part best.
+3. Check that everything the old panel had is still there (list it before you replace it). [The survey](../embed-panel-survey.md) records which package did each part best.
 4. Run kazoku-ui's `check-standard.mjs`: the `embed-panel` item is on the family's must-have list.
 
 ## The panel on a builder page

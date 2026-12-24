@@ -15,11 +15,11 @@ The element named by `for` must exist when the controls are connected; you can a
 
 ## The tag is unknown, or the element is not upgraded
 
-The `define` file was not imported, or ran before the DOM existed. Import `@johnmorrisdotca/kazoku-ui/<part>/define` once, in browser code. If your page has already registered the tag, the `define` file leaves that registration in place.
+The `define` file was not imported in the browser. Import `@johnmorrisdotca/kazoku-ui/<part>/define` once, in browser code. If your page has already registered the tag, the `define` file leaves that registration in place.
 
 ## "HTMLElement is not defined"
 
-You imported an `element` or `define` file on a server. Import them only in the browser. The pure paths (`/view-controls`, `/theme-switch`, `/language-picker`, `/save-image`, `/address-state`, `/renderer`, `/testing`) are safe anywhere. See [Frameworks and CSP](frameworks-and-csp.md#on-a-server).
+You imported an `element` or `define` file on a server. Import them only in the browser. The pure paths (such as `/view-controls` or `/theme-switch`) are safe anywhere; see [Parts and subpaths](parts.md). See [Frameworks and CSP](frameworks-and-csp.md#on-a-server).
 
 ## The controls are unstyled under a strict policy
 

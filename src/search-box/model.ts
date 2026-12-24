@@ -12,7 +12,7 @@ export interface SearchAction {
   icon?: SearchIcon;
   /** Set to true or false to make this a toggle. The pick event then reports the new state. When omitted, it is a plain button. */
   pressed?: boolean;
-  /** Set to true when the action is not available (a kind with nothing to do yet). It is dimmed and marked `aria-disabled`. Enter, a press and (for the first action) a press on the row's text do nothing and fire no event. The arrow keys still reach it, so a screen reader user hears why. */
+  /** Set to true when the action is not available (a kind with nothing to do yet). It is dimmed and marked `aria-disabled`. Pressing Enter or clicking it does nothing and fires no event; for the first action, the same applies to clicking the row's text. The arrow keys still reach it, so a screen reader user hears why. */
   disabled?: boolean;
   /** Why the action is disabled, or what it does. Used as the button's tooltip and its description for screen readers. */
   title?: string;

@@ -17,7 +17,7 @@ export function parseFormats(value: string | null | undefined): Format[] {
   return found.length > 0 ? found : [...FORMATS];
 }
 
-/** The formats each kind of target supports: an SVG both, a canvas or other element only PNG. */
+/** The formats each kind of target supports: an SVG can be saved as PNG or SVG, and a canvas or other element only as PNG. */
 export const formatsFor = (kind: TargetKind): readonly Format[] => (kind === "svg" ? FORMATS : ["png"]);
 
 /** A file name safe on any system, with the format's extension: no path, control characters or reserved characters, and at most 80 characters before the extension. */

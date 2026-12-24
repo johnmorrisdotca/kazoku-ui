@@ -11,7 +11,7 @@ export const BODY_LABEL_HEIGHTS: Readonly<Record<BodyLabelSize, number>> = { sma
 /** The highest latitude a name is written at, north or south, in degrees. Beyond it the letters would be stretched too much on the small circle. */
 export const BODY_LABEL_MAX_LATITUDE = 70;
 /**
- * The most of the equator one copy of a name may cover, in degrees. A wider name runs past the edge of the visible side, so the body hides its ends (a planet shows only some letters, and a letter sticks out of a small moon).
+ * The most of the equator one copy of a name may cover, in degrees. A wider name runs past the edge of the visible side, so the body hides its first and last letters.
  * A wider name is shrunk until it fits on the facing side.
  */
 export const BODY_LABEL_FACE_WIDTH = 64;

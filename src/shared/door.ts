@@ -17,7 +17,7 @@ export interface DoorSourceInfo {
   id: string;
   name: Bilingual;
   credit: Bilingual;
-  /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, a plain phrase is translated and an identifier is unchanged. */
+  /** `nameJa` is the name in Japanese for a Japanese line (a source's own terms, `"UCAC4の利用条件"`); if omitted, an ordinary phrase is translated automatically and an identifier is left as it is. */
   licence: { name: string; nameJa?: string; url: string; nonCommercial?: boolean; shareAlike?: boolean };
   url: string;
 }

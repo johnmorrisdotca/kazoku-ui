@@ -7,10 +7,10 @@ const SAY = {
     title: "page header and credits", back: "The view controls",
     intro: "A visitor can land on any page of a demo, from a search, a shared link or a README. So every page says what it is, links to the home page and the printable sheets, and credits its data. All of this is in the top bar and above the footer, visible without opening anything.",
     headerHead: "The header line",
-    headerText: "The package's name and what this page shows, with Home and, when the package has sheets, a link to them. Home is marked as the current page on the home page. It sits in the page's own top bar, a row of its own, not a second bar.",
+    headerText: "The package's name and what this page shows, with Home and, when the package has sheets, a link to them. Home is marked as the current page on the home page. It is a separate row inside the page's own top bar, not a second bar.",
     creditsHead: "The credit line, three ways", lineHead: "This page's own credits", bothHead: "A line and the link to the full credits", embedHead: "The embed form: the credit only, small",
     headHead: "The title and the description",
-    headText: "The page's title and description are built from the same text as the header line, so they always match. A build writes them into the HTML with pageHeadHtml; the header's meta attribute changes them when the user changes language.",
+    headText: "The page's title and description are built from the same text as the header line, so they always match. A build writes them into the HTML with pageHeadHtml; with the header's meta attribute, they also change when the user changes language.",
     titleIs: "This page's title now: ",
   },
   ja: {

@@ -17,11 +17,11 @@ description: バーが出るのに動かない、タグが認識されない、�
 
 ## タグが認識されない、または要素がアップグレードされない
 
-`define`ファイルがインポートされていないか、DOMができる前に実行されています。`@johnmorrisdotca/kazoku-ui/<part>/define`を、ブラウザーで動くコードの中で1回インポートしてください。すでにそのタグを登録したページは、自分のものを保ちます。`define`ファイルは使用中のタグには手を出さず、最初に登録されたものが優先されます。
+`define`ファイルがブラウザーでインポートされていません。`@johnmorrisdotca/kazoku-ui/<part>/define`を、ブラウザーで動くコードの中で1回インポートしてください。すでにそのタグを登録したページは、自分のものを保ちます。`define`ファイルは使用中のタグには手を出さず、最初に登録されたものが優先されます。
 
 ## 「HTMLElement is not defined」
 
-`element`か`define`のファイルを、サーバーでインポートしています。これらはブラウザーだけでインポートしてください。純粋なパス（`/view-controls`、`/theme-switch`、`/language-picker`、`/save-image`、`/address-state`、`/renderer`、`/testing`）は、どこでも安全です。[フレームワークとCSP](frameworks-and-csp.md#サーバーで)を参照してください。
+`element`か`define`のファイルを、サーバーでインポートしています。これらはブラウザーだけでインポートしてください。純粋なパス（`/view-controls`や`/theme-switch`など）は、どこでも安全です（[部品とサブパスの一覧](parts.md)を参照）。[フレームワークとCSP](frameworks-and-csp.md#サーバーで)を参照してください。
 
 ## 厳格なポリシーの下で、スタイルが適用されない
 

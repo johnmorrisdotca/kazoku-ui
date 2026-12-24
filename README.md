@@ -339,7 +339,7 @@ Each part has its own subpath, with three files: the pure code, the element and 
 | [Architecture](docs/guides/architecture.md)<br>[アーキテクチャ](docs/guides/ja/architecture.md) | The parts and the rules<br>部品とルール |
 | [Troubleshooting and FAQ](docs/guides/troubleshooting.md)<br>[困ったとき・よくある質問](docs/guides/ja/troubleshooting.md) | A bar that does nothing, an unknown tag<br>バーが動かないときや、タグが認識されないとき |
 | [Upgrading](docs/guides/upgrading.md)<br>[アップグレード](docs/guides/ja/upgrading.md) | What to change for each version<br>バージョンごとに必要な対応 |
-| [Every part and subpath](docs/guides/parts.md)<br>[部品とサブパスの一覧](docs/guides/ja/parts.md) | What each subpath has, and whether it can be imported on a server.<br>各サブパスの内容と、サーバーで読み込めるかどうかです。 |
+| [Parts and subpaths](docs/guides/parts.md)<br>[部品とサブパスの一覧](docs/guides/ja/parts.md) | What each subpath has, and whether it can be imported on a server.<br>各サブパスの内容と、サーバーで読み込めるかどうかです。 |
 | [The demo pages](docs/guides/demos.md)<br>[デモのページ](docs/guides/ja/demos.md) | Every demo page and what it shows.<br>すべてのデモのページと、その内容です。 |
 | [Releases, checks and shared files](docs/guides/maintaining.md)<br>[リリース、チェック、共通ファイル](docs/guides/ja/maintaining.md) | The release workflow, the shared AGENTS.md and what the checks cover.<br>共通のリリースワークフロー、AGENTS.md、チェックの内容です。 |
 | [A name on the globe](docs/guides/body-label.md)<br>[天体に書く名前](docs/guides/ja/body-label.md) | A name written on a globe<br>球の表面に書く名前 |

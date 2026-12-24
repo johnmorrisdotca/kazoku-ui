@@ -27,7 +27,7 @@ It is a separate element, not an extension of [the collection picker](collection
 `source` is a function `(query, { signal, group }) => groups`, which may also return a promise. The box calls nothing else, and calls it only when the user types or filters.
 
 - A **group** is `{ id, label, total, rows }`. `label` is the kind's name in the user's language. `total` is the number of results of that kind, which may be more than the number in `rows`. The count, the chip and "See all N" show it.
-- A **row** is `{ id, label, detail, icon, preview, actions }`. `label` is the name, with the part that matched the query marked. `detail` is a second line. For `icon` and `preview`, see "Row icons" and "The preview pane" below.
+- A **row** is `{ id, label, detail, icon, preview, actions }`. `label` is the name; the box highlights the part that matches the query. `detail` is a second line. For `icon` and `preview`, see "Row icons" and "The preview pane" below.
 - An **action** is `{ id, label, icon, pressed, disabled, title }`. A row has at most three; any more are ignored.
   - `icon` is the button's icon (see "Action icons" below). Without one, the button shows small text.
   - Omit `pressed` for a plain button. Set it to `true` or `false` for a toggle, which is drawn as a button with `aria-pressed` (an icon button's picture is filled when it is on).
@@ -62,7 +62,7 @@ The box is always compact. There is no option for a larger layout; only a touch 
 - **Each result is about 40 px tall:** the name with the match marked and, below it, the `detail` in smaller, fainter text. A name or detail that is too long is truncated with an ellipsis instead of wrapping.
 - **Actions are icon buttons** on the right of the row, all 30 px, and they never wrap under the name. Each has a tooltip (the action's `label`, or a disabled action's `title`) and the accessible name `label row` (`Favourite Mars`). A toggle's star is an outline that is filled with the accent colour when it is on. An action without an `icon` is a small text button (28 px, with rounded corners, not a pill).
 - **If a row is too narrow for all its actions,** it shows as many as fit and puts the rest behind a **More actions** button. Clicking or tapping it shows them as a line of small buttons under the row. Keyboard users do not need the button: Right still moves through every action, and that line opens when the arrow keys reach one of the hidden ones.
-- **The kind chips** form one row of small chips (24 px). If they do not fit, the row scrolls sideways, with a fade at each edge that has more beyond it, and the counts are in a lighter weight. Tab moves between them as usual.
+- **The kind chips** form one row of small chips (24 px). If they do not fit, the row scrolls sideways, with a fade at each edge that has more beyond it. The counts are in a lighter weight. Tab moves between them as usual.
 - **A group heading** is small and shows the count, with `See all N` at the right of the same line, not below the rows.
 - **On touch screens** (`pointer: coarse`), every row, icon button, chip and `See all` is at least 44 px.
 
@@ -194,7 +194,7 @@ Focus stays in the input, and the pane never traps it. The pane is a `region` na
 - While a row (or one of its actions) is the active descendant, the pane is that cell's description (`aria-describedby`), so a screen reader reads the row and then its preview.
 - While a preview is loading, the pane has `aria-busy` and still shows the previous row, so it is not used as the description until the new preview arrives.
 - Beside the list, the pane's buttons (copies of the actions, for mouse users) are out of the tab order and hidden from screen readers, which reach the same actions in the grid. A toggle's state matches the row's.
-- With the sheet open, the list is not in the page, so the box has no active descendant and is described by the sheet. Tab reaches **Back to results** and then the action buttons, which screen readers can read. Enter or Space activates one and returns focus to the box, and Escape closes the sheet.
+- While the sheet is open, the list is removed from the page, so the box has no active descendant and is described by the sheet. Tab reaches **Back to results** and then the action buttons, which screen readers can read. Enter or Space activates one and returns focus to the box, and Escape closes the sheet.
 - When the sheet opens, the box announces `Preview, Mars` politely.
 - Setting `preview` to `off`, or a change to the wide layout, closes the sheet.
 - The pane is empty until a row is highlighted. It goes back to its hint, `Point at a result, or move to one with the arrow keys, to preview it.`, when the popup closes or new results arrive.

@@ -5,7 +5,7 @@ import "./dist/save-image/define.js";
 
 const $ = (id) => document.getElementById(id);
 const SAY = {
-  en: { title: "save as an image", back: "The view controls", address: "Choices stored in the address", intro: "Each set of buttons saves one thing: a canvas, an SVG or part of the page. The SVG can also be saved as SVG.", canvas: "A canvas", svg: "An SVG", element: "Part of the page", sheetTitle: "Match day", sheetText: "Kazoku Rovers against the Visitors, Saturday at seven.", none: "Nothing saved yet.", saved: "Saved", failed: "Could not save" },
+  en: { title: "save as an image", back: "The view controls", address: "Choices stored in the address", intro: "Each set of buttons saves one thing: a canvas, an SVG or part of the page. Only the SVG drawing can be saved as SVG as well as PNG.", canvas: "A canvas", svg: "An SVG", element: "Part of the page", sheetTitle: "Match day", sheetText: "Kazoku Rovers against the Visitors, Saturday at seven.", none: "Nothing saved yet.", saved: "Saved", failed: "Could not save" },
   ja: { title: "画像として保存", back: "表示の操作", address: "アドレスに残す選択", intro: "ボタンを押すと、その絵に見えているものを保存します。キャンバス、SVG、ページの一部です。SVGはSVGのままでも保存できます。", canvas: "キャンバス", svg: "SVG", element: "ページの一部", sheetTitle: "試合の日", sheetText: "カゾク・ローバーズ対ビジターズ、土曜日の7時。", none: "まだ保存していません。", saved: "保存しました", failed: "保存できませんでした" },
 };
 const say = (key) => SAY[document.documentElement.lang === "ja" ? "ja" : "en"][key];

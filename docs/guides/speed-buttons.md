@@ -33,7 +33,7 @@ description: One row of speed buttons for the whole family (0.5×, 1× and 2× b
 | Attribute | Meaning |
 |---|---|
 | `steps` | The speeds, as a list of numbers separated by spaces or commas: `0.5 1 2` (the default). Any numbers work: 0 for Paused, a negative number for Back. |
-| `value` | The current speed. Its first value is the default, and the attribute follows the user's choice. A value that is not a step is replaced by the nearest one. |
+| `value` | The current speed. The value it starts with counts as the default, and the attribute is updated when the user chooses another. A value that is not a step is replaced by the nearest one. |
 | `unit` | The text after each number, `×` by default. An empty value shows the number alone. |
 | `label` | The group's label, shown before the buttons and read by screen readers: "Speed" (速さ in Japanese) by default. `no-label` hides it visually only. |
 | `address`, `address-key` | Store the choice in the page's address, under `speed` or your own key. The default speed is not stored, and other parameters are kept. |
