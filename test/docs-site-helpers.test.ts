@@ -108,7 +108,7 @@ test("the reference describes each export from its declaration and doc comment, 
     writeFileSync(join(root, path), text);
   };
   try {
-    put("package.json", JSON.stringify({ name: "@johnmorrisdotca/sample", version: "1.0.0", description: "A sample", exports: { ".": "./dist/index.js", "./words": "./dist/words.js" } }));
+    put("package.json", JSON.stringify({ name: "@johnmorrisdotca/sample", version: "1.0.0", description: "A sample", exports: { ".": "./dist/index.js", "./words": { import: { types: "./dist/words.d.ts", default: "./dist/words.js" }, require: { types: "./dist/words.d.cts", default: "./dist/words.cjs" } } } }));
     put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package" }));
     put("CHANGELOG.md", "# Changelog\n\n## [1.0.0] - 2026-11-14\n\n- First.\n");
     put(
