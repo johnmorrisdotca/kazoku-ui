@@ -80,7 +80,7 @@
 // block runs in Node and what it prints is shown under it. A block that fails stops the build. Fence flags as in the
 // README standard: `ts no-run` is type-checked and not run, `ts no-check` is shown and neither.
 import console from "node:console";
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import process from "node:process";
 
@@ -463,8 +463,13 @@ function llmsFiles(model, pages) {
 export async function buildDocsSite({ root = process.cwd(), out = join(root, "site"), log = console.log, search = true } = {}) {
   const model = modelOf(root);
   const docs = join(out, "docs");
-  // The folder is emptied, so it must not be the one the guides are written in.
-  if ([root, model.site.repositoryRoot].some((folder) => resolve(docs) === resolve(folder, "docs"))) throw new Error(`The site cannot be built in ${out}: ${docs} holds the package's own guides, and the build empties it.`);
+  // The folder is emptied, so it must not be the one the guides are written in, by that name or another (a link, other letter case).
+  const identity = (folder) => {
+    if (!existsSync(folder)) return resolve(folder);
+    const { dev, ino } = statSync(folder);
+    return `${dev}:${ino}`;
+  };
+  if ([root, model.site.repositoryRoot].some((folder) => identity(docs) === identity(join(folder, "docs")))) throw new Error(`The site cannot be built in ${out}: ${docs} holds the package's own guides, and the build empties it.`);
   const problems = docsProblems(root, model);
   if (problems.length > 0) throw new Error(`The docs have ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n- ${problems.join("\n- ")}`);
   const outputs = await runExamples(model, { log });

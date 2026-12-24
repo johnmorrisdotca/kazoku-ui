@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "vitest";
@@ -194,6 +194,11 @@ test("the Markdown copies give api: and entry: links their addresses, and a site
     assert.match(markdown, /\[one\]\(https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/api\/deep-sky\/one\.md\)/);
     assert.match(markdown, /\[all\]\(https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/api\/deep-sky\/index\.md\)/);
     await assert.rejects(build(root), /holds the package's own guides/);
+    assert.ok(readFileSync(join(root, "docs/guides/tutorial.md"), "utf8"), "the guides are still there");
+    // The same folder by another name: a link to it and, where the disk takes either, other letters.
+    symlinkSync(root, join(root, "by-link"));
+    await assert.rejects(build(join(root, "by-link")), /holds the package's own guides/);
+    if (existsSync(root.toUpperCase())) await assert.rejects(build(root.toUpperCase()), /holds the package's own guides/);
     assert.ok(readFileSync(join(root, "docs/guides/tutorial.md"), "utf8"), "the guides are still there");
   } finally {
     rmSync(root, { recursive: true, force: true });
