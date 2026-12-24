@@ -53,3 +53,17 @@ test("a row of choices looks the same in a fieldset, and an embed panel takes th
   expect(seen.group[0]).toBe("0px");
   expect(seen.ink.trim()).toBe(seen.page.trim());
 });
+
+test("a short link in the header is as wide as it is high", async ({ page }) => {
+  await page.goto("/family-look.html");
+  await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
+  const box = await page.evaluate(() => {
+    const link = document.createElement("a");
+    link.href = "#";
+    link.textContent = "A";
+    document.querySelector("[data-testid=header-nav]").append(link);
+    const { width, height } = link.getBoundingClientRect();
+    return { width, height };
+  });
+  expect(box.width).toBeGreaterThanOrEqual(box.height);
+});

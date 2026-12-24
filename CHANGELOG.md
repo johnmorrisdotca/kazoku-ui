@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A short link in the header is never too narrow to touch.** `API` came out 40 pixels wide on a phone with some fonts. A header link is now at least as wide as the family's control height: 44 pixels to the touch, 36 with a mouse.
+
 ## [1.13.0] - 2026-12-23
 
 ### Added
