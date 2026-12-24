@@ -144,6 +144,8 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     // Cleared after the promise is stored. If three is already loaded, a failing context throws before the first await, and clearing inside would leave the failed promise here permanently.
     creating ??= (async () => {
       three ??= await options.load();
+      // Every view was disposed while three.js was loading: a context made now would never be released.
+      if (views.size === 0) throw new Error("no view is left to draw");
       const element = doc().createElement("canvas");
       element.addEventListener("webglcontextlost", onLost);
       element.addEventListener("webglcontextrestored", onRestored);
@@ -399,7 +401,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     try {
       renderer = await ensureGL();
     } catch {
-      options.onContext?.("unavailable");
+      if (!v.disposed) options.onContext?.("unavailable");
       return undefined;
     }
     if (lost) return undefined;
