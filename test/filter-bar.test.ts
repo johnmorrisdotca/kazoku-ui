@@ -105,3 +105,8 @@ test("a chip takes the group's short name when it has one, in each language, and
   assert.equal(chipLabel(month, "ja"), "月");
   assert.equal(chipLabel({ ...month, labelJa: undefined }, "ja"), "Month");
 });
+
+test("a group may be called by a word that every object has", () => {
+  const made: FilterGroup = { id: "constructor", label: "Maker", options: [{ value: "a", label: "A" }] };
+  assert.deepEqual({ ...cleanValue([made], {}) }, { constructor: [] });
+});

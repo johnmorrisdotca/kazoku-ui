@@ -278,3 +278,7 @@ test("fitToPage scales up a small picture and down a large one, and refuses one 
   assert.throws(() => fitToPage({ page: "a4", widthMm: 0, heightMm: 10 }), RangeError);
   assert.throws(() => fitToPage({ page: "a4", widthMm: 10, heightMm: 10, marginMm: 200 }), RangeError);
 });
+
+test("a paper size is one of the four, not a word that every object has", () => {
+  assert.equal(layoutOf({ page: "constructor" as "a4" }).page, "a4");
+});

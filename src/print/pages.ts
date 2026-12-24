@@ -40,7 +40,7 @@ export const PAGE_NAMES = Object.keys(PAGES) as PageName[];
 export function layoutOf(given: Partial<Layout> = {}): Layout {
   const margin = Number(given.marginMm);
   return {
-    page: given.page !== undefined && given.page in PAGES ? given.page : DEFAULT_LAYOUT.page,
+    page: given.page !== undefined && Object.hasOwn(PAGES, given.page) ? given.page : DEFAULT_LAYOUT.page,
     orientation: given.orientation === "landscape" ? "landscape" : "portrait",
     marginMm: Number.isFinite(margin) && given.marginMm !== undefined ? Math.max(MIN_MARGIN_MM, margin) : DEFAULT_LAYOUT.marginMm,
     type: given.type === "normal" ? "normal" : "kid",

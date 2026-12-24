@@ -47,7 +47,7 @@ export function cleanValues(group: FilterGroup, list: readonly string[] | null |
 /** A new value object with every group present, unknown groups and values removed, and at most one value in a group that is not `multiple`. */
 export function cleanValue(groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>> | null | undefined): FilterValue {
   const clean: FilterValue = {};
-  for (const group of groups) clean[group.id] = cleanValues(group, value?.[group.id]);
+  for (const group of groups) clean[group.id] = cleanValues(group, value && Object.hasOwn(value, group.id) ? value[group.id] : undefined);
   return clean;
 }
 
