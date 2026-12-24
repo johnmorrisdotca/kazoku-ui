@@ -41,7 +41,7 @@ Dragging or double-clicking on a control must not select its text. Set `-webkit-
 
 Search engines need a list of a site's pages and one address for each page. `kazoku-docs-site build` writes `site/sitemap.xml` and the canonical links, for the demo pages as well as the docs, so run it after the demo is built. Give an embed page or a page that is not for readers `noindex`. A package adds nothing else: `check-standard.mjs` has no item for this, and the build checks the map itself.
 
-検索エンジンには、サイトのページの一覧と、ページごとに一つのURLが必要です。`kazoku-docs-site build` は、デモのページとドキュメントについて、`site/sitemap.xml` と正規URL（canonical）を書きます。そのため、デモを作ったあとに実行します。埋め込みページや、読者向けではないページには `noindex` を付けます。パッケージ側で追加するものはありません。`check-standard.mjs` にこの項目はなく、ビルドがサイトマップを検査します。
+検索エンジンには、サイトのページの一覧と、ページごとに一つのURLが必要です。`kazoku-docs-site build` は、ドキュメントだけでなくデモのページも対象にして、`site/sitemap.xml` を書き、正規URL（canonical）を指定します。そのため、デモをビルドしたあとに実行します。埋め込みページや、読者向けではないページには `noindex` を付けます。パッケージ側で追加するものはありません。`check-standard.mjs` にはこれに対応する項目がなく、サイトマップはビルドが検査します。
 
 ## The check
 
