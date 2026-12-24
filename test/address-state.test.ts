@@ -303,3 +303,31 @@ test("the readings switch has one spelling: ?readings=on, off by default, the ad
   assert.equal(WORDS.en.readings, "Readings");
   assert.equal(WORDS.ja.readings, "ふりがな");
 });
+
+test("a key that every object has is read like any other", () => {
+  assert.deepEqual(readParams("?constructor=1&toString=2"), { constructor: "1", toString: "2" });
+  const { host } = page("/p");
+  const state = createAddressState({ host, delay: 0 });
+  assert.equal(state.get("constructor"), null);
+  assert.equal(state.has("toString"), false);
+});
+
+test("a choice whose write is refused once is still written when it is tried again", () => {
+  vi.useFakeTimers();
+  try {
+    const { host, log } = page("/p");
+    const replace = host.history.replaceState;
+    let refusals = 1;
+    host.history.replaceState = (state, unused, url) => {
+      if (refusals-- > 0) throw new Error("too many");
+      replace(state, unused, url);
+    };
+    const state = createAddressState({ host, delay: 0 });
+    state.set("theme", "dark");
+    assert.equal(state.get("theme"), "dark");
+    vi.advanceTimersByTime(1000);
+    assert.deepEqual(log, ["/p?theme=dark"]);
+  } finally {
+    vi.useRealTimers();
+  }
+});

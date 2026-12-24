@@ -15,7 +15,7 @@ export interface AddressHost {
 /** The parameters of a URL's search string. For a repeated parameter, the first value is used. */
 export function readParams(search: string = globalThis.location?.search ?? ""): Record<string, string> {
   const found: Record<string, string> = {};
-  for (const [key, value] of new URLSearchParams(search)) if (!(key in found)) found[key] = value;
+  for (const [key, value] of new URLSearchParams(search)) if (!Object.hasOwn(found, key)) found[key] = value;
   return found;
 }
 
@@ -60,6 +60,11 @@ const RETRY_MS = 1000;
  * logs a warning (only once) and gives up on that change. On a page that cannot change its URL (a sandboxed frame), nothing throws and the choices still work.
  */
 export function createAddressWriter(options: AddressWriterOptions = {}): AddressWriter {
+  return writerOf(options);
+}
+
+/** `createAddressWriter`, telling `written` when the address holds the latest value (after a retry, too). */
+function writerOf(options: AddressWriterOptions, written?: () => void): AddressWriter {
   const delay = options.delay ?? 250;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let latest: ((search: string) => string) | undefined;
@@ -74,6 +79,7 @@ export function createAddressWriter(options: AddressWriterOptions = {}): Address
       const next = compute(host.location.search);
       if (next !== host.location.search) host.history.replaceState(host.history.state, "", `${host.location.pathname}${next}${host.location.hash}`);
       retrying = false;
+      written?.();
     } catch {
       if (!retrying) {
         retrying = true;
@@ -178,7 +184,8 @@ function roomOf(host: AddressHost): Room {
         const before = made.seen;
         made.seen = now;
         for (const key of new Set([...Object.keys(before), ...Object.keys(now)])) {
-          if (before[key] !== now[key]) tell(made, { key, value: now[key] ?? null, previous: before[key] ?? null, source: "navigation" });
+          const [value, previous] = [Object.hasOwn(now, key) ? (now[key] as string) : null, Object.hasOwn(before, key) ? (before[key] as string) : null];
+          if (value !== previous) tell(made, { key, value, previous, source: "navigation" });
         }
       },
     };
@@ -195,13 +202,18 @@ function tell(room: Room, change: AddressChange): void {
 export function createAddressState(options: AddressStateOptions = {}): AddressState {
   const host = options.host ?? (globalThis as unknown as AddressHost);
   const defaults = options.defaults ?? {};
-  const writer = createAddressWriter({ ...(options.delay !== undefined ? { delay: options.delay } : {}), host });
   const room = roomOf(host);
   /** Changes not yet written: key and value, with `null` meaning remove. */
   const queue = new Map<string, string | null>();
   const mine = new Set<Listener>();
+  // The queue is emptied only once the address holds it, so a write that is tried again still has the choices.
+  const writer = writerOf({ ...(options.delay !== undefined ? { delay: options.delay } : {}), host }, () => {
+    queue.clear();
+    room.seen = readParams(host.location.search);
+  });
 
-  const held = (key: string): string | null => (queue.has(key) ? (queue.get(key) as string | null) : (readParams(host.location.search)[key] ?? null));
+  const held = (key: string): string | null => (queue.has(key) ? (queue.get(key) as string | null) : readParam(key, host.location.search));
+  const fallback = (key: string): string | undefined => (Object.hasOwn(defaults, key) ? defaults[key] : undefined);
   const detach = (listener: Listener): void => {
     mine.delete(listener);
     room.listeners.delete(listener);
@@ -212,7 +224,7 @@ export function createAddressState(options: AddressStateOptions = {}): AddressSt
   };
 
   const state: AddressState = {
-    get: (key) => held(key) ?? defaults[key] ?? null,
+    get: (key) => held(key) ?? fallback(key) ?? null,
     has: (key) => held(key) !== null,
     all() {
       const now: Record<string, string> = { ...readParams(host.location.search) };
@@ -226,17 +238,12 @@ export function createAddressState(options: AddressStateOptions = {}): AddressSt
     setMany(values) {
       const changes: AddressChange[] = [];
       for (const [key, raw] of Object.entries(values)) {
-        const value = raw === null || raw === undefined || String(raw) === defaults[key] ? null : String(raw);
+        const value = raw === null || raw === undefined || String(raw) === fallback(key) ? null : String(raw);
         const previous = held(key);
         queue.set(key, value);
         if (value !== previous) changes.push({ key, value, previous, source: "set" });
       }
-      writer.write((search) => {
-        const next = applyParams(search, Object.fromEntries(queue), defaults);
-        queue.clear();
-        room.seen = readParams(next);
-        return next;
-      });
+      writer.write((search) => applyParams(search, Object.fromEntries(queue), defaults));
       for (const change of changes) tell(room, change);
     },
     remove: (key) => state.set(key, null),
