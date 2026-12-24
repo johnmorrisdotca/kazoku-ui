@@ -164,7 +164,7 @@ A package with nothing to show visually (a table of data, a calculator with no e
 | `heading` | Shows the shared heading, "Put it in your page" (自分のページに入れる). |
 | `search`, `no-search` | Forces the picker's search box on or off. `pick-label` names the picker. |
 | `address`, `kind-key`, `size-key` | Stores the tab and size in the page address (`?embed=react&size=240`; default values are omitted) and reads them back. Other parameters are preserved. |
-| `lang`, `theme` | `en` or `ja`; `light` or `dark`. Default: the nearest `lang` and the page's colours. |
+| `lang`, `theme` | `en`, `ja` or `fr`; `light` or `dark`. Default: the nearest `lang` and the page's colours. |
 
 The properties are `generate`, `preview`, `credits`, `note` (described above), `items`, `renderItem`, `labels` (names for your own tabs), `words` (overrides for the built-in text), `kind`, `size`, `value`, `kinds`, `sizes`, `openHref`, `docsHref` and `code` (the current tab's code), and the method `update()`. Properties set before the tag is defined still reach the element.
 
@@ -214,7 +214,7 @@ The tabs form a tab list: Left and Right move between them (wrapping around), Ho
 
 ## The panel on a builder page
 
-Most packages have a builder page (`builder.html`, "The code") from the family's shared files: `familyEmbedBuilder` in `scripts/family-template.mjs`. Each package has an unchanged copy of kazoku-ui's `templates/family-template.mjs` (FAMILY_TEMPLATE_VERSION 2026-11-12).
+Most packages have a builder page (`builder.html`, "The code") made with `familyEmbedBuilder` from `@johnmorrisdotca/kazoku-ui/family-template`. A package on kazoku-ui older than 1.2 has its own copy in `scripts/family-template.mjs`.
 
 If the builder page contains the panel, the builder fills it with:
 

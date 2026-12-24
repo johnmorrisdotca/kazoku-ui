@@ -33,11 +33,11 @@ The field accepts `2026-11-17`, `2026/11/17`, `2026年11月17日`, `2026-11` (th
 
 ## Instants, down to a minute
 
-If `from` or `to` includes a time of day, the range is a range of instants: `<kazoku-time-scrubber from="2011-07-08T15:29:00Z" to="2011-07-21T09:57:00Z" scale="hour" address address-key="moment">`. The `instant` attribute does the same for a range of whole days. Without either, the scrubber works in whole days as before.
+If `from` or `to` includes a time of day, the range is a range of instants: `<kazoku-time-scrubber from="2011-07-08T15:29:00Z" to="2011-07-21T09:57:00Z" scale="hour" address address-key="moment">`. The `instant` attribute also turns on instants when `from` and `to` are plain dates. Without either, the scrubber works in whole days as before.
 
 - `value`, the field and the address also accept a time: `2011-07-08T15:29:00Z`, `2011-07-08 15:29`, `2011-07-08T18:29+03:00`. A time without an offset is UTC, and times are always shown in UTC.
 - There are two more scales, Hour and Minute. An arrow key steps one hour or one minute, and Page Up and Page Down one day or one hour. The track shows a day at the Hour scale and an hour at the Minute scale, so that a finger can pick a single minute.
-- At every scale the track shows only the range: a mission of eight days fills it at the Day scale.
+- At every scale the track stops at `from` and `to`, so an eight-day mission fills it at the Day scale.
 - The field always shows the time of day (`2026-11-17 09:30 UTC`). The spoken value includes it (`17 November 2026, 09:30 UTC`) at the Hour and Minute scales, and at every scale if the range is shorter than three days. In that case the ticks mark round times (every 6 hours or every 10 minutes), and midnight is labelled with its date.
 - `kazoku-timechange` includes `instant` (`2011-07-08T15:29:00Z`) as well as `value`, the same instant in milliseconds. With `address`, the instant is written as `moment=2011-07-08T15:29:00Z` (the colons are percent-encoded in the address).
 

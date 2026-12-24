@@ -32,7 +32,7 @@ view.showStill();                                           // render the still 
 hostElement.addEventListener("focus", () => view.focus());  // your package decides which view gets focus
 ```
 
-A package that imports `/renderer` in its own element lists `@johnmorrisdotca/kazoku-ui` as a dependency and `three` as a `peerDependency` (marked optional in `peerDependenciesMeta` if the package works without 3D). A package that uses it only in its demo makes both devDependencies. Say which in the hand-off.
+A package that imports `/renderer` in its own element lists `@johnmorrisdotca/kazoku-ui` as a dependency and `three` as a `peerDependency` (marked optional in `peerDependenciesMeta` if the package works without 3D). A package that uses it only in its demo makes both devDependencies. State which you chose in the pull request.
 
 `view.invalidate()` draws the view at the next frame. Nothing is drawn without it, so call it whenever something moves the view, for example from `<kazoku-view-controls>`:
 
@@ -90,7 +90,7 @@ expect(withinPixelBudget(await canvasSize(page))).toBe(true);    // at 5120x2880
 
 `drainGpu(page)` waits until the GPU has finished all the drawing the page requested, and returns the wait in milliseconds. Software rendering (SwiftShader) is much slower than the 30 frames a second a view requests, so a test that draws for a few seconds can end with the GPU tens of seconds behind (33 seconds after a 14-second run of frame-rate measurements in chikyu-earth's CI). Chromium then makes the next test wait for that backlog while its timeout is running. **Call `drainGpu` at the end of any test that draws for seconds**, so that each test pays for its own drawing. It reads one pixel from every WebGL canvas on the page, including those in shadow roots, and that synchronous read waits for all earlier commands (`gl.finish()` does not, because Chromium turns it into a flush). It requests a WebGL context from each canvas, which creates one on a canvas that has none, so use it only on pages whose canvases are all WebGL.
 
-`untilStill(page, read, { quietMs, timeoutMs })` waits until the value returned by `read` has not changed for `quietMs` (default 1000), and throws if it is still changing after `timeoutMs` (20000), which is the bug it is meant to catch. `read` returns a number or a list of numbers; `drawCounts` is a built-in one that returns the draw and animation frame request counts. After you pause the clock or stop a turn, one last frame is still queued, and it is correct to draw it; with software rendering it can arrive more than a second later. A test that nothing is drawn while paused should take its first reading after `untilStill`, so that it does not count that frame.
+`untilStill(page, read, { quietMs, timeoutMs })` waits until the value returned by `read` has not changed for `quietMs` (default 1000), and throws if it is still changing after `timeoutMs` (20000), which is the bug it is meant to catch. `read` returns a number or a list of numbers; `drawCounts` is a built-in one that returns the draw and animation frame request counts. After you pause the clock or stop a turn, one last frame is still queued, and it is correct to draw it; with software rendering it can arrive more than a second later. A test that checks that nothing is drawn while paused should take its first reading after `untilStill`, so that it does not count that frame.
 
 ```js no-check
 import { COUNT_SCRIPT, drainGpu, drawCounts, readCounts, untilStill } from "@johnmorrisdotca/kazoku-ui/testing";

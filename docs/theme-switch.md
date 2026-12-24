@@ -28,7 +28,7 @@ so a page written this way needs nothing else.
 | `modes` | The buttons to show, all three by default. `light dark` leaves out Auto. |
 | `address` | Store the choice in the address (`?theme=dark`). Auto removes the parameter. `address-key` renames it. |
 | `storage` | Also store it in `localStorage`, under `kazoku-theme`, or under your own key with `storage="my-key"`. If the browser cannot store it, the switch still works. |
-| `lang` | `en` or `ja`: the nearest `lang` above it by default, or English. |
+| `lang` | `en`, `ja` or `fr`: the nearest `lang` above it by default, or English. |
 | `theme` | `light` or `dark` for this element only. By default the page's theme (see below). |
 
 The starting choice comes from the first of these: the address, the stored choice, `value`, the target's current `data-theme`, and Auto.

@@ -90,4 +90,4 @@ The finder (`bestShift`) tries the nearest shifts first and drops a shift as soo
 
 Hold the scene still before the first picture (stop Auto-turn, fix the clock), and draw in software (`SOFTWARE_GL_ARGS`) when the view is WebGL.
 
-Run it in every package with a turnable view. A package that fails files a ticket on its board saying which of the checks fails, and fixes the sign in its drawing, never in the controls.
+Run it in every package with a turnable view. If a package fails, file a ticket on its board naming the failed check, and fix the sign in its drawing code, never in the controls.

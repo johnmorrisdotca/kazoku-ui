@@ -35,7 +35,7 @@ Follow the family's convention: without `data-theme`, the device's setting appli
 | `modes` | The buttons to show, all three by default. `light dark` leaves out Auto. |
 | `address` | Store the choice in the address (`?theme=dark`). Auto removes it. `address-key` renames the parameter. |
 | `storage` | Also store it in `localStorage`, under `kazoku-theme`, or under your own key with `storage="my-key"`. If the browser cannot store it, the switch still works. |
-| `lang` | `en` or `ja`. By default the nearest `lang` above it, or English. |
+| `lang` | `en`, `ja` or `fr`. By default the nearest `lang` above it, or English. |
 | `theme` | `light` or `dark` for this element only. By default the page's theme. |
 
 The starting choice comes from the first of these: the address, the stored choice, `value`, the target's current `data-theme`, and Auto. `element.value` gets and sets the choice, and `element.scheme` is the theme in effect (`light` or `dark`; with Auto, the device's). `element.words = { auto: "System" }` replaces labels. Style it with `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent` and the parts `group` and `button`.

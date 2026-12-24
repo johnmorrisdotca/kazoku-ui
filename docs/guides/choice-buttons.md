@@ -50,7 +50,7 @@ The markup is parsed as an SVG fragment and its nodes are imported (never with `
 | `label` | The group's label, shown above the buttons and read by screen readers. Default: "Choice" (選択 in Japanese). `no-label` hides it visually only. |
 | `layout` | `row` (the default) puts a picture beside its label; `tiles` puts it above. |
 | `address`, `address-key` | Stores the choice in the page address, under `address-key`, else the element's `name`, else `choice`. The default value is not stored, and other parameters are kept. |
-| `lang`, `theme` | `en` or `ja` (default: the page's `lang`); `light` or `dark` (default: the page's). |
+| `lang`, `theme` | `en`, `ja` or `fr` (default: the page's `lang`); `light` or `dark` (default: the page's). |
 
 `element.value` gets and sets the choice. Set `element.options`, `element.icons` and `element.words` (your own labels, `{ group }`) from script. The colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, the corner radius is `--kui-radius-control` (8px), and the shadow parts are `label`, `group`, `button`, `icon` and `text`. Nothing is animated for users who prefer reduced motion.
 

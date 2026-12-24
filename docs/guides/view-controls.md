@@ -11,14 +11,14 @@ description: "The view-controls element in full: what users get, every attribute
 
 ## What users get
 
-- **A simple bar with two levels.** The default, `controls="basic"`, shows one slider and the Auto-turn axis chips (Angle, Tilt, Roll or All). The slider changes the axis selected by the chips (with All, it changes the angle). Next are Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it to return to Fit), Fit and a small More button. More adds the speed buttons (0.5×, 1×, 2×), the turn direction, Front and the arrow pad, and the choice is remembered.
+- **A simple bar with two levels.** The default, `controls="basic"`, shows one slider and the Auto-turn axis chips (Angle, Tilt, Roll or All). The slider changes the axis selected by the chips (with All, it changes the angle). Next are Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it to return to Fit), Fit and a small More button. More adds the speed buttons (4 min, 2 min, 1 min and 30 s per turn), the turn direction, Front and the arrow pad, and the choice is remembered.
 - **Mouse and touch.** A left drag or a one-finger drag rotates the view at every zoom level (one finger does not tilt, so the page can still scroll at Fit). Shift with a drag, or a two-finger twist, rolls. The wheel or a two-finger swipe pans the view, and Shift with the wheel pans sideways. The wheel with Ctrl, Command or Alt, or a pinch, zooms about the pointer. To pan by dragging, hold Ctrl or Command, use the middle or right button, hold Space (the pointer becomes a hand) or drag with two fingers. A plain left drag does not change the roll. At Fit there is nowhere to pan, so the wheel scrolls the page. Once zoomed in, the wheel pans the view, and a new scroll that starts at the edge of the panning range scrolls the page again. With `free-pan`, all of these pan the view at any zoom level, including zoomed out, and the view takes every touch.
 - **A pinch always goes to the view.** Over a bound view, a trackpad pinch (Ctrl or Command with the wheel) is captured at every zoom level, including both ends of the range, so the browser never zooms the whole page. Safari's pinch events (`gesturestart`, `gesturechange` and `gestureend`) are captured in the same way, and their scale zooms the view. At either end of the range, the plain wheel and Alt with the wheel can still scroll the page.
 - **The speed buttons show the time for one full turn.** They are the family's [speed buttons](speed-buttons.md) at 0.125, 0.25, 0.5 and 1 times `speed`, labelled 4 min, 2 min, 1 min and 30 s (4分 to 30秒 under 1周 in Japanese). A screen reader says, for example, "The view turns once in 30 seconds", so that they are not confused with a clock's `1×` speed buttons. While the view is turning at the basic level, one small button shows "One turn in" above the time, and pressing it selects the next speed. The choice is stored in the `pace` attribute and in the address as `?pace=0.5`. For faster turns, list the speeds in `paces` (`paces="1 4 8"`); each is still labelled with its time.
 - **Other controls never stop or reset the turn.** Zoom, tilt, pan, Fit and Front all leave Auto-turn running (Front only sets the angle to 0, and the turn continues from there). Dragging the angle slider or the view pauses the turn until the user lets go. Only the Auto-turn button stops it.
 - **Choosing how to turn also starts the turn.** When the view is still, pressing an axis (Angle, Tilt, Roll or All), a direction (Left or Right) or a speed starts it turning, just as the Auto-turn button does, even for users who prefer reduced motion. While the view is turning, a press only changes how it turns. Values set by the page, read from the address or passed to `set()` do not start it.
 - **Keys on the view:** the arrow keys rotate and tilt, Shift with Left or Right rolls, `+` and `-` zoom, and `0` or Home returns to Front and Fit.
-- **Accessibility and languages:** English and Japanese labels, light and dark themes, 44 px touch targets (36 px with a mouse), a compact bar on phones, and no automatic turning for users who prefer reduced motion.
+- **Accessibility and languages:** English, Japanese and French labels, light and dark themes, 44 px touch targets (36 px with a mouse), a compact bar on phones, and no automatic turning for users who prefer reduced motion.
 - **Centring.** Once the view is zoomed or panned, a **Centre** button (`中央`) returns the object to the middle, at Fit and the default angle, with a 0.25 second animation (instantly if the user prefers reduced motion). Pressing on the view stops the animation where it is. `element.centre()` does the same from code and ends with a change whose `reason` is `centre`. Panning is limited so that the object stays visible: the picture keeps covering the view or, with `object-size`, a quarter of the object stays in view.
 - **Zoom readout.** It shows the view's `zoom` (1× is Fit), the only zoom number on the bar, and updates however the zoom changes. A screen reader announces it ("Zoom level 2.4×") once the zoom has settled, not at every step of a pinch. A single scroll gesture that is zooming stays with the view even if the zoom reaches its limit partway through, so the page does not jump. A new scroll at the limit scrolls the page.
 
@@ -66,12 +66,12 @@ One `init` event is sent shortly after the element connects, with the starting v
 | Attribute | What it does |
 |---|---|
 | `for` | The id of the view that receives input. Or set `element.view = someElement`. |
-| `lang` | `en` or `ja`. Default: the nearest ancestor's `lang`, else English. |
+| `lang` | `en`, `ja` or `fr`. Default: the nearest ancestor's `lang`, else English. |
 | `yaw`, `tilt`, `roll` | The starting angle, tilt and roll. |
 | `zoom` | The starting zoom: `fit` (the default), or a scale where 1 is the scene's natural size. The view opens at that number divided by `fit-scale`. |
 | `fit-scale` | The scale at which your page draws the scene at Fit (event `zoom` 1). Default 1. You can also call `element.setFitScale(n)` once the scene has been measured. |
 | `ignore` | A CSS selector for elements inside the view that ignore gestures, so that clicks reach them. Default: `button, a, input, select, textarea, label, [data-kazoku-ignore]`. |
-| `anchor` | `x,y`: the point that the + and - buttons, the 2x button and the keys zoom about, in CSS pixels from the centre of the view at Fit. |
+| `anchor` | `x,y`: the point that the + and - buttons and the keys zoom about, in CSS pixels from the centre of the view at Fit. |
 | `key-tilt` | `drag` (the default: Arrow Up tilts like an upward drag) or `wheel` (the opposite direction, which matches scrolling the wheel up before 0.13.0; the wheel now pans). |
 | `stop-turn` | A press on the view, the wheel or a key stops the automatic turn. Off by default. Buttons and sliders never stop it. |
 | `upright` | Keeps the view the right way up while it turns by itself, for views such as a solar system. Angle and Tilt each turn about one axis, Tilt swings back at least 10 degrees before a pole (80 degrees at most), All turns the angle only, and the roll changes only when the user chooses Roll. Off by default: with `tilt-max` 90 or more, Tilt goes over the pole and All tumbles. You can also pass `upright: true` to `createViewController` or `carryControls`. |
@@ -105,7 +105,7 @@ The methods are `play()`, `pause()`, `front()`, `fit()`, `centre()`, `set({ yaw,
 
 ## The address
 
-Only the user's choices are stored: angle, tilt, zoom, Auto-turn speed (`pace=0.5` or `pace=0.125`) and direction (`direction=left` or `direction=right`). A value equal to its starting value is removed from the address. For the speed, the starting value is 1 unless the page's `pace` attribute says otherwise, in which case a chosen 1 is stored as `pace=1`. A `speed` parameter used by your page is never touched. The pan (which is in pixels for one particular screen) and whether the view is turning are not stored.
+Only the user's choices are stored: angle, tilt, roll, the axis, the tilt and roll directions, zoom, Auto-turn speed (`pace=0.5` or `pace=0.125`) and direction (`direction=left` or `direction=right`). A value equal to its starting value is removed from the address. For the speed, the starting value is 1 unless the page's `pace` attribute says otherwise, in which case a chosen 1 is stored as `pace=1`. A `speed` parameter used by your page is never touched. The pan (which is in pixels for one particular screen) and whether the view is turning are not stored.
 
 ```js
 import { DEFAULT_KEYS, formatAddress, parseAddress, parseKeys } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -213,7 +213,7 @@ To control a view without the element, see [The view controller and its arithmet
   Every row works the same way on every page that binds the controls. A package tests this with `await checkGestures(page, "#view")` from `@johnmorrisdotca/kazoku-ui/testing` ([the gesture test](#gestures-and-the-gesture-test)).
 
 - **Four layouts** (`layout`: classic, horizontal, vertical, compact) and a **zoom slider** with marks: see [Layouts and the zoom slider](layouts-and-zoom.md) and the [layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html).
-- English and Japanese labels, light and dark themes, 44 px touch targets (36 px with a mouse), a compact bar on phones, and no automatic turning for users who prefer reduced motion.
+- English, Japanese and French labels, light and dark themes, 44 px touch targets (36 px with a mouse), a compact bar on phones, and no automatic turning for users who prefer reduced motion.
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/layouts-dark.webp">
@@ -264,7 +264,7 @@ The [full table above](#attributes) has every attribute (including `ignore`, `an
 | Attribute |  |
 |---|---|
 | `for` | The id of the view that receives input. Or set `element.view = someElement`. |
-| `lang` | `en` or `ja`. Default: the nearest ancestor's `lang`, else English. |
+| `lang` | `en`, `ja` or `fr`. Default: the nearest ancestor's `lang`, else English. |
 | `yaw`, `tilt`, `zoom` | The starting angle, tilt and zoom (`fit`, the default, or a number where 1 is the scene's natural size, used with `fit-scale`). |
 | `speed` | Degrees per second at a pace of 1 (12). A negative number turns to the left. |
 | `direction`, `pace` | The Auto-turn direction (`left` or `right`) and its speed as a multiple of `speed` (1). The user's choice, from the buttons or the address, is written to these attributes and stored in the address; it is never treated as the page's own starting value. |

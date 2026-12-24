@@ -111,7 +111,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 
 ## タグの登録
 
-`page-frame/define`を読み込むと、両方のタグが登録されます。すでに登録されているタグには手を付けません。渡したレジストリに登録したいときは`definePageFrame(registry)`を使います。`PageHeaderElement`と`PageCreditsElement`（`page-frame/element`から）はクラスで、拡張したり、自分のタグで登録したりできます。`TAG`は`kazoku-page-header`、`CREDITS_TAG`は`kazoku-page-credits`です。`samePage(href, base)`は、「このリンクは今いるページ自身か」を決める規則です。
+`page-frame/define`を読み込むと、`<kazoku-page-header>`、`<kazoku-page-credits>`、`<kazoku-page-footer>`の3つのタグが登録されます。すでに登録されているタグには手を付けません。渡したレジストリに登録したいときは`definePageFrame(registry)`を使います。`PageHeaderElement`と`PageCreditsElement`（`page-frame/element`から）はクラスで、拡張したり、自分のタグで登録したりできます。`TAG`は`kazoku-page-header`、`CREDITS_TAG`は`kazoku-page-credits`です。`samePage(href, base)`は、「このリンクは今いるページ自身か」を決める規則です。
 
 厳しいContent-Security-Policyのもとでは、スタイルは構築可能なスタイルシートとして取り込まれるので、`style-src 'self'`だけで足ります。取り込めないブラウザは、要素の`nonce`を付けた`<style>`を使います。見た目はファミリーの変数（`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`）に従い、埋め込みの形の色のために`--kazoku-muted`が一つ加わります。
 

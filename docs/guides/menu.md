@@ -37,7 +37,7 @@ parseWhich("resources");
 |---|---|
 | `which` | `settings` (the default), `resources` or `menu`. |
 | `aria-current` | Copied to the button, which then looks pressed. Use it when the current page is one of the menu's links. |
-| `lang` | `en` or `ja`. By default the page's language, or English. |
+| `lang` | `en`, `ja` or `fr`. By default the page's language, or English. |
 | `open` | Start with the panel open. Removing the attribute closes it. |
 
 Style the button with `::part(opener)` and the panel with `::part(panel)`.

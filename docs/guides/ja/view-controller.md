@@ -110,7 +110,7 @@ console.log(Object.keys(DEFAULT_KEYS).join(" "));
 | `WHEEL_GESTURE_MS` | 間隔が300ミリ秒より短いホイールの動きは、ホイールの1回の回転、または1回のスワイプとして扱います。 |
 | `TURN_ACROSS`、`TILT_ACROSS` | ビューの幅いっぱいでの回転の度数（180）と、高さいっぱいでの傾きの度数（60）。 |
 | `ZOOM_STEP`、`PAN_STEP`、`ZOOMED` | ズームボタンの倍率（1.4）、矢印パッドの1歩（ビューの4分の1）、これ以下のズームでは「ズームしていない」と見なす値。 |
-| `PACES`、`PACE_FACTOR`、`parsePace`、`parseLevel` | 自動回転の速さ（ゆっくり、ふつう、はやい）とレベル（`basic`、`advanced`）、属性の読み方。 |
+| `PACES`、`PACE_FACTOR`、`parsePace`、`parseLevel` | 以前の速さの言葉（`slow`、`medium`、`fast`。アドレスからは今も読みます）、レベル（`basic`、`advanced`）、属性の読み方。 |
 
 ```js
 import { PACE_FACTOR, PACES, PAN_STEP, TILT_ACROSS, TURN_ACROSS, ZOOMED, ZOOM_STEP, between, clamp, clampPan, degreesPerPixel, dragTurn, parseLevel, parsePace, pinchTo, wheelZoomFactor, wrapYaw, zoomAbout } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -133,4 +133,4 @@ console.log(PACES.join(" "), JSON.stringify(PACE_FACTOR), parsePace("fast"), par
 // slow medium fast {"slow":0.5,"medium":1,"fast":2} fast advanced undefined
 ```
 
-要素が使うラベルは`WORDS`（英語と日本語）で、`wordsFor(language, over?)`は、自分の言葉を重ねた表を返します。`languageOf("ja-JP")`は`ja`で、それ以外は英語です。[アクセシビリティとラベル](accessibility-and-labels.md)を参照してください。
+要素が使うラベルは`WORDS`（英語、日本語、フランス語）で、`wordsFor(language, over?)`は、自分の言葉を重ねた表を返します。`languageOf("ja-JP")`は`ja`、`languageOf("fr-CA")`は`fr`で、それ以外は英語です。[アクセシビリティとラベル](accessibility-and-labels.md)を参照してください。

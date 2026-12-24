@@ -13,7 +13,7 @@ The `layout` attribute of `<kazoku-view-controls>` sets how the controls are arr
 
 | `layout` | Appearance | Basic shows | More adds |
 |---|---|---|---|
-| `classic` (the default) | The original bar: one wrapping row on a computer, two rows on a phone. No zoom slider. | Angle, Auto-turn, zoom readout, Fit, More | Tilt, 0.5×, 1×, 2×, Front; the pan pad when zoomed in |
+| `classic` (the default) | The original bar: one wrapping row on a computer, two rows on a phone. No zoom slider. | Angle, Auto-turn, zoom readout, Fit, More | Tilt, the speeds, Front; the pan pad when zoomed in |
 | `horizontal` | A bar below the view: the turn controls (Angle, Auto-turn, More) on one row and the **zoom slider** on the next. From 1040 px wide, everything fits on one row. Below 560 px the labels are hidden on screen but still read by screen readers. Below 440 px the zoom slider gets its own row, with the buttons below, so that the marks do not overlap them. | Angle, Auto-turn, the zoom slider, readout, Fit, More | Tilt and Front, then the speeds; the pan pad last |
 | `vertical` | A column beside the view, `--kazoku-column-width` wide (16rem). Auto-turn and More are at the top, so More stays put when the column expands. | Auto-turn, More, Angle, the zoom slider, readout, Fit | Tilt, the speeds, Front, the pan pad |
 | `compact` | The smallest, for a card or a phone: **one row** with Auto-turn, minus, the readout, plus and More. A second row appears only when More is pressed. | Auto-turn, readout, More | All other controls, below the row |

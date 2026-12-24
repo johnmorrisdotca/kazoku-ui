@@ -36,7 +36,7 @@ description: Save a canvas, an SVG or any element as a PNG or SVG, with one elem
 | `background` | A CSS colour behind a PNG. Transparent by default. |
 | `manual` | Create the picture and send the event without downloading, so that your page can use the blob. |
 | `no-inline-styles` | Do not include the computed styles. |
-| `lang`, `theme` | `en` or `ja`; `light` or `dark`. |
+| `lang`, `theme` | `en`, `ja` or `fr`; `light` or `dark`. |
 
 `element.save(format?)` saves as the button does and resolves with the event's `detail`. `element.words = { png: "Download PNG" }` replaces labels. Style it with the custom properties `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent` and the parts `group` and `button`.
 

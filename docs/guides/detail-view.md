@@ -65,7 +65,7 @@ Set `tab="draw"` on the element, or `element.tab = "draw"`, to select a tab.
 | `tab` | The selected tab. |
 | `has-prev`, `has-next` | There is an item before or after this one. |
 | `label` | The view's accessible name when there is no title. |
-| `lang` | `en` or `ja`. Default: the page's `lang`; the labels change with it. |
+| `lang` | `en`, `ja` or `fr`. Default: the page's `lang`; the labels change with it. |
 | `theme` | `light` or `dark`. Default: the page's colours. |
 | `words` (property) | Your own labels in place of the built-in ones: `{ close, previous, next, tabs }`. |
 

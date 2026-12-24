@@ -109,7 +109,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 
 ## Registering the tags
 
-Importing `page-frame/define` registers both tags, unless a tag is already registered. `definePageFrame(registry)` does the same in a registry you pass. `PageHeaderElement` and `PageCreditsElement` (from `page-frame/element`) are the classes, which you can extend or register under your own tag. `TAG` is `kazoku-page-header` and `CREDITS_TAG` is `kazoku-page-credits`. `samePage(href, base)` decides whether a link points to the current page.
+Importing `page-frame/define` registers `<kazoku-page-header>`, `<kazoku-page-credits>` and `<kazoku-page-footer>`, skipping any that are already registered. `definePageFrame(registry)` does the same in a registry you pass. `PageHeaderElement` and `PageCreditsElement` (from `page-frame/element`) are the classes, which you can extend or register under your own tag. `TAG` is `kazoku-page-header` and `CREDITS_TAG` is `kazoku-page-credits`. `samePage(href, base)` decides whether a link points to the current page.
 
 Under a strict Content Security Policy, the styles are applied as a constructable stylesheet, so `style-src 'self'` is enough. A browser without constructable stylesheets uses a `<style>` element with the element's `nonce`. The appearance follows the family's variables (`--kazoku-ink`, `--kazoku-surface`, `--kazoku-line`, `--kazoku-accent`) and `--kazoku-muted` for the colour of the embed form.
 

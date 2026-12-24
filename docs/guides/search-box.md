@@ -35,10 +35,6 @@ It is a separate element, not an extension of [the collection picker](collection
   - A row with no actions gets one, `open`, and clicking or tapping the row fires it.
 - `group` is `""` for all groups, or the id of the group the user filtered to (with a chip or "See all N"). When it is set, return that group's complete list (the box draws it 20 rows at a time). Send the other groups with `rows: []` and their `total`, so that the chips keep their counts.
 - `signal` is aborted when a newer call replaces this one. If your source can cancel its request, pass the signal on. If it cannot, nothing breaks, because the late response is ignored.
-- A **row** is `{ id, label, detail, icon, preview, actions }`. `label` is the name, with the part the query matched marked. `detail` is a second line. `icon` and `preview` are in "Row icons" and "The preview pane" below.
-- An **action** is `{ id, label, icon, pressed, disabled, title }`. A row carries up to three (more are ignored). `icon` is the button's icon (see "Action icons" below); left out, the button is small text. Leave `pressed` out for a plain button; set it to `true` or `false` for a toggle, which the box draws as a button with `aria-pressed` (an icon button whose picture fills when it is on). Set `disabled` to `true` for an action that cannot be done yet (a kind with nothing to do), and `title` to say why (see "A disabled action" below). A row with no actions has one, `open`, and a press on the row fires it.
-- `group` is `""` for every group, or the id of the group the reader narrowed to (a chip, or "See all N"). With a group set, answer with that group's whole list (the box draws it in windows of 20), and send the other groups with `rows: []` and their `total` so the chips keep their counts.
-- `signal` is aborted when a newer call replaces this one. A source that can stop its request passes it on; one that cannot still works, because its late answer is ignored.
 
 An empty box never calls the source. The box waits for a pause in typing (`debounce`, 120 ms). A new call aborts the previous one, and a response that arrives after a newer call has started is dropped, even if the source ignored the abort.
 
@@ -55,7 +51,7 @@ An empty box never calls the source. The box waits for a pause in typing (`debou
 | Tab | Moves from the input to the kind chips (real buttons with a pressed state), then onward |
 | `/`, Control or Command and K | Focuses the box, if `shortcut` includes them (off by default) |
 
-Enter on an active row, like a click or tap on its text, fires its **first** action. Right moves to the second action, then the third, and Enter fires the current one. So a Favourite button placed last is two presses of Right from the row. If a page puts Favourite first, Enter on a row toggles it.
+Enter on an active row, like a click or tap on its text, fires its **first** action. Right moves to the second action, then the third, and Enter fires the current one. So if Favourite is the third action, press Right twice to reach it. If a page puts Favourite first, Enter on a row toggles it.
 
 The `detail` of a `kazoku-search-pick` event is `{ id, group, action }`, plus `pressed` (the new state) for a toggle. The box flips a toggle's `aria-pressed` immediately. The page owns the real state and includes it in its next response. `setPressed(group, id, action, pressed)` updates it without calling the source.
 
@@ -255,7 +251,7 @@ The demo page `search-long.html` generates 10,000 names.
 |---|---|
 | `source` | Your search function |
 | `value` | The text in the box. Setting it calls the source |
-| `lang` | `en` or `ja`. Default: the page's language |
+| `lang` | `en`, `ja` or `fr`. Default: the page's language |
 | `theme` | `light`, `dark`, or omitted |
 | `debounce` | Delay in ms before the source is called (120) |
 | `per-group` | Rows shown in each group (3) |
@@ -279,7 +275,7 @@ The focus ring is the only sign of focus, so keep it at least 2 px wide and visi
 
 ## Words
 
-The words are built in for English and Japanese, with every key in both (`WORDS`, `wordsFor(language, overrides)`).
+The words are built in for English, Japanese and French, with every key in all three (`WORDS`, `wordsFor(language, overrides)`).
 
 | Key | English | 日本語 |
 |---|---|---|

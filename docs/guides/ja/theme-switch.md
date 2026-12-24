@@ -37,7 +37,7 @@ description: ライト、ダーク、自動を1列のボタンで選び、ペー
 | `modes` | ボタンの種類。`light dark`なら自動を省きます。既定は3つとも。 |
 | `address` | 選択をアドレスに残します（`?theme=dark`）。自動はアドレスに残りません。`address-key`でパラメーター名を変えられます。 |
 | `storage` | `localStorage`にも記憶します。`storage`だけならキーは`kazoku-theme`、`storage="my-key"`で名前を指定します。何も保存できないブラウザーでも切り替わります。 |
-| `lang` | `en`か`ja`。なければ、いちばん近い上位の`lang`、それもなければ英語。 |
+| `lang` | `en`、`ja`、`fr`のいずれか。なければ、いちばん近い上位の`lang`、それもなければ英語。 |
 | `theme` | `light`か`dark`：自分自身の見た目。なければページのもの。 |
 
 選択は、アドレス、記憶、`value`、対象がすでに持っている値、の順で読まれ、どれもなければ自動です。`element.value`で読み書きでき、`element.scheme`は、いま表示している色（`light`か`dark`。自動なら端末のもの）です。`element.words = { auto: "System" }`でラベルを置き換えられます。色はカスタムプロパティ`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`で、パーツは`group`と`button`です。

@@ -1,6 +1,6 @@
 # Labels
 
-The labels of the view controls, the theme switch, the language picker, the save-image buttons, the speed buttons and the embed panel, in English and Japanese. `lang="ja"` (on the element or on a parent) selects Japanese; any other value gives English. Every key is in both
+The labels of the view controls, the theme switch, the language picker, the save-image buttons, the speed buttons and the embed panel, in English and Japanese. There are French labels too, in each part's `words.ts`. `lang="ja"` (on the element or on a parent) selects Japanese, `lang="fr"` French, and any other value English. Every key is in all three
 languages, and `test/controller.test.ts` checks this. You can replace any label with your own words: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`.
 
 The Japanese is written for the interface and has not yet been read by a native speaker.

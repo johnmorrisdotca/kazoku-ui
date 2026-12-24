@@ -108,7 +108,7 @@ The camera is `{ yaw, tilt, zoom, panX, panY }`, and every gesture is a pure fun
 | `WHEEL_GESTURE_MS` | Wheel events less than this apart (300 ms) count as one scroll or swipe. |
 | `TURN_ACROSS`, `TILT_ACROSS` | Degrees of rotation across the width of the view (180) and of tilt across its height (60). |
 | `ZOOM_STEP`, `PAN_STEP`, `ZOOMED` | The factor of a zoom button (1.4), the step of the arrow pad (a quarter of the view) and the zoom at or below which the view counts as not zoomed. |
-| `PACES`, `PACE_FACTOR`, `parsePace`, `parseLevel` | The Auto-turn speeds (Slow, Medium, Fast), the levels (`basic`, `advanced`) and the parsers for the attributes. |
+| `PACES`, `PACE_FACTOR`, `parsePace`, `parseLevel` | The three old speed words (`slow`, `medium`, `fast`), still read from addresses, the levels (`basic`, `advanced`) and the parsers for the attributes. |
 
 ```js
 import { PACE_FACTOR, PACES, PAN_STEP, TILT_ACROSS, TURN_ACROSS, ZOOMED, ZOOM_STEP, between, clamp, clampPan, degreesPerPixel, dragTurn, parseLevel, parsePace, pinchTo, wheelZoomFactor, wrapYaw, zoomAbout } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -131,4 +131,4 @@ console.log(PACES.join(" "), JSON.stringify(PACE_FACTOR), parsePace("fast"), par
 // slow medium fast {"slow":0.5,"medium":1,"fast":2} fast advanced undefined
 ```
 
-The element's labels are in `WORDS` (English and Japanese). `wordsFor(language, over?)` returns them with any of your own applied, and `languageOf("ja-JP")` is `ja` (anything else is English). See [Accessibility and labels](accessibility-and-labels.md).
+The element's labels are in `WORDS` (English, Japanese and French). `wordsFor(language, over?)` returns them with any of your own applied, and `languageOf("ja-JP")` is `ja` and `languageOf("fr-CA")` is `fr` (anything else is English). See [Accessibility and labels](accessibility-and-labels.md).

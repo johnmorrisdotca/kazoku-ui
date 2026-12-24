@@ -226,7 +226,7 @@ loader.highlight("planets\u0000mars", { id: "mars", label: "火星" }, "planets"
 |---|---|
 | `source` | ページの検索関数 |
 | `value` | 欄の中身。設定するとソースに尋ねる |
-| `lang` | `en`か`ja`。省くとページの言語 |
+| `lang` | `en`、`ja`、`fr`のいずれか。省くとページの言語 |
 | `theme` | `light`、`dark`、または省略 |
 | `debounce` | 呼び出しまでの待ち時間（ミリ秒、120） |
 | `per-group` | 各グループが出す行数（3） |
@@ -240,7 +240,7 @@ loader.highlight("planets\u0000mars", { id: "mars", label: "火星" }, "planets"
 
 ## ことば
 
-ことばは英語と日本語で、どのキーも両方にあります（`WORDS`、`wordsFor(language, overrides)`）。
+ことばは英語、日本語、フランス語で、どのキーも3つすべてにあります（`WORDS`、`wordsFor(language, overrides)`）。
 
 | キー | English | 日本語 |
 |---|---|---|

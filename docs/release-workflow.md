@@ -29,7 +29,7 @@ Run by hand from main (Actions → Release → Run workflow), or by pushing a `v
 6. The publish job downloads the artifact by ID and verifies the tarball's SHA-256. It tags `v<version>` if the tag is missing, including when npm already has the version.
 7. The publish job runs `npm publish <tarball> --access public --provenance --ignore-scripts` by trusted publishing. It uses the npm CLI bundled with Node 24.24.0 (npm 11.21.3) and holds the release's OIDC permission. With `github-release: true`, it attaches the same tarball to a GitHub release and uses the prepared notes or GitHub's generated notes. [Node.js release](https://nodejs.org/en/blog/release/v24.24.0)
 
-The workflow runs one release at a time per repository. The build job has a 120-minute limit. That covers twice the slowest release job seen (38 minutes for the whole job on 2026-11-12, an upper bound on its freeze) plus the 35-minute install worst case, rounded up. The publish job has a separate 15-minute limit.
+The workflow runs one release at a time per repository. The build job has a 120-minute limit. That covers twice the slowest release job seen (38 minutes for the whole job on 2026-11-12, so its freeze test took less than that) plus the 35-minute install worst case, rounded up. The publish job has a separate 15-minute limit.
 
 A rerun keeps a tag already on this commit. Rerun the full workflow to check npm again and skip a version it already has.
 

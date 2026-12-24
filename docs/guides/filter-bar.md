@@ -71,7 +71,7 @@ With the `address` attribute, each group's choices are stored under its id, join
 | `words` | Your own labels, such as `{ clear: "Reset" }`. Property only. |
 | `address` | Stores the choices in the address. |
 | `label` | The name of the bar, the phone button and the sheet. Default: Filters. |
-| `lang`, `theme` | `en` or `ja`; `light` or `dark`. Default: the page's. |
+| `lang`, `theme` | `en`, `ja` or `fr`; `light` or `dark`. Default: the page's. |
 
 The `detail` of `kazoku-filterchange` is `{ value }`, including every group. The event is sent once when the bar starts (with the choices from the address), after each choice and when the page sets `value` or `groups`. It bubbles and crosses shadow roots.
 

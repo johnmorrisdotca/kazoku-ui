@@ -2,7 +2,7 @@
 title: A name on the globe
 section: how-to
 order: 27
-description: Write a body's name on its globe so that it turns with it, in Microma JP, painted at half strength by default. Four looks; once, twice or all the way round; at the equator, near a pole or always facing the reader.
+description: Write a body's name on its globe so that it turns with it, in Microma JP, painted at half strength by default. It has four looks, can appear once, twice or all the way round, and can sit at the equator or near a pole, or always face the reader.
 ---
 
 `@johnmorrisdotca/kazoku-ui/body-label` writes a body's name on its own globe. The letters lie on the surface and turn with the body, and the surface shows through them. wakusei-planets' bodies and chikyu-earth's Earth both use it, so the look is the same across the family. You pass in three.js; nothing here imports it.

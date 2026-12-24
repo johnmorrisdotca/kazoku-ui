@@ -9,6 +9,8 @@ Kazoku UI is plain TypeScript compiled to ES modules, with no runtime dependenci
 
 ## The parts
 
+Some of the parts:
+
 | Part | Source | Subpaths |
 |---|---|---|
 | View controls | `src/view-controls/` | `/view-controls`, `/view-controls/element`, `/view-controls/define` |
@@ -54,7 +56,7 @@ The controller (`controller.ts`) manages the camera `{ yaw, tilt, zoom, panX, pa
 - **No runtime dependencies.** Do not add one for convenience.
 - **Do not register a tag that is already registered.**
 - **Put controls on the view or directly beside it, visible without scrolling. Changing a control must not stop or reset the turn.** Phones get a compact bar. Parts support reduced motion and light and dark, have 44 px touch targets (36 px with a mouse) and do not use the browser's default controls.
-- **Provide labels in English and Japanese.** A test checks that every key is in both.
+- **Provide labels in English, Japanese and French.** A test checks that every key is in all three.
 - **No brand, league, federation or sponsor marks.**
 - **Test what you change.** Unit tests are in `test/` (maths, address, and the controller with a test-controlled clock), and browser tests of the demo in `e2e/`, in Chromium (with software rendering) and WebKit, at phone and desktop widths.
 - **No 3D release without a freeze test.** See [The shared renderer](renderer.md).

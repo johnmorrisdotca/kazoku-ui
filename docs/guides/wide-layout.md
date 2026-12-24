@@ -5,7 +5,7 @@ order: 22
 description: A Wide/Normal button, like YouTube's theatre mode, that gives the view the full page width and moves the side panel below it. The choice is stored in the address and on the device, and the T key toggles it.
 ---
 
-`<kazoku-wide-toggle>` is one button that switches a page between **Normal** and **Wide**. In Normal, the side panel is a column beside the view. In Wide, the view takes the full width of the page and the panel moves below it as a row of boxes. The button is labelled with the layout it switches to ("Wide" in Normal, "Normal" in Wide; ワイド and ふつう in Japanese), has an icon, and is 36 px tall with a mouse and 44 px for touch. The **T** key does the same, as on YouTube.
+`<kazoku-wide-toggle>` is one button that switches a page between **Normal** and **Wide**. In Normal, the side panel is a column beside the view. In Wide, the view takes the full width of the page and the panel moves below it as a row of boxes. The button is labelled with the layout it switches to ("Wide" in Normal, "Normal" in Wide; ワイド and 標準 in Japanese), has an icon, and is 36 px tall with a mouse and 44 px for touch. The **T** key does the same, as on YouTube.
 
 The element sets `data-wide="on"` on a target (the page's `<html>` by default) and sends a `kazoku-widechange` event. It can store the choice in the address (`?wide=on`) and in localStorage. The layout itself is CSS, returned by `wideCss()`.
 
@@ -56,7 +56,7 @@ A view that draws at its own size (a canvas, WebGL or SVG) must redraw when the 
 | `storage` | Also store it on this device, in localStorage. Without a value, the key is `kazoku-wide`. |
 | `keys` | `keys="off"` turns the T key off. |
 | `resize` | `resize="off"` stops the window's `resize` event. |
-| `lang` | `en` or `ja`: the page's `lang` by default, and the label follows changes to it. |
+| `lang` | `en`, `ja` or `fr`: the page's `lang` by default, and the label follows changes to it. |
 | `theme` | `light` or `dark` for this element only. By default the page's theme. |
 
 The starting choice comes from the address, the stored choice, `value` or the target's current `data-wide`, in that order. In code, `toggle.wide` gets and sets the choice, `toggle.toggle()` flips it, `toggle.words = { wide: "Theatre" }` changes the labels, and `toggle.target` is the target element.

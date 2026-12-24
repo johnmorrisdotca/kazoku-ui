@@ -43,7 +43,7 @@ The picker takes the starting language from the first of these: the address, the
 
 ## Auto-turn stops by itself
 
-With reduced motion there is no Auto-turn. Auto-turn also pauses while the view is off screen or the tab is hidden, then resumes. `autoplay-for` stops it after that many seconds, and `stop-turn` stops it when the user drags the view.
+With reduced motion, Auto-turn does not start by itself; it starts when the user presses it. Auto-turn also pauses while the view is off screen or the tab is hidden, then resumes. `autoplay-for` stops it after that many seconds, and `stop-turn` stops it when the user drags the view.
 
 ## A button in the view starts a drag
 

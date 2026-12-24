@@ -14,7 +14,7 @@ These rules come from the repository's contributing guide, and each is checked b
 - **Keyboard.** The theme switch and language picker are radio groups: one tab stop, and the arrow keys change the choice. When the view has focus (give it a `tabindex`), the arrow keys rotate and tilt, Shift with Left or Right rolls, `+` and `-` zoom, and `0` or Home returns to Front and Fit. The zoom slider has its own keys: Page Up and Page Down move from mark to mark.
 - **Reduced motion.** There is no automatic turning, and Centre is not animated.
 - **Screen readers.** The zoom level is announced politely once it stops changing ("Zoom level 2.4×"), not on load or at every step of a pinch. Each language button has its own `lang`, so a screen reader reads `日本語` in Japanese. The save buttons have a status line (Saved, Could not save).
-- **Light and dark.** Every part follows the page's `data-theme`, or the device's setting if there is none. `theme="light"` or `theme="dark"` on an element changes only that element.
+- **Light and dark.** Every part except the [interface parts](interface.md), which are always dark, follows the page's `data-theme`, or the device's setting if there is none. `theme="light"` or `theme="dark"` on an element changes only that element.
 - **No marks.** The package contains no brand, league, federation or sponsor marks.
 
 ## Labels in English and Japanese

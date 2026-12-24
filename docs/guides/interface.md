@@ -70,7 +70,7 @@ Each part is a custom element with a `data` or other plain property, real contro
    - The Look button cycles through `LOOKS` (`parseLooks`, `nextLook`, `lookName`). Every press also fires `kazoku-control` with `{ action, value }`.
 3. **Scale switch, `<kazoku-scale-switch>`** (`ScaleSwitchElement`). Surface, Moons, Solar system, Stars and Galaxy (`SCALE_STEPS`), always in that order; `steps="solar stars"` offers fewer (`parseScaleSteps`, `isScaleStep`, `scaleName`). On desktop it is a 148 px panel on the left with 44 px steps, the current one filled with a 2 px `sun` mark. On a phone it is a horizontally scrolling row of pills below the top bar, the current one with a `sun` border. Event: `kazoku-scalechange`.
 4. **Object card, `<kazoku-object-card>`** (`ObjectCardElement`). One layout for a star, planet, moon, galaxy, black hole or rocket: the kind, the name with its Japanese name, a close button, a grid of figures (a label above a monospaced value), the line "Every number links to its source" and two buttons, the filled one first. Pass `ObjectCardData` as `data` (`CardStat`, `CardAction`, `SourceLink`, `Bilingual`; `say` picks a language).
-   - Every number links to its source. `cardProblems(data)` reports a number without a source and a computed number that shows nothing.
+   - Every number links to its source. `cardProblems(data)` reports a number without a source and a computed number with no value.
    - `formatValue` formats a number (`—` for none). Very large or small numbers are written as "1.898 × 10²⁷", never "1.898e27", with the exponent in a real `<sup>` (`scientificParts`, `superscript`). `hasValue` tests whether there is a value.
    - `refreshValues()` redraws computed values after the clock moves.
    - On a phone the card is a sheet that slides up from above the control bar, with a handle, three columns of figures and two buttons side by side. Event: `kazoku-cardclose`.
@@ -89,4 +89,4 @@ The control bar is designed for the family clock, `createFamilyClock` from `@joh
 
 ## Checking a page
 
-Check each page against these rules: run `cardProblems` and `readingProblems` in a test, `unreadablePairs` for the tokens, one filled button per screen, 44 px targets and real controls. `e2e/interface.demo.mjs` in this repository does this in a real browser at 390 px and at desktop width, in English and Japanese.
+In a test, run `cardProblems` and `readingProblems` on each page's data and `unreadablePairs` on the tokens. Also check that each screen has one filled button, 44 px targets and real controls. `e2e/interface.demo.mjs` in this repository does this in a real browser at 390 px and at desktop width, in English and Japanese.

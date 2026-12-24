@@ -16,8 +16,8 @@ const places = stackLayout(52, { messiness: 0.4, seed: 7 });
 
 ## Options
 
-| Option | What it does |
 | Option | Meaning |
+|---|---|
 | `messiness` | From 0 (neat) to 1 (very messy). 0.3 by default. |
 | `seed` | The same seed always gives the same stack. 1 by default. |
 | `depth` | The most cards to return below the top one, so that a stack of 52 costs no more than a stack of 11. 10 by default. |

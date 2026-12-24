@@ -7,7 +7,7 @@ description: One row of speed buttons for the whole family (0.5×, 1× and 2× b
 
 `<kazoku-speed-buttons>` is a row with one button per speed. The family uses it wherever there is a speed: for Auto-turn in the view controls and, with other steps, for a solar system's days per second or a replay bar, so that speed controls look the same everywhere. Your page applies the chosen number.
 
-![The speed buttons used three ways in the demo: Auto-turn's 0.5×, 1× and 2×, a solar system's days per second, and a replay bar](../images/speed-buttons-light.webp)
+![The speed buttons used three ways in the demo: 0.5×, 1× and 2×, a solar system's days per second, and a replay bar](../images/speed-buttons-light.webp)
 
 ## Use it
 
@@ -23,7 +23,7 @@ description: One row of speed buttons for the whole family (0.5×, 1× and 2× b
 
 | Use | Steps | Buttons |
 |---|---|---|
-| Auto-turn | `0.5 1 2` (the default) | 0.5×, 1×, 2× |
+| The default | `0.5 1 2` | 0.5×, 1×, 2× |
 | A solar system's time | `1 10 100`, `unit=""`, `label="Days a second"` | 1, 10, 100 |
 | A replay bar | `0.25 0.5 1 2 4` | 0.25×, 0.5×, 1×, 2×, 4× |
 | A clock that can stop or run back | `0 1 3600 86400 -3600` | 0×, 1×, 3600×, 86400×, −3600× |
@@ -37,7 +37,7 @@ description: One row of speed buttons for the whole family (0.5×, 1× and 2× b
 | `unit` | The text after each number, `×` by default. An empty value shows the number alone. |
 | `label` | The group's label, shown before the buttons and read by screen readers: "Speed" (速さ in Japanese) by default. `no-label` hides it visually only. |
 | `address`, `address-key` | Store the choice in the page's address, under `speed` or your own key. The default speed is not stored, and other parameters are kept. |
-| `lang`, `theme` | `en` or `ja`; `light` or `dark`. |
+| `lang`, `theme` | `en`, `ja` or `fr`; `light` or `dark`. |
 
 `element.format = (value, language) => ({ text, label })` replaces the number and unit with your own text: `text` for the button and, optionally, `label` for screen readers. The view controls use it to show how long one rotation takes ("30 s", "The view turns once in 30 seconds"), so that nobody mistakes these speeds for the speed of time. Set it to `null` to show numbers again.
 
@@ -49,7 +49,7 @@ description: One row of speed buttons for the whole family (0.5×, 1× and 2× b
 
 ## In the view controls
 
-`<kazoku-view-controls>` shows the same buttons under More as the Auto-turn speed. The `pace` attribute is a multiple of `speed` (1 by default), `paces` lists the buttons, and the user's choice is written to `pace` and stored in the address as `?pace=2`. See [View controls](view-controls.md). While the view is rotating and the controls are at the basic level, a small button beside Auto-turn shows the speed; pressing it goes to the next one.
+`<kazoku-view-controls>` uses these buttons under More for the Auto-turn speed, labelled with the time for one turn. The `pace` attribute is a multiple of `speed` (1 by default), `paces` lists the buttons, and the user's choice is written to `pace` and stored in the address as `?pace=2`. See [View controls](view-controls.md). While the view is rotating and the controls are at the basic level, a small button beside Auto-turn shows the speed; pressing it goes to the next one.
 
 ## Without the element
 

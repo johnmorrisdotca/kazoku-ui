@@ -28,7 +28,7 @@ This survey was written for KAZOKU-UI-40 and KAZOKU-UI-30 on 2026-11-03. The dec
 
 Each row describes what the package's "Put it in your page" panel (or the code section of its builder page) had on 2026-11-03: **where** it is; **tabs** (the kinds of code it shows); **size**; **picture** (a live picture made from the same choices); **Copy** (the button's text); **links** (Open the embed page, Read the docs); **credit**; and **extras** that must be kept. A dash means it is missing.
 
-"Family builder" is the shared embed builder (`familyEmbedBuilder` in each repo's `scripts/family-template.mjs`, the same file everywhere). It has nine tabs (element, iframe, module, react, vue, svelte, angular, html, url), a live preview, "Copy code", "Copy a link to this setup" and "Start again", but no size and no docs link. Every package that uses it gets the panel once the builder's code section uses it, so that is one change (a ticket on the kazoku-ui board) followed by one template update per package.
+"Family builder" is the shared embed builder (`familyEmbedBuilder` in each repo's `scripts/family-template.mjs`, the same file everywhere). It has nine tabs (element, iframe, module, react, vue, svelte, angular, html, url), a live preview, "Copy code", "Copy a link to this setup" and "Start again", but no size and no docs link. Every package that uses it gets the panel once the builder's code section uses it, so that is one change (a ticket on the kazoku-ui board) followed by one kazoku-ui update per package.
 
 ## The packages that use the family embed builder
 
@@ -70,4 +70,4 @@ Where the table says "none" for a package that draws something (senshu, uchusen,
 5. A package with no embed page adds `demo/embed.html` (a page that draws what its address describes). A package that draws nothing sets `no-preview no-size` and keeps the tabs that make sense.
 6. Make sure the `embed-panel` item of the family's `check-standard.mjs` passes, then release.
 
-The family builder needs one change, not thirty: its code section moves to `<kazoku-embed-panel>` in `scripts/family-template.mjs` once, and each of its packages copies the new template (a ticket on the kazoku-ui board). Each package with its own panel has a ticket on its own board.
+The family builder needs one change, not thirty: its code section moves to `<kazoku-embed-panel>` in `scripts/family-template.mjs` once, and each of its packages updates its kazoku-ui version (a ticket on the kazoku-ui board). Each package with its own panel has a ticket on its own board.

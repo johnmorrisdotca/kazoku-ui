@@ -28,7 +28,7 @@ the picture and sends an event.
 | `background` | A CSS colour behind a PNG. Transparent by default. |
 | `manual` | Create the picture and send the event without downloading, so that your page can use the blob. |
 | `no-inline-styles` | Do not include computed styles, for a smaller file when your SVG already has its own attributes. |
-| `lang` | `en` or `ja`: the nearest `lang` above it by default, or English. |
+| `lang` | `en`, `ja` or `fr`: the nearest `lang` above it by default, or English. |
 | `theme` | `light` or `dark` for this element only. By default the page's `data-theme` or the device's setting. |
 
 `element.save(format?)` saves as a button does (in the first button's format by default) and resolves with the event's `detail`. `element.words = { png: "Download PNG" }` replaces labels.

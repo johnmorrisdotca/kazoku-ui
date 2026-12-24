@@ -66,7 +66,7 @@ change how a page looks.
 
 ## Size: 500 lines of code per file
 
-`pnpm check` runs `scripts/check-size.mjs`, which fails if a source file under
+In packages that have `scripts/check-size.mjs`, `pnpm check` runs it, and it fails if a source file under
 `src/` has more than 500 lines of code. Blank lines and comments do not count,
 and neither do tests and `*.data.ts` files.
 
