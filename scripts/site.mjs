@@ -3,6 +3,7 @@ import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } 
 import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles, plexLicences } from "./fonts.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
+import { sitemapProblems, writeSitemap } from "../src/docs-site/sitemap.mjs";
 
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site", { recursive: true });
@@ -22,4 +23,8 @@ await demoModels("site/vendor/models");
 mkdirSync("site/fonts", { recursive: true });
 writeFileSync("site/fonts/plex.css", plexCss());
 for (const { file, path } of [...plexFiles(), ...plexLicences()]) copyFileSync(path, `site/fonts/${file}`);
+const map = { out: "site", siteUrl: pkg.homepage };
+writeSitemap(map);
+const wrong = sitemapProblems(map);
+if (wrong.length > 0) throw new Error(`The site map is wrong:\n- ${wrong.join("\n- ")}`);
 console.log("site/ is ready");

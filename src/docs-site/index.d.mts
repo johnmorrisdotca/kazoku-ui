@@ -170,3 +170,15 @@ export function buildDocsSite(options?: { root?: string; out?: string; log?: (li
  * @returns Nothing. Throws, with the reason, on a problem or an unknown command.
  */
 export function runDocsSite(argv?: string[], root?: string): Promise<void>;
+/**
+ * Write `sitemap.xml` for the built site in `out`, and add a canonical link to each listed page that has none.
+ * @param options The built site's folder and its public address, ending in `/`.
+ * @returns How many addresses the map lists, and its size in bytes.
+ */
+export function writeSitemap(options: { out: string; siteUrl: string }): { addresses: number; bytes: number };
+/**
+ * Lists what is wrong with the site map of a built site.
+ * @param options The built site's folder and its public address, ending in `/`.
+ * @returns The problems, each saying what to do; empty when nothing is wrong.
+ */
+export function sitemapProblems(options: { out: string; siteUrl: string }): string[];

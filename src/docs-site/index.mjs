@@ -63,6 +63,8 @@
 //   site/docs/**/*.md                        each page as Markdown, for tools and language models
 //   site/api.html                            the old one-page reference, kept as an index with its old anchors
 //   site/llms.txt, site/llms-full.txt        the site for language models (llmstxt.org)
+//   site/sitemap.xml                         every page of site/, the demo's too, that a person should land on; each gets a
+//                                            canonical link unless it has one (sitemap.mjs says what is left out)
 //
 // A page of a family member loads the demo's site/kazoku-parts.js (the family's header parts) when the demo built one:
 // the file is checked for in site/ when the pages are written, so a package without it never requests a missing file.
@@ -94,10 +96,13 @@ const ts = tsModule.default?.createProgram ? tsModule.default : tsModule.createP
 
 import { familyCssPath } from "../family-style/index.mjs";
 import { FAMILY, FAMILY_PITCH, FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, familyHead, familyHeader, familyUnreviewed } from "../family-template/index.mjs";
+import { addressOf, sitemapProblems, writeSitemap } from "./sitemap.mjs";
 import { sortTables, tableOrder } from "./sort-tables.mjs";
 
+export { sitemapProblems, writeSitemap };
+
 /** The day this file was last changed. */
-export const DOCS_SITE_VERSION = "2026-12-24-sortable-tables";
+export const DOCS_SITE_VERSION = "2026-12-24-site-maps";
 
 const OWNER = "johnmorrisdotca";
 /** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). `learn` teaches the subject itself and is optional. */
@@ -1193,6 +1198,7 @@ function frame(model, page, words, content) {
     .replace(/<button type="button" data-lang="(\w+)" lang="\w+">([\s\S]*?)<\/button>/g, (whole, code, label) => `<a href="${escapeHtml(twins[code])}" data-lang="${code}" lang="${code}" hreflang="${code}"${code === lang ? ` aria-current="true"` : ""}>${label}</a>`);
   const footer = site.inFamily ? say(familyFooter({ id: site.id })) : `<footer><span>${escapeHtml(words.foot)}</span><span><code>npm install ${escapeHtml(site.pkg.name)}</code> · MIT © John Morris</span></footer>`;
   const unreviewed = lang === "ja" && site.inFamily ? familyUnreviewed({ id: site.id }).replace(" hidden>", ">") : "";
+  const alternates = [...LANGS.map((other) => [other, other]), ["x-default", "en"]].map(([code, other]) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(addressOf(site.siteUrl, `docs/${pagePath(other, page.path)}`))}" />`);
   const englishRoot = hrefFrom(pagePath(lang, page.path), "index.html").replace(/index\.html$/, "") || "./";
   const title = page.path === "index.html" ? site.headline : `${page.title} · ${site.headline}`;
   return `<!doctype html>
@@ -1200,7 +1206,7 @@ function frame(model, page, words, content) {
   <head>
     ${familyHeadFor(site, { title, description: page.description || site.pitch[lang], ogTitle: site.headline })}
     <link rel="icon" href="${site.icon}" />
-    ${LANGS.map((other) => `<link rel="alternate" hreflang="${other}" href="${escapeHtml(site.docsUrl + pagePath(other, page.path))}" />`).join("\n    ")}
+    ${page.indexed === false ? `<meta name="robots" content="noindex" />` : alternates.join("\n    ")}
     <link rel="stylesheet" href="${englishRoot}family.css" />
     <link rel="stylesheet" href="${englishRoot}docs.css" />
   </head>
@@ -1532,7 +1538,7 @@ function apiIndexPage(model) {
   return `<!doctype html>
 <html lang="en">
   <head>
-    ${familyHeadFor(site, { title: `${title} · ${site.headline}`, description: words.apiIntro, ogTitle: site.headline })}
+    ${familyHeadFor(site, { title: `${title} · ${site.headline}`, description: words.apiIntro, ogTitle: site.headline })}${model.reference.entries.length === 0 ? `\n    <meta name="robots" content="noindex" />` : ""}
     <link rel="icon" href="${site.icon}" />
     <link rel="stylesheet" href="docs/family.css" />
     <link rel="stylesheet" href="docs/docs.css" />
@@ -1619,6 +1625,10 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
     log(`ok   search index: ${added.page_count} pages`);
   }
   log(`ok   ${pages.length} pages in ${toPosix(relative(root, docs))}/, api.html, llms.txt and llms-full.txt`);
+  const map = writeSitemap({ out, siteUrl: model.site.siteUrl });
+  const wrong = sitemapProblems({ out, siteUrl: model.site.siteUrl });
+  if (wrong.length > 0) throw new Error(`The site map has ${wrong.length} problem${wrong.length === 1 ? "" : "s"}:\n- ${wrong.join("\n- ")}`);
+  log(`ok   sitemap.xml: ${map.addresses} addresses, ${sizeText(map.bytes)}`);
   return { pages, model };
 }
 
@@ -1637,6 +1647,9 @@ export async function runDocsSite(argv = [], root = process.cwd()) {
   else if (command === "check") {
     const model = modelOf(root);
     const problems = docsProblems(root, model);
+    const out = join(root, "site");
+    // The map can only be checked on a built site.
+    if (existsSync(join(out, "sitemap.xml"))) problems.push(...sitemapProblems({ out, siteUrl: model.site.siteUrl }));
     if (problems.length > 0) throw new Error(`The docs have ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n- ${problems.join("\n- ")}`);
     await runExamples(model, { log: console.log });
     console.log("ok   the docs have no problem");
