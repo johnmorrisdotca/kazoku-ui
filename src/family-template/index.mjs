@@ -204,14 +204,14 @@ export const FAMILY_PITCH_JA = {
   "asanova": "欧文（大文字のみ）、ひらがな、カタカナがそろった見出し用書体で、太さは2種類あります。NASAの1975年の文字デザインをヒントにしています",
   "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります。検索と、家紋を並べるツールも付いています",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
-  "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直し、下書きを比較し、見比べ用の画像を作れます",
+  "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直したり、下書きを比べたり、比較用の画像を作ったりできます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
-  "nanori": "実在する名前を、よくある名前ほど出やすくして日本人の名前を作ります。読み・ローマ字・生まれた時代つきで、名前の扱いに役立つ関数もあります",
-  "uchusen-rockets": "出典つきの寸法からロケットを描きます。線画と3Dで、分解して回して見られ、ロケットが本当に組み合わさるかも確かめられます",
+  "nanori": "テストデータ用の日本人の名前を、実在する名前から作ります。よくある名前ほど出やすくなっています。読み・ローマ字・生まれた時代つきで、名前を扱うのに便利な関数もあります",
+  "uchusen-rockets": "出典つきの寸法をもとに、ロケットを線画と3Dで描きます。回したり分解したりでき、部品どうしがきちんと組み合うかも確かめられます",
   "wakusei-planets": "太陽・惑星・衛星を、線画・陰影つきの絵・表面の地図で描きます。実際の大きさ・傾き・自転つき",
-  "rest-in-pieces": "フロントエンド開発向けの、シード値で固定できるテストデータとREST API（遅延・エラーの再現つき）",
+  "rest-in-pieces": "フロントエンド開発向けの、シード値で再現できるテストデータとREST API（遅延・エラーの再現つき）",
   "sumilabu-client": "SumiLabuのチケットボードとテレメトリー用のクライアントです。型の付いた呼び出し、失敗しても呼び出し元を止めない送信機能、sumilabu-taskコマンドがあります",
-  "fuda-cards": "コレクション用のカード枠。本物の厚み、箔、山、傷み、バインダーを、2つのWebコンポーネントで",
+  "fuda-cards": "コレクション用のカード枠。実物のような厚み、箔押し、カードの山、使い込んだ傷み、バインダーを、2つのWebコンポーネントで再現します",
   jisho: "日本語の単語を読みや表記から引け、2,999字の漢字の学年、JLPTレベル、読み、形の似た漢字の組も収録",
 };
 
@@ -570,7 +570,7 @@ export const FAMILY_EMBED_BUILDER_WORDS = {
     "notSet": "指定なし",
     "on": "オン",
     "off": "オフ",
-    "reset": "元に戻す",
+    "reset": "リセット",
     "startAgain": "最初からやり直す",
     "copy": "コードをコピー",
     "copied": "コピーしました",
@@ -584,7 +584,7 @@ export const FAMILY_EMBED_BUILDER_WORDS = {
 };
 
 export function familyEmbedBuilder(config) {
-  const japaneseChoices = {"small": "小", "medium": "中", "large": "大", "auto": "自動", "light": "明るい", "dark": "暗い", "en": "英語", "ja": "日本語", "fr": "フランス語", "on": "オン", "off": "オフ", "none": "なし", "standard": "標準", "paper": "紙", "stickerless": "ステッカーレス", "focus": "フォーカス中", "page": "ページ全体", "fast": "速い", "normal": "標準", "slow": "遅い", "green": "緑", "blue": "青", "red": "赤", "black": "黒", "wood": "木", "own": "本来の縦横比", "round": "丸", "plain": "シンプル", "four-colour": "4色", "english": "イギリス式", "realistic": "写実的", "classic-red": "クラシック（赤）", "classic-blue": "クラシック（青）", "ink-dots": "水玉", "rank": "数字順", "suit": "スート順", "face": "絵札順", "front": "先頭", "end": "末尾", "dealt": "配られた順", "kind": "種類順", "code": "コード順", "one": "1つだけ", "jade": "翡翠", "bamboo": "竹", "ink": "墨", "jarajara": "ジャラジャラ", "riichi": "リーチ麻雀", "riichi-black": "リーチ麻雀（黒）", "marble": "マーブル", "bright": "鮮やか", "colour-blind": "色覚に配慮", "soft": "やわらかい", "classic": "通常", "portals": "ワープ", "colours": "色", "numbers": "数字", "marbles": "玉", "lines": "線", "clockwise": "時計回り", "anticlockwise": "反時計回り", "world": "世界", "water": "水域", "all": "すべて", "place": "答えを入れる", "show": "表示", "count": "数える", "easy": "やさしい", "hard": "むずかしい"};
+  const japaneseChoices = {"small": "小", "medium": "中", "large": "大", "auto": "自動", "light": "明るい", "dark": "暗い", "en": "英語", "ja": "日本語", "fr": "フランス語", "on": "オン", "off": "オフ", "none": "なし", "standard": "標準", "paper": "紙", "stickerless": "ステッカーレス", "focus": "フォーカス中", "page": "ページ全体", "fast": "速い", "normal": "標準", "slow": "遅い", "green": "緑", "blue": "青", "red": "赤", "black": "黒", "wood": "木目", "own": "本来の縦横比", "round": "丸", "plain": "シンプル", "four-colour": "4色", "english": "イギリス式", "realistic": "写実的", "classic-red": "クラシック（赤）", "classic-blue": "クラシック（青）", "ink-dots": "水玉", "rank": "数字順", "suit": "スート順", "face": "数札が先", "front": "先頭", "end": "末尾", "dealt": "配られた順", "kind": "種類順", "code": "コード順", "one": "1つだけ", "jade": "翡翠", "bamboo": "竹", "ink": "墨", "jarajara": "ジャラジャラ", "riichi": "リーチ麻雀", "riichi-black": "リーチ麻雀（黒）", "marble": "マーブル", "bright": "鮮やか", "colour-blind": "色覚に配慮", "soft": "やわらかい", "classic": "通常", "portals": "ワープ", "colours": "色", "numbers": "数字", "marbles": "玉", "lines": "線", "clockwise": "時計回り", "anticlockwise": "反時計回り", "world": "世界", "water": "水域", "all": "すべて", "place": "答えを入れる", "show": "表示", "count": "数える", "easy": "やさしい", "hard": "むずかしい"};
   const displayChoice = (option, lang, value) => option.choiceLabels?.[lang]?.[value] ?? (lang === "ja" ? option.id === "level" && value === "medium" ? "ふつう" : japaneseChoices[value] : undefined) ?? value;
   const titleFor = (settings) => String(globalThis.document?.documentElement?.lang ?? settings.lang ?? "en").startsWith("ja") ? config.titleJa ?? config.title ?? "埋め込み" : config.title ?? "Embed";
   const { packageName, major, site, makers, options = [], groups = {}, leftOut = {} } = config;
