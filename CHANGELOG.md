@@ -2,9 +2,20 @@
 
 ## [Unreleased]
 
+## [1.17.0] - 2026-12-24
+
+### Added
+
+- **A docs site can load a script of the package's own.** `"script": "graphs.js"` in `docs/site.json` loads `site/graphs.js` on every page as a module, for example to replace pictures of graphs with live ones. If the file is not in the built site, no page asks for it and the build says so.
+
+### Changed
+
+- **Table headings on docs pages keep their upper and lower case.** They were shown in capitals, which changed the names of packages and options.
+
 ### Fixed
 
 - **A phone's header has one row of links in Japanese too.** On a 360px phone the longer Japanese links used to push the Menu to a second row, so the page moved when the language changed. The links now have less room at their sides below 480px, and the link to the name's section no longer breaks in the middle.
+- **The browser queue keeps its order when the lock is let go.** If a run was put first in the same moment as the lock came free, the run that had been first could still take it.
 
 ## [1.16.0] - 2026-12-24
 

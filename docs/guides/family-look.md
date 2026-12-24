@@ -89,7 +89,7 @@ Add new packages to the list **here**. Every site shows them after its next kazo
 
 Every table on the site can be sorted: click a column heading once for ascending order, again for descending, and a third time for the order it was written in. Numbers sort by value, with their units counted in, and empty cells stay at the bottom.
 
-A package provides `docs/site.json` (what it does in plain English, the pitch and name lines, and a title for each entry point) and its guides. No other settings are needed: the name, Japanese name and pitch come from the family list, and the entry points from `package.json`.
+A package provides `docs/site.json` (what it does in plain English, the pitch and name lines, and a title for each entry point) and its guides. No other settings are needed: the name, Japanese name and pitch come from the family list, and the entry points from `package.json`. If the site has a script of its own, for live graphs for example, `"script": "graphs.js"` loads `site/graphs.js` on every page as a module.
 
 The package needs `marked`, `typescript`, `esbuild` and `pagefind` as devDependencies (kazoku-ui lists them as optional peers). In code, `runDocsSite(argv, root)` runs one command and `buildDocsSite({ root, out, search })` builds the site. Also exported are `packageOf`, `referenceOf`, `guidesOf`, `modelOf`, `docsProblems`, `runExamples`, `measureBundles`, `sizeBadge`, `importLineOf`, `fencesOf`, `parseFrontMatter` (which parses front matter as strictly as YAML), `renderMarkdown` and `highlight` (which turn consecutive fenced blocks with `tab="Name"` into one set of tabs), `slugOf`, `escapeHtml`, `navigationEntries`, `shortLabel` and the constants `DOCS_SITE_VERSION`, `DOCS_WORDS`, `DOCS_CSS` and `GUIDE_SECTIONS`.
 

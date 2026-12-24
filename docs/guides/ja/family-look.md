@@ -91,7 +91,7 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 どの表も、列の見出しをクリックすると並べ替えられます。1回目で昇順、2回目で降順になり、3回目で元の順番に戻ります。数値は単位も考えた大きさの順に並び、空のセルはいつも一番下になります。
 
-パッケージ自身の担当は、`docs/site.json`（何をするものかの平易な英語の説明、ひとこと、名前の行、各エントリーポイントのタイトル）とガイドです。渡すものはほかにありません。名前、日本語の名前、ひとことは一覧から、エントリーポイントは `package.json` から取ります。
+パッケージ自身の担当は、`docs/site.json`（何をするものかの平易な英語の説明、ひとこと、名前の行、各エントリーポイントのタイトル）とガイドです。渡すものはほかにありません。名前、日本語の名前、ひとことは一覧から、エントリーポイントは `package.json` から取ります。操作できるグラフなど、サイト独自のスクリプトがあるときは、`"script": "graphs.js"` と書くと、すべてのページが `site/graphs.js` をモジュールとして読み込みます。
 
 パッケージには、`marked`、`typescript`、`esbuild`、`pagefind` を devDependencies に入れます（kazoku-ui では省略可能なピア依存にしています）。コードからは、`runDocsSite(argv, root)` が1つのコマンドを実行し、`buildDocsSite({ root, out, search })` がサイトを作ります。部品も公開しています。`packageOf`、`referenceOf`、`guidesOf`、`modelOf`、`docsProblems`、`runExamples`、`measureBundles`、`sizeBadge`、`importLineOf`、`fencesOf`、`parseFrontMatter`（フロントマターをYAMLと同じ厳しさで読みます）、`renderMarkdown` と `highlight`（`tab="Name"` の付いたコードブロックを1組のタブにします）、`slugOf`、`escapeHtml`、`navigationEntries`、`shortLabel`、そして定数の `DOCS_SITE_VERSION`、`DOCS_WORDS`、`DOCS_CSS`、`GUIDE_SECTIONS` です。
 
