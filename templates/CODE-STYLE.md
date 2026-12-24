@@ -3,18 +3,21 @@
 How the code of every package in the family is written, and why. The original
 is in
 [kazoku-ui](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/templates/CODE-STYLE.md).
-It is copied unchanged into each package and checked against the original by
-`family.test.js`. `pnpm check` checks most of the rules; the others are for the
-person who reviews a pull request.
+It is copied unchanged into each package, and some packages check their copy
+with `family.test.js`. `pnpm check` checks most of the rules; the others are
+for the person who reviews a pull request.
 
 ## Formatting: Biome
 
-- **Biome formats and lints**, with the family's settings in
-  `scripts/biome-family.json`. A package's own `biome.json` extends it and adds
-  only settings that the package needs, usually none. `pnpm lint` fails on any
-  file that is not formatted; `pnpm format` formats and applies the safe fixes.
-- **The style**: 120 columns, two spaces, double quotes, semicolons, trailing
-  commas, sorted imports. One statement per line, one variable per declaration.
+- **Biome formats and lints**, with shared settings that a package's own
+  `biome.json` extends, adding only what the package needs, usually nothing.
+  The shared preset is `@johnmorrisdotca/kazoku-ui/biome.json`; many packages
+  also extend `scripts/biome-family.json`. Where formatting is on, `pnpm lint`
+  fails on an unformatted file and `pnpm format` formats and applies the safe
+  fixes.
+- **The style**: two spaces, double quotes, semicolons, trailing commas, sorted
+  imports, and 120 columns in `scripts/biome-family.json` (140 in the preset
+  alone). One statement per line, one variable per declaration.
 - **What is not formatted**: Markdown, HTML, YAML, generated data
   (`*.data.ts`), the documentation folder, and shared files whose original has
   not been formatted yet. The shared settings list them, so a package does not
@@ -93,11 +96,10 @@ data, such as a word list or a set of levels, in its own `*.data.ts` file.
   source, one way to read an attribute. With two copies, sooner or later a bug
   is fixed in only one of them.
 - **Across packages**, code that every package needs is a **family file**. The
-  original is in `johnmorrisdotca/.github`. It is copied byte for byte into each
-  package and checked by a hash in `family.test.js`.
-  `node scripts/family-sync.mjs` in `.github` copies the originals into every
-  package and records their hashes. Change a family file in `.github` and sync
-  it; never edit the copy in a package.
+  original is kept in one repository (kazoku-ui's `templates/`, or
+  `johnmorrisdotca/.github` for the community files). It is copied byte for byte
+  into each package, and a test or a script compares the copy with it. Change
+  the original and copy it out again; never edit the copy in a package.
 - **No runtime dependencies.** Every package promises that it has none. A shared
   runtime package would break that promise, tie the releases of all packages
   together, and allow a page to load two versions of it. A copied file costs a
