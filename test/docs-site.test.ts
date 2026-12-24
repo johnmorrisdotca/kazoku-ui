@@ -82,6 +82,12 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     assert.match(readFileSync(join(out, "docs/ja/guides/tutorial.html"), "utf8"), /<html lang="ja"/);
     assert.match(readFileSync(join(out, "docs/changelog.html"), "utf8"), /A change\./);
     assert.match(readFileSync(join(out, "llms.txt"), "utf8"), /docs\/guides\/tutorial\.md/);
+    const map = readFileSync(join(out, "sitemap.xml"), "utf8");
+    assert.match(map, /<loc>https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/ja\/<\/loc>/);
+    assert.match(map, /hreflang="x-default" href="https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/guides\/tutorial\.html"/);
+    assert.doesNotMatch(map, /search\.html|api\.html|index\.html/);
+    assert.match(previous, /<link rel="alternate" hreflang="x-default" /);
+    assert.match(readFileSync(join(out, "docs/guides/tutorial.html"), "utf8"), /<link rel="canonical" href="https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/guides\/tutorial\.html" \/>/);
     assert.ok(messages.some((message) => /6 guides have no Japanese yet/.test(message)));
 
     const home = () => readFileSync(join(out, "docs/index.html"), "utf8");

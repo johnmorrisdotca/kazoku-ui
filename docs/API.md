@@ -12062,10 +12062,10 @@ function withFamilyBlock(readme: string, id: string): string | null;
 
 ## `@johnmorrisdotca/kazoku-ui/docs-site`
 
-23 values and 5 types.
+25 values and 5 types.
 
 ```js
-import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sizeBadge, slugOf } from '@johnmorrisdotca/kazoku-ui/docs-site';
+import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sitemapProblems, sizeBadge, slugOf, writeSitemap } from '@johnmorrisdotca/kazoku-ui/docs-site';
 ```
 
 ### buildDocsSite
@@ -12236,6 +12236,14 @@ function runExamples(model: DocsModel, options?: { log?: (line: string) => void 
 function shortLabel(title: string, key?: string): string;
 ```
 
+### sitemapProblems
+
+*function*. Lists what is wrong with the site map of a built site.
+
+```ts
+function sitemapProblems(options: { out: string; siteUrl: string }): string[];
+```
+
 ### sizeBadge
 
 *function*. The README badge for the package's whole size.
@@ -12250,6 +12258,14 @@ function sizeBadge(site: DocsPackage, gzip: number): string;
 
 ```ts
 function slugOf(text: string): string;
+```
+
+### writeSitemap
+
+*function*. Write `sitemap.xml` for the built site in `out`, and add a canonical link to each listed page that has none.
+
+```ts
+function writeSitemap(options: { out: string; siteUrl: string }): { addresses: number; bytes: number };
 ```
 
 ### DocsModel
