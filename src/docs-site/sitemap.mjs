@@ -55,7 +55,7 @@ export function writeSitemap({ out, siteUrl }) {
 /** Whether every tag closes in order and every `&` starts an entity: enough for the XML that `writeSitemap` writes. */
 function wellFormed(xml) {
   const open = [];
-  const rest = xml.replace(/^<\?xml[^>]*\?>/, "").replace(/<(\/?)([\w:-]+)((?:\s+[\w:-]+="[^"<]*")*)\s*(\/?)>/g, (all, closing, name, attributes, empty) => {
+  const rest = xml.replace(/^<\?xml[^>]*\?>/, "").replace(/<(\/?)([\w:-]+)(?:\s+[\w:-]+="[^"<]*")*\s*(\/?)>/g, (_, closing, name, empty) => {
     if (closing) { if (open.pop() !== name) open.push("?"); }
     else if (!empty) open.push(name);
     return "";
