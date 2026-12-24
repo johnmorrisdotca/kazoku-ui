@@ -320,7 +320,7 @@ test("a second double press puts a moved view back at Fit, in the centre", () =>
   const { view } = make();
   const hands = fakeBound();
   view.bind(hands.fakeView);
-  view.freePan = true;
+  view.freePan = 1;
   const twice = (t: number) => {
     for (const at of [t, t + 100]) {
       hands.press(200, 150);
