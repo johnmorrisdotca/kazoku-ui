@@ -121,7 +121,7 @@ console.log(parseLayout(undefined), parseLevel("basic"), PACES.join(" "), LEVEL_
 
 **公開 API の範囲です。** ページは以下を使って組み立てられます。削除や互換性を壊す変更はメジャーバージョンでのみ行います。
 
-- `package.json` の `exports` にあるすべてのサブパスの全エクスポートと、その名前、引数、型（一覧は [docs/API.md](../../API.md)）、パッケージがインストールする3つのコマンド（`kazoku-ci-image`、`kazoku-browser-lock`、`kazoku-browser-queue`）。
+- `package.json` の `exports` にあるすべてのサブパスの全エクスポートと、その名前、引数、型（一覧は [docs/API.md](../../API.md)）、パッケージがインストールする8つのコマンド（`kazoku-ci-image`、`kazoku-browser-lock`、`kazoku-browser-queue`、`kazoku-family-css`、`kazoku-parts`、`kazoku-family-readme`、`kazoku-docs-site`、`kazoku-wording`）。
 - カスタム要素のタグ（`<kazoku-view-controls>` など）、属性、プロパティ、メソッド、イベントとその `detail`、`<slot>` の名前。
 - CSS のカスタムプロパティ（要素の `--kazoku-*` とインターフェースのトークンの `--kui-*`）、`::part()` の名前、`print` 部品がページに書き込む `.kazoku-*` クラス。
 - アドレスのキー（`DEFAULT_KEYS`）、保存先のキー、英語と日本語のラベル表のキー。

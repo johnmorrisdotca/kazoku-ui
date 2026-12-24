@@ -380,7 +380,7 @@ The shared Biome config is available as `@johnmorrisdotca/kazoku-ui/biome.json`.
 
 ## Contributing / コントリビューション
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): no runtime dependencies, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy `templates/` and `docs/package-standard.md` unchanged.
+See [CONTRIBUTING.md](CONTRIBUTING.md): no runtime dependencies, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy the files in `templates/` unchanged and follow [the package standard](docs/package-standard.md).
 
 [CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。実行時の依存関係はなく、部品ごとにサブパスがあり、部品はページのシーンを描きません。ラベルは両言語で用意し、マークは使わず、変更した箇所をテストします。ユーザーが気づく変更は `CHANGELOG.md` の **Unreleased** に一行追加します。ファミリーのほかのパッケージは `templates/` と `docs/package-standard.md` をそのままコピーします。
 

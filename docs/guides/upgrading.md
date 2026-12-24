@@ -119,7 +119,7 @@ From 1.0.0 the package follows [semantic versioning](https://semver.org/):
 
 **What is public API.** Pages build on these, and a major version is the only time one is removed or breaks:
 
-- every export of every subpath in `package.json`'s `exports`, with its name, arguments and types, as [docs/API.md](../API.md) lists them, and the three commands the package installs (`kazoku-ci-image`, `kazoku-browser-lock`, `kazoku-browser-queue`);
+- every export of every subpath in `package.json`'s `exports`, with its name, arguments and types, as [docs/API.md](../API.md) lists them, and the eight commands the package installs (`kazoku-ci-image`, `kazoku-browser-lock`, `kazoku-browser-queue`, `kazoku-family-css`, `kazoku-parts`, `kazoku-family-readme`, `kazoku-docs-site`, `kazoku-wording`);
 - the custom element tags (`<kazoku-view-controls>` and the rest), their attributes, properties, methods, events and the `detail` of each event, and the `<slot>` names;
 - the CSS: the custom properties (`--kazoku-*` on the elements, `--kui-*` for the interface tokens), the `::part()` names, and the `.kazoku-*` classes that the `print` part writes into a page;
 - the address keys (`DEFAULT_KEYS`), the storage keys, and the label keys of the English and Japanese tables.

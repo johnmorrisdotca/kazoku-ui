@@ -176,7 +176,7 @@ console.log(embedSnippet("iframe", { package: "p", cdn: "c", tag: "x-y", element
 // true
 ```
 
-The module imports on a server: nothing in it touches the page. The labels (`WORDS`, `wordsFor`, `languageOf`, `kindLabel`) are in English and Japanese, every key in both. Their table is in [Labels](../labels.md). `DEFAULT_KINDS`, `DEFAULT_SIZES`, `DEFAULT_SIZE`, `KIND_ADDRESS_KEY` (`embed`) and `SIZE_ADDRESS_KEY` (`size`) are the defaults.
+The module imports on a server: nothing in it touches the page. The labels (`WORDS`, `wordsFor`, `languageOf`, `kindLabel`) are in English, Japanese and French, with every key in all three. Their table is in [Labels](../labels.md). `DEFAULT_KINDS`, `DEFAULT_SIZES`, `DEFAULT_SIZE`, `KIND_ADDRESS_KEY` (`embed`) and `SIZE_ADDRESS_KEY` (`size`) are the defaults.
 
 ## Accessibility
 
