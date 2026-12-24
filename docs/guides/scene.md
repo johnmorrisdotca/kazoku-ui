@@ -52,7 +52,6 @@ const layer: SceneLayer = {
   update(frame) {                           // position and orient for this frame
     placeInFrame(root, frame.positionsKm.get("moon")!, frame, 1737.4);
     return false;                           // return true while it is still animating
-    return false;                           // true while it still moves on its own
   },
   credits: () => [{ text: "Moon positions: ...", textJa: "月の位置: ..." }],
   dispose() { /* free what the layer made */ },
