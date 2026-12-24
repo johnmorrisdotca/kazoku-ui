@@ -93,9 +93,10 @@ const ts = tsModule.default?.createProgram ? tsModule.default : tsModule.createP
 
 import { familyCssPath } from "../family-style/index.mjs";
 import { FAMILY, FAMILY_PITCH, FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, familyHead, familyHeader, familyUnreviewed } from "../family-template/index.mjs";
+import { sortTables, tableOrder } from "./sort-tables.mjs";
 
 /** The day this file was last changed. */
-export const DOCS_SITE_VERSION = "2026-12-09-kazoku-part";
+export const DOCS_SITE_VERSION = "2026-12-24-sortable-tables";
 
 const OWNER = "johnmorrisdotca";
 /** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). `learn` teaches the subject itself and is optional. */
@@ -116,7 +117,7 @@ export const DOCS_WORDS = {
     troubleshooting: "Troubleshooting & FAQ", upgrading: "Upgrading", changelog: "Changelog",
     entryPoints: "Entry points", exports: "Exports", parameters: "Parameters", returns: "Returns", members: "Members", examples: "Examples",
     example: "Example", output: "What it prints (run when this page was built)", remarks: "Remarks", seeAlso: "See also", deprecated: "Deprecated",
-    definition: "Definition", nameCol: "Name", typeCol: "Type", descriptionCol: "Description", kindCol: "Kind", summaryCol: "What it is", sizeCol: "Size",
+    definition: "Definition", nameCol: "Name", typeCol: "Type", descriptionCol: "Description", kindCol: "Kind", summaryCol: "What it is", sizeCol: "Size", sortColumn: "Sort by this column",
     optional: "optional", kind_function: "function", kind_type: "type", kind_const: "constant", kind_class: "class", kind_namespace: "namespace", kind_enum: "enum",
     importLine: "Import it", alsoFrom: "Also exported from", viewSource: "View source", edit: "Edit on GitHub", madeFrom: "Made from the source of {name} {version}.",
     size: "{size} minified and gzipped, with everything it imports (measured with esbuild)",
@@ -139,7 +140,7 @@ export const DOCS_WORDS = {
     troubleshooting: "困ったとき・よくある質問", upgrading: "アップグレード", changelog: "変更履歴",
     entryPoints: "エントリーポイント", exports: "エクスポート", parameters: "引数", returns: "戻り値", members: "メンバー", examples: "例",
     example: "例", output: "出力（このページを作ったときに実行した結果）", remarks: "補足", seeAlso: "関連項目", deprecated: "非推奨",
-    definition: "定義", nameCol: "名前", typeCol: "型", descriptionCol: "説明", kindCol: "種類", summaryCol: "概要", sizeCol: "サイズ",
+    definition: "定義", nameCol: "名前", typeCol: "型", descriptionCol: "説明", kindCol: "種類", summaryCol: "概要", sizeCol: "サイズ", sortColumn: "この列で並べ替える",
     optional: "省略可", kind_function: "関数", kind_type: "型", kind_const: "定数", kind_class: "クラス", kind_namespace: "名前空間", kind_enum: "列挙型",
     importLine: "インポート", alsoFrom: "ほかのエクスポート元", viewSource: "ソースを見る", edit: "GitHub で編集", madeFrom: "{name} {version} のソースから作成しました。",
     size: "最小化と gzip 圧縮をしたサイズは {size}（読み込むものをすべて含み、esbuild で計測）",
@@ -943,6 +944,13 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 .docs-content img { display: block; max-width: 100%; height: auto; margin: 0 0 16px; border-radius: 10px; border: 1px solid var(--rule); }
 .docs-content table code { white-space: normal; overflow-wrap: break-word; }
 .docs-content td, .docs-content th { overflow-wrap: break-word; }
+.docs-sort { font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; color: inherit; background: none; border: 0; border-radius: 6px; margin: -4px -6px; padding: 4px 6px; min-width: 24px; min-height: 24px; cursor: pointer; }
+.docs-sort::after { content: "\u00a0↕"; content: "\u00a0↕" / ""; font-weight: 400; color: var(--muted); }
+.docs-sort:hover, .docs-sort:hover::after { color: var(--accent); }
+.docs-sort:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+[aria-sort="ascending"] > .docs-sort::after { content: "\u00a0↑"; content: "\u00a0↑" / ""; font-weight: 700; color: var(--accent); }
+[aria-sort="descending"] > .docs-sort::after { content: "\u00a0↓"; content: "\u00a0↓" / ""; font-weight: 700; color: var(--accent); }
+@media print { .docs-sort::after { display: none; } }
 .docs-content h1 code { background: none; padding: 0; font-size: 1em; }
 .docs-code { margin: 0 0 16px; display: grid; gap: 0; }
 .docs-code pre { margin: 0; }
@@ -1001,7 +1009,7 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 `;
 
 /** The script on every page: it saves the language choice, collapses the menu on phones, shows one block of a tab set at a time, and focuses search on /. */
-const docsScript = (id) => `(function docsPage() {
+const docsScript = (id, words) => `(function docsPage() {
   document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not saved; still followed. */ } });
   });
@@ -1089,6 +1097,8 @@ const docsScript = (id) => `(function docsPage() {
     languages.addEventListener("toggle", function (event) { if (event.newState === "open") place(); });
     window.addEventListener("resize", function () { if (languages.matches(":popover-open")) place(); });
   }
+  ${tableOrder}
+  (${sortTables})(${JSON.stringify(words.sortColumn)});
   document.addEventListener("keydown", function (event) {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
     var target = event.target;
@@ -1206,7 +1216,7 @@ function frame(model, page, words, content) {
       </div>
       ${footer}
     </div>
-    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
+    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id, words)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
   </body>
 </html>
 `;
