@@ -15,8 +15,8 @@ export interface PixelLimits {
 }
 
 /**
- * The pixel ratio to draw a `width` by `height` CSS pixel canvas at: the device's, held to `maxRatio`, then lowered until the canvas fits `maxPixels` and
- * `maxSide`. Rounded down, so `floor(width * ratio)` never passes a limit. A view bigger than the limits on its own is drawn below 1 and scaled up by CSS.
+ * The pixel ratio for a canvas of `width` by `height` CSS pixels: the device's ratio, at most `maxRatio`, lowered until the canvas fits `maxPixels` and
+ * `maxSide`. It is rounded down, so `floor(width * ratio)` never exceeds a limit. A view larger than the limits gets a ratio below 1, and CSS scales it up.
  */
 export function pixelRatioFor(width: number, height: number, deviceRatio: number, limits: PixelLimits = {}): number {
   const { maxPixels = MAX_PIXELS, maxSide = MAX_SIDE, maxRatio = MAX_RATIO } = limits;
@@ -34,8 +34,8 @@ export function pixelRatioFor(width: number, height: number, deviceRatio: number
 export const MAX_STILL_SIDE = 2048;
 
 /**
- * The long side of a still, in pixels: the `data-still-size` a host asks for (`stillAskedFor`) if it is a number above 0 (held to 16 and to `MAX_STILL_SIDE` and the renderer's side limit,
- * rounded), else the renderer's own `base`. A big body drawn 1,600 CSS pixels wide asks for a still near that, and a small tile keeps the renderer's small one.
+ * The long side of a still, in pixels: the host's `data-still-size` (`stillAskedFor`) if it is a number above 0, rounded, at least 16 and at most `MAX_STILL_SIDE` and the renderer's side
+ * limit; otherwise the renderer's own `base`. A large body drawn 1,600 CSS pixels wide can set a size near that, and a small tile uses the renderer's small still.
  */
 export function stillSideFor(asked: string | null | undefined, base: number, limits: PixelLimits = {}): number {
   const wanted = Number(asked);

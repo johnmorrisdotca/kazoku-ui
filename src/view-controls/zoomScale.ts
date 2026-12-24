@@ -27,7 +27,7 @@ export interface ZoomMark {
 
 const span = (min: number, max: number): number => Math.log(max / min);
 
-/** Where a zoom sits on the slider, from 0 at `min` to 1 at `max`, held to that range. */
+/** The position of a zoom on the slider, from 0 at `min` to 1 at `max`, limited to that range. */
 export function zoomPosition(zoom: number, min: number, max: number): number {
   const whole = span(min, max);
   if (!(whole > 0) || !(zoom > 0)) return 0;
@@ -65,7 +65,7 @@ export function zoomToMark(zoom: number, marks: readonly ZoomMark[], direction: 
   return [...marks].reverse().find((mark) => mark.zoom < zoom * (1 - NEAR))?.zoom ?? min;
 }
 
-/** An arrow key: one `SLIDER_STEP` up or down, held to the range, stopping first on a mark it would pass, so 1.9× goes to 2× and the next press goes on past it. */
+/** The zoom after an arrow key: one `SLIDER_STEP` up or down, limited to the range. It stops at a mark that the step would pass, so 1.9× goes to 2×, and the next press continues from there. */
 export function zoomStep(zoom: number, marks: readonly ZoomMark[], direction: 1 | -1, min: number, max: number, factor: number = SLIDER_STEP): number {
   const next = Math.min(max, Math.max(min, direction > 0 ? zoom * factor : zoom / factor));
   const passed = direction > 0 ? marks.find((mark) => mark.zoom > zoom * (1 + NEAR) && mark.zoom < next * (1 - NEAR)) : [...marks].reverse().find((mark) => mark.zoom < zoom * (1 - NEAR) && mark.zoom > next * (1 + NEAR));

@@ -39,7 +39,7 @@ export interface FamilyClock {
   advance(now?: number): number;
   /** Set the moment: milliseconds since 1970, or `"now"` to follow the wall clock. Starts the count again from there. */
   set(time: number | "now", now?: number): void;
-  /** The reader chooses the speed. The time up to this moment is worked out at the old speed first. From now on `openAt` leaves the speed alone. */
+  /** The reader chooses the speed. The time up to this moment is calculated at the old speed first. From now on `openAt` leaves the speed alone. */
   setSpeed(speed: number, now?: number): void;
   /** Run from the moment held. A speed of 0 comes back to the speed the clock opened at (1 if it had none). */
   play(now?: number): void;

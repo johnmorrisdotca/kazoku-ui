@@ -38,7 +38,7 @@ export interface CiImageOptions {
   lock?: Pick<BrowserLockOptions, "pollMs" | "reportMs" | "maxAgeMs">;
 }
 
-/** Everything the command works out before it touches Docker. */
+/** Everything the command prepares before it starts Docker. */
 export interface CiImagePlan {
   /** The image: `mcr.microsoft.com/playwright:v<version>-noble`. */
   image: string;
@@ -103,7 +103,7 @@ export function ciImageArgs(args: readonly string[], cpus: number): string[] {
 const quote = (text: string): string => `'${text.replace(/'/g, `'\\''`)}'`;
 
 /**
- * The plan for one run: the image, the fences, the commands and the script, worked out from the repo's lockfile, `package.json` and the options. It reads files and nothing else.
+ * The plan for one run: the image, the limits, the commands and the script, based on the repo's lockfile, `package.json` and the options. It only reads files.
  * Throws with a plain sentence when the repo has no lockfile that names `@playwright/test`.
  *
  * @example
@@ -211,7 +211,7 @@ export function parseCiImageArgs(argv: readonly string[]): CiImageCommandLine {
 }
 
 export const CI_IMAGE_USAGE = `usage: kazoku-ci-image [--cpus 3] [--memory 8g] [--out dir] [--setup "cmd"] [--node 24] [--dry-run] -- <playwright arguments>
-  runs Playwright in the image CI runs in (mcr.microsoft.com/playwright:v<version>-noble, the version in the lockfile), in a container fenced to --cpus and --memory,
+  runs Playwright in the image CI runs in (mcr.microsoft.com/playwright:v<version>-noble, the version in the lockfile), in a container limited to --cpus and --memory,
   after installing from the lockfile and building (pnpm build, and pnpm site when there is a site script; --setup "cmd" replaces the build).
   It takes one of the machine's image slots first (${slotsFile()}); with none set up it stops. The container's test-results and playwright-report are copied into --out
   (a folder for each run under test-results/ci-image), its exit code is this command's, and it is removed at the end.
@@ -301,7 +301,7 @@ function pruneRuns(dir: string, keep: number): void {
 }
 
 /**
- * Run Playwright in CI's own image, in a container with its CPUs and memory fenced, and return Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker
+ * Run Playwright in CI's own image, in a container with limited CPUs and memory, and return Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker
  * is not running). It takes one of the machine's image slots (`~/.config/kazoku-ui/browser-slots.json`), waiting if they are all held, copies the repo's files in (what git
  * tracks or would not ignore: never the Mac's `node_modules`), installs from the lockfile and builds as CI does, runs `playwright <args>`, copies `test-results` and
  * `playwright-report` out, and removes the container whatever happens, including on SIGINT, SIGTERM and SIGHUP.

@@ -2,7 +2,7 @@
 import { type Bilingual, type CardAction, type SourceLink, formatValue } from "./card.ts";
 import type { TrailItem } from "./trail.ts";
 
-/** One of the three "Right now" tiles: a label over a mono value, worked out for the time shown. */
+/** One of the three "Right now" tiles: a label above a monospaced value, calculated for the time shown. */
 export interface ReadingTile {
   label: Bilingual;
   value: string | number | null | undefined;

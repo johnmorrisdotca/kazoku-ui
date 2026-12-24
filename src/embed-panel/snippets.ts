@@ -77,7 +77,7 @@ export function attrText(attrs: SnippetSpec["attrs"]): string {
  * The text that puts an element in a page, for one way of making the page: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
  * standalone component, a Svelte component, or an iframe.
  *
- * @param kind - The way the page is made.
+ * @param kind - The type of code.
  * @param spec - The element and what it is given.
  * @returns The text to paste into the page's source.
  *

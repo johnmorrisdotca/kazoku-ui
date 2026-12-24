@@ -1,5 +1,5 @@
 // How big each page's body is, in millimetres, for a sheet with these options: so a package can draw its picture to fit before it builds the sheet.
-// The header grows with a long title and the footer with a long address, so the size is measured on a copy laid out out of sight, not worked out.
+// The header grows with a long title and the footer with a long address, so the size is measured on a hidden copy, not calculated.
 import { layoutOf, type PageSize } from "./pages.ts";
 import { printCss } from "./css.ts";
 import { buildSheet, type SheetOptions } from "./sheet.ts";

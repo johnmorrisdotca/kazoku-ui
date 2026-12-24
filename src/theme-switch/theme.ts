@@ -23,7 +23,7 @@ export function parseModes(value: string | null | undefined): Theme[] {
   return kept.length > 0 ? kept : [...THEMES];
 }
 
-/** What a target holds now: `light` or `dark` when forced, `auto` when it says nothing or something else. */
+/** The theme of a target now: `light` or `dark` if set, otherwise `auto`. */
 export const themeOf = (target: Element): Theme => parseTheme(target.getAttribute(THEME_ATTRIBUTE)) ?? "auto";
 
 /** Writes the choice on the target (`data-theme="light"`, `"dark"`, or no attribute for auto). */

@@ -704,7 +704,7 @@ function guideImage(model, guide, href, from, problems) {
 const pagePath = (lang, path) => (lang === "en" ? path : `${lang}/${path}`);
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 7. The checks: what `pnpm check` (through src/docs-site.test.js) and the build both refuse.
+// 7. The checks: errors in `pnpm check` (through src/docs-site.test.js) and in the build.
 
 /** Everything wrong with a package's docs, as sentences naming the file and what to do; empty when nothing is. */
 export function docsProblems(root, model = modelOf(root)) {
@@ -726,7 +726,7 @@ export function docsProblems(root, model = modelOf(root)) {
       for (const doc of item.paramDocs) if (!item.params.some((param) => param.name.replace(/^\.\.\./, "") === doc.name || param.raw === doc.name)) problems.push(`${where} documents a parameter ${doc.name} it does not have.`);
     }
     if (item.kind === "function" && !item.returns.void) {
-      if (!item.returnsDoc) problems.push(`${where} has no @returns: say what it gives back.`);
+      if (!item.returnsDoc) problems.push(`${where} has no @returns: say what it returns.`);
       else if (item.returns.nullable && !/\b(null|undefined)\b/.test(item.returnsDoc)) problems.push(`${where} can return ${item.returns.type}, and its @returns does not say what null (or undefined) means.`);
     }
   }

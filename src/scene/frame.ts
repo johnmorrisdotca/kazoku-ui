@@ -68,7 +68,7 @@ export interface DepthSlice {
   farKm: number;
 }
 
-/** What `planSlices` is held to. */
+/** The limits for `planSlices`. */
 export interface SliceOptions {
   /** A body belongs to the near slice when its nearest surface is within this many times the nearest surface of all (1000). */
   ratio?: number;

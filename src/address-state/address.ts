@@ -52,13 +52,12 @@ export interface AddressWriter {
   cancel(): void;
 }
 
-/** How long a write the page refused waits before it is tried once more: Safari refuses a page that changes its address more than a hundred times in thirty seconds. */
+/** How long to wait after a failed write before trying again: Safari throws if a page changes its address more than a hundred times in thirty seconds. */
 const RETRY_MS = 1000;
 
 /**
- * Writes the address in place (`replaceState`), the pathname and hash kept. A write the page refuses is kept and tried once more a second later (a newer write made in
- * that second is the one tried); refused again, it is given up with one console warning for the writer's life, and no timer is left. A page that can never change its
- * address (a sandboxed frame) is left as it is: nothing throws, and the choices still work.
+ * Changes the address in place (`replaceState`) and keeps the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer
+ * logs a warning, once only, and does not try again. On a page that cannot change its address (a sandboxed frame), nothing throws, and the choices still work.
  */
 export function createAddressWriter(options: AddressWriterOptions = {}): AddressWriter {
   const delay = options.delay ?? 250;

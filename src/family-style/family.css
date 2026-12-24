@@ -24,7 +24,7 @@
   --accent: #b5452c; --accent-ink: #fff; --good: #2f7a4f; --bad: #b5452c;
   --gold: #e0b43b; --gold-ink: #1f2320;
   --radius: 16px;
-  /* The buttons. --primary is the one main button of a page; the rest is worked out from the colours above, so a page that sets its own --surface and --ink needs nothing more. */
+  /* The buttons. --primary is the one main button of a page; the rest is calculated from the colours above, so a page that sets its own --surface and --ink needs nothing more. */
   --primary: #2f5d4a; --primary-ink: #fff;
   --control-height: 36px; --choice-height: 30px; --control-radius: 8px;
   --control: oklab(from var(--surface) calc(max(l, min(0.992, l + clamp(0, (l - .9) * 9, 0.02))) + clamp(0, (.5 - l) * 9, .045)) a b);

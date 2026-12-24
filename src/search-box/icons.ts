@@ -117,7 +117,7 @@ const BUILT_IN_ROW: Readonly<Record<RowIconName, { paths: readonly string[]; fil
 const SAFE_COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,24}|(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch)\([0-9a-z\s.,%/+-]{1,80}\))$/i;
 
 /**
- * Whether a string is a colour this box will set: a hex colour, a colour name, or `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()` with plain numbers. A `var()`, a `url()` and anything with a semicolon or a brace is refused.
+ * Whether a string is a colour that this box accepts: a hex colour, a colour name, or `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()` with plain numbers. A `var()`, a `url()` and any string with a semicolon or a brace are rejected.
  *
  * @example
  * isSafeColor("#c1440e"); // true

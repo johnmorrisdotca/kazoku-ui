@@ -7,7 +7,7 @@ export const DEFAULT_SIZES: readonly number[] = [160, 240, 320, 480];
 /** The size the panel starts on when the page names none and it is one of the sizes. */
 export const DEFAULT_SIZE = 320;
 
-/** The tabs the panel shows when the page names none: the seven ways a page is made. */
+/** The tabs the panel shows when the page names none: the seven types of code. */
 export const DEFAULT_KINDS: readonly string[] = EMBED_KINDS;
 
 /** The address parameters the panel keeps its two choices in. */

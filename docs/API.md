@@ -320,7 +320,7 @@ const rateSign: (value: number) => number;
 
 ### readLimits
 
-*function*. The limits an element's attributes ask for over `base`: `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, each a positive number or ignored. `zoom-min` is held to 1 or less and `zoom-max` to `zoom-min` or more,
+*function*. The limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, and from `base` for any attribute that is missing or not a positive number. `zoom-min` is at most 1 and `zoom-max` at
 
 ```ts
 function readLimits(get: (name: string) => string | null | undefined, base?: Limits): Limits;
@@ -524,7 +524,7 @@ function zoomMarks(min: number, max: number, gap?: number): ZoomMark[];
 
 ### zoomPosition
 
-*function*. Where a zoom sits on the slider, from 0 at `min` to 1 at `max`, held to that range.
+*function*. The position of a zoom on the slider, from 0 at `min` to 1 at `max`, limited to that range.
 
 ```ts
 function zoomPosition(zoom: number, min: number, max: number): number;
@@ -540,7 +540,7 @@ function zoomSnap(zoom: number, marks: readonly ZoomMark[], min: number, max: nu
 
 ### zoomStep
 
-*function*. An arrow key: one `SLIDER_STEP` up or down, held to the range, stopping first on a mark it would pass, so 1.9× goes to 2× and the next press goes on past it.
+*function*. The zoom after an arrow key: one `SLIDER_STEP` up or down, limited to the range. It stops at a mark that the step would pass, so 1.9× goes to 2×, and the next press continues from there.
 
 ```ts
 function zoomStep(zoom: number, marks: readonly ZoomMark[], direction: 1 | -1, min: number, max: number, factor?: number): number;
@@ -1243,7 +1243,7 @@ const THEME_STORAGE_KEY = "kazoku-theme";
 
 ### themeOf
 
-*constant*. What a target holds now: `light` or `dark` when forced, `auto` when it says nothing or something else.
+*constant*. The theme of a target now: `light` or `dark` if set, otherwise `auto`.
 
 ```ts
 const themeOf: (target: Element) => Theme;
@@ -2149,7 +2149,7 @@ const isActionEnabled: (action: SearchAction) => boolean;
 
 ### isSafeColor
 
-*constant*. Whether a string is a colour this box will set: a hex colour, a colour name, or `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()` with plain numbers. A `var()`, a `url()` and anything with a semicolon or a brace is refused.
+*constant*. Whether a string is a colour that this box accepts: a hex colour, a colour name, or `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()` or `oklch()` with plain numbers. A `var()`, a `url()` and any string with a semicolon or a brace are rejected.
 
 ```ts
 const isSafeColor: (color: string) => boolean;
@@ -4440,7 +4440,7 @@ function chipText(group: FilterGroup, chosen: readonly string[], language: Langu
 
 ### cleanValue
 
-*function*. The value with every group present: unknown groups and values dropped, a group that is not `multiple` held to one. Always a new object.
+*function*. The value with every group present, without unknown groups and values, and with at most one value in a group that is not `multiple`. Always a new object.
 
 ```ts
 function cleanValue(groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>> | null | undefined): FilterValue;
@@ -4706,7 +4706,7 @@ function createAddressState(options?: AddressStateOptions): AddressState;
 
 ### createAddressWriter
 
-*function*. Writes the address in place (`replaceState`), the pathname and hash kept. A write the page refuses is kept and tried once more a second later (a newer write made in
+*function*. Changes the address in place (`replaceState`) and keeps the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer
 
 ```ts
 function createAddressWriter(options?: AddressWriterOptions): AddressWriter;
@@ -4722,7 +4722,7 @@ function keepReadings(on: boolean): void;
 
 ### parseReadings
 
-*function*. What an address value says: on for `on`, `1`, `true`, `yes` or the bare key (`?readings`), off for `off`, `0`, `false` or `no` (any case, spaces round it ignored), and `undefined` for no key or any other value, which says nothing, so the device's kept choice decides, else off.
+*function*. Whether an address value turns the readings on: on for `on`, `1`, `true`, `yes` or the bare key (`?readings`), off for `off`, `0`, `false` or `no` (any case, spaces around it ignored), and `undefined` for no key or any other value. The choice stored on the device is then used, or off if there is none.
 
 ```ts
 function parseReadings(value: string | null | undefined): boolean | undefined;
@@ -6028,7 +6028,7 @@ function attrText(attrs: SnippetSpec["attrs"]): string;
 
 ### DEFAULT_KINDS
 
-*constant*. The tabs the panel shows when the page names none: the seven ways a page is made.
+*constant*. The tabs the panel shows when the page names none: the seven types of code.
 
 ```ts
 const DEFAULT_KINDS: readonly string[];
@@ -8341,7 +8341,7 @@ interface ReadingRow {
 
 ### ReadingTile
 
-*interface*. One of the three "Right now" tiles: a label over a mono value, worked out for the time shown.
+*interface*. One of the three "Right now" tiles: a label above a monospaced value, calculated for the time shown.
 
 ```ts
 interface ReadingTile {
@@ -8992,7 +8992,7 @@ interface FamilyClock {
     advance(now?: number): number;
     /** Set the moment: milliseconds since 1970, or `"now"` to follow the wall clock. Starts the count again from there. */
     set(time: number | "now", now?: number): void;
-    /** The reader chooses the speed. The time up to this moment is worked out at the old speed first. From now on `openAt` leaves the speed alone. */
+    /** The reader chooses the speed. The time up to this moment is calculated at the old speed first. From now on `openAt` leaves the speed alone. */
     setSpeed(speed: number, now?: number): void;
     /** Run from the moment held. A speed of 0 comes back to the speed the clock opened at (1 if it had none). */
     play(now?: number): void;
@@ -9890,7 +9890,7 @@ interface SliceBody {
 
 ### SliceOptions
 
-*interface*. What `planSlices` is held to.
+*interface*. The limits for `planSlices`.
 
 ```ts
 interface SliceOptions {
@@ -10591,7 +10591,7 @@ const MAX_STILL_SIDE = 2048;
 
 ### pixelRatioFor
 
-*function*. The pixel ratio to draw a `width` by `height` CSS pixel canvas at: the device's, held to `maxRatio`, then lowered until the canvas fits `maxPixels` and
+*function*. The pixel ratio for a canvas of `width` by `height` CSS pixels: the device's ratio, at most `maxRatio`, lowered until the canvas fits `maxPixels` and
 
 ```ts
 function pixelRatioFor(width: number, height: number, deviceRatio: number, limits?: PixelLimits): number;
@@ -10623,7 +10623,7 @@ function stillKeyFor(key: string, side: number, base: number): string;
 
 ### stillSideFor
 
-*function*. The long side of a still, in pixels: the `data-still-size` a host asks for (`stillAskedFor`) if it is a number above 0 (held to 16 and to `MAX_STILL_SIDE` and the renderer's side limit,
+*function*. The long side of a still, in pixels: the host's `data-still-size` (`stillAskedFor`) if it is a number above 0, rounded, at least 16 and at most `MAX_STILL_SIDE` and the renderer's side
 
 ```ts
 function stillSideFor(asked: string | null | undefined, base: number, limits?: PixelLimits): number;
@@ -11129,7 +11129,7 @@ function checkGestures(page: GesturePage, view: string, options?: GestureOptions
 
 ### ciImagePlan
 
-*function*. The plan for one run: the image, the fences, the commands and the script, worked out from the repo's lockfile, `package.json` and the options. It reads files and nothing else.
+*function*. The plan for one run: the image, the limits, the commands and the script, based on the repo's lockfile, `package.json` and the options. It only reads files.
 
 ```ts
 function ciImagePlan(options: CiImageOptions): CiImagePlan;
@@ -11241,7 +11241,7 @@ function readCounts(page: PageLike): Promise<GlCounts>;
 
 ### runCiImage
 
-*function*. Run Playwright in CI's own image, in a container with its CPUs and memory fenced, and return Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker
+*function*. Run Playwright in CI's own image, in a container with limited CPUs and memory, and return Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker
 
 ```ts
 function runCiImage(options: CiImageOptions): Promise<number>;
@@ -11509,7 +11509,7 @@ interface CiImageOptions {
 
 ### CiImagePlan
 
-*interface*. Everything the command works out before it touches Docker.
+*interface*. Everything the command prepares before it starts Docker.
 
 ```ts
 interface CiImagePlan {

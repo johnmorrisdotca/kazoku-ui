@@ -33,8 +33,8 @@ export interface Limits {
 export const DEFAULT_LIMITS: Limits = { tiltMax: 30, rollMax: 180, zoomMin: 0.1, zoomMax: 50 };
 
 /**
- * The limits an element's attributes ask for over `base`: `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, each a positive number or ignored. `zoom-min` is held to 1 or less and `zoom-max` to `zoom-min` or more,
- * so Fit is always inside the range.
+ * The limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, and from `base` for any attribute that is missing or not a positive number. `zoom-min` is at most 1 and `zoom-max` at
+ * least `zoom-min`, so Fit is always inside the range.
  */
 export function readLimits(get: (name: string) => string | null | undefined, base: Limits = DEFAULT_LIMITS): Limits {
   const read = (name: string, fallback: number): number => {
