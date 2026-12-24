@@ -1406,7 +1406,15 @@ function itemMarkdown(model, item, outputs) {
     const output = outputs.get(`item:${item.page}:${index}`);
     if (output) lines.push("Prints:", "", "```text", output, "```", "");
   });
-  return lines.join("\n").replace(/\(api:([\w.]+)\)/g, (whole, name) => { const target = referenceTarget(model, `api:${name}`); return target ? `(${model.site.docsUrl}${target.replace(/\.html$/, ".md")})` : whole; });
+  return absoluteLinks(model, lines.join("\n"));
+}
+
+/** Markdown with its `api:` and `entry:` links as the addresses of those pages' Markdown copies. */
+function absoluteLinks(model, markdown) {
+  return markdown.replace(/\]\(((?:api|entry):[\w.-]+)\)/g, (whole, href) => {
+    const target = referenceTarget(model, href);
+    return target ? `](${model.site.docsUrl}${target.replace(/\.html$/, ".md")})` : whole;
+  });
 }
 
 /** An entry point's page: its contents, its size, and each export with the first sentence of its description. */
@@ -1429,7 +1437,7 @@ function entryPage(model, entry, lang) {
     metaLine(model, words, { source: `${model.site.repoUrl}/blob/main/${toPosix(relative(model.site.repositoryRoot, entry.generatedBy ? resolve(model.site.root, entry.generatedBy) : entry.file))}`, edit: `${model.site.repoUrl}/edit/main/${toPosix(relative(model.site.repositoryRoot, entry.generatedBy ? resolve(model.site.root, entry.generatedBy) : entry.file))}` }),
   ];
   const markdown = [`# ${entry.title.en} (\`${entry.importPath}\`)`, "", entry.doc, "", ...items.map(({ item }) => `- [${item.name}](${model.site.docsUrl}${item.page.replace(/\.html$/, ".md")}): ${firstSentence(item.summary)}`), ""].join("\n");
-  return { ...page, html: frame(model, page, words, parts.filter(Boolean).join("\n          ")), markdown };
+  return { ...page, html: frame(model, page, words, parts.filter(Boolean).join("\n          ")), markdown: absoluteLinks(model, markdown) };
 }
 
 /** The reading order of the guides, for the Previous and Next links. */
@@ -1474,7 +1482,7 @@ function guidePage(model, english, lang, outputs) {
     `<div class="docs-pager" role="navigation" aria-label="${escapeHtml(`${words.previous} / ${words.next}`)}">${near(order[at - 1], "prev")}${near(order[at + 1], "next")}</div>`,
     metaLine(model, words, { source: `${model.site.repoUrl}/blob/main/${guide.file}`, edit: `${model.site.repoUrl}/edit/main/${guide.file}` }),
   ];
-  const markdown = `# ${guide.title}\n\n${guide.description}\n\n${guide.body.trim()}\n`.replace(/\]\(api:([\w.]+)\)/g, (whole, name) => { const target = referenceTarget(model, `api:${name}`); return target ? `](${model.site.docsUrl}${target.replace(/\.html$/, ".md")})` : whole; });
+  const markdown = absoluteLinks(model, `# ${guide.title}\n\n${guide.description}\n\n${guide.body.trim()}\n`);
   const markdownWithPictures = markdown.replace(/(!\[[^\]]*\]\()([^)\s]+)(\))/g, (whole, before, href, after) => {
     const absolute = posix.normalize(posix.join(posix.dirname(guide.file), href));
     return /^(https?:|data:)/.test(href) || !absolute.startsWith("docs/images/") ? whole : `${before}${model.site.docsUrl}${absolute.slice(5)}${after}`;
@@ -1591,10 +1599,12 @@ function llmsFiles(model, pages) {
 /** Make the site's docs under `out` (site/ by default). Throws on any problem, any failed example, or a search index that could not be built. */
 export async function buildDocsSite({ root = process.cwd(), out = join(root, "site"), log = console.log, search = true } = {}) {
   const model = modelOf(root);
+  const docs = join(out, "docs");
+  // The folder is emptied, so it must not be the one the guides are written in.
+  if ([root, model.site.repositoryRoot].some((folder) => resolve(docs) === resolve(folder, "docs"))) throw new Error(`The site cannot be built in ${out}: ${docs} holds the package's own guides, and the build empties it.`);
   const problems = docsProblems(root, model);
   if (problems.length > 0) throw new Error(`The docs have ${problems.length} problem${problems.length === 1 ? "" : "s"}:\n- ${problems.join("\n- ")}`);
   const outputs = await runExamples(model, { log });
-  const docs = join(out, "docs");
   rmSync(docs, { recursive: true, force: true });
   mkdirSync(docs, { recursive: true });
   const familyCss = [join(out, "family.css"), join(root, "demo", "family.css"), familyCssPath()].find((path) => existsSync(path));

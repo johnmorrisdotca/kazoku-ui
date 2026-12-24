@@ -175,3 +175,27 @@ test("an entry that loads parts later is measured by its own file, whichever par
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("the Markdown copies give api: and entry: links their addresses, and a site cannot be built over the guides", async () => {
+  const root = mkdtempSync(join(tmpdir(), "docs-links-"));
+  const put = (path: string, text: string) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  };
+  const build = (out: string, messages: string[] = []) => docs.buildDocsSite({ root, out, search: false, log: (message) => { messages.push(message); } });
+  try {
+    put("package.json", JSON.stringify({ name: "@johnmorrisdotca/example", version: "1.0.0", description: "A sample package", type: "module", exports: { "./deep-sky": "./dist/deep-sky.js" } }));
+    put("docs/site.json", JSON.stringify({ job: "A sample package" }));
+    put("src/deep-sky.ts", '/**\n * One.\n *\n * @example\n * ```ts no-run no-check\n * import { one } from "@johnmorrisdotca/example/deep-sky";\n * ```\n */\nexport const one = 1;\n');
+    mkdirSync(join(root, "dist"));
+    for (const section of docs.GUIDE_SECTIONS) put(`docs/guides/${section}.md`, `---\ntitle: ${section}\nsection: ${section}\ndescription: Read it.\n---\n\n## Next\n\nSee [one](api:deep-sky.one) and [all](entry:deep-sky).\n`);
+    await build(join(root, "site"));
+    const markdown = readFileSync(join(root, "site/docs/guides/tutorial.md"), "utf8");
+    assert.match(markdown, /\[one\]\(https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/api\/deep-sky\/one\.md\)/);
+    assert.match(markdown, /\[all\]\(https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/api\/deep-sky\/index\.md\)/);
+    await assert.rejects(build(root), /holds the package's own guides/);
+    assert.ok(readFileSync(join(root, "docs/guides/tutorial.md"), "utf8"), "the guides are still there");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
