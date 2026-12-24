@@ -169,7 +169,7 @@ export const FAMILY_PITCH = {
   gunjin: "five strategy games with hidden ranks, played by passing one device",
   karakuri: "eight hyper-casual puzzle games, some of them physics: draw a shield, pull pins, cut ropes, slide blocks, pour tubes",
   houseki: "gem and stone matching puzzles: falling triplets, stone collapse, colour chains and gem swap",
-  "address-plus": "parse and format addresses in the United States, Canada, Japan, Australia, France, Germany and the United Kingdom",
+  "address-plus": "parse, check and format postal addresses of the United States, Canada, Japan and other countries",
   "hata": "country and regional flags as SVG, at their true proportions and keyed by ISO code",
   "kuni": "countries and their regions, with ISO codes and names in English and Japanese",
   "kinshu": "the world's currencies: names, symbols, coins and notes, where each is used, and daily exchange rates",
@@ -195,7 +195,7 @@ export const FAMILY_PITCH = {
 
 /** Japanese pitches for the new geography and developer members; awaiting native review. */
 export const FAMILY_PITCH_JA = {
-  "address-plus": "アメリカ、カナダ、日本、オーストラリア、フランス、ドイツ、イギリスの住所を解析・整形",
+  "address-plus": "アメリカ、カナダ、日本など、各国の住所を解析・検証・整形",
   "hako-devices": "公開された寸法から、コンピューター、スマートフォン、ゲーム機、NASの線画と3Dビューを描きます",
   "hoshi-stars": "肉眼で見える星の名前・色・距離、星座の線と境界、メシエ天体を収録。7種類の星図で描けます",
   "hata": "国と行政区画の旗を、実際の縦横比のSVGで収録。ISOコードで引けます",

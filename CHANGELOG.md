@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Address Plus's line in the family list no longer says seven countries.** The package has fourteen. The README line and the footer's tooltip now say what it does, with no number that can go out of date.
+
 ## [1.17.0] - 2026-12-24
 
 ### Added

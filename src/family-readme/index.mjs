@@ -46,7 +46,7 @@ const TAGLINES = {
   gunjin: ["hidden-rank strategy games", "駒の階級を隠して遊ぶ戦略ゲーム"],
   karakuri: ["eight hyper-casual puzzles", "手軽に遊べる8種類のパズル"],
   houseki: ["gem matching puzzles", "宝石をそろえるパズル"],
-  "address-plus": ["postal addresses of seven countries", "7か国の住所"],
+  "address-plus": ["address parsing and formatting", "住所の解析と整形"],
   hata: ["flags as SVG", "SVG の旗"],
   kuni: ["countries and their regions", "世界の国と行政区画"],
   kinshu: ["currencies, cash and exchange rates", "通貨、現金、為替レート"],
