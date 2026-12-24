@@ -91,10 +91,19 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     await build();
     assert.match(home(), /<h2 id="next"[\s\S]*More about the package\.[\s\S]*<h2 id="start-here">/);
     assert.doesNotMatch(home(), /<h2 id="install">|docs-lead/);
+    const menu = /<nav class="docs-side"[\s\S]*?<\/nav>/.exec(home())?.[0] ?? "";
+    assert.doesNotMatch(menu, /guides\/explanation\.html/, "the guide on the home page is in the menu once, as Overview");
     assert.match(readFileSync(join(out, "docs/ja/index.html"), "utf8"), /<div lang="en">[\s\S]*More about the package\./);
     put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package", home: "absent" }));
     assert.ok(docs.docsProblems(root).some((problem) => problem.includes("docs/guides/absent.md is not there")));
     put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package" }));
+
+    put("docs/guides/tutorial-2.md", guide("Second tutorial", "tutorial", "More."));
+    await build();
+    assert.match(home(), /<details open><summary>Getting started<\/summary>/, "the first steps are visible without a click");
+    assert.match(home(), /<details><summary>Explanation<\/summary>/);
+    rmSync(join(root, "docs/guides/tutorial-2.md"));
+    await build();
 
     put("docs/guides/tutorial.md", guide("Tutorial", "tutorial", "[Broken](explanation.md#absent)."));
     await assert.rejects(build(), /explanation\.md#absent.*names no heading/);

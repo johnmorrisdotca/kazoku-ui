@@ -45,7 +45,7 @@
 const OWNER = "johnmorrisdotca";
 
 /** The day this file was last changed. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-23";
+export const FAMILY_TEMPLATE_VERSION = "2026-12-24";
 
 /** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
@@ -998,14 +998,14 @@ export function familyEmbedBuilder(config) {
         main = globalThis.document.createElement("select");
         main.className = "fam-field";
         main.id = `opt-${option.id}`;
-        for (const value of option.choices) {
+        for (const value of [...(option.default === undefined ? [""] : []), ...option.choices]) {
           const item = globalThis.document.createElement("option");
           item.value = value;
-          item.textContent = displayChoice(option, page.lang, value);
+          item.textContent = value === "" ? say("notSet") : displayChoice(option, page.lang, value);
           main.append(item);
         }
         main.value = String(optionValue(option) ?? "");
-        main.addEventListener("change", () => setValue(option, main.value));
+        main.addEventListener("change", () => setValue(option, main.value === "" ? undefined : main.value));
         box.append(labelFor(option, main), main, helpFor(option));
         return box;
       }

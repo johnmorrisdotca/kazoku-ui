@@ -215,11 +215,14 @@ export function packageOf(root) {
 //
 // 3. The reference, read from the source with the TypeScript compiler the package is built with.
 
+/** The file an export names, also when `import` and `require` each have their own `types` and `default`. */
+const exportTarget = (entry) => (entry && typeof entry === "object" ? exportTarget(entry.default ?? entry.import ?? entry.types) : entry);
+
 /** The entry points in package.json's exports that are built from a source file: [{ key, importPath, slug, file }]. */
 function entryPointsOf(site) {
   const { root, pkg } = site;
   return Object.entries(pkg.exports ?? { ".": { default: pkg.main } })
-    .map(([key, entry]) => [key, typeof entry === "string" ? entry : entry.default ?? entry.import ?? entry.types])
+    .map(([key, entry]) => [key, exportTarget(entry)])
     .filter(([key, target]) => !key.includes("*") && typeof target === "string" && target.startsWith("./dist/") && (target.endsWith(".js") || target.endsWith(".d.ts")))
     .map(([key, target]) => {
       const platform = site.entryTitles[key]?.platform ?? "neutral";
@@ -1265,11 +1268,11 @@ function sidebar(model, page, words) {
   const catalogue = visible.length < model.reference.entries.length ? `<li>${link("index.html#reference", escapeHtml(words.entryPoints))}</li>` : "";
   const entries = visible.map((entry) => `<li>${link(`api/${entry.slug}/index.html`, escapeHtml(shortLabel(entry.title[lang], entry.key)))}</li>`).join("\n          ");
   const guides = GUIDE_SECTIONS.map((section) => {
-    const list = model.english.filter((guide) => guide.section === section);
+    const list = model.english.filter((guide) => guide.section === section && guide.slug !== model.site.home);
     if (list.length === 0) return "";
     const label = (guide) => escapeHtml((model.guides.find((one) => one.slug === guide.slug && one.lang === lang) ?? guide).title);
     if (list.length === 1 && section !== "how-to" && section !== "explanation") return `<li>${link(`guides/${list[0].slug}.html`, label(list[0]))}</li>`;
-    return `<li><h3 class="fam-sr">${escapeHtml(words[section])}</h3><details${list.some((guide) => page.path === `guides/${guide.slug}.html`) || section === "how-to" ? " open" : ""}><summary>${escapeHtml(words[section])}</summary><ul>${list.map((guide) => `<li>${link(`guides/${guide.slug}.html`, label(guide))}</li>`).join("")}</ul></details></li>`;
+    return `<li><h3 class="fam-sr">${escapeHtml(words[section])}</h3><details${list.some((guide) => page.path === `guides/${guide.slug}.html`) || section === "tutorial" || section === "how-to" ? " open" : ""}><summary>${escapeHtml(words[section])}</summary><ul>${list.map((guide) => `<li>${link(`guides/${guide.slug}.html`, label(guide))}</li>`).join("")}</ul></details></li>`;
   }).join("\n          ");
   return `<nav class="docs-side" aria-label="${escapeHtml(words.sideLabel)}">
         <form class="docs-search" role="search" action="${escapeHtml(hrefFrom(from, pagePath(lang, "search.html")))}">

@@ -15,7 +15,8 @@ const words = { en: { ...FAMILY_EMBED_BUILDER_WORDS.en, makerDial: "A dial", mak
 let mounted;
 const page = globalThis.familyLanguage({ id: "kazoku-ui", words, onChange: () => mounted?.draw() });
 const options = [{ id: "size", kind: "choice", group: "look", names: { dial: "size" }, say: { en: { label: "Size", help: "How big the dial is." }, ja: { label: "大きさ", help: "ダイヤルの大きさです。" } }, default: "medium", choices: ["small", "medium", "large"] },
-  { id: "label", kind: "text", group: "look", names: { dial: "label" }, say: { en: { label: "Label", help: "Words on the dial." }, ja: { label: "ラベル", help: "ダイヤルの文字です。" } } }];
+  { id: "label", kind: "text", group: "look", names: { dial: "label" }, say: { en: { label: "Label", help: "Words on the dial." }, ja: { label: "ラベル", help: "ダイヤルの文字です。" } } },
+  { id: "tint", kind: "choice", control: "select", group: "look", names: { dial: "tint" }, say: { en: { label: "Tint", help: "The dial's colour." }, ja: { label: "色", help: "ダイヤルの色です。" } }, choices: ["red", "blue"] }];
 const builder = familyEmbedBuilder({ id: "kazoku-ui", packageName: "@scope/dial", major: "1", site: "https://example.com/dial/", title: "Dial", options, groups: { look: { en: "Look", ja: "見た目" } },
   makers: { dial: { names: "dial", element: "dial", tag: "x-dial", embed: "embed.html", description: "makerDialSays", formats: ${JSON.stringify(FORMATS)}, width: 320, height: 320 },
     badge: { names: "dial", element: "dial", tag: "x-badge", embed: "badge.html", description: "makerBadgeSays", formats: ["element", "iframe", "html"], width: 200, height: 200 } },
@@ -126,6 +127,16 @@ test("a choice reaches the code and the embed page link; a tab is kept in the ad
   // Start again: the choices go back to the defaults, and the code follows
   await page.getByTestId("bld-reset").click();
   await expect(code(page)).not.toContainText("size=");
+});
+
+test("a list with nothing chosen says Not set, and choosing that again takes the choice out of the code", async ({ page }) => {
+  await open(page, WITH_PANEL);
+  const tint = page.getByTestId("bld-groups").getByRole("combobox", { name: "Tint" });
+  await expect(tint.locator("option:checked")).toHaveText("Not set");
+  await tint.selectOption("blue");
+  await expect(code(page)).toContainText('tint="blue"');
+  await tint.selectOption({ label: "Not set" });
+  await expect(code(page)).not.toContainText("tint=");
 });
 
 test("in Japanese the panel's tabs and note are the builder's Japanese words, and they follow a change of language", async ({ page }) => {
