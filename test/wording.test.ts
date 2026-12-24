@@ -148,5 +148,5 @@ test("the texts that every package shows or copies have no listed word", () => {
   }
   assert.deepEqual(wordsIn(Object.values(FAMILY_PITCH).join("\n")), []);
   assert.deepEqual(wordsIn(Object.values(FAMILY_WORDS.en).join("\n")), []);
-  for (const page of ["templates/AGENTS.md", "templates/CODE-STYLE.md", "docs/agents-template.md", "docs/package-standard.md", "docs/ux-guidelines.md", "docs/writing-style.md"]) assert.deepEqual(inMarkdown(read(page)), [], page);
+  for (const page of ["templates/AGENTS.md", "templates/CODE-STYLE.md", "docs/agents-template.md", "docs/package-standard.md", "docs/site-languages.md", "docs/ux-guidelines.md", "docs/writing-style.md"]) assert.deepEqual(inMarkdown(read(page)), [], page);
 });

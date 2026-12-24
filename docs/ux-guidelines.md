@@ -8,6 +8,8 @@ Put a globe and the current language code in the header button, such as EN, JA o
 
 `<kazoku-language-picker>` draws this by default, and the family header from `familyHeader()` ([family look guide](guides/family-look.md)) has it beside the page links. `check-standard.mjs` reports an error if a demo page's header uses `inline`, the row of buttons.
 
+[Languages on a site](site-languages.md) covers addresses, word files and language codes.
+
 **Check.** Open the page in a language you cannot read. Find the globe without opening another menu, switch languages, and check the new code, the title and the names in every row. The [language picker demo tests](../e2e/language-picker.demo.mjs) cover these labels in the shared part.
 
 > 地球のマークと現在の言語コードをボタンに表示します。一覧の見出しには英語の「Language」を入れます。各言語は、その言語での名前で並べます。英語以外の言語には、名前の下に英語名も小さく表示します。旗は飾りにだけ使います。
