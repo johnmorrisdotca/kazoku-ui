@@ -2,10 +2,10 @@
 title: The view controller and its arithmetic
 section: how-to
 order: 4
-description: Use the controller without the element for a page that draws its own buttons, keep buttons and links working inside the view, and call the camera arithmetic directly.
+description: Use the controller without the element on a page with its own buttons, keep buttons and links inside the view working, and call the camera functions directly.
 ---
 
-`createViewController` has the same input handling and state as the element, with no markup of its own, for a page that draws its own buttons. It touches the DOM only in `bind`, so you can create it, drive it and test it without a page.
+`createViewController` provides the same input handling and state as the element, without any markup, for pages that draw their own buttons. It touches the DOM only in `bind`, so you can create, control and test it without a page.
 
 ![The demo's bar: angle slider, Auto-turn, zoom, Fit and More](../images/hero-light.webp)
 
@@ -16,8 +16,8 @@ import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 
 const seen = [];
 const view = createViewController({
-  speed: 30, // degrees a second for Auto-turn
-  clock: { request: () => 0, cancel() {} }, // the one place time comes in: a test turns it by hand
+  speed: 30, // degrees per second for Auto-turn
+  clock: { request: () => 0, cancel() {} }, // the controller's only source of time, so a test can drive it by hand
   onChange(state, { final, reason }) {
     seen.push(`${reason}${final ? "!" : ""}`);
   },
@@ -34,7 +34,7 @@ view.destroy();
 // set! zoom! front!
 ```
 
-In a page, `bind` connects the controller to an element's pointer, pinch, wheel and key input and returns the function that unbinds them:
+On a page, `bind` connects the controller to an element's pointer, pinch, wheel and key input, and returns a function that disconnects it:
 
 ```js no-run
 import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -45,30 +45,30 @@ myPlayButton.onclick = () => view.toggle();
 myZoomIn.onclick = () => view.zoomBy(1.4);
 ```
 
-The automatic turn is idle whenever nothing can see the view: while the element is scrolled out of sight and while the tab is hidden. Its frame loop is stopped, so no animation frame is asked for; `state.turning` stays true, and the turn goes on from where it was when the view is back.
+Auto-turn is idle while the view cannot be seen (scrolled out of view or in a hidden tab). Its frame loop stops, so no animation frames are requested. `state.turning` stays true, and the turn resumes where it was when the view is visible again.
 
 ## Options and members
 
-`createViewController` takes `initial`, `turnable`, `speed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. Time comes only from `clock`, so a test can pass its own and step the controller.
+`createViewController` takes `initial`, `turnable`, `speed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. All timing comes from `clock`, so a test can pass its own and step the controller.
 
-| Member | |
+| Member | What it does |
 |---|---|
 | `state` | The current `{ yaw, tilt, zoom, panX, panY, turning, drag }`. |
-| `set(next, final?, reason?)` | Change any of the state. |
-| `play(seconds?)`, `pause()`, `toggle()` | Auto-turn, with an optional limit in seconds. |
-| `front()`, `fit()`, `centre(animate?)` | The angle back to 0, zoom back to Fit, the object back to the middle. |
-| `zoomAt(next, at?, final?)`, `zoomBy(factor, at?)` | Zoom about a point, the anchor or the view's middle. |
-| `panBy(stepsX, stepsY)` | Move by whole fractions of the view's size. |
-| `suspendTurn()`, `resumeTurn()`, `holdTurn()`, `releaseTurn()` | Pause the turn for a reason, counted, so they nest. |
-| `bind(view)`, `destroy()` | Attach the input; release everything. |
-| `anchor`, `ignore`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan` | Options you can also change at any time. `freePan` (a share of the view's size above 0) lets the view move at any zoom, zoomed out too; the view then takes every touch. |
-| `fitScale`, `startZoom`, `setFitScale(n)`, `setStartZoom(zoom)` | What zoom 1 means, and where the view opens. |
+| `set(next, final?, reason?)` | Changes any part of the state. |
+| `play(seconds?)`, `pause()`, `toggle()` | Control Auto-turn, with an optional time limit in seconds. |
+| `front()`, `fit()`, `centre(animate?)` | Reset the angle to 0, reset the zoom to Fit, or move the object back to the middle. |
+| `zoomAt(next, at?, final?)`, `zoomBy(factor, at?)` | Zoom about a given point, or else the anchor or the middle of the view. |
+| `panBy(stepsX, stepsY)` | Pans by multiples of a fraction of the view's size. |
+| `suspendTurn()`, `resumeTurn()`, `holdTurn()`, `releaseTurn()` | Pause and resume the turn. Calls are counted, so they can be nested. |
+| `bind(view)`, `destroy()` | Attach input; release everything. |
+| `anchor`, `ignore`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan` | Options that can be changed at any time. `freePan` (a share of the view's size, above 0) lets the view pan at any zoom level, including zoomed out; the view then takes every touch. |
+| `fitScale`, `startZoom`, `setFitScale(n)`, `setStartZoom(zoom)` | The scale that zoom 1 stands for, and the opening zoom. |
 
 ## Buttons and links inside the view
 
-The controller captures the pointer on the view, so a press on a button or link placed inside it would be taken for a drag and its click lost. A press on anything that matches `ignore` is left alone (no capture, no drag, no double-tap) and the click goes through. `DEFAULT_IGNORE` is the default selector, `button, a, input, select, textarea, label, [data-kazoku-ignore]`; mark any other child with `data-kazoku-ignore`.
+The controller captures the pointer on the view, so without an exception a press on a button or link inside it would be treated as a drag and the click lost. A press on anything that matches `ignore` is left alone (no capture, drag or double tap), and the click goes through. The default selector, `DEFAULT_IGNORE`, is `button, a, input, select, textarea, label, [data-kazoku-ignore]`. Add `data-kazoku-ignore` to any other child that needs it.
 
-`ignore` works through shadow DOM: it tests every element on the event's path, so a button inside a component's open shadow root is left alone even though the event's target is the component. A closed shadow root hides its inside, so only the component itself can be matched: mark the host.
+`ignore` works with shadow DOM: it checks every element on the event's path, so a button in a component's open shadow root is left alone even though the event's target is the component. The contents of a closed shadow root are hidden, so only the component itself can match: mark the host.
 
 ```js
 import { DEFAULT_IGNORE, DEFAULT_KEYS, DEFAULT_LIMITS, EVENT, LEVEL_STORAGE_KEY, TAG } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -83,32 +83,32 @@ console.log(Object.keys(DEFAULT_KEYS).join(" "));
 // yaw tilt zoom speed direction roll axis tiltDirection rollDirection
 ```
 
-## Zooming about a point of your own
+## Zooming about your own point
 
-The zoom buttons and keys have no pointer, so they zoom about the view's middle. If your scene's middle is not the view's, tell the controls where it is, in pixels from the view's middle when it is at Fit (`controls.anchor = { x: 60, y: -30 }`, or `anchor` on the controller). Zoom is about that point of the picture, so it stays put on screen however far in the reader is.
+The zoom buttons and keys have no pointer position, so they zoom about the middle of the view. If the middle of your scene is elsewhere, give the controls its position, in pixels from the middle of the view at Fit (`controls.anchor = { x: 60, y: -30 }`, or `anchor` on the controller). Zooming is centred on that point of the picture, which stays in place on screen however far the user zooms in.
 
-## The arithmetic
+## Camera functions
 
-The camera is `{ yaw, tilt, zoom, panX, panY }` and every gesture is a pure function of it. They import on a server and are what the controller itself uses:
+The camera is `{ yaw, tilt, zoom, panX, panY }`, and every gesture is a pure function of it. These functions can be imported on a server, and the controller itself uses them:
 
 | Function or constant | What it does |
 |---|---|
-| `clamp(value, low, high)` | Limit a number to a range. |
-| `wrapYaw(angle)` | An angle brought into [-180, 180). |
-| `between(from, to, fraction)` | The camera part of the way from one to another, eased out; the Centre move. |
-| `zoomAbout(camera, next, at, limits?)` | Zoom to `next` keeping the point `at` where it is. |
-| `clampPan(camera, size, object?)` | Limit the pan so the object stays in sight. |
+| `clamp(value, low, high)` | Limits a number to a range. |
+| `wrapYaw(angle)` | Wraps an angle into [-180, 180). |
+| `between(from, to, fraction)` | An intermediate camera between two, eased out; used for the Centre animation. |
+| `zoomAbout(camera, next, at, limits?)` | Zooms to `next` while keeping the point `at` in place. |
+| `clampPan(camera, size, object?)` | Limits the pan so that the object stays in view. |
 | `pinchTo(start, a, b, centre, limits?)` | The camera for two fingers now at `a` and `b`. |
-| `dragTurn(start, dx, dy, size, tips, limits?, step?, grabRadius?)` | A one-pointer drag that turns. A finger does not tilt. |
-| `dragRoll(start, dx, size, grabRadius?)` | A sideways drag that rolls. Positive `dx` is clockwise, and the degrees per pixel match a turn. |
-| `degreesPerPixel(radius)` | Degrees of turn for one pixel of drag on a sphere of that on-screen radius. |
-| `wheelMove(event, page?)` | What one wheel event does: Ctrl, Command or Alt zoom; a plain wheel moves; Shift moves sideways. A positive delta moves the picture up or to the left. |
-| `wheelPanPixels(delta, deltaMode, page?)` | Pixels one axis of a wheel moves. A line is 16 pixels and a page is `page` pixels. |
-| `wheelZoomFactor(deltaY, deltaMode, kind)` | The factor a zooming wheel turns by: `kind` `"pinch"` (the default, Ctrl or Command and the wheel) or `"wheel"` (Alt and a mouse wheel, about 1.2 times a notch). |
-| `WHEEL_GESTURE_MS` | Wheel steps closer together than this (300 ms) are one turn of the wheel or one swipe. |
-| `TURN_ACROSS`, `TILT_ACROSS` | Degrees of turn across the view's width (180) and of tilt across its height (60). |
-| `ZOOM_STEP`, `PAN_STEP`, `ZOOMED` | A zoom button's factor (1.4), the arrow pad's step (a quarter of the view) and the zoom at or below which the view counts as not zoomed. |
-| `PACES`, `PACE_FACTOR`, `parsePace`, `parseLevel` | Auto-turn speeds (Slow, Medium, Fast) and the levels (`basic`, `advanced`), and how an attribute is read. |
+| `dragTurn(start, dx, dy, size, tips, limits?, step?, grabRadius?)` | Rotation from a one-pointer drag. A finger does not tilt. |
+| `dragRoll(start, dx, size, grabRadius?)` | Roll from a sideways drag. Positive `dx` is clockwise, with the same degrees per pixel as rotation. |
+| `degreesPerPixel(radius)` | Degrees of rotation per pixel of drag on a sphere with that radius on screen. |
+| `wheelMove(event, page?)` | What one wheel event does: with Ctrl, Command or Alt it zooms, a plain wheel pans, and Shift pans sideways. A positive delta moves the picture up or left. |
+| `wheelPanPixels(delta, deltaMode, page?)` | The number of pixels for one axis of a wheel event. A line is 16 pixels and a page is `page` pixels. |
+| `wheelZoomFactor(deltaY, deltaMode, kind)` | The zoom factor for a wheel event. `kind` is `"pinch"` (the default: Ctrl or Command with the wheel) or `"wheel"` (Alt with a mouse wheel, about 1.2 times per notch). |
+| `WHEEL_GESTURE_MS` | Wheel events less than this apart (300 ms) count as one scroll or swipe. |
+| `TURN_ACROSS`, `TILT_ACROSS` | Degrees of rotation across the width of the view (180) and of tilt across its height (60). |
+| `ZOOM_STEP`, `PAN_STEP`, `ZOOMED` | The factor of a zoom button (1.4), the step of the arrow pad (a quarter of the view) and the zoom at or below which the view counts as not zoomed. |
+| `PACES`, `PACE_FACTOR`, `parsePace`, `parseLevel` | The Auto-turn speeds (Slow, Medium, Fast), the levels (`basic`, `advanced`) and the parsers for the attributes. |
 
 ```js
 import { PACE_FACTOR, PACES, PAN_STEP, TILT_ACROSS, TURN_ACROSS, ZOOMED, ZOOM_STEP, between, clamp, clampPan, degreesPerPixel, dragTurn, parseLevel, parsePace, pinchTo, wheelZoomFactor, wrapYaw, zoomAbout } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -131,4 +131,4 @@ console.log(PACES.join(" "), JSON.stringify(PACE_FACTOR), parsePace("fast"), par
 // slow medium fast {"slow":0.5,"medium":1,"fast":2} fast advanced undefined
 ```
 
-The words the element uses are `WORDS` (English and Japanese) and `wordsFor(language, over?)` gives them with any of your own over them; `languageOf("ja-JP")` is `ja` and anything else is English. See [Accessibility and labels](accessibility-and-labels.md).
+The element's labels are in `WORDS` (English and Japanese). `wordsFor(language, over?)` returns them with any of your own applied, and `languageOf("ja-JP")` is `ja` (anything else is English). See [Accessibility and labels](accessibility-and-labels.md).

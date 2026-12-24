@@ -2,12 +2,12 @@
 title: An element with the controls built in
 section: how-to
 order: 20
-description: How a package's own custom element handles the drag, the pinch, the wheel and the keys with one call, the attributes that turn them off or set their limits, and why the default zoom range is wide.
+description: Give a package's custom element drag, pinch, wheel and key controls with one call, with attributes to turn them off or set limits. Also why the default zoom range is wide.
 ---
 
-When you put a package's tag on a page, you expect the picture to zoom and pan. The element can do that itself: it calls `carryControls` when it is connected. The page then needs no `<kazoku-view-controls>` and no code. To show buttons as well, add the bar.
+People expect to be able to zoom and pan the picture when they add a package's tag to a page. The element can provide this itself by calling `carryControls` when it is connected. The page then needs no `<kazoku-view-controls>` and no extra code. To show buttons as well, add the control bar.
 
-## The call
+## Adding the controls
 
 ```html
 <my-card id="card" zoom-max="20"></my-card>
@@ -32,55 +32,55 @@ When you put a package's tag on a page, you expect the picture to zoom and pan. 
 </script>
 ```
 
-`carryControls(element, options)` returns `{ controller, setLimits, unbind }`. `onChange(state, info)` is the only required option: the element applies the state, as it would from the bar's `kazoku-viewchange` event. The rest are the [controller's options](view-controller.md) (`turnable`, `grabRadius`, `objectSize`, `fitScale`, `zoom`, `limits` and the others), and `on`. `controller` is for the element's own `set`, `fit` and `state`. `unbind` removes the event handlers and destroys the controller. A view that is moved and connected again calls `carryControls` again, and starts from Fit or from `initial`.
+`carryControls(element, options)` returns `{ controller, setLimits, unbind }`. The only required option is `onChange(state, info)`, where the element applies the state, as it would for the bar's `kazoku-viewchange` event. The other options are those of the [controller](view-controller.md) (`turnable`, `grabRadius`, `objectSize`, `fitScale`, `zoom`, `limits` and so on), plus `on`. Use `controller` for the element's own calls to `set`, `fit` and `state`. `unbind` removes the event listeners and destroys the controller. A view that is moved and reconnected calls `carryControls` again and starts at Fit or at `initial`.
 
 ## What it does
 
-- **Drag and pinch.** A drag turns the picture at every zoom (the middle button, Ctrl or Command and a drag, Space and a drag, and the wheel move it); two fingers pinch, move and twist. A double tap goes to 2× and back, unless `double-press="off"` or `doublePress: false`. Before that zoom the view fires `kazoku-doublepress`, which a page can cancel.
-- **The wheel.** At Fit the plain wheel scrolls the page, so the picture does not stop the page from scrolling. Ctrl, Command or Alt with the wheel zooms about the pointer, and when the view is zoomed, the plain wheel moves it. With `immersive` (the attribute, `immersive: true` to `carryControls`, or the controller's `immersive`) a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling the page. A bar bound to the element does the same.
-- **Keys.** The arrows turn, + and − zoom, 0 and Home reset it. The element gets `tabindex="0"` if it has no `tabindex`, also when a bar was bound to it before it started, so that the keys always work.
-- **`touch-action`.** It is `pan-y` at Fit, so a finger can still scroll the page, and `none` when zoomed. A custom element is inline by default, and `touch-action` has no effect on an inline element, so an inline element becomes a block while its controls are on.
+- **Drag and pinch.** A drag rotates the picture at every zoom level. The middle button, Ctrl or Command with a drag, Space with a drag and the wheel pan it. Two fingers zoom, pan and twist. A double tap zooms to 2× and back, unless `double-press="off"` or `doublePress: false`. Before zooming, the view fires `kazoku-doublepress`, which a page can cancel.
+- **Wheel.** At Fit the plain wheel scrolls the page, so the picture never traps scrolling. Ctrl, Command or Alt with the wheel zooms about the pointer. When zoomed in, the plain wheel pans. With `immersive` (the attribute, `immersive: true` passed to `carryControls`, or the controller's `immersive`), the plain wheel zooms about the pointer, and a finger drag rotates and tilts instead of scrolling the page. A bar bound to the element behaves the same way.
+- **Keys.** The arrow keys rotate, + and − zoom, and 0 and Home reset. An element without a `tabindex` gets `tabindex="0"`, even if a bar was bound to it first, so that the keys always work.
+- **`touch-action`.** It is `pan-y` at Fit, so a finger can still scroll the page, and `none` when zoomed. `touch-action` has no effect on inline elements, and custom elements are inline by default, so an inline element is made a block while its controls are on.
 - **Reduced motion.** Nothing starts by itself, and Centre is not animated.
-- **Off screen.** If the page starts an automatic turn, it pauses while the element is not visible.
+- **Off screen.** An automatic turn started by the page pauses while the element is not visible.
 
-## The attributes
+## Attributes
 
-| Attribute | |
+| Attribute | What it does |
 |---|---|
-| `controls` | By default the controls are on (for a still picture, `on: false` in the options starts with them off). `controls="none"` turns them off. The attribute is watched, so you can change it at run time. |
-| `zoom-min`, `zoom-max` | The zoom range. They override the `limits` in the options, which override the defaults. `zoom-min` is at most 1 and `zoom-max` at least `zoom-min`, so Fit is always inside the range. Watched too. |
+| `controls` | The controls are on by default. `controls="none"` turns them off. For a still picture, `on: false` in the options starts with them off. The attribute is observed, so it can be changed at run time. |
+| `zoom-min`, `zoom-max` | The zoom range. They override `limits` in the options, which override the defaults. `zoom-min` is capped at 1 and `zoom-max` is at least `zoom-min`, so Fit is always within the range. Observed. |
 | `tilt-max`, `roll-max` | The tilt (30) and roll (180) limits, in degrees. |
-| `double-press` | By default a double tap zooms to 2× and back. `off` turns this off, like `doublePress: false`. Watched, and only this attribute resets it. |
-| `immersive` | A plain wheel zooms about the pointer, and a finger drag turns and tips. By default the plain wheel scrolls at Fit. The same as `immersive: true`. Watched, and only this attribute resets it. A bound bar does the same. |
+| `double-press` | By default a double tap zooms to 2× and back. `off` disables this, like `doublePress: false`. Observed; only this attribute resets it. |
+| `immersive` | The plain wheel zooms about the pointer, and a finger drag rotates and tilts. By default the plain wheel scrolls the page at Fit. Same as `immersive: true`. Observed; only this attribute resets it. A bound bar does the same. |
 
-## Limits that change
+## Changing the limits
 
-If the detail of a view changes (a map that loads more tiles, a body that the camera follows), change the range: call `setLimits` with any of `zoomMin`, `zoomMax`, `tiltMax` and `rollMax`.
+If a view's level of detail changes (a map that loads more tiles, or a body the camera follows), change the range by calling `setLimits` with any of `zoomMin`, `zoomMax`, `tiltMax` and `rollMax`.
 
 ```js no-check
 const { setLimits } = carryControls(this, { onChange, limits: { zoomMax: 5 } });
 setLimits({ zoomMax: 20 });
 ```
 
-The new numbers replace the `limits` from the package. The order is still the attribute, then the package, then the defaults, so a `zoom-max` attribute on the element overrides `setLimits`. Limits that you omit do not change. A zoom outside the new range is moved into it. A bound bar gets the new limits from the `kazoku-viewcarry` event and redraws its marks and sliders. The page, rather than the package, can also set the element's `zoom-min` and `zoom-max` attributes.
+The new values replace the package's `limits`; omitted limits are unchanged. The order of precedence is still attribute, package, default, so a `zoom-max` attribute on the element overrides `setLimits`. A zoom outside the new range is brought inside it. A bound bar receives the new limits through the `kazoku-viewcarry` event and redraws its marks and sliders. The page, as opposed to the package, can also set `zoom-min` and `zoom-max` on the element.
 
-## With a bar
+## Using a bar as well
 
-While a `<kazoku-view-controls for="card">` is bound to the same element, the bar handles the input. It marks the element with `data-kazoku-bar` and sends a `kazoku-viewbar` event, and the element turns off its own controls, so a drag is not handled twice. The page applies the bar's `kazoku-viewchange` events as usual. When the bar is removed, the element's own controls are on again, from Fit. With a bar, the zoom range comes from the bar's own `zoom-min`, `zoom-max`, `tilt-max` and `roll-max`. For any that are not set, it comes from the element (its attributes, then the `limits` from the package), which sends a `kazoku-viewcarry` event (`detail.limits`) when they change.
+While a `<kazoku-view-controls for="card">` is bound to the element, the bar handles input. It adds `data-kazoku-bar` to the element and sends a `kazoku-viewbar` event, and the element turns its own controls off, so that a drag is not handled twice. The page applies the bar's `kazoku-viewchange` events as usual. When the bar is removed, the element's own controls come back on, at Fit. With a bar, the zoom range comes from the bar's `zoom-min`, `zoom-max`, `tilt-max` and `roll-max`. Any that are not set come from the element (its attributes, then the package's `limits`), which sends a `kazoku-viewcarry` event (`detail.limits`) when they change.
 
-When the element moves the view itself (to a place that the user chose, not by a drag), call `show` with the new view: `yaw`, `tilt`, `zoom` and, if used, `roll`, `panX` and `panY`. `show` sets that view in the element's controller and does not call `onChange`. While a bar is bound it also sends `kazoku-viewshow` (`SHOW_EVENT`; `detail` is that view). The bar uses the new view and does not send `kazoku-viewchange`, so the page does not apply it twice. The bar's next change, from a zoom button or a drag, starts from that view. Without a bar, `show` only updates the controller, and the next drag starts from there.
+When the element moves the view itself (to a place the user chose other than by dragging), call `show` with the new `yaw`, `tilt`, `zoom` and, if used, `roll`, `panX` and `panY`. `show` sets the view in the element's controller without calling `onChange`. While a bar is bound, it also sends `kazoku-viewshow` (`SHOW_EVENT`, with the view as `detail`). The bar adopts the view without sending `kazoku-viewchange`, so the page does not apply it twice, and its next change (from a zoom button or a drag) starts from there. Without a bar, `show` only updates the controller, and the next drag starts from there.
 
 ## The zoom range
 
-The default is **0.1× to 50×** (`DEFAULT_LIMITS`; before 0.21 it was 1× to 5×). It can be wide because zooming does not draw more pixels: the canvas has a fixed size, within the renderer's limit of 4096 pixels a side and 6 million pixels. The minimum is arbitrary; a tenth of Fit shows the whole scene small. The maximum depends only on how much detail the picture has.
+The default is **0.1× to 50×** (`DEFAULT_LIMITS`; before 0.21 it was 1× to 5×). It can be this wide because zooming does not draw more pixels: the canvas has a fixed size, within the renderer's limits of 4096 pixels per side and 6 million pixels. The minimum is arbitrary: at a tenth of Fit the whole scene looks small. The useful maximum depends only on how much detail the picture has.
 
 If a package's picture has less detail, set other limits in `limits`, or with `zoom-max` on its tag:
 
-- A line drawing, an SVG, a star chart or a 3D model has detail at any scale: 50× or more.
-- A painted map is sharp to about 1.5× for a 2048 pixel map and about 3× for a 4096 pixel one, and blurred above that; its element sets a lower `zoomMax` until it loads finer tiles.
-- A view that spans many orders of magnitude (the planets and their distances) sets its own minimum, such as `zoomMin: 1e-6`.
+- A line drawing, SVG, star chart or 3D model has detail at any scale: 50× or more.
+- A painted map is sharp to about 1.5× for a 2048 pixel map and about 3× for a 4096 pixel one, and blurry beyond that. Its element sets a lower `zoomMax` until it loads finer tiles.
+- A view spanning many orders of magnitude (the planets and their distances) sets its own minimum, such as `zoomMin: 1e-6`.
 
-The zoom slider is logarithmic, so a press of − or + moves it the same distance anywhere. Over a wide range (100× or more from end to end) its marks are mainly powers of ten: 0.1× to 50× has the marks 0.1×, 1×, 10× and 50×, and 0.1× to 1000× has 0.1×, 1×, 10×, 100× and 1000×. A narrow range has the marks 1×, 2×, 3× and 5×.
+The zoom slider is logarithmic, so each press of − or + moves it by the same distance anywhere on the scale. Over a wide range (100× or more from end to end), its marks are mainly powers of ten: 0.1× to 50× has marks at 0.1×, 1×, 10× and 50×, and 0.1× to 1000× at 0.1×, 1×, 10×, 100× and 1000×. A narrow range has marks at 1×, 2×, 3× and 5×.
 
 ```js
 import { DEFAULT_LIMITS, readLimits, zoomMarks } from "@johnmorrisdotca/kazoku-ui/view-controls";
