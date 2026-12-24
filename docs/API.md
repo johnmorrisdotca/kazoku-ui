@@ -6060,7 +6060,7 @@ const EMBED_KINDS: readonly ["html", "module", "react", "vue", "angular", "svelt
 
 ### embedSnippet
 
-*function*. The text that puts an element in a page, for one way of making the page: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
+*function*. The text that puts an element in a page, for one type of code: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
 
 ```ts
 function embedSnippet(kind: EmbedKind, spec: SnippetSpec): string;
