@@ -13,7 +13,7 @@ description: ファミリー共通のインターフェース部品（トーク�
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/interface/define";
   import "@johnmorrisdotca/kazoku-ui/page-frame/define";
-  import { createFamilyClock } from "@johnmorrisdotca/kazoku-ui/clock"; // 共有シーンと一緒に公開されます。それまでは、時計の4つのメソッドを持つオブジェクトなら使えます
+  import { createFamilyClock } from "@johnmorrisdotca/kazoku-ui/clock"; // 同じ形（BarClock）のオブジェクトも使えます
   bar.clock = createFamilyClock();
   card.data = { kind: { en: "Planet · gas giant", ja: "惑星・ガス惑星" }, name: { en: "Jupiter", ja: "木星" }, stats: [/* 数値には、それぞれ出典をつけます */] };
 </script>
@@ -80,7 +80,7 @@ IBM PlexはSIL Open Font License 1.1で提供されており、フォントの�
 
 ## 時計
 
-操作バーは、ファミリーの時計（共有シーンの`createFamilyClock`）の形に合わせて作られています。`@johnmorrisdotca/kazoku-ui/clock`が公開されるまでは、両者がつながる場所は`src/interface/clock-adapter.ts`の1か所だけで、デモとテストが使う小さな代用の時計があり、本物が入ったら削除するというTODOがついています。代用の時計は、実際に経過した時間を数え、停止中も速さを保ち、「tick」は1秒に4回まで、停止中や隠れたタブでは出さず、動きを減らす設定の読み手には止まった状態で開きます。使うのはデモとテストだけで、パッケージからはエクスポートされません。
+操作バーは、ファミリーの時計（`@johnmorrisdotca/kazoku-ui/clock`の`createFamilyClock`、[時計](clock.md)を参照）に合わせて作られています。`BarClock`と同じ形のオブジェクトなら使えます。デモとテストは、`src/interface/clock-adapter.ts`にある小さな代わりの時計を使います。この時計はパッケージからはエクスポートされません。実際に経過した時間を数え、停止中も速さを保ち、「tick」を送るのは1秒に4回までで（停止中や隠れたタブでは送りません）、動きを減らす設定の人には停止した状態で始まります。
 
 ## ページを確かめる
 
