@@ -939,7 +939,7 @@ export function familyEmbedBuilder(config) {
       line.className = "fam-fine";
       line.textContent = option.say[page.lang].help;
       if (option.default !== undefined && option.kind !== "moves") {
-        const shown = option.kind === "boolean" ? say(option.default ? "on" : "off") : `${option.default}${unit(option)}`;
+        const shown = option.kind === "boolean" ? say(option.default ? "on" : "off") : `${displayChoice(option, page.lang, option.default)}${unit(option)}`;
         line.textContent += ` ${say("defaultIs", { value: shown })}`;
       }
       return line;

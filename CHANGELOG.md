@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A builder page names a default as its button does.** On a Japanese page the line under a choice said 「初期値：medium」 while the button said 「中」. It now says 「初期値：中」.
+
 ## [1.17.1] - 2026-12-24
 
 ### Fixed

@@ -144,6 +144,7 @@ test("in Japanese the panel's tabs and note are the builder's Japanese words, an
   await expect(panel(page).getByRole("tab").first()).toHaveText("カスタム要素");
   await expect(panel(page).locator("[part=note]")).toHaveText("初期値と異なる選択だけがコードに含まれます。");
   await expect(page.getByTestId("bld-link")).toHaveText("この設定へのリンクをコピー");
+  await expect(page.getByText("ダイヤルの大きさです。")).toHaveText("ダイヤルの大きさです。 初期値：中");
   await page.evaluate(() => document.dispatchEvent(new window.CustomEvent("kazoku-languagechange", { detail: { lang: "en" } })));
   await expect(panel(page).getByRole("tab").first()).toHaveText("Custom element");
   await expect(panel(page).locator("[part=note]")).toHaveText("Only choices that differ from the defaults are included in the code.");
