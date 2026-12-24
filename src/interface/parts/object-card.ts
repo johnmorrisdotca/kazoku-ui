@@ -130,6 +130,13 @@ export class ObjectCardElement extends InterfacePart {
     const actions = h(doc, "div", { class: "actions", part: "actions" });
     if (data.primary !== undefined) actions.append(h(doc, "kazoku-button", { variant: "filled", href: data.primary.href }, [say(data.primary.label, language)]));
     if (data.secondary !== undefined) actions.append(h(doc, "kazoku-button", { href: data.secondary.href }, [say(data.secondary.label, language)]));
+    // The numbers are redrawn while a reader may be on one of them: put the keyboard back where it was.
+    const controls = (): HTMLElement[] => [...this.#card.querySelectorAll<HTMLElement>("a, kazoku-icon-button, kazoku-button")];
+    const held = controls().indexOf(this.root.activeElement as HTMLElement);
     this.#card.replaceChildren(h(doc, "div", { class: "grab", "aria-hidden": "true" }), head, stats, h(doc, "p", { class: "note", part: "source-note" }, [words.everyNumber, this.getAttribute("sources-href") ? h(doc, "a", { href: this.getAttribute("sources-href") ?? undefined }, [words.everyNumberLink]) : words.everyNumberLink, words.everyNumberTail]), actions);
+    const again = controls()[held];
+    // The buttons are parts of their own: the focus goes to the control inside one.
+    const inner = again as (HTMLElement & { button?: HTMLElement; control?: HTMLElement }) | undefined;
+    (inner?.button ?? inner?.control ?? inner)?.focus({ preventScroll: true });
   }
 }
