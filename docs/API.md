@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.14.3, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.15.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -5972,7 +5972,7 @@ import { OptionsWindowElement, TAG } from '@johnmorrisdotca/kazoku-ui/options-wi
 
 ### OptionsWindowElement
 
-*class*. Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address), `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `lang`, `theme`. The default slot holds the page's controls. The `help` slot holds this window's help, below the shared gesture instructions.
+*class*. Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address), `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `start` (`folded` to start as the title chip), `lang`, `theme`. The default slot holds the page's controls. The `help` slot holds this window's help, below the shared gesture instructions.
 
 ```ts
 class OptionsWindowElement extends HTMLElement {
