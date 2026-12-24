@@ -161,11 +161,14 @@ export class SaveImageElement extends HTMLElement {
       globalThis.clearTimeout(this.#clear);
       this.#clear = globalThis.setTimeout(() => { if (status !== null) status.textContent = ""; }, 3000);
     };
+    // A call that is refused must not clear the flag of the save that is running.
+    let began = false;
     try {
       if (this.#target === undefined) this.#resolveTarget();
       if (this.#target === undefined) throw new Error("there is nothing to save: `for` does not match any element");
       if (this.#busy) throw new Error("a save is already in progress");
       this.#busy = true;
+      began = true;
       this.#busyButtons(true);
       const scale = Number(this.getAttribute("scale"));
       const background = this.getAttribute("background") ?? undefined;
@@ -187,7 +190,7 @@ export class SaveImageElement extends HTMLElement {
       this.dispatchEvent(new CustomEvent<SaveErrorDetail>(ERROR_EVENT, { detail: { format, error, reason }, bubbles: true, composed: true }));
       throw error;
     } finally {
-      if (this.#busy) {
+      if (began) {
         this.#busy = false;
         this.#busyButtons(false);
       }
