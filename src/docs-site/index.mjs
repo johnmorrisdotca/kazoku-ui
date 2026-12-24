@@ -44,7 +44,7 @@
 //     every set on the page switches to the same name, and the last pick is saved in localStorage when possible;
 //   - docs/site.json: { "job": "Japanese text tools for JavaScript", "icon": "<data: URI>", "pitch": { "en", "ja" },
 //     "name": { "en", "ja" }, "home": "overview", "entries": { "./wareki": { "en": "Era years", "ja": "和暦" } } }. "home" names a guide that is
-//     shown in full on the home page, in place of its pitch and install line. Only "job" is required: the
+//     shown in full on the home page, in place of its pitch and install line, and "script" a script in site/ for every page. Only "job" is required: the
 //     plain English description of what the package does. Every title that search engines read includes it with the Japanese
 //     name, as "<Name> <kanji> — <job>" (the docs' <title> and og:title, llms.txt; and, by the README standard, the npm
 //     description, the GitHub description, the README's title and the social preview). The rest is the header's lines
@@ -66,6 +66,7 @@
 //
 // A page of a family member loads the demo's site/kazoku-parts.js (the family's header parts) when the demo built one:
 // the file is checked for in site/ when the pages are written, so a package without it never requests a missing file.
+// The "script" of docs/site.json is loaded in the same way.
 //
 //   kazoku-docs-site build            run the examples, write the pages, index them for search (after `pnpm build`)
 //   kazoku-docs-site check            the same checks and the examples, writing nothing
@@ -205,6 +206,7 @@ export function packageOf(root) {
     nameLine: { en: config.name?.en ?? "", ja: config.name?.ja ?? "" },
     entryTitles: config.entries ?? {},
     home: config.home ?? null,
+    script: config.script ?? null,
   };
 }
 
@@ -945,6 +947,8 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 .docs-content img { display: block; max-width: 100%; height: auto; margin: 0 0 16px; border-radius: 10px; border: 1px solid var(--rule); }
 .docs-content table code { white-space: normal; overflow-wrap: break-word; }
 .docs-content td, .docs-content th { overflow-wrap: break-word; }
+/* Headings keep the letters they were written with: the names of packages and options are among them. */
+.docs-content th { font-size: .85rem; letter-spacing: 0; text-transform: none; }
 .docs-sort { font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: inherit; color: inherit; background: none; border: 0; border-radius: 6px; margin: -4px -6px; padding: 4px 6px; min-width: 24px; min-height: 24px; cursor: pointer; }
 .docs-sort::after { content: "\u00a0↕"; content: "\u00a0↕" / ""; font-weight: 400; color: var(--muted); }
 .docs-sort:hover, .docs-sort:hover::after { color: var(--accent); }
@@ -1217,7 +1221,7 @@ function frame(model, page, words, content) {
       </div>
       ${footer}
     </div>
-    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id, words)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
+    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id, words)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="${englishRoot}../kazoku-parts.js"></script>` : ""}${model.ownScript ? `\n    <script type="module" src="${englishRoot}../${escapeHtml(site.script)}"></script>` : ""}${page.script ? `\n    <script>${page.script}</script>` : ""}
   </body>
 </html>
 `;
@@ -1581,6 +1585,8 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
   cpSync(familyCss, join(docs, "family.css"));
   writeFileSync(join(docs, "docs.css"), DOCS_CSS);
   model.kazokuParts = existsSync(join(out, "kazoku-parts.js"));
+  model.ownScript = model.site.script !== null && existsSync(join(out, model.site.script));
+  if (model.site.script !== null && !model.ownScript) log(`note docs/site.json names the script ${model.site.script}, and it is not in the built site`);
   if (existsSync(join(root, "docs", "images"))) cpSync(join(root, "docs", "images"), join(docs, "images"), { recursive: true });
   const pages = [];
   for (const lang of LANGS) {

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **A docs site can load a script of the package's own.** `"script": "graphs.js"` in `docs/site.json` loads `site/graphs.js` on every page as a module, for example to replace pictures of graphs with live ones. If the file is not in the built site, no page asks for it and the build says so.
+
+### Changed
+
+- **Table headings on docs pages keep their upper and lower case.** They were shown in capitals, which changed the names of packages and options.
+
 ## [1.16.0] - 2026-12-24
 
 ### Added

@@ -98,6 +98,17 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     assert.ok(docs.docsProblems(root).some((problem) => problem.includes("docs/guides/absent.md is not there")));
     put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package" }));
 
+    const tutorial = (language = "") => readFileSync(join(out, `docs/${language}guides/tutorial.html`), "utf8");
+    put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package", script: "graphs.js" }));
+    await build();
+    assert.doesNotMatch(tutorial(), /graphs\.js/, "no page asks for a script that was not built");
+    assert.ok(messages.some((message) => /names the script graphs\.js, and it is not in the built site/.test(message)));
+    put("site/graphs.js", "");
+    await build();
+    assert.match(tutorial(), /<script type="module" src="\.\.\/\.\.\/graphs\.js"><\/script>/);
+    assert.match(tutorial("ja/"), /<script type="module" src="\.\.\/\.\.\/\.\.\/graphs\.js"><\/script>/);
+    put("docs/site.json", JSON.stringify({ title: "Sample", job: "A sample package" }));
+
     put("docs/guides/tutorial-2.md", guide("Second tutorial", "tutorial", "More."));
     await build();
     assert.match(home(), /<details open><summary>Getting started<\/summary>/, "the first steps are visible without a click");
