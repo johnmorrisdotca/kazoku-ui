@@ -48,7 +48,7 @@ export function readLimits(get: (name: string) => string | null | undefined, bas
 /** Degrees of turn for a drag across the view's whole width (half a turn), and of tilt across its whole height. */
 export const TURN_ACROSS = 180;
 export const TILT_ACROSS = 60;
-/** The arrow pad moves the view by this fraction of the view's size. */
+/** The pan pad moves the view by this fraction of the view's size. */
 export const PAN_STEP = 0.25;
 /** A zoom button multiplies the zoom by this. */
 export const ZOOM_STEP = 1.4;

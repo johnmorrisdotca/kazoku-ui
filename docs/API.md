@@ -218,7 +218,7 @@ const PACES: readonly Pace[];
 
 ### PAN_STEP
 
-*constant*. The arrow pad moves the view by this fraction of the view's size.
+*constant*. The pan pad moves the view by this fraction of the view's size.
 
 ```ts
 const PAN_STEP = 0.25;
