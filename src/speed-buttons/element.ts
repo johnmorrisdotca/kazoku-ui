@@ -105,7 +105,8 @@ export class SpeedButtonsElement extends HTMLElement {
       stopScheme();
       stopLanguage();
     };
-    this.#steps = parseSteps(this.getAttribute("steps"));
+    // Without the attribute, steps given to the property before now are kept.
+    if (this.hasAttribute("steps")) this.#steps = parseSteps(this.getAttribute("steps"));
     this.#start = parseSpeed(this.getAttribute("value"), this.#steps) ?? startStep(this.#steps);
     const kept = this.hasAttribute("address") ? parseSpeed(readParam(this.#key(), globalThis.location?.search ?? ""), this.#steps) : undefined;
     this.#value = kept ?? this.#start;
@@ -141,9 +142,13 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#steps = steps;
     this.#start = nearestStep(this.#start, steps) ?? startStep(steps);
     const kept = nearestStep(this.#value, steps) ?? this.#start;
-    if (kept !== this.#value) this.#value = kept;
+    const moved = kept !== this.#value;
+    this.#value = kept;
     this.#render();
-    if (kept !== this.#value) this.#dispatch("set");
+    if (moved && this.#ready) {
+      this.#reflect();
+      this.#dispatch("set");
+    }
   }
 
   #choose(next: number, reason: "user" | "set"): void {
