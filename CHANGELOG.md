@@ -8,7 +8,18 @@
 
 ### Fixed
 
-- **French labels have a non-breaking space before a colon,** as in « Crédit : », in the embed panel, the favourites list, the options window, the object card, the reading page and the control bar.
+- **French labels have a non-breaking space before a colon,** as in « Crédit : », in the favourites list, the options window, the object card, the reading page and the control bar.
+
+## [1.14.2] - 2026-12-24
+
+### Changed
+
+- **The Japanese of the family list reads better** in fourteen places, after a reading of the whole list: Nanori says that its names are for test data, Fuda Cards says a stack of cards (its old word read as a mountain), and Uchusen Rockets says that the parts fit together. Run `kazoku-family-readme` to update the README block.
+- **The embed builder's Japanese button for “Reset”** says 「リセット」; its old word, 「元に戻す」, means undo. The sort choice that puts number cards first now says so: 「数札が先」.
+
+### Fixed
+
+- **The embed panel writes the credit line's colon as each language does:** 「クレジット：」 in Japanese, and with a space before it in French.
 
 ## [1.14.1] - 2026-12-24
 

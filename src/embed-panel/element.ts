@@ -539,6 +539,7 @@ export class EmbedPanelElement extends HTMLElement {
     if (!this.#built) return;
     const el = this.#el as Record<string, HTMLElement>;
     const words = this.#words_();
+    const language = this.#language();
     for (const button of el["sizeGroup"]!.querySelectorAll<HTMLButtonElement>("button")) button.setAttribute("aria-pressed", String(Number(button.dataset["size"]) === this.#size));
     for (const tab of el["tabs"]!.querySelectorAll<HTMLButtonElement>("button")) {
       const on = tab.dataset["kind"] === this.#kind;
@@ -554,11 +555,10 @@ export class EmbedPanelElement extends HTMLElement {
     el["note"]!.hidden = note === "";
     // recreate the credit's nodes only when its content changes, so a focused credit link keeps focus
     const parts = this.#creditParts();
-    const label = `${words.credits}${this.#language() === "fr" ? "\u00a0" : ""}: `;
-    const said = JSON.stringify([label, parts.map((one) => (typeof one === "string" ? one : [one.textContent, one.getAttribute("href")]))]);
+    const said = JSON.stringify([words.credits, parts.map((one) => (typeof one === "string" ? one : [one.textContent, one.getAttribute("href")]))]);
     if (said !== this.#creditsSaid) {
       this.#creditsSaid = said;
-      el["credits"]!.replaceChildren(...(parts.length === 0 ? [] : [label, ...parts]));
+      el["credits"]!.replaceChildren(...(parts.length === 0 ? [] : [`${words.credits}${language === "ja" ? "：" : language === "fr" ? "\u00a0: " : ": "}`, ...parts]));
     }
     el["credits"]!.hidden = parts.length === 0;
     this.#links();

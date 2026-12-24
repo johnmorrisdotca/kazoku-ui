@@ -240,7 +240,7 @@ test("the words follow the language: Japanese labels, English back again", async
   await expect(tab(page, "module")).toHaveText("ESモジュール");
   await expect(tab(page, "image")).toHaveText("画像のアドレス");
   await expect(page.locator(`${P} [part="title"]`)).toHaveText("自分のページに入れる");
-  await expect(page.locator(`${P} [part="credits"]`)).toContainText("クレジット");
+  await expect(page.locator(`${P} [part="credits"]`)).toContainText("クレジット：");
   await page.locator('[data-testid="language"] .opener').click();
   await page.locator('[data-testid="language"] button', { hasText: "English" }).click();
   await expect(page.locator(`${P} [part="copy"]`)).toHaveText("Copy code");
