@@ -1,7 +1,7 @@
 # Save image
 
-`<kazoku-save-image>`: Save PNG and Save SVG buttons for a canvas, an SVG or any element on the page. It never draws the scene: it saves what the target shows, gives the picture to the browser
-as a download, and tells the page with an event.
+`<kazoku-save-image>` shows Save PNG and Save SVG buttons for a canvas, an SVG or any element on the page. It does not draw anything of its own: it captures what the target shows, downloads
+the picture and sends an event.
 
 ```html
 <canvas id="art" width="360" height="200"></canvas>
@@ -11,53 +11,53 @@ as a download, and tells the page with an event.
 </script>
 ```
 
-| Target | Buttons | How |
+| Target | Buttons | What is saved |
 |---|---|---|
-| A `<canvas>` | Save PNG | The canvas' own pixels, at its own size. |
-| An `<svg>` | Save PNG, Save SVG | The SVG is written out as a complete file (namespaces, size, `viewBox`, and the styles it is drawn in), as SVG, or drawn as a PNG. |
-| Any other element | Save PNG | Drawn through an SVG `foreignObject`, with every computed style written in: layout, colours, borders, radii, text, inline SVG. A `<canvas>` inside it is drawn in as a picture. |
+| A `<canvas>` | Save PNG | The canvas's own pixels, at its own size. |
+| An `<svg>` | Save PNG, Save SVG | A complete SVG file (with namespaces, size, `viewBox` and computed styles), or a PNG of it. |
+| Any other element | Save PNG | The element drawn through an SVG `foreignObject` with all computed styles: layout, colours, borders, radii, text and inline SVG. A `<canvas>` inside it is included as an image. |
 
 ## Attributes
 
-| Attribute | |
+| Attribute | Meaning |
 |---|---|
-| `for` | The id of the target; found in the button's own tree first, so it works inside a shadow root. Or set `element.target = someElement`. |
-| `formats` | `png svg`: which buttons, in order. One the target cannot give (SVG of a canvas) is left out. |
-| `name` | The file name without its extension: `image` by default. Anything unsafe in a file name (`/ \ : * ? " < > |`, control characters) becomes `-`. |
-| `scale` | PNG pixels for each CSS pixel of an SVG or element: 2 by default. It is lowered if needed, so that no side is over 8192 pixels and the whole picture is at most 36 million. A canvas is saved at its own pixel size (size it for a sharper picture). |
-| `background` | A CSS colour painted behind a PNG. Transparent without it. |
-| `manual` | Make the picture and send the event, but download nothing (the page keeps the blob). |
-| `no-inline-styles` | Leave the computed styles out of what is saved (a page whose SVG already carries its own attributes, and wants a smaller file). |
-| `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English. |
-| `theme` | `light` or `dark`: its own look, otherwise the page's `data-theme` or the device's. |
+| `for` | The ID of the target, searched for in the button's own tree first, so it works inside a shadow root. You can also set `element.target = someElement`. |
+| `formats` | The buttons to show, in order: `png svg`. Formats the target does not support (SVG for a canvas) are left out. |
+| `name` | The file name without its extension, `image` by default. Characters that are unsafe in a file name (`/ \ : * ? " < > |`, control characters) become `-`. |
+| `scale` | PNG pixels per CSS pixel for an SVG or element, 2 by default. It is lowered if needed, so that no side exceeds 8192 pixels and the image has at most 36 million pixels. A canvas is saved at its own pixel size, so make it larger for a sharper picture. |
+| `background` | A CSS colour behind a PNG. Transparent by default. |
+| `manual` | Create the picture and send the event without downloading, so that your page can use the blob. |
+| `no-inline-styles` | Do not include computed styles, for a smaller file when your SVG already has its own attributes. |
+| `lang` | `en` or `ja`: the nearest `lang` above it by default, or English. |
+| `theme` | `light` or `dark` for this element only. By default the page's `data-theme` or the device's setting. |
 
-`element.save(format?)` saves as a button would and resolves with the same detail as the event (the first button's format by default); `element.words = { png: "Download PNG" }` replaces labels.
-Colours are custom properties: `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line`, `--kazoku-accent`; the parts are `group` and `button`.
+`element.save(format?)` saves as a button does (in the first button's format by default) and resolves with the event's `detail`. `element.words = { png: "Download PNG" }` replaces labels.
+Style it with the custom properties `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent` and the parts `group` and `button`.
 
 ## Events
 
-`kazoku-save` (bubbles, crosses shadow roots), after the picture is made. `event.detail`:
+After creating the picture, the element sends `kazoku-save`, which bubbles and crosses shadow roots. `event.detail`:
 
 | Field | Meaning |
 |---|---|
 | `blob` | The picture. |
 | `format` | `png` or `svg`. |
 | `width`, `height` | Pixels for a PNG, CSS pixels for an SVG. |
-| `filename` | What the browser was offered, with the extension. |
+| `filename` | The download's file name, with its extension. |
 | `reason` | `user` (a button) or `api` (`save()`). |
 
-`kazoku-saveerror` has `{ format, error, reason }`, when the picture could not be made (no target, a format the target cannot give, the browser would not draw it). The group also has a status line for a screen reader (Saved, Could not save).
+If the picture cannot be created (there is no target, the target does not support the format, or the browser cannot draw it), it sends `kazoku-saveerror` with `{ format, error, reason }`. The group also has a status line for screen readers (Saved, Could not save).
 
-## Limits of a picture of an element
+## What a picture of an element leaves out
 
-The picture is made by the browser drawing an SVG image of the element, and an image has no network and no page behind it. So: web fonts are not in it (the system's fonts are used), `::before` and `::after` are
-not drawn, an `<img>` is carried only as a `data:` URL (one whose pixels the page may read is converted; a cross-origin one is left out), and `<use href="#id">` of something outside the element is not found.
+The browser draws the element as an SVG image, with no access to the network or the rest of the page. So the picture uses system fonts instead of web fonts and has no `::before` or `::after`
+content. An `<img>` appears only as a `data:` URL: an image whose pixels the page can read is converted, and a cross-origin one is left out. `<use href="#id">` cannot refer to anything outside the element.
 To save any of these, draw it into a canvas and save the canvas.
 
 ## Content-Security-Policy
 
-The buttons' styles are adopted as a constructable stylesheet (see [csp.md](csp.md)). A canvas is saved with no request. An SVG or element is drawn through an image with a `data:` URL, so a page that sets `img-src`
-must allow `data:` for those two; `demo/csp.html` runs with `img-src data:` and a strict `style-src`.
+The button styles are a constructable stylesheet (see [csp.md](csp.md)). Saving a canvas makes no request. An SVG or element is drawn through an image with a `data:` URL, so a policy that sets `img-src`
+must allow `data:` for these two. `demo/csp.html` runs with `img-src data:` and a strict `style-src`.
 
 ## Without the element
 
@@ -69,11 +69,11 @@ downloadBlob(blob, filenameFor("my picture", "png")); // "my picture.png"
 await saveImage(svgElement, { format: "svg", name: "jersey" }); // both in one
 ```
 
-`serializeSvg(svg)`, `serializeElement(element)`, `svgToPng(text, width, height, scale, background?)`, `kindOf`, `sizeOf`, `parseFormats`, `formatsFor`, `pixelSize` and the words are there too. Nothing touches the DOM at import,
-so the entry imports on a server.
+`serializeSvg(svg)`, `serializeElement(element)`, `svgToPng(text, width, height, scale, background?)`, `kindOf`, `sizeOf`, `parseFormats`, `formatsFor`, `pixelSize` and the labels are also exported. Nothing touches the DOM at import,
+so you can import the entry on a server.
 
 ## The demo and the tests
 
-Buttons 44 px tall for a finger and 36 px with a mouse; on a phone only the download icon shows, and a screen reader still reads the words. Labels in English and Japanese ([labels.md](labels.md)). `demo/save-image.html` saves a canvas, an SVG and a piece of the page and
-shows what came back. `pnpm test:demo` tests it in Chromium and WebKit at a phone's width and a desk's (`e2e/save-image.demo.mjs`): each file read from disk (the PNG header and size, pixels drawn back from the saved file, the SVG
-drawn with none of the page's styles), the colour asked for, the scale and its limits, `manual`, the error event, Japanese, a target inside a shadow root, and the same under a strict policy.
+Buttons are 44 px tall for touch and 36 px with a mouse. On a phone only the download icon shows, and screen readers still read the text. Labels are in English and Japanese ([labels.md](labels.md)). `demo/save-image.html` saves a canvas, an SVG and part of the page, and
+shows the results. `pnpm test:demo` tests it in Chromium and WebKit at phone and desktop widths (`e2e/save-image.demo.mjs`): each file read from disk (the PNG header and size, pixels read back from the saved file, an SVG
+drawn with none of the page's styles), the requested colour, the scale and its limits, `manual`, the error event, Japanese, a target inside a shadow root, and the same under a strict policy.
