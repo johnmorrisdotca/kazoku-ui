@@ -472,3 +472,14 @@ test("a view's host is asked first, then each ancestor, and up out of a shadow r
   loop.parentElement = loop;
   assert.equal(stillAskedFor(loop), null, "a loop ends");
 });
+
+test("a scope releases only what it got: an asset that failed to be made is not its to release", () => {
+  const cache = createAssetCache({ lingerMs: 0 });
+  cache.acquire("k", () => 1);
+  const scope = cache.scope();
+  cache.release("k");
+  assert.throws(() => scope.acquire("k", () => { throw new Error("no file"); }));
+  cache.acquire("k", () => 2);
+  scope.release();
+  assert.equal(cache.stats().refs, 1);
+});

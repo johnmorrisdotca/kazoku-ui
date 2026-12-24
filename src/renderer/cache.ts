@@ -97,8 +97,9 @@ export function createAssetCache(options: AssetCacheOptions = {}): AssetCache {
       const taken: string[] = [];
       return {
         acquire(key, make, dispose) {
+          const value = cache.acquire(key, make, dispose);
           taken.push(key);
-          return cache.acquire(key, make, dispose);
+          return value;
         },
         release() {
           for (const key of taken.splice(0)) cache.release(key);
