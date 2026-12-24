@@ -274,9 +274,9 @@ if ("customElements" in window) {
 
 ## Languages / 言語
 
-Every label is in English, Japanese and French, and a unit test checks that every key is in all three. `lang="ja"` (on the element or on a parent) selects Japanese, `lang="fr"` selects French and any other value selects English. You can override the labels of either language: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`. The language picker names each language in its own language. The Japanese versions of the guides are in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja).
+Every label is in English, Japanese and French, and a unit test checks that every key is in all three. `lang="ja"` (on the element or on a parent) selects Japanese, `lang="fr"` selects French and any other value selects English. You can override the labels of any language: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`. The language picker names each language in its own language. The Japanese versions of the guides are in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja).
 
-すべてのラベルは英語、日本語、フランス語で用意され、どのキーも3つすべてにあることをユニットテストで確認します。要素か親要素に `lang="ja"` を付けると日本語、`lang="fr"` を付けるとフランス語、それ以外は英語です。どちらの文言も `element.words = { front: "Home" }` や `wordsFor("ja", { front: "ホーム" })` で上書きできます。言語の選択では各言語をその言語の名前で表示します。ガイドの日本語版は [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。
+すべてのラベルは英語、日本語、フランス語で用意され、どのキーも3言語すべてにあることをユニットテストで確認します。要素か親要素に `lang="ja"` を付けると日本語、`lang="fr"` を付けるとフランス語、それ以外は英語です。どの言語の文言も `element.words = { front: "Home" }` や `wordsFor("ja", { front: "ホーム" })` で上書きできます。言語の選択では各言語をその言語の名前で表示します。ガイドの日本語版は [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。
 
 ## Roadmap / 今後の予定
 

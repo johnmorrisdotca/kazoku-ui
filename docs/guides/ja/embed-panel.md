@@ -178,7 +178,7 @@ console.log(embedSnippet("iframe", { package: "p", cdn: "c", tag: "x-y", element
 // true
 ```
 
-このモジュールはサーバーでも読み込めます。ページには何も触りません。言葉 (`WORDS`、`wordsFor`、`languageOf`、`kindLabel`) は英語、日本語、フランス語で、すべてのキーが3つすべてにあります。一覧は[ラベル](../../labels.md)にあります。`DEFAULT_KINDS`、`DEFAULT_SIZES`、`DEFAULT_SIZE`、`KIND_ADDRESS_KEY` (`embed`)、`SIZE_ADDRESS_KEY` (`size`) が既定値です。
+このモジュールはサーバーでも読み込めます。ページには何も触りません。言葉 (`WORDS`、`wordsFor`、`languageOf`、`kindLabel`) は英語、日本語、フランス語で、どのキーも3言語すべてにあります。一覧は[ラベル](../../labels.md)にあります。`DEFAULT_KINDS`、`DEFAULT_SIZES`、`DEFAULT_SIZE`、`KIND_ADDRESS_KEY` (`embed`)、`SIZE_ADDRESS_KEY` (`size`) が既定値です。
 
 ## アクセシビリティ
 

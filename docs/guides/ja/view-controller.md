@@ -110,7 +110,7 @@ console.log(Object.keys(DEFAULT_KEYS).join(" "));
 | `WHEEL_GESTURE_MS` | 間隔が300ミリ秒より短いホイールの動きは、ホイールの1回の回転、または1回のスワイプとして扱います。 |
 | `TURN_ACROSS`、`TILT_ACROSS` | ビューの幅いっぱいでの回転の度数（180）と、高さいっぱいでの傾きの度数（60）。 |
 | `ZOOM_STEP`、`PAN_STEP`、`ZOOMED` | ズームボタンの倍率（1.4）、矢印パッドの1歩（ビューの4分の1）、これ以下のズームでは「ズームしていない」と見なす値。 |
-| `PACES`、`PACE_FACTOR`、`parsePace`、`parseLevel` | 以前の速さの言葉（`slow`、`medium`、`fast`。アドレスからは今も読みます）、レベル（`basic`、`advanced`）、属性の読み方。 |
+| `PACES`、`PACE_FACTOR`、`parsePace`、`parseLevel` | 以前の速さの言葉（`slow`、`medium`、`fast`。アドレスに書かれていれば今も読み取ります）、レベル（`basic`、`advanced`）、属性の読み方。 |
 
 ```js
 import { PACE_FACTOR, PACES, PAN_STEP, TILT_ACROSS, TURN_ACROSS, ZOOMED, ZOOM_STEP, between, clamp, clampPan, degreesPerPixel, dragTurn, parseLevel, parsePace, pinchTo, wheelZoomFactor, wrapYaw, zoomAbout } from "@johnmorrisdotca/kazoku-ui/view-controls";
