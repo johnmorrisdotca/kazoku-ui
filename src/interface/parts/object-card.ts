@@ -98,8 +98,9 @@ export class ObjectCardElement extends InterfacePart {
     const doc = this.ownerDocument;
     const language = this.language;
     const { words } = this;
+    const colon = language === "fr" ? "\u00a0: " : ": ";
     const both = data.name.ja !== "" && data.name.ja !== data.name.en;
-    setAttr(this.#card, "aria-label", `${words.card}: ${data.name.en}${both ? ` ${data.name.ja}` : ""}`);
+    setAttr(this.#card, "aria-label", `${words.card}${colon}${data.name.en}${both ? ` ${data.name.ja}` : ""}`);
     setAttr(this.#card, "role", "region");
     const close = h(doc, "kazoku-icon-button", { class: "close", icon: "close", lang: language });
     close.addEventListener("click", () => {
@@ -120,7 +121,7 @@ export class ObjectCardElement extends InterfacePart {
       const label = say(stat.label, language);
       const value = h(doc, "dd", { part: "value", "data-computed": stat.computed === true });
       const sourceText = stat.source === undefined ? "" : say(stat.source.label, language);
-      const link = stat.source !== undefined ? h(doc, "a", { href: stat.source.href, "aria-label": `${label}: ${text}${stat.unit ? ` ${stat.unit}` : ""}. ${words.source}: ${sourceText}${stat.computed === true ? `. ${words.computed}` : ""}`, title: `${words.source}: ${sourceText}` }) : h(doc, "span", {});
+      const link = stat.source !== undefined ? h(doc, "a", { href: stat.source.href, "aria-label": `${label}${colon}${text}${stat.unit ? ` ${stat.unit}` : ""}. ${words.source}${colon}${sourceText}${stat.computed === true ? `. ${words.computed}` : ""}`, title: `${words.source}${colon}${sourceText}` }) : h(doc, "span", {});
       link.append(h(doc, "span", { class: "num" }, valueNodes(doc, stat.value)));
       if (stat.unit !== undefined && stat.unit !== "") link.append(" ", h(doc, "span", { class: "unit" }, [stat.unit]));
       value.append(link);

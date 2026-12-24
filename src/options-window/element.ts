@@ -287,7 +287,7 @@ export class OptionsWindowElement extends HTMLElement {
     if (title) {
       title.textContent = name;
       title.setAttribute("aria-expanded", String(this.#open));
-      title.setAttribute("aria-label", this.#open ? name : `${words.expand}: ${name}`);
+      title.setAttribute("aria-label", this.#open ? name : `${words.expand}${this.#language() === "fr" ? "\u00a0" : ""}: ${name}`);
     }
     if (help) {
       help.textContent = "?";

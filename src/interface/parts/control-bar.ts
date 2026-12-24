@@ -263,7 +263,7 @@ export class ControlBarElement extends InterfacePart {
       } else if (act === "flight" || act === "place") {
         setAttr(button, "pressed", String(flag(this, act === "flight" ? "flight" : "place-on")));
       } else if (act === "look") {
-        setAttr(button, "label", `${words.look}: ${lookName(this.look, words)}`);
+        setAttr(button, "label", `${words.look}${language === "fr" ? "\u00a0" : ""}: ${lookName(this.look, words)}`);
       }
     }
     const moment = clock === undefined ? "—" : formatMoment(clock.time, language, this.#zone(), true).trim();

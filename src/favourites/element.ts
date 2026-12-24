@@ -243,7 +243,7 @@ export class FavouritesElement extends HTMLElement {
     if (open instanceof HTMLAnchorElement) open.href = href;
     const added = this.ownerDocument.createElement("time");
     added.dateTime = one.added;
-    added.textContent = `${words.added}: ${date.format(new Date(one.added))}`;
+    added.textContent = `${words.added}${language === "fr" ? "\u00a0" : ""}: ${date.format(new Date(one.added))}`;
     const note = this.ownerDocument.createElement("input");
     note.className = "note";
     note.type = "text";

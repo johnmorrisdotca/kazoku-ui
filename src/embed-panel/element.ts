@@ -554,10 +554,11 @@ export class EmbedPanelElement extends HTMLElement {
     el["note"]!.hidden = note === "";
     // the credit's nodes are made again only when what it says changes, so a focused credit link keeps its focus
     const parts = this.#creditParts();
-    const said = JSON.stringify([words.credits, parts.map((one) => (typeof one === "string" ? one : [one.textContent, one.getAttribute("href")]))]);
+    const label = `${words.credits}${this.#language() === "fr" ? "\u00a0" : ""}: `;
+    const said = JSON.stringify([label, parts.map((one) => (typeof one === "string" ? one : [one.textContent, one.getAttribute("href")]))]);
     if (said !== this.#creditsSaid) {
       this.#creditsSaid = said;
-      el["credits"]!.replaceChildren(...(parts.length === 0 ? [] : [`${words.credits}: `, ...parts]));
+      el["credits"]!.replaceChildren(...(parts.length === 0 ? [] : [label, ...parts]));
     }
     el["credits"]!.hidden = parts.length === 0;
     this.#links();

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **French labels have a non-breaking space before a colon,** as in « Crédit : », in the embed panel, the favourites list, the options window, the object card, the reading page and the control bar.
+
 ## [1.14.1] - 2026-12-24
 
 ### Changed

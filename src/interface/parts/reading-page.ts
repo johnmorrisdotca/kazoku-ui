@@ -110,11 +110,12 @@ export class ReadingPageElement extends InterfacePart {
   #value(doc: Document, value: string | number | null | undefined, unit: string | undefined, source: SourceLink | undefined, language: Language, label: string): HTMLElement {
     const text = formatValue(value);
     const where = source === undefined ? "" : say(source.label, language);
+    const colon = language === "fr" ? "\u00a0: " : ": ";
     const content: (string | Node)[] = [h(doc, "span", { class: "num" }, valueNodes(doc, value))];
     if (unit !== undefined && unit !== "") content.push(" ", h(doc, "span", { class: "unit" }, [unit]));
     return source === undefined
       ? h(doc, "span", {}, content)
-      : h(doc, "a", { href: source.href, "aria-label": `${label}: ${text}${unit ? ` ${unit}` : ""}. ${this.words.source}: ${where}`, title: `${this.words.source}: ${where}` }, content);
+      : h(doc, "a", { href: source.href, "aria-label": `${label}${colon}${text}${unit ? ` ${unit}` : ""}. ${this.words.source}${colon}${where}`, title: `${this.words.source}${colon}${where}` }, content);
   }
 
   protected paint(): void {
@@ -146,6 +147,7 @@ export class ReadingPageElement extends InterfacePart {
         tile.link !== undefined && h(doc, "a", { class: "go", href: tile.link.href }, [say(tile.link.label, language)]),
       ]))),
     ]);
+    const colon = language === "fr" ? "\u00a0: " : ": ";
     const table = h(doc, "table", {}, [
       h(doc, "thead", {}, [h(doc, "tr", {}, [h(doc, "th", { scope: "col" }, [words.measure]), h(doc, "th", { scope: "col" }, [words.value]), h(doc, "th", { scope: "col", class: "c" }, [words.comparison])])]),
       h(doc, "tbody", {}, data.numbers.map((row) => {
@@ -153,7 +155,7 @@ export class ReadingPageElement extends InterfacePart {
         return h(doc, "tr", {}, [
           h(doc, "th", { scope: "row" }, [label]),
           h(doc, "td", { class: "v" }, [this.#value(doc, row.value, row.unit, row.source, language, label)]),
-          h(doc, "td", { class: "c" }, [row.comparison === undefined ? "" : `${say(row.comparison, language)} · `, row.source !== undefined && h(doc, "a", { href: row.source.href, "aria-label": `${label}: ${words.source}: ${say(row.source.label, language)}` }, [words.sourceWord])]),
+          h(doc, "td", { class: "c" }, [row.comparison === undefined ? "" : `${say(row.comparison, language)} · `, row.source !== undefined && h(doc, "a", { href: row.source.href, "aria-label": `${label}${colon}${words.source}${colon}${say(row.source.label, language)}` }, [words.sourceWord])]),
         ]);
       })),
     ]);
