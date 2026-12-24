@@ -203,3 +203,13 @@ test("on a phone the links keep to one row in both languages, so the page stays 
   }
   expect(high[1]).toBe(high[0]);
 });
+
+test("on a wide page a long pitch leaves the links at its right, at the top", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page);
+  const tops = () => page.evaluate(() => ["header", "header nav"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top)));
+  const [top, short] = await tops();
+  expect(short).toBe(top);
+  await page.locator("header [data-say=pitch]").evaluate((el) => { el.textContent = "A long line about the package. ".repeat(12); });
+  expect(await tops()).toEqual([top, top]);
+});
