@@ -156,3 +156,22 @@ test("both languages have the words for an entry that loads files on demand", ()
   for (const language of ["en", "ja"] as const) for (const key of ["size", "sizeChunks", "sizeLazy"]) assert.ok(docs.DOCS_WORDS[language][key], `${language} ${key}`);
   for (const key of ["{size}", "{count}", "{total}", "{largest}"]) for (const language of ["en", "ja"] as const) assert.ok(docs.DOCS_WORDS[language].sizeChunks!.includes(key), `${language} ${key}`);
 });
+
+test("an entry that loads parts later is measured by its own file, whichever part comes first", async () => {
+  const root = mkdtempSync(join(tmpdir(), "docs-size-"));
+  try {
+    mkdirSync(join(root, "src"), { recursive: true });
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@example/parts", version: "1.0.0", exports: { "./picker": "./dist/picker.js" } }));
+    const rows = (count: number) => Array.from({ length: count }, (_, i) => `"row ${i} ${(i * 2654435761) % 99991}"`).join(",");
+    // Past eight parts, the bundler can list a part before the entry that loads it.
+    const parts = Array.from({ length: 10 }, (_, i) => i);
+    writeFileSync(join(root, "src", "picker.ts"), `export const load = () => Promise.all([${parts.map((i) => `import("./part${i}.ts")`).join(", ")}]);\n`);
+    for (const i of parts) writeFileSync(join(root, "src", `part${i}.ts`), `export const rows = [${rows(i === 7 ? 400 : 50)}];\n`);
+    const { entries } = await docs.measureBundles(root);
+    const picker = entries["./picker"]!;
+    assert.ok(picker.minified < 800, `the entry's own file is measured (${picker.minified} bytes)`);
+    assert.equal(picker.chunks?.count, parts.length);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

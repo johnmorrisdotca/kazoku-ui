@@ -81,7 +81,7 @@
 // README standard: `ts no-run` is type-checked and not run, `ts no-check` is shown and neither.
 import { spawn, spawnSync } from "node:child_process";
 import console from "node:console";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, posix, relative, resolve } from "node:path";
 import process from "node:process";
@@ -865,7 +865,9 @@ export async function measureBundles(root) {
   const entries = {};
   for (const entry of entryPointsOf(site).filter((one) => one.file !== undefined && one.runtime)) {
     const built = await esbuild.build({ entryPoints: [entry.file], bundle: true, splitting: true, outdir: "out", metafile: true, minify: true, format: "esm", platform: entry.platform, target: "es2020", write: false, logLevel: "silent", loader: { ".css": "text", ".svg": "text", ".txt": "text" }, mainFields: ["module", "main"] });
-    const own = Object.entries(built.metafile.outputs).find(([, output]) => output.entryPoint !== undefined)?.[0];
+    // A part loaded later has an entry point of its own, so the entry's output is the one built from its file. The paths are from the working directory.
+    const wanted = realpathSync(entry.file);
+    const own = Object.entries(built.metafile.outputs).find(([, output]) => output.entryPoint !== undefined && realpathSync(resolve(output.entryPoint)) === wanted)?.[0];
     const files = built.outputFiles.map((file) => ({ own: file.path.endsWith(`/${own}`), bytes: file.contents }));
     const main = files.find((file) => file.own) ?? files[0];
     const lazy = files.filter((file) => file !== main).map((file) => ({ minified: file.bytes.length, gzip: gzipSync(file.bytes, { level: 9 }).length }));
