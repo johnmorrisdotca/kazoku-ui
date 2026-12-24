@@ -17,7 +17,7 @@ const SHEET = "(max-width: 700px)";
 
 /**
  * Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address),
- * `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `lang`, `theme`.
+ * `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `start` (`folded` to start as the title chip), `lang`, `theme`.
  * The default slot holds the page's controls. The `help` slot holds this window's help, below the shared gesture instructions.
  */
 export class OptionsWindowElement extends HTMLElement {
@@ -112,6 +112,11 @@ export class OptionsWindowElement extends HTMLElement {
     return this.#sheetMedia?.matches === true;
   }
 
+  /** A phone's sheet and the shelf stay where they are: their title is tapped, never dragged. */
+  #docked(): boolean {
+    return this.#sheet() || parseVariant(this.getAttribute("variant")) === "shelf";
+  }
+
   #onSheet = (): void => {
     this.classList.toggle("as-sheet", this.#sheet());
     this.#placeNow();
@@ -128,19 +133,24 @@ export class OptionsWindowElement extends HTMLElement {
   #read(): { open: boolean; snap: Snap; at?: { x: number; y: number } } {
     if (this.hasAttribute("address")) {
       const keys = addressKeys(this.getAttribute("address-keys"));
-      return this.#fromPlace(readParam(keys.open) !== "off", readParam(keys.place));
+      const asked = readParam(keys.open);
+      return this.#fromPlace(asked === "on" || (asked !== "off" && this.#startsOpen()), readParam(keys.place));
     }
     const key = this.getAttribute("storage") || STORAGE_KEY;
     try {
       const raw = localStore()?.getItem(key);
       if (raw) {
         const parsed = JSON.parse(raw) as { open?: boolean; place?: string };
-        return this.#fromPlace(parsed.open !== false, parsed.place ?? null);
+        return this.#fromPlace(parsed.open ?? this.#startsOpen(), parsed.place ?? null);
       }
     } catch {
       /* a store that throws is treated as empty */
     }
-    return { open: true, snap: "tr" };
+    return { open: this.#startsOpen(), snap: "tr" };
+  }
+
+  #startsOpen(): boolean {
+    return this.getAttribute("start") !== "folded";
   }
 
   #fromPlace(open: boolean, place: string | null): { open: boolean; snap: Snap; at?: { x: number; y: number } } {
@@ -196,7 +206,7 @@ export class OptionsWindowElement extends HTMLElement {
     const place = this.#snap === "free" ? `${Math.round(this.offsetLeft)},${Math.round(this.offsetTop)}` : this.#snap;
     if (this.hasAttribute("address")) {
       const keys = addressKeys(this.getAttribute("address-keys"));
-      this.#writer.write((search) => applyParams(search, { [keys.open]: this.#open ? null : "off", [keys.place]: place === "tr" ? null : place }));
+      this.#writer.write((search) => applyParams(search, { [keys.open]: this.#open === this.#startsOpen() ? null : this.#open ? "on" : "off", [keys.place]: place === "tr" ? null : place }));
       return;
     }
     remember(this.getAttribute("storage") || STORAGE_KEY, JSON.stringify({ open: this.#open, place }));
@@ -240,6 +250,7 @@ export class OptionsWindowElement extends HTMLElement {
     name.className = "name";
     name.dataset.act = "title";
     name.tabIndex = 0;
+    name.setAttribute("role", "button");
     name.setAttribute("part", "title");
     bar.append(handle, name);
     for (const act of ["help", "fold"] as const) {
@@ -266,6 +277,7 @@ export class OptionsWindowElement extends HTMLElement {
     bar.addEventListener("pointermove", this.#move);
     bar.addEventListener("pointerup", this.#up);
     bar.addEventListener("pointercancel", this.#up);
+    bar.addEventListener("click", this.#click);
     this.#root.addEventListener("keydown", (event: Event) => {
       if (event instanceof KeyboardEvent) this.#key(event);
     });
@@ -329,16 +341,7 @@ export class OptionsWindowElement extends HTMLElement {
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
     const act = target.closest<HTMLElement>("[data-act]")?.dataset.act;
-    if (act === "help") {
-      this.#helpOpen = !this.#helpOpen;
-      this.#paint();
-      return;
-    }
-    if (act === "fold") {
-      this.#setOpen(false);
-      return;
-    }
-    if ((act !== "title" && act !== "handle") || this.#sheet() || parseVariant(this.getAttribute("variant")) === "shelf") return;
+    if ((act !== "title" && act !== "handle") || this.#docked()) return;
     this.#drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: this.offsetLeft, top: this.offsetTop, moved: false };
     (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   };
@@ -364,6 +367,17 @@ export class OptionsWindowElement extends HTMLElement {
     this.#commit(settle(this.#view(), this.#size(), { x: this.offsetLeft, y: this.offsetTop }));
   };
 
+  #click = (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const act = target.closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (act === "help") {
+      this.#helpOpen = !this.#helpOpen;
+      this.#paint();
+    } else if (act === "fold") this.#setOpen(false);
+    else if (act && this.#docked() && !this.#open) this.#setOpen(true);
+  };
+
   #key = (event: KeyboardEvent): void => {
     if (event.key === "Escape") {
       if (this.#helpOpen) {
@@ -372,9 +386,14 @@ export class OptionsWindowElement extends HTMLElement {
       } else if (this.#open) this.#setOpen(false);
       return;
     }
-    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     const onTitle = event.composedPath().some((node) => node instanceof HTMLElement && node.dataset.act === "title");
-    if (!onTitle || this.#sheet() || parseVariant(this.getAttribute("variant")) === "shelf") return;
+    if (onTitle && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      if (!event.repeat) this.#setOpen(!this.#open);
+      return;
+    }
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    if (!onTitle || this.#docked()) return;
     event.preventDefault();
     const step = event.shiftKey ? 48 : 16;
     const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;

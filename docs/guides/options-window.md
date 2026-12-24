@@ -41,15 +41,17 @@ console.log(placed.snap, frame.presentation, frame.title, addressKeys("open:ow")
 
 ## Move, fold, help
 
-Drag the title to move the window, or use the arrow keys while the title has focus. Escape or Collapse folds the window into a chip that shows its title, and clicking the chip opens it again.
+Drag the title to move the window, or use the arrow keys while the title has focus. Escape or Collapse folds the window into a chip that shows its title. Click or tap the chip, or press Enter on it, to open the window again.
 
 The ? button opens the help. It starts with `gestureHelp`, the sentence about gestures from the view controls, followed by your own content in the `help` slot. You can show `gestureHelp` from your own Help button too.
 
 On screens up to 700 pixels wide, the window is a sheet at the bottom of the view.
 
+The window starts open. Where it would cover something the reader comes to see, add `start="folded"`: it starts as its title chip and opens when the reader clicks it.
+
 ## Storing the position
 
-With `address`, a folded window is stored as `open=off`, and any position except the default top-right corner as `place` (`tl`, or `120,40`). `addressKeys` renames the keys (`open:ow,place:op`). `OPEN_KEY` is `open` and `PLACE_KEY` is `place`.
+With `address`, a folded window is stored as `open=off`, and any position except the default top-right corner as `place` (`tl`, or `120,40`). With `start="folded"` it is the other way round: an open window is stored as `open=on`. `addressKeys` renames the keys (`open:ow,place:op`). `OPEN_KEY` is `open` and `PLACE_KEY` is `place`.
 
 Without `address`, both are stored on the device under the key in `storage`, `kazoku-options-window` by default. Give two windows on one page different keys.
 

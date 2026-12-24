@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.15.0] - 2026-12-24
+
+### Added
+
+- **The options window can start folded.** With `start="folded"`, `<kazoku-options-window>` starts as its title chip, so it does not cover the view it floats over. With `address`, an opened window is then stored as `open=on`.
+
+### Fixed
+
+- **A folded options window opens again on a phone.** A tap on its title did nothing there, nor in the `shelf` frame.
+- **The options window works from the keyboard.** Enter or Space opens and folds it from its title, and the ? and Collapse buttons answer Enter and Space.
+
 ## [1.14.3] - 2026-12-24
 
 ### Changed

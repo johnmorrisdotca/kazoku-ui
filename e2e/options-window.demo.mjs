@@ -84,6 +84,55 @@ test("a drag snaps to a corner, Escape folds it, and the chip opens it again", a
   expect(errors).toEqual([]);
 });
 
+test("with start=folded the window is its title chip until it is opened, and the address keeps it open", async ({ page }) => {
+  const add = () => page.evaluate(() => {
+    const extra = document.createElement("kazoku-options-window");
+    for (const [name, value] of Object.entries({ id: "extra", title: "Ship picker", start: "folded", address: "", "address-keys": "open:picker,place:at" })) extra.setAttribute(name, value);
+    extra.innerHTML = "<p>All the ships</p>";
+    document.getElementById("shelf-stage").append(extra);
+  });
+  const extra = page.locator("#extra");
+  const chip = extra.locator('[data-act="title"]');
+  await page.goto("/options.html");
+  await add();
+  await expect(extra).not.toHaveAttribute("open", "");
+  await expect(extra.locator("p", { hasText: "All the ships" })).toBeHidden();
+  await expect(page).not.toHaveURL(/picker=/);
+
+  await chip.click();
+  await expect(extra).toHaveAttribute("open", "");
+  await expect(page).toHaveURL(/picker=on/);
+  await page.reload();
+  await add();
+  await expect(extra).toHaveAttribute("open", "");
+
+  await chip.focus();
+  await page.keyboard.press("Escape");
+  await expect(extra).not.toHaveAttribute("open", "");
+  await expect(page).not.toHaveURL(/picker=/);
+});
+
+test("a folded window opens again by a tap or a key, on a phone and in the shelf too, and its two buttons answer the keyboard", async ({ page }) => {
+  await page.goto("/options.html");
+  for (const id of ["#win", "#shelf"]) {
+    const one = page.locator(id);
+    const name = one.locator('[data-act="title"]');
+    await one.locator('[data-act="fold"]').click();
+    await expect(one).not.toHaveAttribute("open", "");
+    await name.click();
+    await expect(one).toHaveAttribute("open", "");
+    await one.locator('[data-act="help"]').press("Enter");
+    await expect(one.locator(".help-panel")).toBeVisible();
+    await one.locator('[data-act="fold"]').press("Enter");
+    await expect(one).not.toHaveAttribute("open", "");
+    await expect(name).toHaveRole("button");
+    await name.press("Enter");
+    await expect(one).toHaveAttribute("open", "");
+    await name.press("Space");
+    await expect(one).not.toHaveAttribute("open", "");
+  }
+});
+
 test("the shelf frame shows the same content, docked to the right", async ({ page }, testInfo) => {
   await page.goto("/options.html");
   const shelf = page.locator("#shelf");
