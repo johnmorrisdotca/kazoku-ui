@@ -6,8 +6,8 @@ import { join, sep } from "node:path";
 const MAX_ADDRESSES = 50_000;
 const MAX_BYTES = 52_428_800;
 
-// Folders of copied libraries and indexes, embed pages (embed-panel.html is a demo of the panel, not an embed) and test pages.
-const LEFT_OUT = /(^|\/)(node_modules|vendor|dist|pagefind|embed)\/|(^|\/)(embed(-(?!panel\.)[^/]*)?|[^/]*-embed|[^/]*-check|test|404)\.html$/;
+// Folders of copied libraries, indexes and code samples (a folder under examples/), embed pages (embed-panel.html is a demo of the panel, not an embed) and test pages.
+const LEFT_OUT = /(^|\/)(node_modules|vendor|dist|pagefind|embed|examples\/[^/]+)\/|(^|\/)(embed(-(?!panel\.)[^/]*)?|[^/]*-embed|[^/]*-check|test|404)\.html$/;
 
 const escapeXml = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 const unescapeXml = (text) => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
@@ -79,11 +79,12 @@ export function sitemapProblems({ out, siteUrl }) {
   const pages = new Map(listedPages(out, siteUrl).map((page) => [page.address, page]));
   const problems = [];
   if (listed.length > MAX_ADDRESSES || Buffer.byteLength(xml) > MAX_BYTES) problems.push(`sitemap.xml has ${listed.length} addresses in ${Buffer.byteLength(xml)} bytes: one map may hold ${MAX_ADDRESSES} and ${MAX_BYTES}.`);
-  for (const [index, address] of listed.entries()) {
-    if (listed.indexOf(address) !== index) problems.push(`sitemap.xml lists ${address} twice: ${again}.`);
+  const inMap = new Set();
+  for (const address of listed) {
+    if (inMap.has(address)) problems.push(`sitemap.xml lists ${address} twice: ${again}.`);
+    inMap.add(address);
     if (!pages.has(address)) problems.push(`sitemap.xml lists ${address}, and the built site has no page to list there (missing, an embed or test page, noindex or a forward): ${again}.`);
   }
-  const inMap = new Set(listed);
   for (const page of pages.values()) {
     if (!inMap.has(page.address)) problems.push(`${page.file} is not in sitemap.xml: ${again}, or give the page noindex.`);
     if (page.canonical !== page.address) problems.push(page.canonical === undefined ? `${page.file} has no canonical link: ${again}.` : `${page.file} names ${page.canonical} as its canonical address, and sitemap.xml lists it at ${page.address}: remove the page's canonical link, or give the page noindex if it is a copy.`);

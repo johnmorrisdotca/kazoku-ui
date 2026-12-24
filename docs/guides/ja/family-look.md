@@ -99,7 +99,7 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 ## サイトマップと正規URL
 
-`build` は `site/sitemap.xml` も書き、一覧に載せるページに正規URL（canonical）がなければ追加します。そのため、デモを作ったあとに実行します。一覧に載るのは、デモのページ、両方の言語のドキュメント、API のページ、`api.html` で、URLは `package.json` の `homepage` から作ります。埋め込みページ、テストページ、検索ページ、`noindex` のページ、ほかのページに転送するだけのページは載せません。ページにすでにある正規URLは置き換えません。そのURLがページ自身のURLと違うと、ビルドは止まって理由を表示します。`check` は、`site/` にサイトマップがあれば検査します。別の方法で作るサイトは、`writeSitemap({ out, siteUrl })` と `sitemapProblems({ out, siteUrl })` を呼び出せます。
+`build` は `site/sitemap.xml` も書き、一覧に載せるページに正規URL（canonical）がなければ追加します。そのため、デモを作ったあとに実行します。一覧に載るのは、デモのページ、両方の言語のドキュメント、API のページ、`api.html` で、URLは `package.json` の `homepage` から作ります。埋め込みページ、テストページ、`examples/` の下のフォルダーにあるコード例、検索ページ、`noindex` のページ、ほかのページに転送するだけのページは載せません。ページにすでにある正規URLは置き換えません。そのURLがページ自身のURLと違うと、ビルドは止まって理由を表示します。`check` は、`site/` にサイトマップがあれば検査します。別の方法で作るサイトは、`writeSitemap({ out, siteUrl })` と `sitemapProblems({ out, siteUrl })` を呼び出せます。
 
 ## パッケージを移す
 

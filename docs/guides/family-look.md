@@ -97,7 +97,7 @@ The generator looks for `family.css` in `site/`, then `demo/`, then kazoku-ui. A
 
 ## Site maps and canonical addresses
 
-`build` also writes `site/sitemap.xml` and adds a canonical link to every page it lists that has none, so run it after the demo is built. It lists the demo pages, the docs in both languages, the API pages and `api.html`, with addresses from the package's `homepage`. It leaves out embed pages, test pages, the search page, pages with `noindex` and pages that only forward. A canonical link that a page already has is not replaced; if it differs from the page's own address, the build stops and says so. `check` checks the map when `site/` has one. A site built another way can call `writeSitemap({ out, siteUrl })` and `sitemapProblems({ out, siteUrl })`.
+`build` also writes `site/sitemap.xml` and adds a canonical link to every page it lists that has none, so run it after the demo is built. It lists the demo pages, the docs in both languages, the API pages and `api.html`, with addresses from the package's `homepage`. It leaves out embed pages, test pages, code samples in a folder under `examples/`, the search page, pages with `noindex` and pages that only forward. A canonical link that a page already has is not replaced; if it differs from the page's own address, the build stops and says so. `check` checks the map when `site/` has one. A site built another way can call `writeSitemap({ out, siteUrl })` and `sitemapProblems({ out, siteUrl })`.
 
 ## Switching to the shared files
 

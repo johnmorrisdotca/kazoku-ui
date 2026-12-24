@@ -42,13 +42,15 @@ test("the map lists the pages a person should land on, once each, and gives them
     "moved.html": page(`<meta http-equiv="refresh" content="0; url=docs/" />`),
     "commented.html": page(`<!-- <meta name="robots" content="noindex" /> -->`),
     "vendor/three/example.html": page(),
+    "examples/react/index.html": page(),
+    "examples/index.html": page(),
     "part.html": "<p>a fragment</p>",
   });
   try {
     const first = map.writeSitemap(options);
     const xml = read("sitemap.xml");
     const listed = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-    assert.deepEqual(listed, ["", "commented.html", "docs/", "docs/ja/", "embed-panel.html", "flags.html"].map((path) => siteUrl + path));
+    assert.deepEqual(listed, ["", "commented.html", "docs/", "docs/ja/", "embed-panel.html", "examples/", "flags.html"].map((path) => siteUrl + path));
     assert.equal(first.addresses, listed.length);
     assert.equal((xml.match(/hreflang="x-default"/g) ?? []).length, 2);
     assert.doesNotMatch(xml, /lastmod/);
