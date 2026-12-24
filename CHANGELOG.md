@@ -15,6 +15,10 @@
 - **Some labels have new English:** “No matches” (embed panel, collection picker), “No matching favourites.”, “{n} active” (filter bar), “Type of code” and “What to embed” (embed panel, with 「コードの種類」 in Japanese and « Type de code » and « Contenu à intégrer » in French), “Your location” and “Comparison and source” (interface parts), “Table colour” and a shorter Help tip (the Menu). The label keys are the same.
 - **`check-standard.mjs` is version 2026-12-23b,** with clearer messages. The checks are the same. `data-door.ts` has new comments and the same code, so its recorded hash changed: update both files in a package together.
 
+### Fixed
+
+- **A short link in the header is never too narrow to touch.** `API` came out 40 pixels wide on a phone with some fonts. A header link is now at least as wide as the family's control height: 44 pixels to the touch, 36 with a mouse.
+
 ## [1.13.0] - 2026-12-23
 
 ### Added
