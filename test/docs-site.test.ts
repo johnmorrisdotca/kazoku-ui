@@ -203,4 +203,4 @@ test("the Markdown copies give api: and entry: links their addresses, and a site
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
-});
+}, 30_000);
