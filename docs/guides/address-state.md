@@ -2,16 +2,16 @@
 title: Address state
 section: how-to
 order: 7
-description: Keep choices in the page's address with replaceState so a reload, a copied link or a second tab comes back to the same choices, with no element and no history entries.
+description: Keep choices in the page address with replaceState, so that a reload, a copied link or a second tab restores them, without an element or history entries.
 ---
 
-Address state reads, writes and watches URL parameters with `replaceState`, so a reload, a copied link or a second tab comes back to the same choices, and a choice adds nothing to the history. It has no element and no DOM at import, so it imports on a server. The theme switch, the language picker and the view controls keep their choices through it.
+The address state module reads, writes and watches URL parameters with `replaceState`, so a reload, a copied link or a second tab restores the same choices, and changing a choice adds no history entry. It has no element and does not touch the DOM on import, so it can be imported on a server. The theme switch, language picker and view controls store their choices with it.
 
 ![The address demo: a name, a size and dots kept in the address beside the theme switch and the language picker](../images/address-light.webp)
 
 ## Use it
 
-In a page, `createAddressState` needs no options. These examples pass it a stand-in for `window`, which is also how its own tests run:
+In a page, `createAddressState` needs no options. These examples pass it a stand-in for `window`, as the module's own tests do:
 
 ```js
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -44,26 +44,30 @@ state.destroy();
 
 ## `createAddressState(options?)`
 
-Options: `defaults` (a key's start: a value equal to it leaves the address, and `get` gives it when the address has none), `delay` (milliseconds a write waits, 250 by default, 0 writes at once) and `host` (a stand-in for `window`, for a test).
+Options:
 
-| Method | |
+- `defaults`: each key's default value. A value equal to the default is removed from the address, and `get` returns the default when the address has no value.
+- `delay`: how long a write waits, in milliseconds (default 250; 0 writes immediately).
+- `host`: a stand-in for `window`, for tests.
+
+| Method | What it does |
 |---|---|
-| `get(key)` | The value as the page will have it: a change still waiting counts, else the address, else the default, else `null`. |
-| `has(key)` | Whether the address (or a change waiting) holds the key. |
-| `all()` | Every parameter as `get` sees them. |
-| `set(key, value)`, `setMany({ ... })`, `remove(key)` | A string or number sets; `null`, `undefined` or the default takes off. Subscribers are called at once; the address is written after the delay. `setMany` is one write. |
-| `subscribe(listener, keys?)` | Calls `listener` on every change made through a state on this page, and when the reader goes back or forward. `keys` limits it. Returns the function that stops it. |
-| `flush()`, `destroy()` | Write what waits now; `destroy` also stops listening. |
+| `get(key)` | The current value: a pending change, else the address, else the default, else `null`. |
+| `has(key)` | Whether the address (or a pending change) has the key. |
+| `all()` | Every parameter, as `get` returns it. |
+| `set(key, value)`, `setMany({ ... })`, `remove(key)` | A string or number sets the value; `null`, `undefined` or the default removes the key. Subscribers are called immediately and the address is written after the delay. `setMany` is a single write. |
+| `subscribe(listener, keys?)` | Calls `listener` on every change made through any state object on this page, and on back and forward navigation. `keys` limits it to those keys. Returns a function that unsubscribes. |
+| `flush()`, `destroy()` | Write pending changes now; `destroy` also stops listening. |
 
-A change is `{ key, value, previous, source }`: `value` and `previous` are what the address holds (`null` when the key is not there), and `source` is `set` or `navigation`. A change that sets what the address already holds is not announced.
+A change is `{ key, value, previous, source }`. `value` and `previous` are what the address contains (`null` if the key is absent), and `source` is `set` or `navigation`. Setting a value the address already has does not notify subscribers.
 
 ## Writes
 
-The address is changed in place with `replaceState`. The path, the `#hash` and the order of the other parameters stay the same. Changes within the delay are one write, so a slider or a text box stays under Safari's limit of a hundred changes in thirty seconds. If a write fails, the latest choice is written a second later. If that fails too, the console shows one warning, and there is no further try. On a page that cannot change its address (a sandboxed frame), nothing throws. When an element is removed from the page, it writes a choice that was still waiting.
+The address is updated in place with `replaceState`. The path, `#hash` and order of the other parameters do not change. Changes within the delay are combined into one write, so a slider or text box stays within Safari's limit of 100 changes in 30 seconds. If a write fails, the latest values are written again a second later. If that also fails, one warning is logged to the console and there are no further retries. On a page that cannot change its address (a sandboxed frame), nothing throws. An element removed from the page writes any pending choice first.
 
-## Smaller pieces
+## Smaller functions
 
-The pure functions are exported for a page that needs only them:
+If you only need the pure functions, they are exported:
 
 ```js
 import { applyParams, createAddressWriter, readParam, readParams } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -83,15 +87,15 @@ console.log(where.search);
 // ?zoom=2
 ```
 
-- `readParams(search?)` and `readParam(key, search?)`: the parameters of an address; the first of a repeated one.
-- `applyParams(search, changes, defaults?)`: a search string with the changes made (`?a=1` or an empty string), the pure function behind every write.
-- `createAddressWriter({ delay, host })`: `write(compute)`, `flush()`, `cancel()`. `compute` gets the search string when the write happens, and the latest of the calls inside the delay is the one that runs. The view controls write their address through this.
+- `readParams(search?)` and `readParam(key, search?)`: read the parameters of an address. For a repeated parameter, the first one wins.
+- `applyParams(search, changes, defaults?)`: returns the search string with the changes applied (such as `?a=1`, or an empty string). Every write uses this pure function.
+- `createAddressWriter({ delay, host })`: returns `write(compute)`, `flush()` and `cancel()`. `compute` receives the search string at the time of writing, and of several calls within the delay only the latest runs. The view controls write their address with this.
 
-The types are `AddressState`, `AddressStateOptions`, `AddressChange`, `AddressValue`, `AddressHost`, `AddressWriter` and `AddressWriterOptions`; `AddressHost` is the part of `window` a stand-in needs: `location` and `history.replaceState`, with optional `popstate` listeners.
+The types are `AddressState`, `AddressStateOptions`, `AddressChange`, `AddressValue`, `AddressHost`, `AddressWriter` and `AddressWriterOptions`. `AddressHost` is the part of `window` that a stand-in needs: `location` and `history.replaceState`, with optional `popstate` listeners.
 
 ## The readings switch
 
-The whole family uses the same names for a page's readings switch, which shows the small kana readings beside kanji (ふりがな, furigana): `?readings=on` in the address, and `kazoku-readings` on the device. A package draws its own switch with its display options (not in the view controls, which are for the camera), shows it only where there is kanji to read, and labels it with the interface word `readings`: Readings in English, ふりがな in Japanese (`WORDS` from `@johnmorrisdotca/kazoku-ui/interface`). The readings are off by default and on when the address holds the key.
+All the family's packages use the same names for the readings switch, which shows small kana readings beside kanji (ふりがな, furigana): `?readings=on` in the address and `kazoku-readings` on the device. Each package draws its own switch among its display options (not in the view controls, which are for the camera), shows it only where there is kanji to read, and labels it with the interface label `readings`: Readings in English, ふりがな in Japanese (`WORDS` from `@johnmorrisdotca/kazoku-ui/interface`). Readings are off by default and on when the address has the key.
 
 ```js
 import { applyParams, readingsParams, readReadings } from "@johnmorrisdotca/kazoku-ui/address-state";
@@ -105,20 +109,20 @@ console.log(WORDS.en.readings, WORDS.ja.readings);
 // Readings ふりがな
 ```
 
-- `readReadings({ search, storage })`: whether the readings start on. The address comes first: `on`, `1`, `true`, `yes` or the bare key (`?readings`) mean on, `off`, `0`, `false` or `no` mean off, and any other value is ignored. Next comes the choice stored on this device, and otherwise the readings are off.
-- `readingsParams(on)`: the address change, `{ readings: "on" }` or `{ readings: null }`, for `applyParams` or a state's `setMany`.
-- `keepReadings(on)`: stores the choice on the device. Call it only when the reader presses the switch, so a link someone sent does not change the reader's own choice.
-- `parseReadings(value)` reads an address value, `readingsStorage()` is this browser's localStorage (or nothing where it is blocked), and `READINGS_KEY`, `READINGS_ON` and `READINGS_STORAGE_KEY` are the names.
+- `readReadings({ search, storage })`: whether readings start on. The address takes precedence: `on`, `1`, `true`, `yes` or the bare key (`?readings`) mean on; `off`, `0`, `false` and `no` mean off; other values are ignored. Next comes the choice stored on the device, and otherwise readings are off.
+- `readingsParams(on)`: the change to the address, `{ readings: "on" }` or `{ readings: null }`, for `applyParams` or a state's `setMany`.
+- `keepReadings(on)`: stores the choice on the device. Call it only when the user presses the switch, so that opening a shared link does not change the user's own setting.
+- `parseReadings(value)` parses an address value, `readingsStorage()` returns this browser's localStorage (or nothing if it is blocked), and `READINGS_KEY`, `READINGS_ON` and `READINGS_STORAGE_KEY` are the names.
 
-The choice is written back to the address only while the switch is shown, so a page with no kanji to read gets no `readings` in its links. The first user is hoshi-stars' Chinese sky in Japanese.
+The choice is written to the address only while the switch is shown, so a page without kanji does not add `readings` to its links. The first package to use it is hoshi-stars, for its Chinese sky in Japanese.
 
 ## In the family's parts
 
-The element's own `address` attribute uses the same pieces, with its own keys: `?theme=`, `?lang=`, `?yaw=`, `?tilt=`, `?zoom=`, `?pace=`. Several parts on one page share the address and stay in step, because every state on the page is told of every change. See [View controls](view-controls.md) for the view's keys and `address-keys` to rename them.
+An element's `address` attribute uses the same functions, with its own keys: `?theme=`, `?lang=`, `?yaw=`, `?tilt=`, `?zoom=`, `?pace=`. Several parts on one page share the address and stay in sync, because every state object on the page is notified of every change. See [View controls](view-controls.md) for the view's keys and `address-keys` to rename them.
 
 ## At a glance
 
-Choices kept in the address, without an element: `createAddressState({ defaults })` with `get`, `set`, `remove`, `subscribe` and `flush`, writing with `replaceState` (no history entry, one write for the changes of a quarter of a second, a value at its default leaves the address, other parameters and the hash kept), and hearing back and forward. The theme switch, the language picker and the view controls keep their choices through it.
+`createAddressState({ defaults })` keeps choices in the address without an element, with `get`, `set`, `remove`, `subscribe` and `flush`. It writes with `replaceState`: there is no history entry, changes within a quarter of a second are written together, default values are removed, and other parameters and the hash are kept. It also notifies subscribers on back and forward navigation. The theme switch, language picker and view controls store their choices with it.
 
 ```js no-run
 import { createAddressState } from "@johnmorrisdotca/kazoku-ui/address-state";
