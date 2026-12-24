@@ -4,12 +4,13 @@
 
 ### Changed
 
-- **Two Japanese lines in the family list** use the usual names: Domino's says 「メキシカントレイン」 and Narabe's says 「アブストラクトゲーム」. Run `kazoku-family-readme` to update the README block.
+- **Three Japanese lines in the family list** are clearer: Domino's says 「メキシカントレイン」, Narabe's says 「アブストラクトゲーム」, and Moji Editor's says that it draws a font's letterforms (its old words read as a text editor). Run `kazoku-family-readme` to update the README block.
 
 ### Fixed
 
 - **The documentation site has an API reference for a package whose exports are nested.** With `"import": { "types": …, "default": … }` and `"require": { … }` in `package.json`, `kazoku-docs-site` found no entry points and wrote no reference.
 - **A drop-down list in the embed builder says “Not set” when nothing is chosen.** It was blank, and a choice could not be taken back.
+- **The menu of the docs site** shows the guides under “Getting started” without a click, and no longer lists the guide on the home page a second time.
 
 ## [1.14.0] - 2026-12-24
 
