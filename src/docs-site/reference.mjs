@@ -6,13 +6,10 @@ import { byShortLabel, importLineOf } from "./labels.mjs";
 import { toPosix } from "./text.mjs";
 import { ts } from "./typescript.mjs";
 
-// ---------------------------------------------------------------------------------------------------------------------
 // Workspace packages set docs/site.json repositoryRoot to the repository directory relative to this package.
 // Guides, changelog, README and workflows belong there; SDK source and built examples stay in the package.
 // A generated type-only entry sets entries[key].source to its declaration file and generatedBy to its writer.
 // Both paths are package-relative, must exist inside the repository, and only runtime entries have bundle sizes.
-//
-// 3. The reference, read from the source with the TypeScript compiler the package is built with.
 
 /** The file an export points to, including when `import` and `require` each have their own `types` and `default`. */
 const exportTarget = (entry) => (entry && typeof entry === "object" ? exportTarget(entry.default ?? entry.import ?? entry.types) : entry);

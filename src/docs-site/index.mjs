@@ -456,9 +456,6 @@ function llmsFiles(model, pages) {
   const full = [`# ${site.headline}: the whole documentation`, "", `> ${site.pkg.description}`, "", ...english.map((page) => `<!-- ${site.docsUrl}${page.path} -->\n\n${page.markdown.trim()}\n`)].join("\n");
   return { short, full };
 }
-// ---------------------------------------------------------------------------------------------------------------------
-// 11. Building it.
-
 /** Make the site's docs under `out` (site/ by default). Throws on any problem, any failed example, or a search index that could not be built. */
 export async function buildDocsSite({ root = process.cwd(), out = join(root, "site"), log = console.log, search = true } = {}) {
   const model = modelOf(root);
