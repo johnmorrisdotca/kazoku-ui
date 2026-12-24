@@ -5,6 +5,7 @@
 ### Fixed
 
 - **A builder page names a default as its button does.** On a Japanese page the line under a choice said 「初期値：medium」 while the button said 「中」. It now says 「初期値：中」.
+- **A long pitch no longer pushes the header's links down.** On a page 1000px wide or more the links and the Menu stay at the top right, and the pitch takes another line instead.
 
 ## [1.17.1] - 2026-12-24
 
