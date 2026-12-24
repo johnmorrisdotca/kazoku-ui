@@ -222,4 +222,6 @@ test("a line of the header is as tall in Japanese as in English", async ({ page 
   }));
   expect(heights).toHaveLength(2);
   for (const [english, japanese] of heights) expect(japanese).toBe(english);
+  // Close to an English font's own line, so that a header made for English keeps its height.
+  expect(heights[0][0]).toBeLessThanOrEqual(20);
 });
