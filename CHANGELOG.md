@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.18.1] - 2026-12-25
+
 ### Fixed
 
 - **A header line is as tall in Japanese as in English**, so a page no longer jumps by a few pixels when the language changes. A text that runs to one more line in one language still moves it. / 見出し部分の一行の高さが日本語と英語で同じになり、言語を切り替えても、ページが数ピクセルずれることはなくなりました。片方の言語だけ一行多くなる文章があると、今もページはずれます。
