@@ -331,3 +331,30 @@ test("a choice whose write is refused once is still written when it is tried aga
     vi.useRealTimers();
   }
 });
+
+test("a choice given up after two refused writes does not come back", () => {
+  vi.useFakeTimers();
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  try {
+    const { host, log, back } = page("/p");
+    const replace = host.history.replaceState;
+    let refused = true;
+    host.history.replaceState = (state, unused, url) => {
+      if (refused) throw new Error("sandboxed");
+      replace(state, unused, url);
+    };
+    const state = createAddressState({ host, delay: 0 });
+    state.subscribe(() => undefined);
+    state.set("theme", "dark");
+    vi.advanceTimersByTime(1000);
+    refused = false;
+    back("/p?theme=light");
+    assert.equal(state.get("theme"), "light");
+    state.set("size", "l");
+    assert.deepEqual(log, ["/p?theme=light&size=l"]);
+    state.destroy();
+  } finally {
+    warn.mockRestore();
+    vi.useRealTimers();
+  }
+});

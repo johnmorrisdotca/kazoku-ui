@@ -63,8 +63,8 @@ export function createAddressWriter(options: AddressWriterOptions = {}): Address
   return writerOf(options);
 }
 
-/** `createAddressWriter`, telling `written` when the address holds the latest value (after a retry, too). */
-function writerOf(options: AddressWriterOptions, written?: () => void): AddressWriter {
+/** `createAddressWriter`, telling `written` when the address holds the latest value (after a retry, too), and `dropped` when it gives up. */
+function writerOf(options: AddressWriterOptions, written?: () => void, dropped?: () => void): AddressWriter {
   const delay = options.delay ?? 250;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let latest: ((search: string) => string) | undefined;
@@ -93,6 +93,7 @@ function writerOf(options: AddressWriterOptions, written?: () => void): AddressW
         return;
       }
       retrying = false;
+      dropped?.();
       if (!warned) {
         warned = true;
         console.warn("The page would not change its address, so the latest choice is not in the link.");
@@ -206,11 +207,11 @@ export function createAddressState(options: AddressStateOptions = {}): AddressSt
   /** Changes not yet written: key and value, with `null` meaning remove. */
   const queue = new Map<string, string | null>();
   const mine = new Set<Listener>();
-  // The queue is emptied only once the address holds it, so a write that is tried again still has the choices.
+  // The queue keeps the choices until the address holds them or the write is given up, so a write that is tried again still has them.
   const writer = writerOf({ ...(options.delay !== undefined ? { delay: options.delay } : {}), host }, () => {
     queue.clear();
     room.seen = readParams(host.location.search);
-  });
+  }, () => queue.clear());
 
   const held = (key: string): string | null => (queue.has(key) ? (queue.get(key) as string | null) : readParam(key, host.location.search));
   const fallback = (key: string): string | undefined => (Object.hasOwn(defaults, key) ? defaults[key] : undefined);
