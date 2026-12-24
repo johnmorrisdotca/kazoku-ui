@@ -97,6 +97,10 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 生成器は `family.css` を、まず `site/`、次に `demo/`、最後に kazoku-ui の中から探します。ビルドが `site/kazoku-parts.js` を作っていれば、ファミリーのパッケージのページはそれを読み込みます。
 
+## サイトマップと正規URL
+
+`build` は `site/sitemap.xml` も書き、一覧に載せるページに正規URL（canonical）がなければ追加します。そのため、デモを作ったあとに実行します。一覧に載るのは、デモのページ、両方の言語のドキュメント、API のページ、`api.html` で、URLは `package.json` の `homepage` から作ります。埋め込みページ、テストページ、検索ページ、`noindex` のページ、ほかのページに転送するだけのページは載せません。ページにすでにある正規URLは置き換えません。そのURLがページ自身のURLと違うと、ビルドは止まって理由を表示します。`check` は、`site/` にサイトマップがあれば検査します。別の方法で作るサイトは、`writeSitemap({ out, siteUrl })` と `sitemapProblems({ out, siteUrl })` を呼び出せます。
+
 ## パッケージを移す
 
 `demo/family.css`、`scripts/docs-site.mjs`、`scripts/family-template.mjs`、`scripts/family-readme.mjs` を削除します。`"@johnmorrisdotca/kazoku-ui": "^1.2.0"` に依存します。`./family-template.mjs` があった場所では `@johnmorrisdotca/kazoku-ui/family-template` を読み込みます。`node scripts/docs-site.mjs` があった場所では `kazoku-docs-site` を呼びます。`site` スクリプトの最後に `kazoku-family-css site` を付けます。[必須項目の一覧](../../package-standard.md)の `family-files` と `docs-site` は、1.2 からこの形を受け付けます。
