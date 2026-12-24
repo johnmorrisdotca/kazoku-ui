@@ -246,9 +246,9 @@ const fakeBound = () => {
   const release = (extra: Record<string, unknown> = {}) => listeners.get("pointerup")?.({ pointerId: 1, type: "pointerup", pointerType: "mouse", clientX: 0, clientY: 0, timeStamp: 1e9, ...extra });
   const enter = () => listeners.get("pointerenter")?.({});
   const hover = (on: boolean) => { hovered = on; };
-  const holdSpace = () => {
+  const holdSpace = (path: unknown[] = []) => {
     let stopped = false;
-    docListeners.get("keydown")?.({ key: " ", type: "keydown", target: {}, preventDefault: () => { stopped = true; } });
+    docListeners.get("keydown")?.({ key: " ", type: "keydown", target: {}, composedPath: () => path, preventDefault: () => { stopped = true; } });
     return stopped;
   };
   const menu = (timeStamp = 0) => { let stopped = false; listeners.get("contextmenu")?.({ timeStamp, preventDefault: () => { stopped = true; } }); return stopped; };
@@ -314,6 +314,24 @@ test("Arrow Up tips like a drag up by default and the other way with keyTilt whe
   b.key("ArrowDown");
   b.key("ArrowDown");
   assert.equal(wheel.view.state.tilt, 5);
+});
+
+test("a second double press puts a moved view back at Fit, in the centre", () => {
+  const { view } = make();
+  const hands = fakeBound();
+  view.bind(hands.fakeView);
+  view.freePan = true;
+  const twice = (t: number) => {
+    for (const at of [t, t + 100]) {
+      hands.press(200, 150);
+      hands.release({ clientX: 200, clientY: 150, timeStamp: at });
+    }
+  };
+  twice(1000);
+  view.set({ panX: 60, panY: -40 });
+  assert.deepEqual([view.state.zoom, view.state.panX, view.state.panY], [2, 60, -40]);
+  twice(3000);
+  assert.deepEqual([view.state.zoom, view.state.panX, view.state.panY], [1, 0, 0]);
 });
 
 test("a double press zooms to 2 once, off leaves it, and a cancelled event does not zoom", () => {
@@ -493,6 +511,20 @@ test("one finger turns a zoomed view and does not move it; the page keeps the ve
   assert.ok(view.state.yaw !== 0, "one finger turns");
   assert.equal(view.state.tilt, 0, "a finger does not tilt");
   assert.deepEqual([view.state.panX, view.state.panY], [0, 0]);
+});
+
+test("Space presses a button in a shadow root in the view, and is the hand anywhere else in it", () => {
+  const { view } = make();
+  const hands = fakeBound();
+  view.bind(hands.fakeView);
+  hands.enter();
+  const node = (tag: string) => ({ matches: (sel: string) => sel.split(",").map((s) => s.trim()).includes(tag), closest: () => null });
+  const [button, host, plain] = [node("button"), node("x-host"), node("div")];
+  assert.equal(hands.holdSpace([button, host, hands.fakeView]), false, "the button gets the key");
+  assert.equal(hands.holdSpace([plain, host, hands.fakeView]), true, "no button on the way to the view");
+  assert.equal(hands.holdSpace([host, hands.fakeView, button]), true, "a button around the view does not count");
+  const field = { ...plain, closest: (sel: string) => (sel.includes("input") ? plain : null) };
+  assert.equal(hands.holdSpace([field, host]), false, "a text field in a shadow root outside the view keeps its spaces");
 });
 
 test("Space and a drag moves a view the pointer was already over when it was bound", () => {

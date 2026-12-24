@@ -1013,13 +1013,21 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 :root[data-theme="dark"] .tk-n { color: #c2a8ff; }
 `;
 
-/** The script on every page: it saves the language choice, collapses the menu on phones, shows one block of a tab set at a time, and focuses search on /. */
-const docsScript = (id, words) => `(function docsPage() {
+/** The script on every page: it saves the language choice, collapses the menu on phones, lets the keyboard reach a code box that scrolls, shows one block of a tab set at a time, and focuses search on /. */
+export const docsScript = (id, words) => `(function docsPage() {
   document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not saved; still followed. */ } });
   });
   var menu = document.querySelector(".docs-menu");
   if (menu !== null && !matchMedia("(min-width: 960px)").matches) menu.open = false;
+  var boxes = new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var box = entry.target;
+      if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+      else box.removeAttribute("tabindex");
+    });
+  });
+  document.querySelectorAll(".docs-content pre").forEach(function (box) { boxes.observe(box); });
   var tabKey = ${JSON.stringify(`${id}.tabs.`)} + location.pathname;
   var sets = [];
   var pick = function (name) {

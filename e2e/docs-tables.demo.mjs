@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { DOCS_CSS } from "../src/docs-site/index.mjs";
+import { DOCS_CSS, docsScript } from "../src/docs-site/index.mjs";
 import { sortTables, tableOrder } from "../src/docs-site/sort-tables.mjs";
 
 // The tables of a docs page, put on a page with the family's stylesheet: a heading sorts its column.
@@ -52,4 +52,19 @@ test("a click in the text and then a key draw no outline around the whole text",
   await page.locator("main.docs-content").focus();
   await page.keyboard.press("Shift");
   expect(await page.locator("main.docs-content").evaluate((main) => [document.activeElement === main, getComputedStyle(main).outlineStyle])).toEqual([true, "none"]);
+});
+
+test("the keyboard reaches a code box only while it scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/family-look.html");
+  await page.evaluate(() => { document.body.innerHTML = `<main class="docs-content" lang="en" tabindex="-1"><pre><code>short</code></pre><pre><code>${"npm install a-long-name ".repeat(3)}</code></pre></main>`; });
+  await page.addStyleTag({ content: DOCS_CSS });
+  await page.addScriptTag({ content: docsScript("demo", {}) });
+  const [short, long] = [page.locator("pre").first(), page.locator("pre").last()];
+  await expect(long).toHaveAttribute("tabindex", "0");
+  await expect(short).not.toHaveAttribute("tabindex");
+  const found = await new AxeBuilder({ page }).include("main").analyze();
+  expect(found.violations.map(({ id }) => id)).toEqual([]);
+  await page.setViewportSize({ width: 1900, height: 844 });
+  await expect(long).not.toHaveAttribute("tabindex");
 });

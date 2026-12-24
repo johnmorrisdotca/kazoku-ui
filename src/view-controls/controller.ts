@@ -470,21 +470,18 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       showHand();
     };
     /** The button, link or text field inside the view that should receive Space, if any. The search stops at the view, so a link or button around the view does not take Space. */
-    const handedTo = (target: EventTarget | null): Element | null => {
+    const handedTo = (e: KeyboardEvent): Element | null => {
+      const takes = (node: Element): boolean =>
+        node.matches("button, a, [role='button'], input, textarea, select") || (node.matches("[contenteditable]") && (node.getAttribute("contenteditable") ?? "").toLowerCase() !== "false");
       const control = (start: Element | null): Element | null => {
         if (start === null || start === view || !view.contains(start)) return null;
-        let node: Element | null = start;
-        while (node !== null && node !== view) {
-          if (node.matches("button, a, [role='button'], input, textarea, select")) return node;
-          if (node.matches("[contenteditable]") && (node.getAttribute("contenteditable") ?? "").toLowerCase() !== "false") return node;
-          node = node.parentElement;
-        }
+        for (let node: Element | null = start; node !== null && node !== view; node = node.parentElement) if (takes(node)) return node;
         return null;
       };
-      const node = target as Element | null;
-      const fromEvent = control(node !== null && typeof node.matches === "function" ? node : null);
-      if (fromEvent !== null) return fromEvent;
-      return control(view.ownerDocument.activeElement);
+      // The document sees a key pressed in a shadow root as coming from its host. The path has the real element first.
+      const path = e.composedPath?.() ?? [];
+      const inside = path.slice(0, Math.max(0, path.indexOf(view))).find((node) => typeof (node as Element).matches === "function" && takes(node as Element));
+      return (inside as Element | undefined) ?? control(view.ownerDocument.activeElement);
     };
     const onSpace = (e?: KeyboardEvent): void => {
       if (!e || (e.key !== " " && e.key !== "Spacebar")) return;
@@ -494,7 +491,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       }
       // If the pointer was already over the view when it was bound, no pointerenter was seen, so check `:hover`.
       if (!over) over = view.matches(":hover");
-      if (typing(e.target) || handedTo(e.target) !== null || (!over && gesture?.kind !== "pan")) return;
+      if (typing(e.composedPath?.()[0] ?? e.target) || handedTo(e) !== null || (!over && gesture?.kind !== "pan")) return;
       space = true;
       showHand();
       e.preventDefault();
@@ -598,7 +595,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         delete view.dataset.grab;
         showHand();
         emit(true, "drag");
-        // A double press (two quick taps or clicks, hardly moved) zooms to 2x at that point, or back to 1x.
+        // A double press (two quick taps or clicks, hardly moved) zooms to 2x at that point, or back to Fit.
         // If `doublePress` is off or the page cancels `kazoku-doublepress`, the zoom does not change, so the page can use its own zoom steps.
         if (!wasPinch && !moved && e.type === "pointerup") {
           if (e.timeStamp - lastTap < 350 && Math.hypot(e.clientX - lastTapAt.x, e.clientY - lastTapAt.y) < 24) {
@@ -606,7 +603,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
             if (controller.doublePress && zoomsByHand()) {
               const next = state.zoom > ZOOMED ? 1 : 2;
               const told = new CustomEvent(DOUBLE_PRESS_EVENT, { bubbles: true, cancelable: true, detail: { x: e.clientX, y: e.clientY, zoom: state.zoom, next } });
-              if (view.dispatchEvent(told)) controller.zoomAt(next, { x: e.clientX, y: e.clientY });
+              if (view.dispatchEvent(told)) {
+                if (next === 1) controller.fit();
+                else controller.zoomAt(next, { x: e.clientX, y: e.clientY });
+              }
             }
           } else {
             lastTap = e.timeStamp;
