@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-24
+
 ### Changed
 
 - **Three Japanese lines in the family list** are clearer: Domino's says 「メキシカントレイン」, Narabe's says 「アブストラクトゲーム」, and Moji Editor's says that it draws a font's letterforms (its old words read as a text editor). Run `kazoku-family-readme` to update the README block.
