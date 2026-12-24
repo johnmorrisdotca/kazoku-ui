@@ -1,7 +1,7 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// The panel: a picker, the size buttons, the tabs, then the picture beside the code. It stacks when its own box is narrow (a container query on the host, so it
-// follows the box it sits in, not the window). The picture sits in a box it always fits: the element inside is scaled down to the box, never cut off.
+// The panel: a picker, the size buttons, the tabs, then the picture beside the code. The layout stacks when the panel is narrow (a container query on the host, so it
+// depends on the panel's width, not the window's). The preview element is scaled down to fit its box and is never cut off.
 export const STYLES = `${BASE_STYLES}
 :host { display: block; box-sizing: border-box; width: 100%; justify-self: stretch; container-type: inline-size; --_preview-bg: var(--kazoku-preview-bg, var(--_surface)); --_preview-w: var(--kazoku-preview-width, 260px); }
 :host([hidden]) { display: none; }

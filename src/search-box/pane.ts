@@ -1,11 +1,11 @@
-// The preview pane: one region the box fills with the highlighted row's preview. It is built once and filled again for each preview; it never fetches, and it keeps what it shows until the next preview is ready.
+// The preview pane: one region, built once and refilled with each highlighted row's preview. It never fetches, and it keeps its content until the next preview is ready.
 import { drawPaths, drawRowIcon } from "./draw.ts";
 import { iconPaths } from "./icons.ts";
 import { isActionEnabled, type SearchAction } from "./model.ts";
 import type { PreviewView } from "./preview-view.ts";
 import type { SearchBoxWords } from "./words.ts";
 
-/** Who the pane is showing, so a press on one of its buttons reaches that row's action. */
+/** The row the pane shows, so a press on one of its buttons reaches that row's action. */
 export interface PaneRow {
   group: string;
   id: string;
@@ -18,34 +18,34 @@ export interface PaneHandlers {
   back(): void;
 }
 
-/** What the box keeps of the pane. */
+/** The preview pane's interface. */
 export interface PreviewPane {
   readonly el: HTMLElement;
-  /** The row whose preview is shown, or undefined when the pane shows its hint. While a request is out this is still the previous row. */
+  /** The row whose preview is shown, or undefined when the pane shows its hint. While a request is pending this is still the previous row. */
   readonly shown: PaneRow | undefined;
-  /** True while a request is out, so what is shown may be the previous row's. */
+  /** True while a request is pending, so what is shown may be the previous row's. */
   readonly busy: boolean;
-  /** The words the pane says (set again when the language changes). */
+  /** Sets the pane's text (called again when the language changes). */
   words(words: SearchBoxWords): void;
-  /** The pane says what to do, and shows nothing of any row. */
+  /** Shows the instructions and no row. */
   hint(): void;
-  /** Draw a preview, replacing what was shown. `pressed` gives a toggle's state now. */
+  /** Draw a preview, replacing what was shown. `pressed` returns a toggle's current state. */
   show(row: PaneRow, view: PreviewView, actions: readonly SearchAction[], pressed: (actionId: string) => boolean | undefined): void;
-  /** A request is out. With nothing shown yet the pane says it is loading; otherwise it keeps what it shows. */
+  /** A request is pending. If nothing is shown, the pane says it is loading; otherwise it keeps its content. */
   wait(): void;
-  /** The request has taken a while: what is shown is the last row's, and the pane says so by its look. */
+  /** The request is slow: change the look of the content, which belongs to the previous row. */
   stale(): void;
-  /** The request failed: the pane says so. */
+  /** Shows that the request failed. */
   fail(): void;
   /** Set a toggle button's state in the pane without redrawing it. */
   setPressed(row: PaneRow, actionId: string, pressed: boolean): void;
-  /** The pane is a sheet (narrow layout) or not. In a sheet the Back button and the action buttons are tab stops and are heard, since the list they are repeated from is out of the page; beside the list they are for a pointer only. */
+  /** Switches between a sheet (narrow layout) and the side layout. In a sheet the Back and action buttons are tab stops and are read by screen readers, because the list is hidden. Beside the list they are for pointer users only. */
   sheet(on: boolean): void;
 }
 
 /**
- * Builds the pane. It is a labelled region, not a dialog and not a focus trap: the box keeps the focus, and the pane is the description of the highlighted row. Its buttons are for a pointer; a keyboard reaches the same actions
- * through the grid, so they are out of the tab order and hidden from a screen reader.
+ * Builds the pane. It is a labelled region, not a dialog or a focus trap: the box keeps focus, and the pane describes the highlighted row. Beside the list its buttons are for pointer users. Keyboard users reach the same actions
+ * in the grid, so the buttons are out of the tab order and hidden from screen readers.
  *
  * @example
  * const pane = createPreviewPane(document, { action: (row, id) => console.log(row.id, id), back: () => {} });
@@ -129,7 +129,7 @@ export function createPreviewPane(doc: Document, handlers: PaneHandlers): Previe
       note.dataset.kind = "";
       say("");
       body.hidden = false;
-      // the picture's box is drawn only when there is something for it: a picture that loads when this preview is shown, or the page's own node
+      // show the picture's box only if there is a picture, which loads when this preview is shown, or the page's own node
       pic.replaceChildren();
       pic.removeAttribute("data-failed");
       if (view.element !== undefined) pic.append(view.element);

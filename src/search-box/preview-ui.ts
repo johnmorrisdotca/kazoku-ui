@@ -1,5 +1,5 @@
-// The preview feature, as one module the box loads only when it first has a preview to show (`import()` inside the element), so a page that uses the box without previews never loads the pane, the loader, the layout rules or their
-// styles. The element keeps its own state (the rows, the active row and column) and gives this module a `host` to read and move it by.
+// The preview feature, in one module that the element loads with `import()` only when it first has a preview to show. A page without previews never loads the pane, the loader, the layout rules or
+// their styles. The element keeps its own state (the rows, the active row and column) and gives this module a `host` to read and change it.
 import { adoptStyles } from "../shared/adopt.ts";
 import { createPreviewPane, type PreviewPane } from "./pane.ts";
 import { actionsOf, type PlanLine, type SearchAction, type SearchGroup, type SearchPreview, type SearchPreviewSource } from "./model.ts";
@@ -9,21 +9,21 @@ import { previewView } from "./preview-view.ts";
 import type { SearchBoxWords } from "./words.ts";
 
 /**
- * The popup's width from which the preview sits beside the list, in px; under it, the preview opens as a sheet from a Details button.
+ * The minimum popup width, in px, for the preview to sit beside the list. Below it, a Details button opens the preview as a sheet.
  *
  * @example
  * SIDE_MIN; // 540
  */
 export const SIDE_MIN = 540;
 /**
- * The width the popup grows to, when the page has room, to make a second column.
+ * The width the popup grows to, if the page has room, to fit a second column.
  *
  * @example
  * SIDE_WIDTH; // 672
  */
 export const SIDE_WIDTH = 672;
 /**
- * The quiet time, in ms, after a row is highlighted before its preview is asked for.
+ * The delay in ms between highlighting a row and requesting its preview.
  *
  * @example
  * DEFAULT_PREVIEW_DELAY; // 150
@@ -32,13 +32,13 @@ export const DEFAULT_PREVIEW_DELAY = 150;
 /** Where the preview goes. */
 export type Layout = "side" | "sheet";
 
-/** A row of the box's grid, as far as the preview needs to see it. */
+/** The parts of a row of the box's grid that the preview needs. */
 export interface PreviewRow {
   line: Exclude<PlanLine, { type: "header" }>;
   actions: SearchAction[];
 }
 
-/** What the element gives the preview to read and move its state by. */
+/** What the element provides so the preview can read and change its state. */
 export interface PreviewHost {
   root: ShadowRoot;
   element: HTMLElement;
@@ -50,10 +50,10 @@ export interface PreviewHost {
   active(): number;
   /** Move the highlight to a row and column, and close any open "more" line. */
   setActive(index: number, col: number): void;
-  /** Draw the active row's marks again; `scroll` false leaves the list where it is. */
+  /** Update the highlight. With `scroll` false the list does not scroll. */
   mark(scroll: boolean): void;
   activate(entry: PreviewRow, col: number): void;
-  /** Measure the rows again (the list came back after a sheet). */
+  /** Measure the rows again (after a sheet closes and the list returns). */
   measure(): void;
   /** Draw the rows again, keeping the highlight. */
   redraw(): void;
@@ -67,35 +67,35 @@ export interface PreviewHost {
 }
 
 /**
- * The preview feature of one box: the pane, the loader, the layout (beside the list or a sheet), what the sheet does, the hover, and the description a screen reader gets. The element calls it at the points the preview matters, and nothing else.
+ * The preview feature of one box: the pane, the loader, the layout (beside the list or a sheet), the sheet, the hover and the screen reader description. The element calls it only where previews matter.
  *
  * @example
- * // made by the box itself, the first time it has a preview to show
+ * // created by the box itself, the first time it has a preview to show
  * const control = createPreviewControl(host);
  */
 export class PreviewControl {
   readonly pane: PreviewPane;
   readonly loader: PreviewLoader;
-  /** True while the preview is in use for the drawn answer: a row carries one, or the page set `loadPreview`, and `preview` is not `off`. */
+  /** True while previews are on for the drawn results: a row has one or the page set `loadPreview`, and `preview` is not `off`. */
   on = false;
   layout: Layout = "side";
   /** True while the sheet is open (narrow layout only). */
   sheet = false;
-  /** True when each row has the Details action: on a narrow layout, and for a finger. */
+  /** True when each row has the Details action: in a narrow layout, and with touch. */
   info = false;
   readonly #host: PreviewHost;
   /** The width the popup is given to make room for the second column, or 0 for the box's own width. */
   #panelWidth = 0;
   #pointer = "";
   #cell: HTMLElement | undefined;
-  /** What the pane was last made the description of: a cell of the grid, or the input while the sheet is open. */
+  /** The element the pane currently describes: a cell of the grid, or the input while the sheet is open. */
   #described: HTMLElement | undefined;
 
   constructor(host: PreviewHost) {
     this.#host = host;
     this.pane = createPreviewPane(host.element.ownerDocument, {
       action: (row, actionId) => {
-        // the focus goes back first: a button that is hidden while it has the focus would take the popup with it (the box closes when the focus leaves it)
+        // return focus first: hiding a focused button would move focus out of the box, which closes the popup
         this.#refocus();
         const entry = host.rows().find((one) => one.line.type === "row" && one.line.group.id === row.group && one.line.row.id === row.id);
         if (entry) host.activate(entry, Math.max(0, entry.actions.findIndex((one) => one.id === actionId)));
@@ -121,7 +121,7 @@ export class PreviewControl {
     this.pane.words(host.words());
   }
 
-  /** The preview's state for a draw: is it wanted, where does it go, and does each row need Details. Called at the start of each draw. */
+  /** Sets the preview state for a draw: whether it is on, where it goes and whether each row needs Details. Called at the start of each draw. */
   prepare(wanted: boolean): void {
     this.on = wanted;
     this.layout = wanted ? this.#layoutNow() : "side";
@@ -130,12 +130,12 @@ export class PreviewControl {
       this.#panelWidth = 0;
       this.reset();
     }
-    // a sheet belongs to the narrow layout
+    // only the narrow layout has a sheet
     if (this.layout === "side") this.sheet = false;
     this.info = wanted && (this.layout === "sheet" || this.#host.element.ownerDocument.defaultView?.matchMedia?.("(pointer: coarse)").matches === true);
   }
 
-  /** Where the preview goes: beside the list when the popup is, or can be made, wide enough; otherwise in a sheet. Also works out the width the popup is to grow to. */
+  /** Where the preview goes: beside the list if the popup is, or can be made, wide enough; otherwise in a sheet. Also calculates the width the popup is to grow to. */
   #layoutNow(): Layout {
     const element = this.#host.element;
     const doc = element.ownerDocument;
@@ -148,7 +148,7 @@ export class PreviewControl {
     return side ? "side" : "sheet";
   }
 
-  /** The box or the window changed size: the preview may need its own column, or lose it. The rows are drawn again only when the layout changed. */
+  /** Handles a change in the size of the box or window: the preview may gain or lose its column. The rows are redrawn only if the layout changes. */
   relayout(): void {
     if (!this.on) return;
     const before = this.layout;
@@ -173,7 +173,7 @@ export class PreviewControl {
     this.pane.sheet(this.layout === "sheet");
   }
 
-  /** Back to the pane's hint, with nothing asked for and the sheet shut. What the loader has kept stays. */
+  /** Returns to the pane's hint, cancels any request and closes the sheet. The cache is kept. */
   reset(): void {
     this.loader.cancel();
     this.pane.hint();
@@ -181,21 +181,21 @@ export class PreviewControl {
     this.#describe();
   }
 
-  /** The page changed what it can show (its data, `loadPreview`): forget what was kept and ask for the highlighted row again. */
+  /** Call when the page's data or `loadPreview` changes: clears the cache and requests the highlighted row again. */
   clearAll(): void {
     this.loader.clear();
     this.pane.hint();
     this.follow();
   }
 
-  /** The active row or column moved (or the rows were drawn again): ask for the highlighted row's preview, and say what the pane describes. `cell` is the grid cell the box names, or undefined for none. */
+  /** Call when the highlight moves or the rows are redrawn. Requests the preview and updates what the pane describes. `cell` is the active grid cell, or undefined. */
   marked(cell: HTMLElement | undefined): void {
     this.#cell = cell;
     this.follow();
     this.#describe();
   }
 
-  /** The reader has highlighted a row: ask for its preview, once. In the sheet layout nothing is asked for until the sheet is open. */
+  /** Requests the highlighted row's preview, once. In the sheet layout nothing is requested until the sheet is open. */
   follow(): void {
     if (!this.on || this.pane.el.hidden) return;
     const entry = this.#host.rows()[this.#host.active()];
@@ -204,7 +204,7 @@ export class PreviewControl {
     this.loader.highlight(`${this.#host.lang()}\u0000${group.id}\u0000${row.id}`, row, group.id);
   }
 
-  /** What the loader has for the pane. The pane keeps what it shows until this is called with the next row's preview. */
+  /** Shows a preview from the loader. The pane keeps its content until this is called for the next row. */
   #show(target: PreviewTarget, preview: SearchPreview | undefined, failed: boolean): void {
     const host = this.#host;
     const actions = actionsOf(target.row, host.words().open);
@@ -215,8 +215,8 @@ export class PreviewControl {
   }
 
   /**
-   * The pane is the description of the cell the box names (or of the box itself while the sheet is open), but only while it shows the active row's preview: while a request is out, or before the first answer, it still shows the previous
-   * row, and a screen reader must not read that as the active row's.
+   * Makes the pane the description of the active cell (or of the input while the sheet is open), but only while it shows the active row's preview. While a request is pending, or before the first answer, it still shows the previous
+   * row, which a screen reader must not read as the active row's.
    */
   #describe(): void {
     const host = this.#host;
@@ -231,14 +231,14 @@ export class PreviewControl {
     this.#described = target;
   }
 
-  /** Put the pane's id in an element's description, keeping the ids it had of its own (a disabled action's reason). */
+  /** Adds or removes the pane's id in an element's description, keeping the element's own id (a disabled action's reason). */
   #set(el: HTMLElement, on: boolean): void {
     const ids = [el.dataset.why, on ? "pv" : undefined].filter((id): id is string => id !== undefined && id !== "").join(" ");
     if (ids === "") el.removeAttribute("aria-describedby");
     else el.setAttribute("aria-describedby", ids);
   }
 
-  /** The Details action: on a narrow popup the sheet opens on the row; with the second column present (a finger on a wide popup) the row is highlighted, which shows its preview. */
+  /** Handles the Details action. In a narrow popup it opens the sheet for the row. With a second column (touch on a wide popup) it highlights the row, which shows its preview. */
   openDetails(entry: PreviewRow, col: number): void {
     const host = this.#host;
     const i = host.rows().indexOf(entry);
@@ -261,7 +261,7 @@ export class PreviewControl {
     this.#host.mark(true);
   }
 
-  /** A mouse over a row highlights it, so the pane follows the pointer. Only a real move counts: a list scrolled under a still pointer, or by the keyboard, does not; and only a change of row moves the highlight. */
+  /** Highlights the row under the mouse, so the pane follows the pointer. Only pointer movement counts, not a list scrolling under a still pointer, and the highlight moves only when the row changes. */
   hover(event: PointerEvent): void {
     if (!this.on || this.layout === "sheet" || event.pointerType !== "mouse") return;
     const at = `${event.clientX},${event.clientY}`;
@@ -275,14 +275,14 @@ export class PreviewControl {
     this.#host.mark(false);
   }
 
-  /** After a press in the pane (Back, an action) the focus goes back to the box, so the keyboard is not left on a button that is gone. */
+  /** Returns focus to the box after a press in the pane (Back, an action), so focus is not left on a hidden button. */
   #refocus(): void {
     this.#host.focusInput();
   }
 }
 
 /**
- * Makes the preview feature for a box. The box calls this from `import("./preview-ui.ts")`, once.
+ * Creates the preview feature for a box. The box calls this from `import("./preview-ui.ts")`, once.
  *
  * @example
  * const control = createPreviewControl(host);

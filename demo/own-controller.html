@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: a view with its own controller</title>
-  <meta name="description" content="A view that binds its own view controller, with no bar and no carryControls, and how checkGestures reads it with the controller option." />
+  <meta name="description" content="A view that binds its own view controller, without a control bar or carryControls, and is tested with the controller option of checkGestures." />
   <link rel="stylesheet" href="demo.css" />
   <style>
     #own { height: 260px; }
@@ -19,10 +19,10 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="a view with its own controller" what-ja="自前のコントローラーを持つ表示" description="A view that binds its own view controller, with no bar and no carryControls, and how checkGestures reads it with the controller option." description-ja="バーもcarryControlsも使わず、表示に自前のコントローラーを結びつけた例です。checkGesturesはcontrollerオプションで、そのコントローラーを読み取ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="a view with its own controller" what-ja="自前のコントローラーを持つ表示" description="A view that binds its own view controller, without a control bar or carryControls, and is tested with the controller option of checkGestures." description-ja="バーもcarryControlsも使わず、表示に自前のコントローラーを結びつけた例です。checkGesturesはcontrollerオプションで、そのコントローラーを読み取ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html" data-say="back">The view controls</a> · <a href="carry.html" data-say="carry">An element with the controls built in</a></p>
-  <p class="intro" data-say="intro">This view makes its own controller and binds it. The page has no bar, the element sends no event and has no controller property. The controller is on window as ownView, and a test hands that name to checkGestures.</p>
+  <p class="intro" data-say="intro">This view makes its own controller and binds it. The page has no bar, the element sends no event and has no controller property. The controller is on window as ownView, and a test passes that name to checkGestures.</p>
   <div class="targets">
     <section class="target">
       <div class="scene space" id="own" tabindex="0" role="group" aria-roledescription="3D view" data-testid="own">

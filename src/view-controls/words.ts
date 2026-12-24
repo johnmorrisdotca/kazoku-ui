@@ -1,4 +1,4 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that. Add a language by giving `words` a complete set.
+// The labels in English, Japanese and French. A test checks that each has every key. Add a language by adding a complete set to `WORDS`.
 
 export interface ViewWords {
   group: string;
@@ -13,7 +13,7 @@ export interface ViewWords {
   front: string;
   zoom: string;
   zoomOut: string;
-  /** Not shown any more: the bar has no "2×" button since the readout came, as it read like one. Kept so a page's own `words` still type-check. */
+  /** No longer shown. The bar's "2×" button was removed when the zoom readout was added, because the readout looked like one. Kept so a page's own `words` still type-check. */
   zoomTwo: string;
   zoomIn: string;
   fit: string;
@@ -26,12 +26,12 @@ export interface ViewWords {
   zoomLevel: string;
   zoomReset: string;
   more: string;
-  /** The name of the turn speeds: they say how long one turn of the view takes, so they are not read as the speed of time. */
+  /** The label for the turn speeds. They show how long one turn of the view takes, so they are not mistaken for the speed of time. */
   speed: string;
   /** A turn's time on a button, `{n}` the number: "{n} s", "{n} min". */
   seconds: string;
   minutes: string;
-  /** The same, read out: "One turn in {t}", with `{t}` "{n} seconds" or "{n} minutes". */
+  /** The same as read by a screen reader: "One turn in {t}", with `{t}` "{n} seconds" or "{n} minutes". */
   turnEvery: string;
   secondsLong: string;
   minutesLong: string;
@@ -45,7 +45,7 @@ export interface ViewWords {
   slow: string;
   medium: string;
   fast: string;
-  /** How the wheel, a pinch and Space move the view. Read out, not shown. */
+  /** Instructions for the gestures and keys. Read by a screen reader, not shown. */
   gestures: string;
 }
 
@@ -174,5 +174,5 @@ export const WORDS: Record<Language, ViewWords> = {
 /** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
 export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
-/** The words for a language, with any of your own over them. */
+/** The words for a language, with your overrides applied. */
 export const wordsFor = (language: Language, overrides: Partial<ViewWords> = {}): ViewWords => ({ ...WORDS[language], ...overrides });

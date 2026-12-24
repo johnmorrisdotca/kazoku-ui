@@ -1,4 +1,4 @@
-// The interface parts' element classes and their tags, for a page that wants the class without registering it (needs a browser). `define.ts` registers them all.
+// The interface parts' element classes and their tags, for pages that need the classes without registering them (needs a browser). `define.ts` registers them all.
 export { BUTTON_TAG, ButtonElement, filledButtonCount } from "./parts/button.ts";
 export { CONTROL_BAR_TAG, CONTROL_EVENT, ControlBarElement, type ControlDetail } from "./parts/control-bar.ts";
 export { ICON_BUTTON_TAG, IconButtonElement } from "./parts/icon-button.ts";

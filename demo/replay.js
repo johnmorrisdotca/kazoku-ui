@@ -5,7 +5,7 @@ import "./dist/replay-bar/define.js";
 
 const $ = (id) => document.getElementById(id);
 const SAY = {
-  en: { title: "replay bar", back: "The view controls", speed: "Speed buttons", intro: "Play, pause, back to the start and repeat, with the family's speed buttons on the same row. The bar reports the choice, and the page moves the picture.", playing: "Playing", paused: "Paused", at: "at" },
+  en: { title: "replay bar", back: "The view controls", speed: "Speed buttons", intro: "Play, pause, back to the start and repeat, with the family's speed buttons on the same row. The bar reports which button was pressed, and the page moves the picture.", playing: "Playing", paused: "Paused", at: "at" },
   ja: { title: "リプレイバー", back: "表示の操作", speed: "速さのボタン", intro: "「再生」「一時停止」「最初へ」「繰り返し」を、ファミリーの速さのボタンと同じ行に置きます。バーは選んだことを伝え、ものを動かすのはページです。", playing: "再生中", paused: "一時停止中", at: "位置" },
 };
 const say = (key) => SAY[document.documentElement.lang === "ja" ? "ja" : "en"][key];

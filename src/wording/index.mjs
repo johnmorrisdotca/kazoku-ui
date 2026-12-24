@@ -1,4 +1,4 @@
-// wording: finds the words that docs/writing-style.md replaces, in the English that a package shows. The list is words.json, beside this file.
+// wording: finds words that docs/writing-style.md says to replace, in a package's user-facing English. The list is words.json, beside this file.
 //
 //   kazoku-wording            print each word with its file, its line and what to write instead
 //
@@ -9,7 +9,7 @@
 //
 //   "family": {
 //     "wording": {
-//       "allow": { "race": "Players race to empty their hand." },     a word that is right here, with the reason
+//       "allow": { "race": "Players race to empty their hand." },     a word that is correct here, with the reason
 //       "pages": ["docs/RULES.md"],                                   more pages to read
 //       "error": true                                                 exit 1 when a word is found; without it, a word is a warning
 //     }
@@ -17,10 +17,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-/** The list: `find` holds the forms of a word, `write` what to write instead, and `unless` the phrases in which the word is right. */
+/** The list: `find` holds the forms of a word, `write` the replacement, and `unless` the phrases in which the word is correct. */
 export const WORDING = JSON.parse(readFileSync(new URL("./words.json", import.meta.url), "utf8"));
 
-// Everything that is not checked is replaced by spaces, so positions and line numbers stay true.
+// Everything that is not checked is replaced by spaces, so positions and line numbers are unchanged.
 const blank = (text) => text.replace(/[^\n]/g, " ");
 const keepOnly = (whole, part) => {
   const at = whole.indexOf(part);
@@ -89,7 +89,7 @@ export function proseOfScript(script) {
   return text + blank(script.slice(end));
 }
 
-/** The English of an HTML page: its text, the attributes a reader sees or hears, and the strings of its scripts. */
+/** The English of an HTML page: its text, the attributes that users see or hear, and the strings of its scripts. */
 export function proseOfHtml(html) {
   let text = withoutQuotations(withoutTags(html));
   for (const script of html.matchAll(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi)) {
@@ -124,7 +124,7 @@ const filesIn = (folder, name, recursive = false) =>
         .map((one) => join(one.parentPath, one.name))
         .sort();
 
-/** What the check reads in a package: `[{ file, text }]`, with everything that is not checked replaced by spaces. `more` holds Markdown pages to add. */
+/** The files the check reads in a package: `[{ file, text }]`, with everything that is not checked replaced by spaces. `more` holds Markdown pages to add. */
 export function proseOf(root = ".", more = []) {
   const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const pages = [];
@@ -142,7 +142,7 @@ export function proseOf(root = ".", more = []) {
 }
 
 /**
- * The check of one package: what it found, and the mistakes in its settings.
+ * Checks one package. Returns the words found and any mistakes in its settings.
  * @param {string} root
  */
 export function wordingOf(root = ".") {

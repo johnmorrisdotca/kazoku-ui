@@ -1,14 +1,14 @@
-// The choice buttons' arithmetic: pure, so a server or a test can use it. A choice is a value (text) with a label in English and, if the page has one, in Japanese,
-// and a picture if the page gives it markup. The buttons are the options the page named; exactly one is on.
+// The choice buttons' logic, pure so that a server or a test can use it. A choice is a text value with an English label, an optional Japanese label
+// and an optional picture from the page's markup. There is one button for each option the page passed, and exactly one is on.
 import type { Language } from "../shared/language.ts";
 
-/** What the element's event is called, and its tag. */
+/** The element's event name and tag name. */
 export const EVENT = "kazoku-choicechange";
 export const TAG = "kazoku-choice-buttons";
 
-/** One button: what it stands for and what it says. */
+/** One button: its value and its label. */
 export interface ChoiceOption {
-  /** What the page hears and the address keeps. Never empty. */
+  /** The value sent in the event and stored in the address. Never empty. */
   value: string;
   /** The English label (and the fallback for any other language). */
   label: string;
@@ -18,17 +18,17 @@ export interface ChoiceOption {
   icon?: string;
 }
 
-/** The address key the buttons keep their choice under, unless `address-key` (or the element's `name`) names another. */
+/** The address key for the buttons' choice, unless `address-key` (or the element's `name`) names another. */
 export const CHOICE_ADDRESS_KEY = "choice";
 
 /** The two layouts: the picture beside the label (`row`, the default) or over it (`tiles`). */
 export const LAYOUTS = ["row", "tiles"] as const;
 export type Layout = (typeof LAYOUTS)[number];
 
-/** `tiles` where the text says so, else `row`. */
+/** Returns `tiles` if the text is `tiles`, else `row`. */
 export const parseLayout = (text: string | null | undefined): Layout => (text?.trim().toLowerCase() === "tiles" ? "tiles" : "row");
 
-/** The options in a list: each needs a value that is text and not empty, and a label (the value when there is none). A value that came before is skipped. Anything else in the list is ignored. */
+/** Reads the options in a list. Each needs a non-empty text value. The label defaults to the value. Duplicate values and other entries are ignored. */
 export function parseOptions(list: readonly unknown[] | null | undefined): ChoiceOption[] {
   const found: ChoiceOption[] = [];
   for (const raw of list ?? []) {
@@ -45,18 +45,18 @@ export function parseOptions(list: readonly unknown[] | null | undefined): Choic
   return found;
 }
 
-/** What a button says in a language: the Japanese label for `ja` where there is one, else the English. */
+/** A button's label in a language: the Japanese label for `ja` if there is one, else the English. */
 export const labelOf = (option: ChoiceOption, language: Language): string => (language === "ja" && option.labelJa !== undefined ? option.labelJa : option.label);
 
-/** The value an address or attribute says, if it is one of the options; `undefined` when it is not (or there is none). */
+/** The value from an address or attribute if it is one of the options, else `undefined`. */
 export const pickValue = (text: string | null | undefined, options: readonly ChoiceOption[]): string | undefined => (text === null || text === undefined ? undefined : options.find((option) => option.value === text)?.value);
 
-/** The value the buttons start on: the one `text` names if it is an option, else the first option's. Empty text when there are no options. */
+/** The buttons' starting value: `text` if it is an option, else the first option's value. An empty string if there are no options. */
 export const startValue = (text: string | null | undefined, options: readonly ChoiceOption[]): string => pickValue(text, options) ?? options[0]?.value ?? "";
 
 /**
- * The value a key moves the choice to, as a group of radio buttons does: Arrow Right and Arrow Down the next, Arrow Left and Arrow Up the one before (both going round at the
- * ends), Home the first and End the last. `undefined` for any other key, or when there is nothing to move to.
+ * The value a key moves to, as in a group of radio buttons: Arrow Right and Arrow Down go to the next, Arrow Left and Arrow Up to the previous (both wrap around at the
+ * ends), Home to the first and End to the last. Returns `undefined` for any other key, or if there is nothing to move to.
  */
 export function moveChoice(key: string, values: readonly string[], current: string): string | undefined {
   if (values.length === 0) return undefined;

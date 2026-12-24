@@ -1,4 +1,4 @@
-// Importing this registers <kazoku-detail-view>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why a taken tag is left alone).
+// Importing this registers <kazoku-detail-view>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why).
 import { DetailViewElement } from "./element.ts";
 import { TAG } from "./index.ts";
 

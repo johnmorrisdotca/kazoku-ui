@@ -36,12 +36,12 @@ function show(): number {
     const name = kind === "native" ? "" : "for an image slot ";
     console.log(line.length ? `waiting ${name}in the order they will be served (${line.length}):` : kind === "native" ? "nobody is waiting" : "nobody is waiting for an image slot");
     for (const { place, ticket, waitedMinutes, byPriority } of line) console.log(`  ${place}. ${describeRun(ticket)}, pid ${ticket.pid}, ${waitedMinutes} min${byPriority ? ", first by priority" : ""}\n     folder: ${ticket.cwd}`);
-    if (first) console.log(`${kind === "image" ? "image " : ""}priority: ${first}${line.some((one) => one.byPriority) ? "" : " (nobody from there is waiting; it is spent when one takes a slot)"}`);
+    if (first) console.log(`${kind === "image" ? "image " : ""}priority: ${first}${line.some((one) => one.byPriority) ? "" : " (nobody from there is waiting; the priority is cleared when one takes a slot)"}`);
   }
   const [one, five, fifteen] = loadavg().map((value) => value.toFixed(1));
   console.log(`load: ${one} ${five} ${fifteen} (1, 5 and 15 min) on ${availableParallelism()} cores`);
   for (const line of warnings) console.log(`WARNING: ${line}`);
-  // Exit 1 while a live run holds a native slot (the machine's own browser is busy). Runs in the CI image do not count: they are fenced.
+  // Exit 1 while a live run holds a native slot (the machine's own browser is busy). Runs in the CI image do not count: they run in their own limited containers.
   return native.some((slot) => slot.holder && !slot.stale) ? 1 : 0;
 }
 
@@ -65,7 +65,7 @@ else if (command === "clear") {
     console.log(`no waiter in ${where} is first by priority now`);
   } else {
     setBrowserPriority(target, kind);
-    console.log(`in ${where}, the oldest waiter from ${target} (or inside it) is served first; the priority is spent when it takes a slot`);
+    console.log(`in ${where}, the oldest waiter from ${target} (or inside it) is served first; the priority is cleared when it takes a slot`);
   }
 } else if (command === "ci-image") {
   try {

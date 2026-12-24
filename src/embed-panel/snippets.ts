@@ -1,8 +1,8 @@
-// The text that puts an element in a page, for each way a page is made: a script tag from a CDN, an ES module, React, Vue, Angular, Svelte, or an iframe of the embed page.
-// Pure: no DOM. A package gives the tag, the entry points and the attributes of its element once and gets all seven; the panel shows them as the reader changes a choice.
+// The code that adds an element to a page, for each way of building a page: a script tag from a CDN, an ES module, React, Vue, Angular, Svelte, or an iframe of the embed page.
+// These are pure functions with no DOM. A package describes its element once (tag, entry points, attributes) and gets all seven; the panel updates them as the user changes choices.
 
 /**
- * The ways `embedSnippet` writes an element into a page, in the order the panel's tabs show them.
+ * The kinds of code `embedSnippet` can write, in the panel's tab order.
  *
  * @example
  * ```ts
@@ -14,7 +14,7 @@
 export const EMBED_KINDS = ["html", "module", "react", "vue", "angular", "svelte", "iframe"] as const;
 
 /**
- * One of the ways in `EMBED_KINDS`.
+ * One of the kinds in `EMBED_KINDS`.
  *
  * @example
  * ```ts
@@ -27,7 +27,7 @@ export const EMBED_KINDS = ["html", "module", "react", "vue", "angular", "svelte
 export type EmbedKind = (typeof EMBED_KINDS)[number];
 
 /**
- * What `embedSnippet` needs to know about an element: where it comes from, what it is called and what it is given.
+ * What `embedSnippet` needs to know about an element: its package, its name and its attributes.
  *
  * @example
  * ```ts
@@ -53,9 +53,9 @@ export interface SnippetSpec {
   cdn: string;
   /** The element's tag. */
   tag: string;
-  /** The subpath (under the package name) that defines the tag; an empty text is the package's main entry. */
+  /** The subpath (under the package name) that defines the tag; an empty string means the package's main entry. */
   element: string;
-  /** More subpaths to load beside it (data, looks); none is fine. */
+  /** Extra subpaths to load with it (data, looks); may be empty. */
   entries: readonly string[];
   /** The attributes, in the order they are written. A value of `""` is written as a bare attribute. */
   attrs: readonly (readonly [string, string])[];
@@ -68,18 +68,18 @@ export interface SnippetSpec {
 const quote = (value: string): string => `"${value.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"`;
 const joinPath = (...parts: readonly string[]): string => parts.filter((part) => part !== "").join("/");
 
-/** The attributes as they are written in a tag: `body="mars" moons`. */
+/** Formats attributes as written in a tag: `body="mars" moons`. */
 export function attrText(attrs: SnippetSpec["attrs"]): string {
   return attrs.map(([key, value]) => (value === "" ? key : `${key}=${quote(value)}`)).join(" ");
 }
 
 /**
- * The text that puts an element in a page, for one type of code: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
+ * Returns the code that adds an element to a page, for one kind of code: a script tag from the CDN, an ES module, a React component, a Vue single-file component, an Angular
  * standalone component, a Svelte component, or an iframe.
  *
  * @param kind - The type of code.
- * @param spec - The element and what it is given.
- * @returns The text to paste into the page's source.
+ * @param spec - The element and its attributes.
+ * @returns The code to paste into the page's source.
  *
  * @example
  * ```ts

@@ -1,6 +1,6 @@
-// <kazoku-control-bar>: part 2. One floating panel, bottom centre on a desk and fixed full width at the bottom of a phone (116 px), in the design's fixed order: Slower, Play or Pause, Faster, the clock
+// <kazoku-control-bar>: part 2. One floating panel: bottom centre on a desktop, and full width at the bottom of a phone (116 px). The controls are in the design's fixed order: Slower, Play or Pause, Faster, the clock
 // (two lines in mono: the moment shown, and the speed in plain words; a button that opens a date and time picker), Back to now, a divider, Your location, Layers, Look, Free flight.
-// It drives the family clock (a `BarClock`); the other buttons tell the page, which does the work.
+// The clock buttons control the family clock (a `BarClock`). The other buttons only send events for the page to handle.
 import { type BarClock, canStep, formatMoment, fromInputValue, SPEED_LADDER, speedWords, stepSpeed, toInputValue } from "../clock.ts";
 import { CONTROL_ORDER, type ControlName, lookName, nextLook, parseControls, parseLooks, TIME_CONTROLS, type Look } from "../controls.ts";
 import { flag, h, setAttr, setText } from "../dom.ts";
@@ -12,10 +12,10 @@ import { defineBasics } from "./basics.ts";
 export const CONTROL_BAR_TAG = "kazoku-control-bar";
 export const CONTROL_EVENT = "kazoku-control";
 
-/** What `kazoku-control` carries in `detail`: which control was pressed, and what it now stands for. */
+/** The `detail` of the `kazoku-control` event: the control that was pressed and its new value. */
 export interface ControlDetail {
   action: ControlName;
-  /** For `look` the look now chosen; for `layers`, `place` and `flight` whether they are on; for `play` whether the clock is running; for `slower` and `faster` the speed; for `clock` the moment set. */
+  /** For `look`, the new look; for `layers`, `place` and `flight`, whether it is on; for `play`, whether the clock is running; for `slower` and `faster`, the speed; for `clock`, the new moment. */
   value: string | number | boolean | undefined;
 }
 
@@ -45,11 +45,11 @@ ${PHONE} {
 `;
 
 /**
- * Give it the family clock in the `clock` property (a `BarClock`: a moment, a speed, play and pause). It drives that clock and shows it; with no clock it still tells the page what was pressed.
+ * Set the `clock` property to the family clock (a `BarClock`: a moment, a speed, play and pause). The bar controls and displays that clock. Without a clock it still reports presses to the page.
  *
- * Attributes: `controls` (the ones this view has, for example `play clock layers`; all nine by default, always in the design's order, so a view that cannot do one just leaves it out), `looks` (`line realistic painted`,
- * the ones this view has), `look` (the one now), `layers-open` (the Layers button is on), `flight` (Free flight is on), `place-on` (Your location is on: the view shows the sky from where the reader is), `timezone` (the time shown is the device's own, with the zone named, "10 Nov 2026 · 21:14 MST"; `utc` shows UTC instead), `placement` (`fixed`, `absolute`, `static`), `lang`.
- * Every press also fires `kazoku-control` with `{ action, value }`. Reduced motion is the clock's to honour (it opens paused with Play ready); the bar never starts anything by itself.
+ * Attributes: `controls` (the controls this view has, for example `play clock layers`; all nine by default, always in the design's order, so a view just leaves out what it does not support), `looks` (`line realistic painted`,
+ * the looks this view has), `look` (the current one), `layers-open` (the Layers button is on), `flight` (Free flight is on), `place-on` (Your location is on: the view shows the sky from the user's location), `timezone` (the time shown is the device's own, with the zone named, "10 Nov 2026 · 21:14 MST"; `utc` shows UTC instead), `placement` (`fixed`, `absolute`, `static`), `lang`.
+ * Every press also fires `kazoku-control` with `{ action, value }`. The clock is responsible for reduced motion (it starts paused); the bar never starts anything by itself.
  * Parts: `bar`, `clock`, `picker`.
  *
  * @example
@@ -72,7 +72,7 @@ export class ControlBarElement extends InterfacePart {
     if (!event.composedPath().includes(this)) this.#closePicker(false);
   };
 
-  /** The clock this bar drives. */
+  /** The clock this bar controls. */
   get clock(): BarClock | undefined {
     return this.#clock;
   }
@@ -92,7 +92,7 @@ export class ControlBarElement extends InterfacePart {
     return !this.#picker.hidden;
   }
 
-  /** The look now chosen. */
+  /** The current look. */
   get look(): Look {
     return this.#look ?? parseLooks(this.getAttribute("looks"))[0] ?? "line";
   }
@@ -195,7 +195,7 @@ export class ControlBarElement extends InterfacePart {
     this.emit<ControlDetail>(CONTROL_EVENT, { action, value });
   }
 
-  /** Writes a flag attribute on or off, whatever it said before (`layers-open="false"` is off; `toggleAttribute` would leave it). */
+  /** Turns a flag attribute on or off regardless of its current value. `toggleAttribute` would leave `layers-open="false"` in place, which reads as off. */
   #setFlag(name: string, on: boolean): void {
     if (on) this.setAttribute(name, "");
     else this.removeAttribute(name);
@@ -263,7 +263,7 @@ export class ControlBarElement extends InterfacePart {
       } else if (act === "flight" || act === "place") {
         setAttr(button, "pressed", String(flag(this, act === "flight" ? "flight" : "place-on")));
       } else if (act === "look") {
-        setAttr(button, "label", `${words.look}: ${lookName(this.look, words)}`);
+        setAttr(button, "label", `${words.look}${language === "fr" ? "\u00a0" : ""}: ${lookName(this.look, words)}`);
       }
     }
     const moment = clock === undefined ? "—" : formatMoment(clock.time, language, this.#zone(), true).trim();

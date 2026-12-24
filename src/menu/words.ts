@@ -1,4 +1,4 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface MenuWords {
   settings: string;
   resources: string;
@@ -8,7 +8,7 @@ export interface MenuWords {
 
 export type Language = "en" | "ja" | "fr";
 
-/** Which menu the button names. Anything else is Settings. */
+/** Which menu the button is labelled as. The default is Settings. */
 export type MenuWhich = "settings" | "resources" | "menu";
 
 export const WORDS: Record<Language, MenuWords> = {
@@ -22,7 +22,7 @@ export const languageOf = (lang: string | null | undefined): Language => (/^fr\b
 
 export const wordsFor = (language: Language, overrides: Partial<MenuWords> = {}): MenuWords => ({ ...WORDS[language], ...overrides });
 
-/** `resources` names the resources menu and `menu` the page's one Menu. Anything else, including a missing value, names Settings. */
+/** Parses `resources` (the resources menu) or `menu` (the page's single Menu). Anything else, including a missing value, is Settings. */
 export function parseWhich(value: string | null | undefined): MenuWhich {
   const which = value?.trim().toLowerCase();
   return which === "resources" || which === "menu" ? which : "settings";

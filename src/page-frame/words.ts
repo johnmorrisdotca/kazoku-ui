@@ -1,5 +1,5 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that. They are the words the part says itself (Home, the sheets link, the credits link, the
-// landmark names); the page's own words (its name, what the page shows, its credits) come from the page.
+// The labels, in English, Japanese and French. A test checks that all three have every key. These are the built-in words (Home, the sheets link, the credits link, the
+// landmark names). Page-specific text (the name, what the page shows, the credits) comes from the page.
 export interface PageFrameWords {
   /** The link to the demo's home page. */
   home: string;
@@ -7,11 +7,11 @@ export interface PageFrameWords {
   sheets: string;
   /** The link to the credits page, and the lead-in to a page's own credit line. */
   credits: string;
-  /** The name of the header's links for a screen reader. */
+  /** The screen reader name of the header's links. */
   site: string;
-  /** What stands between the package's name and what the page shows: a colon. */
+  /** The separator between the package's name and what the page shows: a colon. */
   colon: string;
-  /** The footer line of a view: what is true of the positions drawn. */
+  /** The footer line of a view: a note about the positions shown. */
   positions: string;
   /** The footer's "Drawn with <package>". */
   drawnWith: string;

@@ -379,3 +379,9 @@ test("the credit line can link its licence and its source, each on its own, and 
   // and the credit is never in the code copied
   expect(await code(page)).not.toContain("Wikimedia Commons");
 });
+
+test("French puts a non-breaking space before the colon of the credit line", async ({ page }) => {
+  await ready(page);
+  await page.evaluate(() => { document.documentElement.lang = "fr"; });
+  await expect.poll(() => page.locator(`${P} [part="credits"]`).evaluate((el) => el.textContent.slice(0, 9))).toBe("Crédit\u00a0: ");
+});

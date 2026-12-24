@@ -1,6 +1,6 @@
-// <kazoku-filter-bar>: the filters of a list. On a desk each filter is a small chip that shows its choice ("Month: any", "Month: Jan", "Month: 2 chosen") and opens a menu of ticks (the menu-button
+// <kazoku-filter-bar>: the filters of a list. On a desktop each filter is a small chip that shows its choice ("Month: any", "Month: Jan", "Month: 2 chosen") and opens a checkbox menu (the menu-button
 // pattern: Down opens it, the arrows, Home and End move, Space or Enter ticks and leaves it open, Escape closes it and returns to the chip). On a phone one Filters button, with a badge for the filters
-// that are on, opens a bottom sheet with every filter as a row of toggle buttons. It filters nothing itself: the page hears `kazoku-filterchange` and shows what matches.
+// that are on, opens a bottom sheet with every filter as a row of toggle buttons. The page does the filtering: it listens for `kazoku-filterchange` and shows the matches.
 import { createAddressWriter } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, languageFor, type Language } from "../shared/language.ts";
@@ -12,16 +12,16 @@ import { type FilterWords, wordsFor } from "./words.ts";
 
 export { EVENT, TAG };
 
-/** What the `kazoku-filterchange` event carries in `detail`. */
+/** The `detail` of the `kazoku-filterchange` event. */
 export interface FilterChangeDetail {
-  /** What is chosen now, by group id: every group is there, with an empty list when nothing is chosen. */
+  /** The current choices by group id. Every group is present, with an empty list if nothing is chosen. */
   value: FilterValue;
 }
 
 /**
- * Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desk chip only, the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
- * (the number on the sheet's "Show N" button) and `words` (your own labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so
- * `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part never filters or draws the page's list.
+ * Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip only; the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
+ * (the number on the sheet's "Show N" button) and `words` (overrides for the built-in labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so
+ * `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part does not filter or draw the page's list.
  */
 export class FilterBarElement extends HTMLElement {
   static observedAttributes = ["lang", "label", "address"];
@@ -44,7 +44,7 @@ export class FilterBarElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The filters. Setting them draws the bar again and keeps the choices that still exist. */
+  /** The filters. Setting them redraws the bar and keeps the choices that still exist. */
   get groups(): readonly FilterGroup[] {
     return this.#groups;
   }
@@ -61,7 +61,7 @@ export class FilterBarElement extends HTMLElement {
     if (!sameValue(this.#groups, before, this.#value)) this.#changed();
   }
 
-  /** What is chosen, by group id. A copy: change it by setting it. Setting it takes what the groups allow, draws, keeps the address and reports a change. */
+  /** The choices by group id. Reading gives a copy, so set the property to change it. Setting it drops values the groups do not allow, redraws, updates the address and fires a change event. */
   get value(): FilterValue {
     return cleanValue(this.#groups, this.#value);
   }
@@ -74,7 +74,7 @@ export class FilterBarElement extends HTMLElement {
     if (!sameValue(this.#groups, before, this.#value)) this.#changed();
   }
 
-  /** How many results the choices show now, for the sheet's "Show N" button; `undefined` gives a button with no number. */
+  /** The number of results for the current choices, shown on the sheet's "Show N" button; `undefined` gives a button with no number. */
   get resultCount(): number | undefined {
     return this.#count;
   }
@@ -84,7 +84,7 @@ export class FilterBarElement extends HTMLElement {
     this.#paint();
   }
 
-  /** Your own labels over the language's. */
+  /** Overrides the built-in labels. */
   set words(words: Partial<FilterWords>) {
     this.#words = words;
     this.#build();
@@ -124,7 +124,7 @@ export class FilterBarElement extends HTMLElement {
     else this.#build();
   }
 
-  /** Starts once the element is in the page and has groups: the address is read, the bar drawn and `init` said once the page has had its turn to listen. */
+  /** Starts once the element is in the page and has groups: reads the address, draws the bar and fires `init` after the page has had a chance to add listeners. */
   #begin(): void {
     if (!this.isConnected || this.#started || this.#groups.length === 0) return;
     this.#started = true;
@@ -179,7 +179,7 @@ export class FilterBarElement extends HTMLElement {
     if (menu === null) return;
     menu.hidden = false;
     chip.querySelector(".chip-button")?.setAttribute("aria-expanded", "true");
-    // A menu that would run past the right edge of the page opens to the left of its chip.
+    // A menu that would overflow the right edge of the page opens to the left of its chip.
     menu.classList.remove("right");
     if (menu.getBoundingClientRect().right > this.ownerDocument.documentElement.clientWidth - 8) menu.classList.add("right");
     const list = this.#items(menu);
@@ -244,7 +244,7 @@ export class FilterBarElement extends HTMLElement {
       else if (event.key === "End") go(list.length - 1);
     });
     chip.addEventListener("focusout", (event) => {
-      // Safari does not focus a button that is clicked, so a focus that goes nowhere (no relatedTarget) is not a leave; the click outside covers a click.
+      // Safari does not focus a clicked button, so losing focus with no relatedTarget does not count as leaving; the outside-click handler covers clicks.
       const to = event.relatedTarget as Node | null;
       if (this.#open === chip && to !== null && !chip.contains(to)) this.#close(false);
     });
@@ -302,7 +302,7 @@ export class FilterBarElement extends HTMLElement {
     return sheet;
   }
 
-  /** Draws the whole bar again: the groups, their words, the sheet. */
+  /** Redraws the whole bar: the groups, their labels and the sheet. */
   #build(): void {
     if (!this.#started) return;
     this.#open = undefined;
@@ -327,7 +327,7 @@ export class FilterBarElement extends HTMLElement {
     this.#paint();
   }
 
-  /** Draws what is chosen, in place, so the focus stays where it is. */
+  /** Updates the chosen state in place, so focus does not move. */
   #paint(): void {
     if (!this.#started || this.#root.querySelector(".sheet") === null) return;
     const language = this.#language();

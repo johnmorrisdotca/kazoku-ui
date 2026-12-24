@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: search long list</title>
-  <meta name="description" content="The search box with an answer of ten thousand rows: the list keeps going as the reader scrolls or walks it with the keyboard, and a count line says how many are drawn." />
+  <meta name="description" content="The search box with ten thousand results: more rows are drawn as you scroll or move through them with the keyboard, and a count line shows how many are drawn." />
   <link rel="stylesheet" href="demo.css" />
   <style>
     .stage { display: grid; gap: 10px; margin: 8px 0; }
@@ -22,10 +22,10 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="search long list" what-ja="検索の長い一覧" description="The search box with an answer of ten thousand rows: the list keeps going as the reader scrolls or walks it with the keyboard, and a count line says how many are drawn." description-ja="1万行の答えを返す検索ボックスです。スクロールやキー操作で一覧が続き、いくつ表示されているかを件数の行で示します。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="search long list" what-ja="検索の長い一覧" description="The search box with ten thousand results: more rows are drawn as you scroll or move through them with the keyboard, and a count line shows how many are drawn." description-ja="1万行の答えを返す検索ボックスです。スクロールやキー操作で一覧が続き、いくつ表示されているかを件数の行で示します。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="search-box.html" data-say="back">The search box</a></p>
-  <p class="intro" data-say="intro">Type starlink, then press See all. The page makes ten thousand names; the box draws a window of them and goes on as you scroll, or press Down or Page Down.</p>
+  <p class="intro" data-say="intro">Type starlink, then press See all. The page generates ten thousand names. The box draws some of them and adds more as you scroll or press Down or Page Down.</p>
   <div class="stage">
     <kazoku-search-box id="lbox" data-testid="box"></kazoku-search-box>
     <p class="readout"><b data-say="pickedLabel">Picked</b>: <span id="picked" data-testid="picked">nothing yet</span></p>

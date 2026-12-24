@@ -12,7 +12,7 @@
 
 Do this the next time a repo is changed, with one agent per repo:
 
-1. Copy `templates/AGENTS.md` over the repo's `AGENTS.md` (or add one). Fill in the Facts table from the one-home table in spx-stats `docs/package-work.md` and the repo's `CONTRIBUTING.md`.
+1. Copy `templates/AGENTS.md` over the repo's `AGENTS.md` (or add one). Fill in the Facts table from the table in spx-stats `docs/package-work.md` and the repo's `CONTRIBUTING.md`.
 2. Move the rules of the old file that apply only to this repo (a data licence, a work log, a rule about what a part must never draw) under "This repo". Delete rules that are already in the family part.
 3. When the family rules change, replace everything above the marker with the text of the template, and leave the rest.
 
@@ -35,12 +35,8 @@ Use [the tooling template](../templates/tooling) when starting a repo or bringin
 
 `scripts/check-package.mjs` tests both with the packed package on every `pnpm check`: it lints a file with the template's config, then turns the formatter on in a copy of it and checks that a formatted file passes `biome check` and a badly formatted one fails `biome format`. If a repo's test compares a description of the preset with a hash (a copy of a style guide, for example), update that copy from this section.
 
-## Which repos will use it
+## Which repos use it
 
-Every package repo on the `kazoku-ui` and `modules` boards, and the two with their own board. None has been changed yet.
-
-| Has an AGENTS.md | Has none |
-|---|---|
-| kazoku-ui (the template's source; its own file stays), meigen-sports, address-plus, chikyu-earth, uchusen-rockets, fuda-cards, hako-devices | dougu-sports, kyogijo-stadiums, senshu-jerseys, taisen-brackets, hata, chizu, kuni, meet-prompter |
+It is meant for every package repo on the `kazoku-ui` and `modules` boards, and the two with their own board. A repo that has adopted it has the `<!-- repo-specific:` line in its `AGENTS.md`. kazoku-ui is the source of the template and keeps its own `AGENTS.md`.
 
 Under "This repo", fuda-cards has its work-log routine and meigen-sports its data rules. hako-devices is a device project, so its Facts differ most. If a repo's `release.yml` still has its own steps, write that in the Release row until the repo uses the shared workflow ([release-workflow.md](release-workflow.md)).

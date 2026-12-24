@@ -51,7 +51,7 @@ if (options.get("anchor") === "pin") {
 }
 
 const SAY = {
-  en: "Drag the Space Shuttle to turn it, at any zoom. Move it with the middle button, Ctrl or Command and a drag, Space and a drag, the wheel or the arrows. The controls never draw: the page does, from the events.",
+  en: "Drag the Space Shuttle to rotate it at any zoom. Pan with the middle button, Ctrl or Command and a drag, Space and a drag, the wheel or the pan arrows. The controls draw nothing; the page draws from their events.",
   ja: "スペースシャトルは、どの拡大率でもドラッグして回せます。動かすには、マウスの中ボタンのドラッグ、CtrlまたはCommandを押しながらのドラッグ、Spaceキーを押しながらのドラッグ、ホイール、矢印のどれかを使います。操作部は描画しません。描くのはページです。",
 };
 const intro = document.querySelector('[data-say="intro"]');

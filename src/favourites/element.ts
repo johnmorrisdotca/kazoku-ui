@@ -9,14 +9,14 @@ export { BUTTON_TAG, EVENT, TAG };
 
 export interface FavouriteChangeDetail {
   id: string;
-  /** Whether it is a favourite now. */
+  /** Whether it is now a favourite. */
   saved: boolean;
   reason: "add" | "remove" | "note" | "clear" | "import" | "sync" | "storage";
 }
 
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3 5 6.5 5c2 0 3.7 1.1 5.5 3.2C13.8 6.1 15.5 5 17.5 5 21 5 22.8 8.6 21.5 11.8 19.5 16.4 12 21 12 21z"/></svg>';
 
-/** The heart button for one thing: pressed when it is a favourite. Set `favourite-id`, `title` and, for the link back, `href` (the page's own address when left out). */
+/** The heart button for one item, shown pressed when it is a favourite. Set `favourite-id`, `title` and, for the link back, `href` (defaults to the page's address). */
 export class FavouriteButtonElement extends HTMLElement {
   static observedAttributes = ["favourite-id", "kind", "title", "title-ja", "href", "store-key", "lang"];
 
@@ -47,12 +47,12 @@ export class FavouriteButtonElement extends HTMLElement {
     }
   }
 
-  /** Whether it is a favourite now. */
+  /** Whether it is a favourite. */
   get saved(): boolean {
     return this.#id !== "" && this.#store().has(this.#id);
   }
 
-  /** Save it, or take it out. Returns whether it is a favourite now. */
+  /** Saves or removes it. Returns whether it is now a favourite. */
   toggle(): boolean {
     if (this.#id === "") return false;
     const saved = this.#store().toggle({ id: this.#id, kind: this.getAttribute("kind") ?? undefined, title: this.#title("en"), titleJa: this.getAttribute("title-ja") ?? undefined, href: this.getAttribute("href") ?? this.ownerDocument.location?.href ?? "" });
@@ -81,7 +81,7 @@ export class FavouriteButtonElement extends HTMLElement {
   }
 }
 
-/** The "My favourites" panel: what the store holds, grouped by kind, with a search, a note and a remove for each, and Export, Import and Remove all. */
+/** The "My favourites" panel: the saved items grouped by kind, with a search box, a note and a Remove button for each, and Export, Import and Remove all. */
 export class FavouritesElement extends HTMLElement {
   static observedAttributes = ["store-key", "lang"];
 
@@ -107,7 +107,7 @@ export class FavouritesElement extends HTMLElement {
     if (this.isConnected && this.#mounted) this.#follow();
   }
 
-  /** What to call each kind in a heading: `{ body: { en: "Planets and moons", ja: "惑星と衛星" } }`. A kind with no entry is shown as it is written. */
+  /** The heading for each kind: `{ body: { en: "Planets and moons", ja: "惑星と衛星" } }`. A kind with no entry is shown as is. */
   get kindLabels(): Record<string, { en: string; ja?: string; fr?: string }> {
     return this.#kindLabels;
   }
@@ -243,7 +243,7 @@ export class FavouritesElement extends HTMLElement {
     if (open instanceof HTMLAnchorElement) open.href = href;
     const added = this.ownerDocument.createElement("time");
     added.dateTime = one.added;
-    added.textContent = `${words.added}: ${date.format(new Date(one.added))}`;
+    added.textContent = `${words.added}${language === "fr" ? "\u00a0" : ""}: ${date.format(new Date(one.added))}`;
     const note = this.ownerDocument.createElement("input");
     note.className = "note";
     note.type = "text";

@@ -1,10 +1,10 @@
-// Choices kept in the page's address, without an element: read, write and watch the parameters of `?a=1&b=2` with `replaceState` (no history entry for a choice).
-// Every function that touches the page takes a `host` (the `window` by default), so a test can give it a stand-in. Nothing here touches the DOM until it is called.
+// Stores choices in the page URL, with no element: read, write and watch the parameters of `?a=1&b=2` using `replaceState` (a choice adds no history entry).
+// Every function that touches the page takes a `host` (`window` by default), so tests can pass a stand-in. Nothing touches the DOM until called.
 
-/** What a parameter may be set to. `null` and `undefined` take it off the address. */
+/** A parameter value. `null` and `undefined` remove the parameter. */
 export type AddressValue = string | number | null | undefined;
 
-/** The part of `window` the address needs: where we are, and how to change it without a history entry. */
+/** The parts of `window` that are used: the current location and a way to change it without adding a history entry. */
 export interface AddressHost {
   location: { search: string; pathname: string; hash: string };
   history: { state: unknown; replaceState(state: unknown, unused: string, url: string): void };
@@ -12,21 +12,21 @@ export interface AddressHost {
   removeEventListener?(type: "popstate", listener: () => void): void;
 }
 
-/** The parameters of an address' search string. A repeated one keeps its first value. */
+/** The parameters of a URL's search string. For a repeated parameter, the first value is used. */
 export function readParams(search: string = globalThis.location?.search ?? ""): Record<string, string> {
   const found: Record<string, string> = {};
   for (const [key, value] of new URLSearchParams(search)) if (!(key in found)) found[key] = value;
   return found;
 }
 
-/** One parameter of an address' search string, or `null`. */
+/** One parameter from a URL's search string, or `null`. */
 export function readParam(key: string, search: string = globalThis.location?.search ?? ""): string | null {
   return new URLSearchParams(search).get(key);
 }
 
 /**
- * A search string with `changes` made to it: a value sets the parameter, `null` or `undefined` takes it off, and a value equal to that key's entry in `defaults` takes it off too
- * (a choice at its start leaves the address plain). Other parameters are kept in their order. The result is `?a=1` or an empty string.
+ * Applies `changes` to a search string. A value sets the parameter. `null`, `undefined` or the key's value in `defaults` removes it
+ * (so default choices do not appear in the URL). Other parameters keep their order. Returns a string such as `?a=1`, or an empty string.
  */
 export function applyParams(search: string, changes: Readonly<Record<string, AddressValue>>, defaults: Readonly<Record<string, string>> = {}): string {
   const query = new URLSearchParams(search);
@@ -38,26 +38,26 @@ export function applyParams(search: string, changes: Readonly<Record<string, Add
 }
 
 export interface AddressWriterOptions {
-  /** Milliseconds a write waits so that many changes become one: Safari stops a page that changes its address more than a hundred times in thirty seconds. 250 by default; 0 writes at once. */
+  /** The delay in milliseconds before writing, so that many changes become one write: Safari blocks a page that changes its URL more than a hundred times in thirty seconds. 250 by default; 0 writes immediately. */
   delay?: number;
   host?: AddressHost;
 }
 
 export interface AddressWriter {
-  /** Asks for the address to become `compute(its search string now)`. Calls inside the delay are one write, and `compute` is the latest, run when the time is up. */
+  /** Schedules the URL's search string to become `compute(current search string)`. Calls within the delay are combined into one write, using only the latest `compute`. */
   write(compute: (search: string) => string): void;
-  /** Writes now what is waiting. */
+  /** Writes any pending change now. */
   flush(): void;
-  /** Drops what is waiting. */
+  /** Discards any pending change. */
   cancel(): void;
 }
 
-/** How long to wait after a failed write before trying again: Safari throws if a page changes its address more than a hundred times in thirty seconds. */
+/** How long to wait after a failed write before trying again: Safari throws if a page changes its URL more than a hundred times in thirty seconds. */
 const RETRY_MS = 1000;
 
 /**
- * Changes the address in place (`replaceState`) and keeps the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer
- * logs a warning, once only, and does not try again. On a page that cannot change its address (a sandboxed frame), nothing throws, and the choices still work.
+ * Creates a writer that updates the URL in place (`replaceState`), keeping the pathname and hash. If a write fails, the latest value is written a second later. If that fails too, the writer
+ * logs a warning (only once) and gives up on that change. On a page that cannot change its URL (a sandboxed frame), nothing throws and the choices still work.
  */
 export function createAddressWriter(options: AddressWriterOptions = {}): AddressWriter {
   const delay = options.delay ?? 250;
@@ -118,19 +118,19 @@ export function createAddressWriter(options: AddressWriterOptions = {}): Address
   };
 }
 
-/** What a subscriber is told. */
+/** The change passed to a subscriber. */
 export interface AddressChange {
   key: string;
-  /** What the address holds for the key now: the string, or `null` when it is not there. */
+  /** The key's new value in the URL, or `null` if it is absent. */
   value: string | null;
-  /** What it held before; `null` when it was not there. */
+  /** The previous value, or `null` if it was absent. */
   previous: string | null;
-  /** `set` (a `set`, `setMany` or `remove` on a state of this page) or `navigation` (the reader went back or forward to another address). */
+  /** `set` (a `set`, `setMany` or `remove` on a state of this page) or `navigation` (the user went back or forward to another URL). */
   source: "set" | "navigation";
 }
 
 export interface AddressStateOptions {
-  /** A key's start: a value equal to it is left off the address, and `get` gives it when the address has none. */
+  /** Default values by key. A value equal to its default is left out of the URL, and `get` returns the default when the URL has no value. */
   defaults?: Readonly<Record<string, string>>;
   /** As for `createAddressWriter`. */
   delay?: number;
@@ -138,26 +138,26 @@ export interface AddressStateOptions {
 }
 
 export interface AddressState {
-  /** The key's value as the page will have it (a change still waiting included), else its default, else `null`. */
+  /** The key's value, including any pending change; else its default, else `null`. */
   get(key: string): string | null;
-  /** Whether the address (or a change waiting) holds the key. */
+  /** Whether the URL, after pending changes, has the key. */
   has(key: string): boolean;
-  /** Every parameter, as `get` sees them. */
+  /** All parameters, including pending changes. */
   all(): Record<string, string>;
-  /** Sets a key; `null`, `undefined` or the key's default takes it off. Subscribers hear it now; the address is written after the delay. */
+  /** Sets a key; `null`, `undefined` or the key's default removes it. Subscribers are notified immediately; the URL is written after the delay. */
   set(key: string, value: AddressValue): void;
   setMany(values: Readonly<Record<string, AddressValue>>): void;
   remove(key: string): void;
-  /** Hears every change to the address made through a state of this page, and the reader going back or forward. `keys` limits it to those keys. Returns the way to stop. */
+  /** Subscribes to URL changes made through any address state on this page, and to back and forward navigation. `keys` limits it to those keys. Returns an unsubscribe function. */
   subscribe(listener: (change: AddressChange) => void, keys?: readonly string[]): () => void;
-  /** Writes what is waiting. */
+  /** Writes any pending changes. */
   flush(): void;
-  /** Writes what is waiting and stops listening for back and forward. */
+  /** Writes any pending changes and stops listening for back and forward navigation. */
   destroy(): void;
 }
 
 type Listener = { run: (change: AddressChange) => void; keys: readonly string[] | undefined };
-/** What the states of one page share: who is listening, what the address held when last told, and the one back-and-forward listener. */
+/** What the states of one page share: the subscribers, the last URL reported to them, and the single back-and-forward listener. */
 interface Room {
   listeners: Set<Listener>;
   seen: Record<string, string>;
@@ -197,7 +197,7 @@ export function createAddressState(options: AddressStateOptions = {}): AddressSt
   const defaults = options.defaults ?? {};
   const writer = createAddressWriter({ ...(options.delay !== undefined ? { delay: options.delay } : {}), host });
   const room = roomOf(host);
-  /** What was asked and has not been written yet: a key and its value, `null` for off. */
+  /** Changes not yet written: key and value, with `null` meaning remove. */
   const queue = new Map<string, string | null>();
   const mine = new Set<Listener>();
 

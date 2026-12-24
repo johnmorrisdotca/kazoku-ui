@@ -1,8 +1,8 @@
-// The body's name written on its globe: one band of a sphere shell just above the surface, with one canvas texture holding every copy of the name, a child of the globe so
-// it turns with it. three.js is the page's own, passed in. Nothing is drawn here: the host draws its scene as it does, and `update` says when the label changed.
+// The body's name written on its globe. It is one band of a sphere shell just above the surface, with one canvas texture for every copy of the name. It is a child of the globe, so
+// it turns with it. The page passes in its own three.js. Nothing is rendered here: the host draws its scene as usual, and `update` returns true when the label has changed.
 import { bodyLabelFacing, bodyLabelLayout, type BodyLabelLayout, type BodyLabelRepeat, type BodyLabelSize } from "./layout.ts";
 
-/** How the letters lie on the surface: pale paint (the default), a lightening etch, an outline, or burned in (darker). */
+/** How the letters look on the surface: pale paint (the default), a light etch, an outline or burned in (darker). */
 export type BodyLabelLook = "painted" | "etched" | "outline" | "burned";
 
 /** The family's default font for a name on a globe, Microma JP (Michroma with kana, SIL Open Font License 1.1), loaded by `loadBodyLabelFont`. */
@@ -10,30 +10,30 @@ export const BODY_LABEL_FONT = "Microma JP";
 
 /** What a name on a globe looks like and where it sits. Every setting is optional but `text`. */
 export interface BodyLabelOptions {
-  /** The name as it is to be written (pass capitals for the family's look: `EARTH`, `地球`). */
+  /** The name exactly as it should appear (pass capitals for the family's look: `EARTH`, `地球`). */
   text: string;
   /** A CSS font family the page has loaded. Default Microma JP. */
   font?: string;
-  /** The family for the letters `font` has none of (kanji: `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
+  /** The font family for characters that `font` does not have (for kanji, `"Noto Sans JP"`). Default none: the page's sans (`system-ui`). */
   fallbackFont?: string;
   look?: BodyLabelLook;
-  /** How strongly it shows, 0 to 1. Default 0.5. */
+  /** The label's opacity, 0 to 1. Default 0.5. */
   strength?: number;
   repeat?: BodyLabelRepeat;
-  /** The band's latitude in degrees; 0, the equator, is the default. */
+  /** The band's latitude in degrees. The default is 0, the equator. */
   latitude?: number;
   /** Where the (first) name is centred, degrees east in the body's own frame. */
   longitude?: number;
   size?: BodyLabelSize;
-  /** True: the name keeps facing the reader while the body turns under it. */
+  /** If true, the name keeps facing the user while the body turns under it. */
   facing?: boolean;
   /** The globe's radius in its mesh's own units. Default 1. */
   radius?: number;
-  /** No label while the body is drawn smaller than this many CSS pixels in radius. Default 24. */
+  /** Hides the label while the body's radius on screen is less than this many CSS pixels. Default 24. */
   minRadiusPx?: number;
 }
 
-/** The few shapes of three.js the label uses. Any three of the right shape fits; nothing here imports it. */
+/** The parts of three.js the label uses. Any object with this shape works; nothing here imports three.js. */
 export interface BodyLabelThree {
   CanvasTexture: new (canvas: never) => { colorSpace: string; anisotropy: number; needsUpdate: boolean; dispose(): void };
   SphereGeometry: new (radius: number, widthSegments: number, heightSegments: number, phiStart: number, phiLength: number, thetaStart: number, thetaLength: number) => { dispose(): void };
@@ -45,7 +45,7 @@ export interface BodyLabelThree {
   AdditiveBlending: number;
 }
 
-/** What of the label's three `Mesh` a host touches. */
+/** The parts of the label's three `Mesh` that a host uses. */
 export interface BodyLabelObject {
   visible: boolean;
   name: string;
@@ -55,7 +55,7 @@ export interface BodyLabelObject {
   geometry: unknown;
 }
 
-/** A camera, as `update` reads it. */
+/** The parts of a camera that `update` reads. */
 export interface BodyLabelCamera {
   getWorldPosition(target: never): unknown;
 }
@@ -64,28 +64,28 @@ export interface BodyLabelCamera {
 export interface BodyLabel {
   /** The mesh: add it to the body's turning globe (`globe.add(label.object)`). */
   readonly object: BodyLabelObject;
-  /** Resolves once the name is drawn in its own font (at once when the font is already loaded). Draw the view again then. */
+  /** Resolves once the name is drawn in its font (immediately if the font is already loaded). Redraw the view then. */
   readonly ready: Promise<void>;
-  /** The layout now: the band and each copy's place. */
+  /** The current layout: the band and each copy's position. */
   readonly layout: BodyLabelLayout;
-  /** The settings now. */
+  /** The current settings. */
   readonly options: Readonly<Required<BodyLabelOptions>>;
   /**
-   * Call it before a draw, with the camera and the body's radius on screen in CSS pixels (left out: always shown). It hides the label below `minRadiusPx` and, with
+   * Call it before a draw, with the camera and the body's radius on screen in CSS pixels. Without a radius, the label always shows. It hides the label below `minRadiusPx` and, with
    * `facing`, turns it to the camera. Returns true when something changed, so the host knows the view needs drawing. It allocates nothing and redraws no texture.
    */
   update(camera: BodyLabelCamera, radiusPx?: number): boolean;
-  /** Change settings. The texture is drawn again only when the text, font, look, size, repeat, latitude or longitude changed; strength alone does not. */
+  /** Change settings. The texture is redrawn only when the text, font, look, size, repeat, latitude or longitude changes. A change of strength does not redraw it. */
   set(options: Partial<BodyLabelOptions>): void;
-  /** Free the texture, the material and the geometry. Take the object out of the scene first. */
+  /** Frees the texture, the material and the geometry. Remove the object from the scene first. */
   dispose(): void;
 }
 
-/** Pixels of the texture across the whole circle: about 11 a degree. */
+/** The texture's width in pixels around the whole circle: about 11 per degree. */
 const TEXTURE_WIDTH = 4096;
 /** The band is this much taller than the letters, so nothing is cut. */
 const BAND = 1.4;
-/** How far above the surface the shell is, as a share of the radius. */
+/** The shell's radius as a multiple of the body's radius, which puts it just above the surface. */
 const LIFT = 1.004;
 const COLOURS: Readonly<Record<BodyLabelLook, string>> = { painted: "#f4efe2", etched: "#ffffff", outline: "#f4efe2", burned: "#1c140c" };
 const DEFAULTS: Required<Omit<BodyLabelOptions, "text">> = { font: BODY_LABEL_FONT, fallbackFont: "", look: "painted", strength: 0.5, repeat: "once", latitude: 0, longitude: 0, size: "medium", facing: false, radius: 1, minRadiusPx: 24 };
@@ -95,7 +95,7 @@ const fontOf = (family: string, px: number, fallback = ""): string => `${Math.ro
 const makeCanvas = (): HTMLCanvasElement | OffscreenCanvas => (typeof document !== "undefined" ? document.createElement("canvas") : new OffscreenCanvas(1, 1));
 
 /**
- * Write a body's name on its globe. The label is a child of the globe, so it turns with it; with `facing` it turns back to the reader in `update`.
+ * Write a body's name on its globe. The label is a child of the globe, so it turns with it. With `facing`, `update` turns it back toward the user.
  *
  * @example
  * ```ts

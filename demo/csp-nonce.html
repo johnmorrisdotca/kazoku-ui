@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: the controls under style-src with a nonce</title>
-  <meta name="description" content="The view controls on a page whose style-src allows only its own files and one nonce, in the browsers that cannot adopt a stylesheet." />
+  <meta name="description" content="The view controls on a page whose style-src allows only its own files and one nonce, in browsers without constructable stylesheets." />
   <link rel="stylesheet" href="demo.css" />
 </head>
 <body>
 <main>
-  <header class="top"><h1>Kazoku UI <span class="sub">style-src with a nonce</span></h1><kazoku-page-header name="Kazoku UI" what="the controls under style-src with a nonce" what-ja="nonce付きstyle-srcでの表示の操作" description="The view controls on a page whose style-src allows only its own files and one nonce, in the browsers that cannot adopt a stylesheet." description-ja="style-srcが同じサイトのファイルと一つのnonceだけを許すページでの、表示の操作です。スタイルシートを取り込めないブラウザでの動きも確かめます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header></header>
-  <p class="intro">This page allows no inline style: <code>style-src 'self' 'nonce-kazoku'</code>. The view controls still draw in full. Add <code>?fallback</code> to hide the constructable-stylesheet API and see the <code>&lt;style&gt;</code> route.</p>
+  <header class="top"><h1>Kazoku UI <span class="sub">style-src with a nonce</span></h1><kazoku-page-header name="Kazoku UI" what="the controls under style-src with a nonce" what-ja="nonce付きstyle-srcでの表示の操作" description="The view controls on a page whose style-src allows only its own files and one nonce, in browsers without constructable stylesheets." description-ja="style-srcが同じサイトのファイルと一つのnonceだけを許すページでの、表示の操作です。スタイルシートを取り込めないブラウザでの動きも確かめます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header></header>
+  <p class="intro">This page allows no inline style: <code>style-src 'self' 'nonce-kazoku'</code>. The view controls are still fully styled. Add <code>?fallback</code> to hide the constructable-stylesheet API and see the <code>&lt;style&gt;</code> route.</p>
   <div class="scene" id="scene" tabindex="0" role="group" aria-label="View"></div>
   <kazoku-view-controls id="controls" for="scene" nonce="kazoku" data-testid="controls"></kazoku-view-controls>
   <kazoku-theme-switch id="theme" nonce="kazoku" data-testid="theme"></kazoku-theme-switch>

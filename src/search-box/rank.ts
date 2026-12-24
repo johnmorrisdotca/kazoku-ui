@@ -1,13 +1,13 @@
-// How well a name matches what the reader typed, and where, so a page can put the best answers first and the element can mark the matched part.
-// Nothing here touches the DOM, so it imports on a server. Matching ignores case, accents, full-width against half-width forms, and katakana against hiragana.
+// Ranks how well a name matches the query and finds the matched parts, so a page can sort its results and the element can highlight them.
+// Nothing here touches the DOM, so it can be imported on a server. Matching ignores case, accents, full-width against half-width forms, and katakana against hiragana.
 
-/** The tiers `rank` returns, best first. A larger number is a better match. */
+/** The ranks `rank` returns. A larger number is a better match. */
 export const RANK = { none: 0, contains: 1, wordStart: 2, prefix: 3, exact: 4 } as const;
 
 /** One of the numbers in `RANK`. */
 export type Rank = (typeof RANK)[keyof typeof RANK];
 
-/** A piece of a text: `match` is true for the part the query found. */
+/** A piece of a text: `match` is true for a part that matches the query. */
 export interface Segment {
   text: string;
   match: boolean;
@@ -22,7 +22,7 @@ interface Folded {
   to: number[];
 }
 
-/** A hiragana or katakana letter, as hiragana: the two scripts are one to a reader who types either. */
+/** Converts katakana to hiragana, so either script matches. */
 const kana = (char: string): string => char.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 const ASCII = /^[\p{ASCII}]*$/u;
@@ -31,14 +31,14 @@ const MARKS = /[\u0300-\u036f]/g;
 const CLUSTER = /[^\p{M}\uFF9E\uFF9F][\p{M}\uFF9E\uFF9F]*|[\p{M}\uFF9E\uFF9F]+/gu;
 
 /**
- * One character with its marks, folded: compatibility forms (full-width letters, half-width katakana and their voiced marks) to their plain ones, Latin accents off,
- * lower case, katakana to hiragana. The voiced marks of kana stay: か and が are different letters.
+ * Folds one character and its marks: compatibility forms (full-width letters, half-width katakana and their voiced marks) become plain ones, Latin accents are removed,
+ * letters are lowercased and katakana becomes hiragana. Kana voicing marks are kept: か and が are different letters.
  */
 function foldCluster(cluster: string): string {
   return kana(cluster.normalize("NFKC").normalize("NFD").replace(MARKS, "").normalize("NFC").toLowerCase());
 }
 
-/** `text` folded. Plain ASCII, the usual case, takes the short way. */
+/** Folds `text`. Plain ASCII, the usual case, only needs lowercasing. */
 function foldText(text: string): string {
   if (ASCII.test(text)) return text.toLowerCase();
   let out = "";
@@ -62,12 +62,12 @@ function fold(text: string): Folded {
   return { text: out, from, to };
 }
 
-/** The text a query is matched as: folded, with runs of spaces made one and the ends trimmed. */
+/** The form of a query used for matching: folded, with runs of spaces made one and the ends trimmed. */
 function needleOf(query: string): string {
   return foldText(query).replace(/\s+/g, " ").trim();
 }
 
-/** Where a word could start: the start of the text, or after anything that is not a letter or a digit. */
+/** Whether a word can start at `at`: the start of the text, or after anything but a letter or digit. */
 const startsWord = (text: string, at: number): boolean => at === 0 || !/[\p{L}\p{N}]/u.test(text[at - 1] ?? "");
 
 function rankOne(needle: string, candidate: string): Rank {
@@ -106,8 +106,8 @@ export function rank(query: string, name: string, aliases: readonly string[] = [
 }
 
 /**
- * `text` cut into pieces, the part `query` matched marked. The whole query is looked for first; when it is not there, each word of it is. Case, accents, width and kana
- * folding are as in `rank`, and the pieces always join back into `text` exactly. A query that matches nothing gives one unmarked piece.
+ * Splits `text` into pieces and marks the parts that match `query`. It looks for the whole query first, then for each word. Case, accents, width and kana
+ * folding are as in `rank`, and the pieces always join back into `text` exactly. With no match there is one unmarked piece.
  *
  * @example
  * highlight("Mars Orbiter", "orb"); // [{ text: "Mars ", match: false }, { text: "Orb", match: true }, { text: "iter", match: false }]
@@ -126,7 +126,7 @@ export function highlight(text: string, query: string): Segment[] {
   find(needle);
   if (spans.length === 0) for (const word of needle.split(" ")) find(word);
   if (spans.length === 0) return [{ text, match: false }];
-  // back to the original text: a span starts at its first character and ends after its last one, with the marks that follow it
+  // map back to the original text: a span starts at its first character and ends after its last one, with the marks that follow it
   const ranges = spans.map(([a, b]): [number, number] => [folded.from[a] ?? 0, folded.to[b - 1] ?? text.length]).sort((x, y) => x[0] - y[0]);
   const merged: Array<[number, number]> = [];
   for (const range of ranges) {

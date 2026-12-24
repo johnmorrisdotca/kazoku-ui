@@ -1,5 +1,5 @@
-// The host glue, written once: one scene, one camera and one clock for the layers of many packages, drawn on the shared renderer's one WebGL context.
-// The renderer asks an `Item3D` for a scene when a view goes live; this makes that item from layers. Each frame it moves the clock on, finds the focused body (the floating origin), tells every layer
+// Shared host code: one scene, camera and clock for layers from many packages, drawn on the shared renderer's single WebGL context.
+// The renderer builds a scene from an `Item3D` when a view goes live; this creates that item from layers. Each frame it advances the clock, finds the focused body (the floating origin), sends every layer
 // the same frame, then draws in passes: the sky at infinity, the far slice of bodies, the near slice (see `planSlices`). Nothing here imports three.js: the page passes its own copy.
 import { pixelRatioFor } from "../renderer/pixels.ts";
 import type { GLRenderer, Item3D, Scene3D } from "../renderer/renderer.ts";
@@ -9,9 +9,9 @@ import type { CameraLike, Credit, Object3DLike, SceneBody, SceneFrame, SceneLaye
 
 /** Where the camera is: orbiting the centre of the focused body. */
 export interface SceneCameraState {
-  /** The id of the body in focus: the scene's origin is held on its centre. */
+  /** The id of the focused body; the scene's origin is at its centre. */
   focus: string;
-  /** From the body's centre to the camera, in kilometres. */
+  /** Distance from the body's centre to the camera, in kilometres. */
   distanceKm: number;
   /** Degrees round the north axis. */
   yaw: number;
@@ -21,56 +21,56 @@ export interface SceneCameraState {
   fovDeg: number;
 }
 
-/** What the view controls (or a test) say about the look: `yaw`, `tilt` and `zoom` as `<kazoku-view-controls>` reports them. */
+/** The view settings from the view controls (or a test): `yaw`, `tilt` and `zoom`, as `<kazoku-view-controls>` reports them. */
 export interface SceneLook {
-  /** Degrees the body is turned about its north axis, as the view controls count them: a drag to the right turns the near face to the right, so the camera goes round the other way. */
+  /** Degrees the body is turned about its north axis, as in the view controls: a drag to the right turns the near face right, so the camera moves the opposite way. */
   yaw?: number;
   tilt?: number;
   /** 1 fits the focused body in the view; 2 is twice as close. */
   zoom?: number;
 }
 
-/** The camera of a composed scene, kept outside any one built scene so it survives the renderer's rebuilds (a still, a view that lets go and comes back). */
+/** The camera of a composed scene, kept outside the built scene, so it survives rebuilds (for a still, or a view that loses and regains the renderer). */
 export interface SceneCamera {
-  /** A copy of where the camera is. */
+  /** A copy of the camera's state. */
   readonly state: Readonly<SceneCameraState>;
-  /** Change any of it. The bound view is drawn again; nothing is drawn if nothing changed. */
+  /** Changes any part of it and redraws the bound view, if something changed. */
   set(change: Partial<SceneCameraState>): void;
-  /** Put another body in focus: the origin moves to it, the camera takes the distance that fits it unless `change` says another, and the clock opens at that body's opening speed if the reader has not set one. */
+  /** Focuses another body: the origin moves to it, the camera moves to the distance that fits it (unless `change` sets one), and the clock takes its opening speed if the user has not set a speed. */
   focusOn(id: string, change?: Partial<Omit<SceneCameraState, "focus">>): void;
-  /** Turn, tip and zoom from the view controls' state (`event.detail` of `kazoku-viewchange`). Zoom 1 fits the focused body in the view; the camera never goes inside it. */
+  /** Sets rotation, tilt and zoom from the view controls' state (`event.detail` of `kazoku-viewchange`). Zoom 1 fits the focused body in the view; the camera never goes inside it. */
   look(look: SceneLook): void;
   /** The distance at which the body fills the view (the focused body's by default), in kilometres. */
   fitKm(id?: string): number;
-  /** Hear every change of the camera. Returns the way to stop. */
+  /** Listens for camera changes. Returns a function that stops listening. */
   onChange(listener: (state: Readonly<SceneCameraState>) => void): () => void;
 }
 
-/** What `composeScene` is made from. */
+/** The options for `composeScene`. */
 export interface ComposeOptions {
   /** The layers, in the order they are added: each package's `create…Layer`. */
   layers: readonly SceneLayer[];
-  /** The one clock. Every layer reads its moment from here. */
+  /** The shared clock that gives every layer its time. */
   clock: FamilyClock;
-  /** The body in focus at first (the first body of the first layer). */
+  /** The initially focused body (default: the first body of the first layer). */
   focus?: string;
-  /** Where the camera starts (the distance that fits the focused body, yaw 0, tilt 15, a field of view of 40 degrees). */
+  /** The initial camera (default: the distance that fits the focused body, yaw 0, tilt 15, a 40 degree field of view). */
   camera?: Partial<Omit<SceneCameraState, "focus">>;
-  /** Where the Sun is at a moment, in the SPX frame, in kilometres: wakusei-planets' `frameAt` times the astronomical unit. `lowPrecisionSun` when left out. */
+  /** The Sun's position at a time, in the SPX frame, in kilometres, such as wakusei-planets' `frameAt` times the astronomical unit. Defaults to `lowPrecisionSun`. */
   sun?: (ms: number) => Vec3Km;
-  /** Kilometres to a scene unit: a number, or a function of the focused body (its radius by default, so the focused body is about a unit across and the camera a few units away). */
+  /** Kilometres per scene unit: a number, or a function of the focused body. The default is its radius, so the focused body has a radius of one unit and the camera is a few units away. */
   unitKm?: number | ((focus: SceneBody) => number);
   /** See `planSlices` (1000). */
   ratio?: number;
   /** See `planSlices` (0.00001 km). */
   minNearKm?: number;
-  /** What the renderer shares a still by. */
+  /** The cache key for the still. */
   key?: string;
 }
 
-/** What the composed scene counted, for a test or a page's numbers. */
+/** The composed scene's counters, for tests or display. */
 export interface SceneStats {
-  /** Frames computed and told to the layers. */
+  /** Frames computed and sent to the layers. */
   frames: number;
   /** Passes drawn: the sky, then each slice. */
   passes: number;
@@ -78,21 +78,21 @@ export interface SceneStats {
   slices: readonly DepthSlice[];
 }
 
-/** An item for the shared renderer, with the camera, the clock and the layers a page drives it with. */
+/** An item for the shared renderer, with the camera, clock and layers a page controls it with. */
 export interface ComposedScene extends Item3D {
   readonly clock: FamilyClock;
   readonly layers: readonly SceneLayer[];
-  /** Every layer's bodies. */
+  /** The bodies of all layers. */
   readonly bodies: readonly SceneBody[];
   readonly camera: SceneCamera;
-  /** The last frame every layer was told, if one was drawn. */
+  /** The last frame sent to the layers, if any. */
   readonly frame: SceneFrame | undefined;
   readonly stats: SceneStats;
-  /** Draw again when the clock is set, played, paused or its speed changes, and when the camera moves. Give it the renderer's `View`. Returns the way to stop. */
+  /** Redraws when the clock is set, played, paused or changes speed, and when the camera moves. Pass the renderer's `View`. Returns a function that unbinds. */
   bind(view: { invalidate(): void }): () => void;
-  /** The layers' credits, each once. */
+  /** The layers' credits, without duplicates. */
   credits(): readonly Credit[];
-  /** Let go of every layer. The renderer lets go of the scenes it built; the layers are the page's to dispose, once, here. */
+  /** Disposes every layer. The renderer disposes the scenes it built; call this once to dispose the layers. */
   dispose(): void;
 }
 
@@ -100,17 +100,17 @@ const DEFAULT_FOV = 40;
 const DEFAULT_TILT = 15;
 
 /**
- * One scene, one camera and one clock from many packages' layers, on the shared renderer's one WebGL context (one context for the page, not one for each package).
+ * Combines layers from many packages into one scene with one camera and clock, on the shared renderer's single WebGL context (one per page, not one per package).
  * Give the result to `renderer.view(host, scene)`, call `scene.bind(view)` so the view draws when the clock or the camera changes, and drive the camera from the view controls with `scene.camera.look(state)`.
  *
- * - **One frame.** Each frame the clock is advanced once and every layer is told the same `ms`, the same `focusKm` (the floating origin, float64) and the same `unitKm`.
- * - **True scale only.** A body too small to see is not inflated; a layer draws a marker of a few pixels for it (`frame.camera.heightPx` says how big a pixel is).
+ * - **One frame.** Each frame the clock advances once and every layer receives the same `ms`, the same `focusKm` (the floating origin, float64) and the same `unitKm`.
+ * - **True scale only.** A body too small to see is not enlarged; its layer draws a marker a few pixels across (`frame.camera.heightPx` says how big a pixel is).
  * - **Two depth slices.** The sky (`layer.sky`) is drawn first with no depth; the far bodies next; the depth buffer is cleared; the near bodies last (`planSlices`). This needs the renderer's `clearDepth` and
  *   `autoClear`; on a renderer without them the scene is drawn in one pass over the whole range.
- * - **Rests.** The scene asks to be drawn again only while the clock runs or a layer still moves, so a paused clock is a view at rest: no frame is requested (the renderer's own 30 a second cap holds).
+ * - **Idle when paused.** The scene requests another draw only while the clock runs or a layer is still moving, so with a paused clock no frames are requested (the renderer's limit of 30 a second applies).
  *
  * @param three - The page's own `three` module (the `Scene` and the `PerspectiveCamera` are used).
- * @param options - The layers, the clock and where to start.
+ * @param options - The layers, the clock and the starting state.
  * @returns The item for the renderer, with the camera, the clock and the layers.
  * @example
  * const three = await import("three");
@@ -119,7 +119,7 @@ const DEFAULT_TILT = 15;
  * const view = renderer.view(host, scene);
  * scene.bind(view);
  * await view.focus();
- * scene.camera.focusOn("moon");            // the origin moves to the Moon; the clock opens at the Moon's speed unless the reader chose one
+ * scene.camera.focusOn("moon");            // the origin moves to the Moon; the clock takes the Moon's speed unless the user chose one
  * controls.addEventListener("kazoku-viewchange", (event) => scene.camera.look(event.detail));
  */
 export function composeScene(three: SceneThree, options: ComposeOptions): ComposedScene {
@@ -128,14 +128,14 @@ export function composeScene(three: SceneThree, options: ComposeOptions): Compos
   if (bodies.length === 0) throw new Error("composeScene needs at least one body");
   const byId = new Map<string, SceneBody>();
   for (const body of bodies) {
-    if (byId.has(body.id)) throw new Error(`two bodies are called "${body.id}"`);
+    if (byId.has(body.id)) throw new Error(`two bodies have the id "${body.id}"`);
     byId.set(body.id, body);
   }
   const sun = options.sun ?? lowPrecisionSun;
   const skies = layers.flatMap((layer) => (layer.sky === undefined ? [] : [layer.sky]));
   const bodyOf = (id: string): SceneBody => {
     const body = byId.get(id);
-    if (body === undefined) throw new Error(`no body called "${id}"`);
+    if (body === undefined) throw new Error(`no body has the id "${id}"`);
     return body;
   };
   const unitFor = (body: SceneBody): number => {
@@ -143,7 +143,7 @@ export function composeScene(three: SceneThree, options: ComposeOptions): Compos
     return Number.isFinite(unit) && unit > 0 ? unit : 1;
   };
 
-  // --- the camera, held outside any one built scene ----------------------------------------------------------------------------------------------------
+  // --- the camera, kept outside the built scene ----------------------------------------------------------------------------------------------------
   const first = options.focus ?? bodies[0]?.id ?? "";
   const fovDeg = options.camera?.fovDeg ?? DEFAULT_FOV;
   const state: SceneCameraState = { focus: first, distanceKm: options.camera?.distanceKm ?? fitDistanceKm(bodyOf(first).radiusKm, fovDeg), yaw: options.camera?.yaw ?? 0, tilt: options.camera?.tilt ?? DEFAULT_TILT, fovDeg };
@@ -216,7 +216,7 @@ export function composeScene(three: SceneThree, options: ComposeOptions): Compos
         for (const object of skies) if (object.parent !== sky) sky.add(object);
       };
 
-      /** The frame: advance the clock once, find the origin, tell every layer the same thing, point the cameras, plan the slices. Returns true while a layer still moves. */
+      /** One frame: advance the clock, find the origin, send every layer the same frame, aim the cameras and plan the slices. Returns true while a layer is still moving. */
       const compute = (): boolean => {
         const ms = clock.advance();
         const focus = bodyOf(state.focus);
@@ -265,7 +265,7 @@ export function composeScene(three: SceneThree, options: ComposeOptions): Compos
         };
         try {
           if (skies.length > 0) pass(sky, skyEye);
-          // Without `clearDepth` the passes cannot be told apart: draw everything once over the whole range.
+          // Without `clearDepth`, separate passes are not possible: draw everything once over the whole range.
           const slices: readonly DepthSlice[] = typeof gl.clearDepth === "function" || stats.slices.length < 2 ? stats.slices : [{ ids: bodies.map((body) => body.id), nearKm: Math.min(...stats.slices.map((s) => s.nearKm)), farKm: Math.max(...stats.slices.map((s) => s.farKm)) }];
           for (const slice of slices) {
             const ids = new Set(slice.ids);

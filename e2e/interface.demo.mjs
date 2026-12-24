@@ -212,6 +212,16 @@ test("object card: one layout, every number a link to its source, a computed val
   await expect(card.locator("kazoku-button").first()).toHaveText("ページを開く");
 });
 
+test("French puts a non-breaking space before a colon, on the object card and the reading page", async ({ page }) => {
+  await ready(page, "interface-parts.html#card");
+  await page.locator("#t-card").click();
+  await page.evaluate(() => { document.documentElement.lang = "fr"; });
+  await expect(page.getByTestId("card").locator("dd a").first()).toHaveAttribute("title", /^Source\u00a0: /);
+  await ready(page, "interface-page.html");
+  await page.evaluate(() => { document.documentElement.lang = "fr"; });
+  await expect(page.getByTestId("reading").locator(".tile a").first()).toHaveAttribute("title", /^Source\u00a0: /);
+});
+
 test("object card on a phone is a sheet that rises from above the control bar, with a handle", async ({ page }) => {
   test.skip(!phone(page), "a phone's layout");
   await ready(page, "interface.html");

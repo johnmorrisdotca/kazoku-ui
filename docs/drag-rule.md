@@ -3,7 +3,12 @@
 In every 3D or turnable view of the family (a globe, a garment, a rocket, a card, a device), **the surface under the pointer follows the pointer**:
 
 - Drag right and the surface under the pointer moves right. Drag up and it moves up.
-- The arrow keys do the same: Arrow Right moves the surface right, and Arrow Up moves it up (the way a drag up does; `key-tilt="wheel"` swaps only the up and down keys). Shift and Left or Right rolls, clockwise to the right. The wheel moves the view and never tips; Shift and the wheel moves sideways. Ctrl, Command or Alt with the wheel zooms about the pointer. Space and a drag, or the middle button, moves it. A plain left drag still turns. Shift and a left drag rolls, and the surface above the middle moves with the pointer.
+- The arrow keys do the same: Arrow Right moves the surface right and Arrow Up moves it up, as a drag up does (`key-tilt="wheel"` swaps only the Up and Down keys).
+- Shift with Left or Right rolls the view, clockwise to the right.
+- The wheel pans the view and never tilts it, and Shift with the wheel pans sideways.
+- Ctrl, Command or Alt with the wheel zooms about the pointer.
+- Space with a drag, or a middle-button drag, pans.
+- A plain left drag still rotates. A Shift left drag rolls, and the surface above the middle moves with the pointer.
 - Auto-turn follows the object's real motion: a globe turns west to east, so its surface moves left to right.
 - On a globe, or any piece with a known on-screen radius, the point you touch **stays under the pointer**: a drag of 40 pixels moves the ground at the middle of the globe by 40 pixels. That is *exact grab*.
 
@@ -21,7 +26,7 @@ By default a drag turns the view by a fixed angle across its size: a half turn (
 ```
 
 - `grab-radius` is the on-screen radius of the globe, in CSS pixels, at Fit (zoom 1). `fit` takes half the smaller side of the view, for a globe that fills it.
-- A drag of *d* pixels then turns the view by *d / radius* radians on both axes, the angle that carries a point at the middle of the face by *d* pixels. At a zoom of *z* the radius is *z* times larger, so the same pixels turn it less.
+- A drag of *d* pixels then turns the view by *d / radius* radians on both axes, the angle that moves a point at the middle of the face by *d* pixels. At a zoom of *z* the radius is *z* times larger, so the same pixels turn it less.
 - Left out (the default), nothing changes: the fixed angle across the view, as before.
 - In code: `createViewController({ grabRadius: 120 })` and `view.grabRadius = "fit"` (which you can change at any time), and the functions `dragTurn(..., grabRadius)` and `degreesPerPixel(radius)`.
 - A finger still does not tilt (a vertical drag scrolls the page), and the tilt limit still applies.
@@ -85,4 +90,4 @@ The finder (`bestShift`) tries the nearest shifts first and drops a shift as soo
 
 Hold the scene still before the first picture (stop Auto-turn, fix the clock), and draw in software (`SOFTWARE_GL_ARGS`) when the view is WebGL.
 
-Run it in every package with a turnable view. A package that fails files a ticket on its board saying which of the checks fails, and fixes the sign in its drawing, never in the controls.
+Run it in every package with a turnable view. If a package fails, file a ticket on its board naming the failed check, and fix the sign in its drawing code, never in the controls.

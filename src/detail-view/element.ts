@@ -1,7 +1,7 @@
 // <kazoku-detail-view>: a full-screen view of one item. The page puts the item's drawing in the `subject` slot and its player in `player`, the name in `title`, a line under it in
-// `subtitle`, small marks in `badge`, and one child with slot="tab" for each section (data-tab, data-label, data-label-ja). The element lays them out (two panes on a wide screen,
-// one column with a sticky small subject on a phone), draws the tabs, keeps the keys (← → for the neighbouring item, Esc to close, arrows, Home and End on the tabs) and tells the page.
-// It draws nothing of the item and never touches the address: a page that keeps `?open=` there answers the events.
+// `subtitle`, small marks in `badge`, and one child with slot="tab" for each section (data-tab, data-label, data-label-ja). The element lays them out (two panes on a wide screen or
+// one column with a sticky small subject on a phone), draws the tabs, handles the keys (← → for the neighbouring item, Esc to close; arrows, Home and End on the tabs) and fires events.
+// It does not draw the item or change the address: a page that keeps `?open=` in the address updates it from the events.
 import { EVENT as LANGUAGE_EVENT } from "../language-picker/index.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, type Language } from "../shared/language.ts";
@@ -12,24 +12,24 @@ import { languageOf, type DetailViewWords, wordsFor } from "./words.ts";
 
 export { TAG };
 
-/** What `kazoku-detailclose` carries: how it was asked for. The event can be cancelled, and then the view stays open. */
+/** The detail of `kazoku-detailclose`: how the close was requested. Cancel the event to keep the view open. */
 export interface DetailCloseDetail {
   reason: "button" | "key";
 }
 
-/** What `kazoku-detailstep` carries: -1 for the previous item, 1 for the next. */
+/** The detail of `kazoku-detailstep`: -1 for the previous item, 1 for the next. */
 export interface DetailStepDetail {
   step: -1 | 1;
   reason: "button" | "key";
 }
 
-/** What `kazoku-detailtab` carries: the tab now shown. */
+/** The detail of `kazoku-detailtab`: the tab now shown. */
 export interface DetailTabDetail {
   tab: string;
   reason: "user" | "key" | "set";
 }
 
-/** What `kazoku-detailchange` carries: whether the view is open now. */
+/** The detail of `kazoku-detailchange`: whether the view is now open. */
 export interface DetailChangeDetail {
   open: boolean;
 }
@@ -41,10 +41,10 @@ const ICON = {
 };
 
 /**
- * Attributes: `open` (shown, full screen; the rest of the page is inert while it is), `tab` (the tab shown), `has-prev` and `has-next` (the page has an item that way: the buttons and the ← → keys work),
+ * Attributes: `open` (shown, full screen; the rest of the page is inert while it is), `tab` (the tab shown), `has-prev` and `has-next` (there is an item that way, which enables the buttons and the ← → keys),
  * `label` (the view's name for a screen reader when there is no title), `lang` (`en` or `ja`; else the page's), `theme` (`light` or `dark`). Slots: `subject`, `player`, `title`, `subtitle`, `badge`, `tab`
  * (many; each with `data-tab`, `data-label`, optionally `data-label-ja` and `data-off`). Events: `kazoku-detailclose` (cancelable), `kazoku-detailstep`, `kazoku-detailtab`, `kazoku-detailchange`.
- * Custom properties it sets on itself, in pixels: `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` (the largest square in the subject's room), for the page to size its drawing by.
+ * Custom properties it sets on itself, in pixels: `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` (the largest square in the subject's space), for sizing the drawing.
  */
 export class DetailViewElement extends HTMLElement {
   static observedAttributes = ["open", "tab", "has-prev", "has-next", "lang"];
@@ -86,12 +86,12 @@ export class DetailViewElement extends HTMLElement {
     this.#choose(id, "set");
   }
 
-  /** The tabs the page's panels give now, in the reader's language. */
+  /** The current tabs, from the page's panels, in the user's language. */
   get tabs(): TabInfo[] {
     return this.#tabs();
   }
 
-  /** Your own labels over the language's. */
+  /** Overrides the built-in labels. */
   set words(words: Partial<DetailViewWords>) {
     this.#words = words;
     this.#render();
@@ -278,7 +278,7 @@ export class DetailViewElement extends HTMLElement {
     this.#step(step, "key");
   }
 
-  /** The page behind a full-screen view cannot be reached, by key, pointer or screen reader. */
+  /** Makes the page behind the full-screen view unreachable by keyboard, pointer or screen reader. */
   #opened(): void {
     this.#returnTo = this.ownerDocument.activeElement;
     this.#inerted = [];

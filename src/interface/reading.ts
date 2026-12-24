@@ -1,4 +1,4 @@
-// The reading page's data and its rules, with no DOM: an object's own page, the same for every kind of object.
+// The reading page's data and its rules, with no DOM: a page about one object, with the same layout for every kind of object.
 import { type Bilingual, type CardAction, type SourceLink, formatValue } from "./card.ts";
 import type { TrailItem } from "./trail.ts";
 
@@ -9,7 +9,7 @@ export interface ReadingTile {
   unit?: string;
   /** A small line under the value: "Light takes 43 minutes to arrive". */
   note?: Bilingual;
-  /** A link at the foot of the tile: "Show my sky". */
+  /** A link at the bottom of the tile: "Show my sky". */
   link?: CardAction;
   source: SourceLink | undefined;
 }
@@ -19,7 +19,7 @@ export interface ReadingRow {
   label: Bilingual;
   value: string | number | null | undefined;
   unit?: string;
-  /** What it is compared with: "11 times Earth's radius". */
+  /** A comparison: "11 times Earth's radius". */
   comparison?: Bilingual;
   source: SourceLink | undefined;
 }
@@ -27,9 +27,9 @@ export interface ReadingRow {
 /** A link tile to a related object. */
 export interface ReadingRelated {
   label: Bilingual;
-  /** What kind of thing it is, or a short line of numbers in mono: "about 22 km across · orbits in 7 h 39 min". */
+  /** What kind of thing it is, or a short line of numbers in the monospace font: "about 22 km across · orbits in 7 h 39 min". */
   kind?: Bilingual;
-  /** A small picture, as an address. */
+  /** The URL of a small picture. */
   picture?: string;
   href: string;
 }
@@ -43,7 +43,7 @@ export interface ReadingGroup {
 /** Everything the reading page shows. */
 export interface ReadingPageData {
   picture?: { src: string; alt: Bilingual };
-  /** Where this page sits: Atlas / Planets / Mars. */
+  /** The breadcrumb to this page: Atlas / Planets / Mars. */
   breadcrumb?: readonly TrailItem[];
   kind: Bilingual;
   name: Bilingual;
@@ -58,8 +58,8 @@ export interface ReadingPageData {
 }
 
 /**
- * What is wrong with a reading page's data, in words: a number with no source, a "Right now" row that is not three tiles or has a blank, no actions, no summary.
- * An empty list means the page is fine.
+ * Lists the problems with a reading page's data as text: no name, no summary, no buttons, a number with no source, or a "Right now" row that does not have three tiles or has a blank one.
+ * Returns an empty list when there are no problems.
  */
 export function readingProblems(data: ReadingPageData): string[] {
   const problems: string[] = [];

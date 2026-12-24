@@ -131,7 +131,7 @@ const LABELS = {
   en: { stars: "Stars", planets: "Planets and moons", craft: "Craft", places: "Places", cities: "Cities", show: "Show", go: "Go", fav: "Favourite", noMaps: "Maps of places are not ready yet", nothing: "nothing yet", none: "none", notDone: "none" },
   ja: { stars: "星", planets: "惑星・衛星", craft: "宇宙機", places: "場所", cities: "都市", show: "表示", go: "移動", fav: "お気に入り", noMaps: "場所の地図はまだ使えません", nothing: "まだありません", none: "なし", notDone: "なし" },
 };
-// which actions each kind carries; `fav` is the toggle
+// which actions each kind has; `fav` is the toggle
 const ACTIONS = { stars: ["show", "go", "fav"], planets: ["show", "go", "fav"], craft: ["go", "fav"], places: ["go"], cities: ["go", "fav"] };
 const DETAIL = {
   en: { stars: "Star", planets: "Planet or moon", craft: "Craft", places: "Place", cities: "City" },
@@ -191,7 +191,7 @@ slowButton.addEventListener("click", () => {
 });
 
 const SAY = {
-  en: { title: "search box", back: "The view controls", previewLink: "Icons and a preview pane", longLink: "A list of ten thousand", intro: "Type a name, such as mar or a. Down moves to a result, Right and Left move across its actions, Enter does the first one. Press / or Ctrl or Command and K to come back to the box.", slow: "Slow answers", pickedLabel: "Picked", favLabel: "Favourites", callsLabel: "Source calls", answeredLabel: "Answered", lastLabel: "Last", other: "Another field" },
+  en: { title: "search box", back: "The view controls", previewLink: "Icons and a preview pane", longLink: "A list of ten thousand", intro: "Type a name, such as mar or a. Down moves to a result, Right and Left move across its actions, Enter runs the first one. Press / or Ctrl+K (Command+K) to return to the box.", slow: "Slow answers", pickedLabel: "Picked", favLabel: "Favourites", callsLabel: "Source calls", answeredLabel: "Answered", lastLabel: "Last", other: "Another field" },
   ja: { title: "検索ボックス", back: "表示の操作", previewLink: "アイコンとプレビュー", longLink: "1万件の一覧", intro: "mar や a のように名前を入力します。下キーで結果へ移り、右キーと左キーでその操作を行き来し、Enterで最初の操作を実行します。/ か、CtrlまたはCommandとKでボックスに戻れます。", slow: "答えを遅くする", pickedLabel: "選んだもの", favLabel: "お気に入り", callsLabel: "ソースの呼び出し", answeredLabel: "答えた数", lastLabel: "直近", other: "別の入力欄" },
 };
 const say = () => {

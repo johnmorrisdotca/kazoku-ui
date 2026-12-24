@@ -74,7 +74,7 @@ const previewOf = (kind, line, lang) => {
   if (line[0] === "jupiter") Object.assign(preview, { picture: "interface-jupiter.svg", pictureAlt: LABELS[lang].jupiter });
   if (line[0] === "mars") {
     const disc = document.createElement("span");
-    // the node is drawn inside the box's own shadow tree, where the page's stylesheet does not reach: it carries its own look
+    // the node is drawn inside the box's own shadow tree, where the page's stylesheet does not reach: it has its own styles
     Object.assign(disc.style, { display: "block", width: "96px", height: "96px", borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #e8a077, #c1440e 55%, #5e1f05)" });
     disc.className = "disc";
     disc.setAttribute("role", "img");
@@ -136,7 +136,7 @@ box.addEventListener("kazoku-search-pick", (event) => {
 for (const button of [slowButton, failButton]) button.addEventListener("click", () => button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true")));
 
 const SAY = {
-  en: { title: "search preview", back: "The search box", intro: "Type a name, such as mar, a or to. Down or the pointer highlights a result and its preview appears beside the list; on a narrow screen press Details on a result. Stars carry their preview; the rest are asked for only when highlighted.", slowpv: "Slow previews", failpv: "Previews fail", pickedLabel: "Picked", callsLabel: "Preview calls", abortLabel: "Stopped", lastLabel: "Last" },
+  en: { title: "search preview", back: "The search box", intro: "Type a name, such as mar, a or to. Highlight a result with Down or the pointer to show its preview beside the list; on a narrow screen press Details on a result. Stars include their preview; other previews are loaded only when the result is highlighted.", slowpv: "Slow previews", failpv: "Previews fail", pickedLabel: "Picked", callsLabel: "Preview calls", abortLabel: "Stopped", lastLabel: "Last" },
   ja: { title: "検索のプレビュー", back: "検索ボックス", intro: "mar、a、to のように名前を入力します。下キーで結果に移るか、結果にポインターを合わせると、リストの横にプレビューが表示されます。狭い画面では結果の「詳細」を押します。星は最初からプレビューを持ち、それ以外は選択したときにだけ取得します。", slowpv: "プレビューを遅くする", failpv: "プレビューを失敗させる", pickedLabel: "選んだもの", callsLabel: "プレビューの呼び出し", abortLabel: "中断", lastLabel: "直近" },
 };
 const show = () => {

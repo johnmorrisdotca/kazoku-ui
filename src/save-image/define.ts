@@ -1,4 +1,4 @@
-// Importing this registers <kazoku-save-image>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why a taken tag is left alone).
+// Importing this registers <kazoku-save-image>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why).
 import { SaveImageElement, TAG } from "./element.ts";
 
 export function defineSaveImage(registry: CustomElementRegistry = customElements): boolean {

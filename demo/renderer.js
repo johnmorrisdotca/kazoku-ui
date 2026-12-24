@@ -118,7 +118,7 @@ function show() {
     ["contexts", s.contexts],
     ["live", s.live ? "yes" : "no"],
     ["draws", s.draws],
-    ["frames asked", s.frames.requests],
+    ["frames requested", s.frames.requests],
     ["canvas", `${s.canvas.width}×${s.canvas.height} (${(s.canvas.pixels / 1e6).toFixed(1)} MP)`],
     ["assets", `${s.assets.entries} held, ${s.assets.hits} reused`],
     ["stills", `${s.stills.count}, ${(s.stills.bytes / 1e6).toFixed(1)} MB`],

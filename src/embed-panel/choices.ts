@@ -1,24 +1,24 @@
-// What the panel's choices are, without the element: the tabs, the sizes and the compact picker's list. Nothing here touches the DOM, so it imports on a server.
+// The panel's choices, without the element: the tabs, the sizes and the compact picker's list. Nothing here touches the DOM, so you can import it on a server.
 import { EMBED_KINDS } from "./snippets.ts";
 
 /** The sizes (pixels across) the size buttons offer by default. */
 export const DEFAULT_SIZES: readonly number[] = [160, 240, 320, 480];
 
-/** The size the panel starts on when the page names none and it is one of the sizes. */
+/** The initial size when the page does not set one, if it is among the sizes. */
 export const DEFAULT_SIZE = 320;
 
-/** The tabs the panel shows when the page names none: the seven types of code. */
+/** The default tabs: the seven types of code. */
 export const DEFAULT_KINDS: readonly string[] = EMBED_KINDS;
 
-/** The address parameters the panel keeps its two choices in. */
+/** The URL parameters that store the panel's tab and size. */
 export const KIND_ADDRESS_KEY = "embed";
 export const SIZE_ADDRESS_KEY = "size";
 
-/** More than this many things to pick from and the picker shows a search box. */
+/** The picker shows a search box when it has more than this many items. */
 export const SEARCH_FROM = 12;
 
 /**
- * One thing the compact picker offers: a planet, a jersey, a stadium.
+ * One item in the compact picker: a planet, a jersey, a stadium.
  *
  * @example
  * ```ts
@@ -29,29 +29,29 @@ export const SEARCH_FROM = 12;
  * ```
  */
 export interface PickItem {
-  /** What the page reads back from `value`. */
+  /** The id that `value` returns. */
   id: string;
-  /** What the button says. */
+  /** The button text. */
   label: string;
-  /** The row of choices it is under (chips above the list); items with no group are only under All. */
+  /** The item's group, shown as a filter chip above the list. Items with no group appear only under All. */
   group?: string;
-  /** More words the search matches (another name, a country). */
+  /** Extra search terms (another name, a country). */
   words?: string;
 }
 
-/** The tab ids from a text such as `html module react`: lower case, once each, in order; no usable id is the default list. */
+/** Parses tab ids from a string such as `html module react`: lower-cased, without duplicates, in order. Returns the default list if there are no valid ids. */
 export function parseKinds(text: string | null | undefined, fallback: readonly string[] = DEFAULT_KINDS): string[] {
   const found = [...new Set((text ?? "").toLowerCase().split(/[\s,]+/).filter((id) => /^[a-z][a-z0-9-]*$/.test(id)))];
   return found.length > 0 ? found : [...fallback];
 }
 
-/** The sizes from a text such as `160 240 320`: whole numbers from 16 up to 4096, once each, smallest first; no usable number is the default sizes. */
+/** Parses sizes from a string such as `160 240 320`: whole numbers from 16 to 4096, without duplicates, smallest first. Returns the default sizes if there are no valid numbers. */
 export function parseSizes(text: string | null | undefined, fallback: readonly number[] = DEFAULT_SIZES): number[] {
   const found = [...new Set((text ?? "").split(/[\s,]+/).map(Number).filter((n) => Number.isInteger(n) && n >= 16 && n <= 4096))].sort((a, b) => a - b);
   return found.length > 0 ? found : [...fallback];
 }
 
-/** The size to use for a wish: the wish if it is one of the sizes, else the sizes' nearest to it, else the one nearest `DEFAULT_SIZE`. */
+/** Chooses a size: the requested one if it is in the list, else the nearest one to it. With no valid request, returns the size nearest `DEFAULT_SIZE`. */
 export function nearestSize(wish: number | string | null | undefined, sizes: readonly number[]): number {
   const want = Number(wish);
   const aim = Number.isFinite(want) && wish !== null && wish !== undefined && String(wish).trim() !== "" ? want : DEFAULT_SIZE;
@@ -60,12 +60,12 @@ export function nearestSize(wish: number | string | null | undefined, sizes: rea
   return best;
 }
 
-/** The groups of a list, once each, in the order they first appear. */
+/** The unique groups in a list, in order of first appearance. */
 export function groupsOf(items: readonly PickItem[]): string[] {
   return [...new Set(items.flatMap((item) => (item.group !== undefined && item.group !== "" ? [item.group] : [])))];
 }
 
-/** The items that are in `group` (all of them when it is empty) and have every word of `query` in their label, id, group or words, ignoring case and accents. */
+/** The items in `group` (all items if it is empty) whose label, id, group or words contain every word of `query`, ignoring case and accents. */
 export function filterItems(items: readonly PickItem[], query = "", group = ""): PickItem[] {
   const fold = (text: string): string => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const needles = fold(query).split(/\s+/).filter((word) => word !== "");

@@ -1,4 +1,4 @@
-// Gets the preview of the row the reader has highlighted, one at a time, and never for any other row. Nothing here touches the DOM, so it runs on a server, and a test turns its clock by hand.
+// Loads the preview of the highlighted row, one at a time, and never for any other row. Nothing here touches the DOM, so it runs on a server, and a test can control its timers.
 import type { SearchPreview, SearchPreviewSource, SearchRow } from "./model.ts";
 import { sanitizePreview } from "./preview-view.ts";
 import type { SearchTimers } from "./runner.ts";
@@ -13,29 +13,29 @@ export interface PreviewTarget {
 export interface PreviewLoaderOptions {
   /** The page's function for rows that carry no preview of their own, read at each call so a page can replace it. */
   fallback: () => SearchPreviewSource | undefined;
-  /** Quiet time after a row is highlighted before its preview is asked for, in ms. Moving through rows with the arrows asks for none of the rows passed. */
+  /** Delay in ms after a row is highlighted before its preview is requested. Arrowing through rows requests none of the rows passed. */
   debounceMs: number;
-  /** How long a request may take before `onStale` is called, in ms, so the pane can show that what it has is the last row's. */
+  /** How long a request may take before `onStale` is called, in ms, so the pane can show that its content is the previous row's. */
   staleMs: number;
-  /** The most previews kept (the oldest used goes first). */
+  /** The maximum number of cached previews. The least recently used is removed first. */
   cacheSize: number;
-  /** Called with the preview to draw: from the cache, from the row, or from the function. `preview` is `undefined` when nothing more is known or the request failed (`failed`). Never called with an older row's answer. */
+  /** Called with the preview to draw: from the cache, from the row, or from the function. `preview` is `undefined` if there is nothing more to show or the request failed (`failed`). Never called with an older row's answer. */
   onShow: (target: PreviewTarget, preview: SearchPreview | undefined, failed: boolean) => void;
-  /** Called when a request is made, so the pane can say it is waiting. */
+  /** Called when a request is made, so the pane can show that it is loading. */
   onWait?: (target: PreviewTarget) => void;
-  /** Called when the request is still unanswered after `staleMs`. */
+  /** Called when the request is still pending after `staleMs`. */
   onStale?: (target: PreviewTarget) => void;
-  /** Left out, `setTimeout` and `clearTimeout`. */
+  /** Defaults to `setTimeout` and `clearTimeout`. */
   timers?: SearchTimers;
 }
 
 /** What `createPreviewLoader` returns. */
 export interface PreviewLoader {
-  /** The reader's highlight is on this row. Shows its preview at once when the row carries it or the cache has it, otherwise asks for it after the quiet time. The same row again changes nothing. */
+  /** Call when this row is highlighted. Shows its preview at once if the row or the cache has it, otherwise requests it after the delay. Repeating the same row does nothing. */
   highlight(key: string, row: SearchRow, group: string): void;
-  /** Drop the waiting request and abort the one in flight; neither shows. The cache stays. */
+  /** Cancels the waiting request and aborts the one in flight; neither is shown. The cache is kept. */
   cancel(): void;
-  /** Cancel, and forget every kept preview (the page's data or language changed). */
+  /** Cancels, and clears the cache (the page's data or language changed). */
   clear(): void;
   /** How many times the page's function was called. A test aid. */
   readonly calls: number;
@@ -46,9 +46,9 @@ export interface PreviewLoader {
 const realTimers: SearchTimers = { set: (run, ms) => setTimeout(run, ms), clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>) };
 
 /**
- * The preview loader. A row that carries its preview (an object) shows it at once. A row that carries a function, or the page's `fallback`, is asked after the quiet time and only if it is still the highlighted row; the request has its own `AbortController`
- * and moving to another row aborts it; an answer that arrives after another row was highlighted is dropped. Answers are kept by key (the oldest used go first), so a row highlighted again shows at once and asks for nothing. The pane keeps what it shows until
- * the next answer: nothing is called while a request is out except `onWait` and, later, `onStale`. A failed request is shown as no preview and is not kept; the row is asked for again when it is highlighted after another row, not by a repeat of the same highlight.
+ * Creates the preview loader. A preview object on the row is shown at once. A function on the row, or the page's `fallback`, is called after the delay, if the row is still highlighted. Each request has its own `AbortController`,
+ * and highlighting another row aborts it; a late answer is ignored. Answers are cached by key (the least recently used removed first), so highlighting a row again shows it at once. While a request is pending only `onWait`
+ * and, later, `onStale` are called. A failed request shows no preview and is not cached. The row is requested again only if it is highlighted after another row.
  *
  * @example
  * const loader = createPreviewLoader({ fallback: () => async (row) => ({ facts: [{ label: "Id", value: row.id }] }), debounceMs: 150, staleMs: 300, cacheSize: 100, onShow: (target, preview) => draw(target.row, preview) });
@@ -90,17 +90,17 @@ export function createPreviewLoader(options: PreviewLoaderOptions): PreviewLoade
     calls += 1;
     let preview: SearchPreview | undefined;
     let failed = false;
-    // only the page's function is inside the try: what is done with its answer is not a failure of the load
+    // only the page's function is inside the try: an error in handling its answer is not a failed load
     try {
       preview = sanitizePreview(await load(target.row, { signal: own.signal, group: target.group }));
     } catch {
       failed = true;
     }
     if (mine !== serial || own.signal.aborted) return;
-    // a call that has ended is not aborted later: the next highlight has nothing of it to stop
+    // the call has ended, so the next highlight need not abort it
     if (controller === own) controller = undefined;
     clearTimers();
-    // an answer is kept in its checked form; a failure is shown and not kept, and the row is asked for again only after another row has been highlighted
+    // cache the validated answer. A failure is shown but not cached, and the row is requested again only after another row has been highlighted
     if (!failed) keep(target.key, preview);
     options.onShow(target, preview, failed);
   };
@@ -123,7 +123,7 @@ export function createPreviewLoader(options: PreviewLoaderOptions): PreviewLoade
       current = key;
       const target: PreviewTarget = { key, row, group };
       const own = row.preview;
-      // a preview the row carries is shown as it is each time, and is not kept: the page may send a newer one with its next answer
+      // a preview on the row is shown every time and not cached, because the page's next answer may have a newer one
       if (own !== undefined && typeof own !== "function") {
         options.onShow(target, sanitizePreview(own), false);
         return;
@@ -148,7 +148,7 @@ export function createPreviewLoader(options: PreviewLoaderOptions): PreviewLoade
       hasWaiting = true;
       waiting = timers.set(() => {
         hasWaiting = false;
-        // an error of the caller's own (in onShow) is reported to the page as any uncaught error is, and is not a failed load
+        // report an error thrown by `onShow` as an uncaught error, not as a failed load
         ask(target, load, mine).catch((error: unknown) => (globalThis as { reportError?: (error: unknown) => void }).reportError?.(error));
       }, Math.max(0, options.debounceMs));
     },

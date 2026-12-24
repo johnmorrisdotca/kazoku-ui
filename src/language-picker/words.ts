@@ -1,4 +1,4 @@
-// The picker's one label, in English, Japanese and French. The names of the languages are not here: each is written in its own language (`languageName`).
+// The picker's one label, in English, Japanese and French. The names of the languages are not here: each is written in that language (`languageName`).
 export interface PickerWords {
   group: string;
 }

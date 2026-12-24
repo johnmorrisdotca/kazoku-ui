@@ -1,7 +1,7 @@
 // A QR Code encoder (ISO/IEC 18004) written for this package: byte mode, error-correction level M, versions 1 to 20 (up to 666 bytes), the mask chosen by the standard's four penalty rules.
 // Pure: no DOM. `qrMatrix` gives the modules; `qrSvg` gives a picture of them for a printed sheet.
 
-/** Per version (1 to 20) at level M, exported for the tests: [error-correction codewords per block, blocks of the first size, data codewords in each, blocks of the second size, data codewords in each]. */
+/** For each version (1 to 20) at level M (exported for the tests): [error-correction codewords per block, blocks of the first size, data codewords in each, blocks of the second size, data codewords in each]. */
 export const BLOCKS: readonly (readonly [number, number, number, number, number])[] = [
   [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
   [30, 1, 50, 4, 51], [22, 6, 36, 2, 37], [22, 8, 37, 1, 38], [24, 4, 40, 5, 41], [24, 5, 41, 5, 42], [28, 7, 45, 3, 46], [28, 10, 46, 1, 47], [26, 9, 43, 4, 44], [26, 3, 44, 11, 45], [26, 3, 41, 13, 42],
@@ -12,9 +12,9 @@ const dataCodewords = (version: number): number => {
   const [, n1, d1, n2, d2] = BLOCKS[version - 1];
   return n1 * d1 + n2 * d2;
 };
-/** How many bytes of text a version holds at level M (the mode and count take 12 bits up to version 9, 20 bits after). */
+/** The bytes of text a version can hold at level M (the mode and count take 12 bits up to version 9, 20 bits after). */
 const capacity = (version: number): number => Math.floor((dataCodewords(version) * 8 - (version < 10 ? 12 : 20)) / 8);
-/** The most bytes of text one code holds at level M. */
+/** The maximum bytes of text in one code at level M. */
 export const MAX_BYTES = capacity(MAX_VERSION);
 
 // Arithmetic in GF(256), polynomial 0x11D.
@@ -51,10 +51,10 @@ export function errorCorrection(data: readonly number[], degree: number): number
 
 const utf8 = (text: string): number[] => [...new TextEncoder().encode(text)];
 
-/** The smallest version that holds this many bytes. */
+/** The smallest version that can hold this many bytes. */
 export function versionFor(bytes: number): number {
   for (let version = 1; version <= MAX_VERSION; version++) if (bytes <= capacity(version)) return version;
-  throw new RangeError(`A QR code here holds at most ${MAX_BYTES} bytes; this text is ${bytes}`);
+  throw new RangeError(`The text is too long for a QR code: ${bytes} bytes, and the limit is ${MAX_BYTES}`);
 }
 
 /** The data bits, padded to fill the version, split into blocks, each with its error correction, and interleaved. */
@@ -147,7 +147,7 @@ export interface QrOptions {
   mask?: number;
 }
 
-/** The modules of a QR code for some text (UTF-8, level M, the smallest version that holds it): `true` is dark. Throws a RangeError for more than `MAX_BYTES` bytes. */
+/** The modules of a QR code for a text (UTF-8, level M, the smallest version that fits); `true` is dark. Throws a RangeError for more than `MAX_BYTES` bytes. */
 export function qrMatrix(text: string, options: QrOptions = {}): boolean[][] {
   const bytes = utf8(text);
   const version = versionFor(bytes.length);
@@ -241,7 +241,7 @@ function withFormat(m: boolean[][], mask: number, size: number): boolean[][] {
 }
 
 export interface QrSvgOptions {
-  /** Light modules around the code, in modules (the standard asks for 4). */
+  /** The width of the light border around the code, in modules (the standard requires 4). */
   quiet?: number;
   dark?: string;
   light?: string;

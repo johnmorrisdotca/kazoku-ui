@@ -1,4 +1,4 @@
-// Importing this registers <kazoku-embed-panel>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why a taken tag is left alone).
+// Importing this registers <kazoku-embed-panel>, unless the tag is already defined (the first definition wins; see view-controls/define.ts for why).
 import { EmbedPanelElement, TAG } from "./element.ts";
 
 export function defineEmbedPanel(registry: CustomElementRegistry = customElements): boolean {

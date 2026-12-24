@@ -1,10 +1,10 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that. The button names the layout a press gives: "Wide" in Normal, "Normal" in Wide.
+// The labels, in English, Japanese and French. A test checks that every key is in all three. The button is labelled with the layout a press switches to: "Wide" in Normal, "Normal" in Wide.
 export interface WideWords {
-  /** The group's name for a screen reader. */
+  /** The group's name for screen readers. */
   group: string;
-  /** The button in Normal: press for wide. */
+  /** The button in Normal, which switches to Wide. */
   wide: string;
-  /** The button in Wide: press for normal. */
+  /** The button in Wide, which switches to Normal. */
   normal: string;
 }
 

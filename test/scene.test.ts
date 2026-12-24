@@ -235,7 +235,7 @@ test("the focus is the floating origin: moving it re-bases every body, in float6
   assert.ok(earthRoot);
   assert.ok(Math.abs(earthRoot.at[0] + MOON_KM / 1737.4) < 1e-9);
   assert.equal(moon.size, 1, "the unit is the focus's radius");
-  assert.throws(() => scene.camera.focusOn("pluto"), /no body called "pluto"/);
+  assert.throws(() => scene.camera.focusOn("pluto"), /no body has the id "pluto"/);
 });
 
 test("the opening speed follows the body in focus until the reader sets a speed", () => {
@@ -367,7 +367,7 @@ test("a still is drawn without update: the scene computes its own frame, and the
 test("credits are the layers' own, each once; ids must be one each; dispose lets every layer go", () => {
   const { scene, layers } = make();
   assert.deepEqual(scene.credits().map((c) => c.text), ["Yale Bright Star Catalogue", "Natural Earth"]);
-  assert.throws(() => composeScene(three, { layers: [layer("x", [body("a", 1, [0, 0, 0])]), layer("y", [body("a", 1, [0, 0, 0])])], clock: createFamilyClock() }), /two bodies are called "a"/);
+  assert.throws(() => composeScene(three, { layers: [layer("x", [body("a", 1, [0, 0, 0])]), layer("y", [body("a", 1, [0, 0, 0])])], clock: createFamilyClock() }), /two bodies have the id "a"/);
   assert.throws(() => composeScene(three, { layers: [], clock: createFamilyClock() }), /at least one body/);
   scene.dispose();
   assert.deepEqual(layers.map((l) => (l as unknown as { disposed: number }).disposed), [1, 1, 1, 1]);

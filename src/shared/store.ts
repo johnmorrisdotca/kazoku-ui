@@ -1,4 +1,4 @@
-// localStorage, for a choice a page wants to keep on the device. Every use is in a try/catch: a browser that keeps nothing (a private window, blocked site data, a sandboxed frame) is the same as an empty store.
+// localStorage access for choices a page saves on the device. Every call is in a try/catch, so where storage is unavailable (a private window, blocked site data, a sandboxed frame) it behaves like an empty store.
 export function localStore(): Storage | undefined {
   try {
     return globalThis.localStorage;
@@ -11,6 +11,6 @@ export function remember(key: string, value: string): void {
   try {
     localStore()?.setItem(key, value);
   } catch {
-    /* not remembered; the choice still holds for this page */
+    /* not saved; the choice still applies to this page */
   }
 }

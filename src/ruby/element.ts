@@ -9,7 +9,7 @@ export class RubyElement extends HTMLElement {
   #root = this.attachShadow({ mode: "open" });
   #parts: readonly RubyPart[] = [];
 
-  /** Optional split of the text into pieces with readings. */
+  /** Optionally splits the text into parts, each with a reading. */
   get parts(): readonly RubyPart[] {
     return this.#parts;
   }

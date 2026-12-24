@@ -1,4 +1,4 @@
-// Importing this registers <kazoku-menu>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why a taken tag is left alone).
+// Importing this registers <kazoku-menu>, unless the tag is already taken (the first definition wins; see view-controls/define.ts for why).
 import { TAG, MenuElement } from "./element.ts";
 
 export function defineMenu(registry: CustomElementRegistry = customElements): boolean {

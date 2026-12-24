@@ -1,9 +1,9 @@
-// A credit line in pieces, some of them links (a licence, a source's page), for the embed panel's credit and the page
-// frame's credit line: the one rule for which addresses may link, and the pieces as nodes or as HTML.
+// A credit line in pieces, some of them links (a licence, a source's page), for the embed panel and the page
+// frame: the rule for which addresses may be links, and conversion of the pieces to nodes or HTML.
 
 /**
- * One piece of a credit line: a text, or a text that links. A link's `href` is used only where it is http, https or
- * relative; any other (javascript:, data:) is shown as its text. A link opens in a tab of its own.
+ * One piece of a credit line: a string or a link. A link's `href` is used only if it is http, https or
+ * relative; otherwise (javascript:, data:) only its text is shown. Links open in a new tab.
  *
  * @example
  * ```ts
@@ -14,7 +14,7 @@
  */
 export type CreditPart = string | { text: string; href: string };
 
-/** A link's address when it is http, https or relative; else null (javascript:, data:, vbscript:, any case or leading space). */
+/** Returns the address if it is http, https or relative, else null (as for javascript:, data: and vbscript:, in any case and with leading spaces). */
 export function safeHref(href: unknown, base = "https://example.invalid/"): string | null {
   if (typeof href !== "string" || href.trim() === "") return null;
   try {
@@ -25,12 +25,12 @@ export function safeHref(href: unknown, base = "https://example.invalid/"): stri
   }
 }
 
-/** The pieces that say something, each a text or a link whose text is not empty; anything that is not a list is none. */
+/** The non-empty pieces (strings, or links with non-empty text). Returns an empty list if the input is not a list. */
 export function creditPieces(parts: unknown): CreditPart[] {
   return (Array.isArray(parts) ? (parts as CreditPart[]) : []).filter((part) => (typeof part === "string" ? part !== "" : typeof part?.text === "string" && part.text !== ""));
 }
 
-/** The pieces' words alone, for a screen reader's label or a line with no links. */
+/** The pieces' text only, for a screen reader label or a line without links. */
 export function creditText(parts: unknown): string {
   return creditPieces(parts)
     .map((part) => (typeof part === "string" ? part : part.text))
@@ -38,8 +38,8 @@ export function creditText(parts: unknown): string {
 }
 
 /**
- * The pieces as nodes: texts, and `<a>` links (with the given `part`) where the address may link. A link opens in a tab
- * of its own (`target="_blank"`, `rel="noopener noreferrer"`): in someone else's frame it would otherwise take the frame away.
+ * The pieces as nodes: text, and `<a>` links (with the given `part`) where the address is allowed. A link opens in a new tab
+ * (`target="_blank"`, `rel="noopener noreferrer"`); otherwise, inside someone else's frame, it would replace the frame's content.
  */
 export function creditNodes(doc: Document, parts: readonly CreditPart[], options: { part: string }): (string | HTMLAnchorElement)[] {
   return creditPieces(parts).map((part) => {
@@ -56,7 +56,7 @@ export function creditNodes(doc: Document, parts: readonly CreditPart[], options
   });
 }
 
-/** Pieces written as JSON in an attribute, or null where there are none or the text is not a list of pieces. */
+/** Parses pieces from a JSON attribute. Returns null if there are none or the text is not a list of pieces. */
 export function parseCreditParts(json: string | null): CreditPart[] | null {
   if (json === null || json.trim() === "") return null;
   try {

@@ -1,30 +1,30 @@
-// Where the cards of a stack lie, from neat to messy, the same every time for the same seed. Pure: numbers in, numbers out, no DOM.
-// The nudge and the turn of a card depend only on its number from the bottom, so a card put on top moves none of those under it.
+// Positions the cards of a stack, from neat to messy. The same seed gives the same result. Pure: numbers in, numbers out, no DOM.
+// A card's offset and rotation depend only on its index from the bottom, so adding a card on top does not move those below.
 
-/** Where one card lies. */
+/** One card's position. */
 export interface StackPlace {
-  /** Across, in card widths from where a square card lies. */
+  /** Horizontal offset in card widths from the squared position. */
   x: number;
-  /** Down, in card widths. */
+  /** Vertical offset, in card widths. */
   y: number;
-  /** Turn in degrees. */
+  /** Rotation in degrees. */
   rotate: number;
 }
 
 export interface StackLayoutOptions {
-  /** From 0 (squared up) to 1 (very messy). 0.3 unless said. */
+  /** From 0 (squared up) to 1 (very messy). Default 0.3. */
   messiness?: number;
-  /** The stack's own seed: the same seed lays the same stack the same way. 1 unless said. */
+  /** The random seed: the same seed gives the same layout. Default 1. */
   seed?: number;
-  /** How many cards under the top one are laid out at most, so a stack of 52 costs no more than one of 11. 10 unless said. */
+  /** The maximum number of cards laid out below the top one, so a stack of 52 costs no more than one of 11. Default 10. */
   depth?: number;
-  /** Whether the list ends with the top card's own place. False (the default) lists only the cards under it, for a top card that is live and lies square. */
+  /** Whether to include the top card at the end. False (the default) lists only the cards below, for an interactive top card that lies square. */
   top?: boolean;
-  /** For a stack drawn without a real thickness: how many card widths each card below the top sits further down (and 0.6 of that across), so a neat stack still shows its edge. 0 (the default) adds nothing. */
+  /** For a stack drawn without thickness: the extra downward offset of each card below the top, in card widths (plus 0.6 of that across), so a neat stack still shows an edge. Default 0. */
   edge?: number;
 }
 
-/** A stream of numbers in [0, 1) fixed by a seed (mulberry32). */
+/** A seeded random number generator returning values in [0, 1) (mulberry32). */
 export function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -43,9 +43,9 @@ const round = (value: number): number => {
 };
 
 /**
- * The places of the cards of a stack of `count`, bottom first: the cards under the top one (at most `depth` of them), and the top card's own place last when `top` is set.
- * A card's place depends on its number from the bottom, so the same seed lays the same stack the same way and a card put on top moves none of those under it.
- * With none or one card there is nothing under the top.
+ * The positions of the cards in a stack of `count`, bottom first: the cards below the top one (at most `depth`), then the top card if `top` is set.
+ * A card's position depends on its index from the bottom, so the same seed gives the same layout and adding a card on top does not move those below.
+ * With zero or one card there is nothing below the top.
  */
 export function stackLayout(count: number, options: StackLayoutOptions = {}): StackPlace[] {
   const whole = Math.max(0, Math.floor(Number.isFinite(count) ? count : 0));

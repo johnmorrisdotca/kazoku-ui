@@ -1,9 +1,9 @@
-// What the control bar needs of a clock, and the words and arithmetic around it: pure, so a page, a build and a test can use it.
-// `BarClock` is the part of the family clock (MODULES-832's `createFamilyClock`) the bar drives. See clock-adapter.ts for where the two meet.
+// The clock interface the control bar needs, with its text and arithmetic. These are pure functions and types, so pages, builds and tests can use them.
+// `BarClock` is the part of the family clock (`createFamilyClock`) that the bar uses. See clock-adapter.ts for the stand-in clock.
 import type { Language } from "../shared/language.ts";
 import { type InterfaceWords } from "./words.ts";
 
-/** What a clock tells its listeners. `reason` is why: `tick` is the clock moving on by itself, the others are somebody asking. */
+/** What a clock tells its listeners. `reason` says why it changed: `tick` means time passed, and the others mean a method was called. */
 export interface BarClockChange {
   time: number;
   speed: number;
@@ -11,7 +11,7 @@ export interface BarClockChange {
   reason: "tick" | "set" | "speed" | "play" | "pause";
 }
 
-/** The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (moment seconds each real second; negative runs back; kept while paused) and a running flag. */
+/** The clock the control bar drives: a moment (milliseconds since 1970, UTC), a speed (clock seconds per real second; negative runs backwards; kept while paused) and a running flag. */
 export interface BarClock {
   readonly time: number;
   readonly speed: number;
@@ -40,9 +40,9 @@ const UNITS: readonly { seconds: number; en: [string, string]; ja: string; fr: [
 const plain = (value: number): string => String(Number(value.toPrecision(3)));
 
 /**
- * A speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1秒で1時間", in French "1 heure par seconde".
+ * Describes a speed in plain words: "1 hour each second", "Real time", "Paused", "2 days each second, backwards"; in Japanese "1秒で1時間", in French "1 heure par seconde".
  * @param speed Moment seconds each real second.
- * @param running False reads "Paused" whatever the speed.
+ * @param running When false, the result is "Paused" at any speed.
  * @example
  * speedWords(3600, "en", true, WORDS.en); // "1 hour each second"
  */
@@ -75,7 +75,7 @@ function nearest(size: number, ladder: readonly number[]): number {
 }
 
 /**
- * The speed one press of Faster (`direction` 1) or Slower (-1) gives: the next step of `ladder` in the direction the clock runs, never past an end. A paused clock at 0 starts from the first step.
+ * The speed after one press of Faster (`direction` 1) or Slower (-1): the next step of `ladder` in the direction the clock is running, stopping at either end. From a speed of 0 it starts at the first step.
  * @example
  * stepSpeed(3600, 1); // 86400
  * stepSpeed(-3600, 1); // -86400: Faster keeps the direction
@@ -88,7 +88,7 @@ export function stepSpeed(speed: number, direction: 1 | -1, ladder: readonly num
   return sign * (ladder[next] as number);
 }
 
-/** Whether Faster or Slower still has a step to go to from `speed`. */
+/** Whether Faster or Slower has another step from `speed`. */
 export function canStep(speed: number, direction: 1 | -1, ladder: readonly number[] = SPEED_LADDER): boolean {
   return ladder.length > 0 && stepSpeed(speed, direction, ladder) !== speed;
 }
@@ -96,7 +96,7 @@ export function canStep(speed: number, direction: 1 | -1, ladder: readonly numbe
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
 
-/** The calendar parts of a moment in UTC or in the reader's own zone. */
+/** The calendar parts of a moment in UTC or in the user's time zone. */
 function partsOf(ms: number, zone: "utc" | "local"): { year: number; month: number; day: number; hour: number; minute: number } {
   const date = new Date(ms);
   return zone === "utc"
@@ -107,7 +107,7 @@ function partsOf(ms: number, zone: "utc" | "local"): { year: number; month: numb
 const two = (n: number): string => String(n).padStart(2, "0");
 
 /**
- * The moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese "2026年11月10日 21:14". A moment that is not a date reads "—".
+ * Formats a moment as the clock shows it: "10 Nov 2026 · 21:14", in Japanese `2026年11月10日 21:14`. An invalid date gives "—".
  * @param zone `local` (the default) for the device's own time zone, or `utc`.
  * @param withZone Name the zone after the time: "10 Nov 2026 · 21:14 MST", "UTC".
  * @example
@@ -123,7 +123,7 @@ export function formatMoment(ms: number, language: Language, zone: "utc" | "loca
 }
 
 /**
- * The short name of the time zone a moment is shown in: "UTC", or the device's own ("MST", "JST", "GMT+1"), which the browser names for that moment (so summer time is right).
+ * The short name of the time zone a moment is shown in: "UTC", or the device's own ("MST", "JST", "GMT+1"), as the browser names it at that moment (so daylight saving time is correct).
  * @example
  * zoneName(Date.UTC(2026, 10, 10, 21, 14), "en", "utc"); // "UTC"
  */
@@ -144,7 +144,7 @@ export function toInputValue(ms: number, zone: "utc" | "local" = "local"): strin
   return `${String(p.year).padStart(4, "0")}-${two(p.month + 1)}-${two(p.day)}T${two(p.hour)}:${two(p.minute)}`;
 }
 
-/** The moment a `datetime-local` value names, or `NaN` when it names none. */
+/** The moment for a `datetime-local` value, or `NaN` when the value is not a valid date and time. */
 export function fromInputValue(text: string, zone: "utc" | "local" = "local"): number {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(text.trim());
   if (match === null) return Number.NaN;

@@ -1,5 +1,5 @@
-// What every part's styles start from: the colours as custom properties on the host (--kazoku-ink, --kazoku-surface, --kazoku-line, --kazoku-accent), light and dark
-// (`data-scheme`, which `watchScheme` keeps, or `theme="light|dark"` set by the page), the button (36 px, or 44 px for a finger) and the focus ring.
+// The base styles of every part: the colours as custom properties on the host (--kazoku-ink, --kazoku-surface, --kazoku-line, --kazoku-accent), light and dark
+// (`data-scheme`, set by `watchScheme`, or `theme="light|dark"` set by the page), the button (36 px, or 44 px for touch) and the focus ring.
 export const CONTROL_VARS = `
 :host {
   --_h: var(--kazoku-control-height, 36px);
@@ -16,7 +16,7 @@ export const CONTROL_VARS = `
 @media (pointer: coarse) { :host { --_h: var(--kazoku-control-height, 44px); --_seg: var(--_h); } }
 `;
 
-/** A button, a choice that is on, and a row of choices in a tray (`.seg`) where the one that is on is raised. */
+/** A button, a selected choice, and a segmented row of choices (`.seg`) where the selected one is raised. */
 export const CONTROL_STYLES = `
 button { -webkit-appearance: none; appearance: none; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: var(--_h); min-height: var(--_h); margin: 0; padding: 0 13px; border: 1px solid var(--_btn-line); border-radius: var(--_r); background: var(--_btn); color: var(--_ink); font: inherit; cursor: pointer; white-space: nowrap; }
 button:hover:not(:disabled) { background: color-mix(in srgb, var(--_btn), var(--_ink) 7%); }
@@ -58,7 +58,7 @@ export const BASE_STYLES = `${CONTROL_VARS}
 }
 :host([theme="light"]) { color-scheme: light; }
 [hidden] { display: none !important; }
-/* A control's words are a label, not text to select: a drag or a long press across a row of them selects nothing. A part adds its own captions and readouts. */
+/* Control labels are not selectable, so dragging or long-pressing across a row of controls selects nothing. Parts add their own captions and readouts. */
 button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], .group, .lbl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }

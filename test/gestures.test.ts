@@ -104,7 +104,7 @@ test("startZoom checks a view whose zoom tops out below the default start: the k
     await assert.rejects(checkGestures(page, "#own", options), /\+ did not zoom in/);
     const report = await checkGestures(page, "#own", { ...options, startZoom: 0.4 });
     assert.deepEqual(report.filter((r) => r.result === "checked").map((r) => r.gesture), ["key-zoom"]);
-    await assert.rejects(checkGestures(page, "#own", { ...options, startZoom: 0 }), /startZoom is a positive zoom/);
+    await assert.rejects(checkGestures(page, "#own", { ...options, startZoom: 0 }), /startZoom must be a positive zoom/);
   });
 });
 

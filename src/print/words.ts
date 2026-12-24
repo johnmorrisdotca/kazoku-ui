@@ -1,6 +1,6 @@
-// The words a printed sheet carries, in English, Japanese and French. Every key is in all three; a test holds that. The Japanese is plain, everyday words, mostly hiragana, for children.
+// The text on a printed sheet, in English, Japanese and French. A test checks that every key is in all three. The Japanese uses plain, everyday words, mostly in hiragana, for children.
 export interface PrintWords {
-  /** The label before the underline a child writes a name on. */
+  /** The label before the line where a child writes their name. */
   name: string;
   region: string;
   flag: string;

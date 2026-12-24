@@ -1,4 +1,4 @@
-// The element's names, apart from the index so the element can use them without loading every helper the index re-exports.
+// The element's event and tag names. They are separate from the index so the element does not load every helper the index re-exports.
 
 /**
  * Fired on the element when the reader picks a result's action. `detail` is `{ id, group, action, pressed? }`.

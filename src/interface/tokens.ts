@@ -1,8 +1,8 @@
-// The interface's tokens in one place: the colours, the type and the radii, as one table, as CSS custom properties, and as the contrast rule they must keep.
-// Nothing here touches the DOM until `installTokens` is given a document, so it imports on a server and in a build script.
+// The interface's tokens in one place: the colours, the type and the radii, as one table, as CSS custom properties, with the contrast rule they must meet.
+// Nothing here touches the DOM until `installTokens` is given a document, so you can import it on a server or in a build script.
 // Dark is the default. Every part reads these as `var(--kui-name, fallback)`, so a page that never installs them still gets them, and a page that sets one overrides it.
 
-/** The colours, as the design gives them. Text and icons on every ground below pass 4.5:1 (a test holds that). */
+/** The design's colours. Text and icons have a contrast of at least 4.5:1 on every background below (a test checks this). */
 export const COLOURS = {
   /** Behind a 3D or sky view. */
   space: "#070A10",
@@ -32,7 +32,7 @@ export const COLOURS = {
 
 export type ColourName = keyof typeof COLOURS;
 
-/** The type: Plex Sans for words, Plex Sans JP behind it for Japanese, Plex Mono for every number, date, time and unit. The system faces are the fallback while a font loads. */
+/** The fonts: Plex Sans for text, with Plex Sans JP for Japanese, and Plex Mono for numbers, dates, times and units. System fonts are the fallback while a font loads. */
 export const FONTS = {
   sans: `"IBM Plex Sans", "IBM Plex Sans JP", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif`,
   mono: `"IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK JP", monospace`,
@@ -41,9 +41,9 @@ export const FONTS = {
 /** The radii, in px: controls, panels and cards, and the top corners of a phone sheet. */
 export const RADII = { control: 8, panel: 12, sheet: 16 } as const;
 
-/** The sizes, in px, the design names. */
+/** The design's named sizes, in px. */
 export const SIZES = {
-  /** The least a touch target is, each way. */
+  /** The minimum width and height of a touch target. */
   touch: 44,
   /** An icon, and on a phone. */
   icon: 18,
@@ -64,7 +64,7 @@ export const SIZES = {
   page: 1120,
 } as const;
 
-/** Every token as `--kui-<name>: value`, the one list the CSS below and the parts' fallbacks are written from. */
+/** Every token as `--kui-<name>: value`, the single source for the CSS below and the parts' fallbacks. */
 export const TOKEN_PROPERTIES: Readonly<Record<string, string>> = Object.freeze({
   ...Object.fromEntries(Object.entries(COLOURS).map(([name, value]) => [`--kui-${name}`, value])),
   "--kui-font": FONTS.sans,
@@ -86,7 +86,7 @@ export function tokensCss(selector = ":root"): string {
 }
 
 /**
- * Puts the tokens on a document's `:root`, once, as an adopted stylesheet where the browser has one (no inline style, so a strict Content-Security-Policy allows it),
+ * Adds the tokens to a document's `:root`, once, as an adopted stylesheet where the browser supports them (no inline style, so a strict Content-Security-Policy allows it),
  * else as a `<style>` carrying `nonce`. Calling it again does nothing.
  * @example
  * installTokens(document);
@@ -104,7 +104,7 @@ export function installTokens(doc: Document = document, nonce = ""): void {
       doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
       return;
     } catch {
-      /* a browser that has the API and refuses it: the <style> below */
+      /* the browser has the API but rejects it: use the <style> below */
     }
   }
   const style = doc.createElement("style");
@@ -113,10 +113,10 @@ export function installTokens(doc: Document = document, nonce = ""): void {
   doc.head.append(style);
 }
 
-/** The value of a token as the CSS reads it, with the design's own value as the fallback: `kui("panel")` is `var(--kui-panel, #121722)`. */
+/** A CSS reference to a token, with the design's value as the fallback: `kui("panel")` is `var(--kui-panel, #121722)`. */
 export const kui = (name: ColourName): string => `var(--kui-${name}, ${COLOURS[name]})`;
 
-/** The relative luminance of a `#rrggbb` colour, as WCAG 2 reckons it. */
+/** The relative luminance of a `#rrggbb` colour, as defined by WCAG 2. */
 export function luminance(hex: string): number {
   const channel = (at: number): number => {
     const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
@@ -126,7 +126,7 @@ export function luminance(hex: string): number {
 }
 
 /**
- * The contrast ratio of two `#rrggbb` colours, 1 to 21, as WCAG 2 reckons it.
+ * The contrast ratio of two `#rrggbb` colours, 1 to 21, as defined by WCAG 2.
  * @example
  * contrastRatio("#E8ECF2", "#121722"); // about 15.1
  */
@@ -138,13 +138,13 @@ export function contrastRatio(a: string, b: string): number {
 const TEXT_COLOURS = ["text", "text-soft", "text-quiet", "sun", "sky", "sky-hover"] as const;
 const GROUNDS = ["space", "page", "panel", "line"] as const;
 
-/** The pairs of text or icon colour and ground the design promises at 4.5:1 or better: `[foreground, ground]`. */
+/** The text or icon colour and background pairs that the design requires to have a contrast of at least 4.5:1: `[foreground, ground]`. */
 export const READABLE_PAIRS: readonly (readonly [ColourName, ColourName])[] = [
   ...TEXT_COLOURS.flatMap((foreground) => GROUNDS.map((ground) => [foreground, ground] as const)),
   ["on-sun", "sun"] as const,
 ];
 
-/** The pairs that fail 4.5:1, from `READABLE_PAIRS`: none, while the design is kept. */
+/** The pairs in `READABLE_PAIRS` below 4.5:1. The list is empty with the design's colours. */
 export function unreadablePairs(colours: Readonly<Record<string, string>> = COLOURS): string[] {
   return READABLE_PAIRS.filter(([foreground, ground]) => contrastRatio(colours[foreground] as string, colours[ground] as string) < 4.5).map(([foreground, ground]) => `${foreground} on ${ground}`);
 }

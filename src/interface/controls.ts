@@ -1,4 +1,4 @@
-// The control bar's parts and their order, with no DOM. The same on every view; a view that cannot do one leaves it out and the order of the rest does not change.
+// The control bar's controls and their order, with no DOM. The order is the same on every view. A view that does not support a control leaves it out.
 import type { InterfaceWords } from "./words.ts";
 
 /** The controls in the design's order: slower, play or pause, faster, the clock, back to now, a divider, your place, layers, look, free flight. */
@@ -20,7 +20,7 @@ export function parseControls(text: string | null | undefined): ControlName[] {
   return CONTROL_ORDER.filter((name) => wanted.has(name));
 }
 
-/** The ways a view can be drawn, which the Look button goes through: lines, realistic, painted. */
+/** The looks a view can have, which the Look button cycles through: line, realistic, painted. */
 export const LOOKS = ["line", "realistic", "painted"] as const;
 export type Look = (typeof LOOKS)[number];
 
@@ -31,11 +31,11 @@ export function parseLooks(text: string | null | undefined): Look[] {
   return found.length > 0 ? found : [...LOOKS];
 }
 
-/** The look after `current` in `looks`, going round. */
+/** The look after `current` in `looks`, wrapping around at the end. */
 export function nextLook(current: string | null | undefined, looks: readonly Look[] = LOOKS): Look {
   const at = looks.indexOf(current as Look);
   return looks[(at + 1) % looks.length] as Look;
 }
 
-/** The look's name in the words' language. */
+/** The look's name, taken from `words`. */
 export const lookName = (look: Look, words: Pick<InterfaceWords, "lookLine" | "lookRealistic" | "lookPainted">): string => ({ line: words.lookLine, realistic: words.lookRealistic, painted: words.lookPainted })[look];

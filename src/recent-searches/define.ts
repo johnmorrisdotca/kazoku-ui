@@ -1,6 +1,6 @@
 import { RecentSearchesElement, TAG } from "./element.ts";
 
-/** Register the element if its tag is free. */
+/** Registers the element if the tag is not taken. */
 export function defineRecentSearches(registry: CustomElementRegistry = customElements): boolean {
   if (registry.get(TAG) !== undefined) return false;
   registry.define(TAG, RecentSearchesElement);

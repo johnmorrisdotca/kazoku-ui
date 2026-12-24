@@ -1,4 +1,4 @@
-// A poster tiled over several pages: how many, where each page's window sits on the poster, and the cut marks. Pure: no DOM.
+// Tiles a poster over several pages: the page count, each page's window on the poster and the cut marks. Pure: no DOM.
 import { DEFAULT_MARGIN_MM, pageSize, printableSize, type Orientation, type PageName } from "./pages.ts";
 
 export interface PosterOptions {
@@ -8,7 +8,7 @@ export interface PosterOptions {
   page: PageName;
   orientation?: Orientation;
   marginMm?: number;
-  /** How much of one page's picture is repeated on the next, so the pages can be glued over each other. 10 mm by default. */
+  /** The overlap between neighbouring pages, so they can be glued together. 10 mm by default. */
   overlapMm?: number;
 }
 
@@ -17,10 +17,10 @@ export interface Tile {
   index: number;
   column: number;
   row: number;
-  /** Where this page's window starts on the poster, in millimetres from its top left. */
+  /** The position of this page's window on the poster, in millimetres from the top left. */
   xMm: number;
   yMm: number;
-  /** How much of this page's picture is repeated on the page to its right, and the page below (0 for the last column and row): the glue strips. */
+  /** The glue strips: how much of this page is repeated on the pages to the right and below (0 for the last column and row). */
   overlapRightMm: number;
   overlapBottomMm: number;
 }
@@ -29,14 +29,14 @@ export interface PosterPlan {
   columns: number;
   rows: number;
   pages: number;
-  /** The window on each page: the printable area, which shows this much of the poster. */
+  /** The size of each page's window (the printable area): how much of the poster a page shows. */
   windowMm: { widthMm: number; heightMm: number };
   tiles: Tile[];
 }
 
 const round = (n: number): number => Math.round(n * 1000) / 1000;
 
-/** Where each window starts along one side: the pages step by the window less the overlap, so every page repeats exactly the overlap of the one before it; the last page's window runs past the poster's edge, and is blank there. */
+/** The start of each window along one side. Each step is the window size minus the overlap, so every page repeats exactly the overlap of the previous one. The last window may extend past the poster's edge, where it is blank. */
 function starts(length: number, window: number, overlap: number): number[] {
   if (length <= window) return [0];
   const step = window - overlap;
@@ -44,7 +44,7 @@ function starts(length: number, window: number, overlap: number): number[] {
   return Array.from({ length: count }, (_, i) => round(i * step));
 }
 
-/** How many pages a poster needs and which part of it each page prints. Throws a RangeError for a poster of no size or an overlap as big as a page's window. */
+/** Plans how many pages a poster needs and which part each page prints. Throws a RangeError if the poster has no size or the overlap is at least as large as a page's window. */
 export function tilePoster(options: PosterOptions): PosterPlan {
   const { widthMm, heightMm, page, orientation = "portrait", marginMm = DEFAULT_MARGIN_MM, overlapMm = 10 } = options;
   if (!(widthMm > 0) || !(heightMm > 0)) throw new RangeError("A poster needs a width and a height above 0");
@@ -72,7 +72,7 @@ export interface Segment {
   y2: number;
 }
 
-/** The cut marks of one page, in millimetres from the page's top left: at each corner of the printable window, one line along each edge pointing out into the margin, kept off the window by `gapMm`. */
+/** The cut marks of one page, in millimetres from the page's top left: at each corner of the printable window, a line along each edge, extending into the margin and `gapMm` away from the window. */
 export function cutMarks(page: PageName, orientation: Orientation = "portrait", marginMm: number = DEFAULT_MARGIN_MM, lengthMm = 6, gapMm = 1.5): Segment[] {
   const size = pageSize(page, orientation);
   const left = marginMm, top = marginMm, right = size.widthMm - marginMm, bottom = size.heightMm - marginMm;

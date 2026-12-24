@@ -1,8 +1,8 @@
-// The family's shared 3D renderer: ONE WebGL context for the page, handed to the view that has the focus. Every other view shows a still. A browser keeps
-// about 16 contexts and silently kills the older ones, so a page of 40 live views is a page of broken ones; one context moved between hosts has no such limit.
+// The family's shared 3D renderer: ONE WebGL context for the page, given to the focused view. Every other view shows a still. A browser allows
+// about 16 contexts and silently discards the oldest, so a page with 40 live views would break. Moving one context between hosts avoids the limit.
 //
-// three.js is never imported here: the page passes `load: () => import("three")`, so three stays the page's own (peer) dependency, loads only when a view first
-// goes live, and a page of stills ships no 3D code at all. What a view shows is an adapter the package supplies (`Item3D`): it builds a scene from shared assets.
+// three.js is never imported here: the page passes `load: () => import("three")`, so three remains the page's peer dependency, loads only when a view first
+// goes live, and a page with only stills loads no 3D code. A package describes what a view shows with an adapter (`Item3D`) that builds a scene from shared assets.
 import { createAssetCache, type AssetScope } from "./cache.ts";
 import { MAX_PIXELS, MAX_RATIO, MAX_SIDE, pixelRatioFor, stillAskedFor, stillKeyFor, stillSideFor } from "./pixels.ts";
 import { createScheduler, type Job } from "./scheduler.ts";
@@ -11,7 +11,7 @@ import type { BuildContext, GLRenderer, Item3D, RendererStats, Scene3D, SharedRe
 
 export type { BuildContext, GLRenderer, Item3D, RendererStats, Scene3D, SharedRenderer, SharedRendererOptions, ThreeLike, View, ViewOptions };
 
-/** How many times a context that never came back is made again before the page is told `"unavailable"`. */
+/** How many times to recreate a context that was not restored, before reporting `"unavailable"`. */
 const MAX_REBUILDS = 3;
 
 interface Internal {
@@ -23,7 +23,7 @@ interface Internal {
   assets: AssetScope | undefined;
   live: boolean;
   wantsLive: boolean;
-  /** The key of the picture a `blur({ freeze: true })` made from the live frame, while the view shows it instead of the item's own still. */
+  /** The cache key of the frame saved by `blur({ freeze: true })`, while the view shows it instead of the item's still. */
   frozenKey: string | undefined;
   disposed: boolean;
   seen: boolean;
@@ -41,9 +41,9 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   const scheduler = options.scheduler ?? createScheduler(options.clock === undefined ? {} : { clock: options.clock });
   const assets = options.assets ?? createAssetCache(options.lingerMs === undefined ? {} : { lingerMs: options.lingerMs });
   const views = new Set<Internal>();
-  /** The side a view's still is made at: the host's or its nearest ancestor's `data-still-size` (device pixels, long side), else the renderer's own. Read when the still is asked for, so a page may change it. */
+  /** The long side of a view's still, in device pixels: from `data-still-size` on the host or its nearest ancestor, else the renderer's default. Read each time, so a page may change it. */
   const sideOf = (v: Internal): number => stillSideFor(stillAskedFor(v.host), stillSize, limits);
-  /** What a view's still is kept under: its item's key, with the size when it is not the renderer's own. */
+  /** The cache key of a view's still: the item's key, plus the size if it is not the default. */
   const keyOf = (v: Internal): string => v.frozenKey ?? stillKeyFor(v.item.key, sideOf(v), stillSize);
   const byKey = (key: string): Internal[] => [...views].filter((v) => keyOf(v) === key);
   const stills = createStillCache({
@@ -106,12 +106,12 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     options.onContext?.("restored");
   };
 
-  /** A browser that does not give a lost context back (iOS Safari under memory pressure) leaves the view black for good: after `restoreMs` the context is made again, a few times, then the page is told `"unavailable"`. */
+  /** If a browser never restores a lost context (iOS Safari under memory pressure), the view would stay black. So after `restoreMs` the context is recreated, up to a few times, then `"unavailable"` is reported. */
   function waitForRestore(): void {
     clearTimeout(restoreTimer);
     if (!lost || focused === undefined || !focused.wantsLive) return;
     restoreTimer = setTimeout(() => {
-      // A hidden tab is rebuilt when it is seen again (`sight`).
+      // A hidden tab is rebuilt when it becomes visible (`sight`).
       if (lost && doc().visibilityState !== "hidden") void rebuild();
     }, restoreMs);
   }
@@ -141,7 +141,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   function ensureGL(): Promise<GLRenderer> {
     if (gl !== undefined && !lost) return Promise.resolve(gl);
     if (gl !== undefined && lost) releaseGL();
-    // Cleared after the promise is stored: with three already loaded, a context that cannot be made throws before the first await, and clearing inside would leave the failed promise here for good.
+    // Cleared after the promise is stored. If three is already loaded, a failing context throws before the first await, and clearing inside would leave the failed promise here permanently.
     creating ??= (async () => {
       three ??= await options.load();
       const element = doc().createElement("canvas");
@@ -160,7 +160,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     return creating;
   }
 
-  /** Let go of the context (forced, so the GPU memory is free now) and of the scene using it. The views keep their stills. */
+  /** Releases the context (forced, to free GPU memory immediately) and its scene. The views keep their stills. */
   function releaseGL(): void {
     clearTimeout(restoreTimer);
     if (focused?.live) detach(focused, true);
@@ -173,7 +173,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
       gl?.dispose();
       gl?.forceContextLoss();
     } catch {
-      /* already gone */
+      /* already released */
     }
     gl = undefined;
     canvas = undefined;
@@ -185,9 +185,9 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     sized = "";
   }
 
-  // --- size: the pixel budget ----------------------------------------------------------------------------------------------------------------------------
+  // --- size: the pixel limit ----------------------------------------------------------------------------------------------------------------------------
 
-  /** The size the canvas will fill: the host's padding box (the canvas is laid inside its border), whole CSS pixels. */
+  /** The canvas size: the host's padding box (the canvas sits inside the border), in whole CSS pixels. */
   function measure(host: HTMLElement): { width: number; height: number } {
     const r = host.getBoundingClientRect();
     return { width: Math.max(1, Math.floor(host.clientWidth || r.width)), height: Math.max(1, Math.floor(host.clientHeight || r.height)) };
@@ -221,7 +221,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     return v.item.build({ three: three as T, assets: scope, width, height });
   }
 
-  /** Take the canvas, with a scene, into the host. */
+  /** Builds the scene and moves the canvas into the host. */
   async function goLive(v: Internal, mine: number, quiet = false): Promise<boolean> {
     let renderer: GLRenderer;
     try {
@@ -262,7 +262,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     return true;
   }
 
-  /** Take the canvas out of the host and let the scene go; the host shows its still. `keep` leaves the wish to be live (the context is being let go). */
+  /** Removes the canvas from the host and disposes the scene; the host shows its still. With `keep` the view still wants to be live (used when the context is released). */
   function detach(v: Internal, keep = false): void {
     if (!keep) unwatch(v);
     scheduler.remove(v.job);
@@ -285,7 +285,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
 
   // --- out of sight: no frames, then no context ----------------------------------------------------------------------------------------------------------
 
-  /** Whether `host` meets the window. A view with no size, or one scrolled away, is not on screen. */
+  /** Whether `host` is in the window. A view with no size, or scrolled out, is not on screen. */
   function seen(host: HTMLElement): boolean {
     const rect = host.getBoundingClientRect?.();
     const view = host.ownerDocument?.defaultView;
@@ -296,7 +296,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
 
   function watch(v: Internal): void {
     unwatch(v);
-    // Out of sight until the rect says otherwise. The observer's first answer used to arrive after one frame had already been drawn.
+    // Check visibility now: the observer's first callback used to arrive after a frame had already been drawn.
     onScreen = typeof IntersectionObserver === "function" ? seen(v.host) : true;
     if (typeof ResizeObserver === "function") {
       v.watchers.resize = new ResizeObserver(() => {
@@ -338,7 +338,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
       sightPause = true;
       scheduler.pause();
       idleTimer = setTimeout(() => {
-        // Out of sight for good: free the GPU. The view keeps its still, and goes live again when it is seen.
+        // Out of sight for a long time: free the GPU. The view keeps its still and goes live again when visible.
         if (focused === v) releaseGL();
       }, releaseMs);
     } else if (!idle && sightPause) {
@@ -374,7 +374,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     });
   }
 
-  /** One still, made now, from the same renderer, then the canvas is put back as it was (all in one task, so nothing is shown at the wrong size). */
+  /** Renders one still with the same renderer, then restores the canvas. It all happens in one task, so nothing is shown at the wrong size. */
   async function shoot(v: Internal): Promise<Still | undefined> {
     const key = keyOf(v);
     const have = stills.get(key);
@@ -391,9 +391,9 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     return still;
   }
 
-  /** The item drawn once, in a scene made for this alone, at `width` by `height` pixels, as a PNG; the canvas is put back as it was in the same task. */
+  /** Draws the item once in a temporary scene at `width` by `height` pixels and returns a PNG. The canvas is restored in the same task. */
   async function snap(v: Internal, width: number, height: number): Promise<Blob | undefined> {
-    // A lost context is left for its owner to restore or rebuild; a picture waits for it.
+    // A lost context is restored or rebuilt elsewhere; no picture can be taken until then.
     if (lost || rebuilding || v.disposed) return undefined;
     let renderer: GLRenderer;
     try {
@@ -430,8 +430,8 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   }
 
   /**
-   * The view as it is now as a PNG, drawn on demand, in sight or not. A live view is drawn once more on the canvas it has (even when the renderer has paused it out of sight) and read in the same task;
-   * a view that is not live is drawn in a scene made for this alone, at the host's size and the page's pixel ratio inside the pixel budget.
+   * A PNG of the view as it is now, drawn on demand whether or not it is visible. A live view is drawn once more on its canvas (even if paused out of sight) and read in the same task;
+   * other views are drawn in a temporary scene at the host's size and the page's pixel ratio, within the pixel limit.
    */
   async function capture(v: Internal): Promise<Blob | undefined> {
     if (v.disposed || lost || rebuilding) return undefined;
@@ -454,7 +454,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     return next;
   }
 
-  /** Draw the live view once and keep that frame as the view's picture, read from the canvas in this same task (the buffer is cleared once the task ends), so the host never shows another picture. */
+  /** Draws the live view once and keeps that frame as its still. The canvas is read in the same task (the buffer is cleared when the task ends), so no other picture appears. */
   function freeze(v: Internal): void {
     const scene = v.scene;
     if (!v.live || scene === undefined || gl === undefined || canvas === undefined || lost) return;
@@ -470,7 +470,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
       stills.set(key, { url, width, height, bytes: width * height * 4 });
       v.frozenKey = key;
     } catch {
-      /* the picture the view had stays */
+      /* keep the previous picture */
     }
   }
 
@@ -547,7 +547,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
           if (blurOptions.freeze === true) freeze(v);
           detach(v);
           focused = undefined;
-          // Nothing is live now: the context goes after `releaseMs` unless a view takes the focus before then.
+          // Nothing is live now, so the context is released after `releaseMs` unless a view takes focus first.
           idleTimer = setTimeout(() => {
             idleTimer = undefined;
             if (focused === undefined) releaseGL();

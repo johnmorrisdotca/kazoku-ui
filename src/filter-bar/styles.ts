@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// On a desk: one chip for each filter, each opening a menu of ticks. On a phone (700 px or less): one Filters button and a bottom sheet. A chip is 44 px tall for a finger, 36 px for a mouse.
+// On a desktop: one chip per filter, each opening a checkbox menu. On a phone (700 px or less): one Filters button and a bottom sheet. A chip is 44 px tall for touch and 36 px for a mouse.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: block; max-width: 100%; }

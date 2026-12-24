@@ -1,5 +1,5 @@
-// The base of every interface element: a shadow root with the styles adopted (a strict Content-Security-Policy allows it), the words in the page's language kept up as it changes,
-// a `words` property to cover any of them, and one `kazoku-*` event helper. A part builds its tree once in `build` and patches it in `paint`, so a repaint never costs the reader their focus.
+// The base of every interface element: a shadow root with the styles adopted (a strict Content-Security-Policy allows it), words that follow the page's language,
+// a `words` property to override any of them, and a helper for `kazoku-*` events. A part builds its tree once in `build` and updates it in `paint`, so a repaint never loses the user's focus.
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, languageFor, type Language } from "../shared/language.ts";
 import { wordsFor, type InterfaceWords } from "./words.ts";
@@ -22,14 +22,14 @@ export abstract class InterfacePart extends HTMLElement {
   protected abstract styles(): string;
   /** Builds the tree, once, when the part first connects. */
   protected abstract build(): void;
-  /** Brings the tree in line with the attributes, the properties, the language and the words; called again on every change. */
+  /** Updates the tree to match the attributes, properties, language and words. Called again after every change. */
   protected abstract paint(): void;
-  /** Called after the first paint, for listeners a part needs while it is connected; returns what stops them. */
+  /** Called after the first paint, to add listeners the part needs while connected. Return a function that removes them. */
   protected listen(): (() => void)[] {
     return [];
   }
 
-  /** Your own words over the language's, for example `{ close: "Dismiss" }`. */
+  /** Overrides for the built-in words, for example `{ close: "Dismiss" }`. */
   set labels(own: Partial<InterfaceWords>) {
     this.#own = own;
     if (this.ready) this.refresh();
@@ -56,14 +56,14 @@ export abstract class InterfacePart extends HTMLElement {
     if (this.ready) this.refresh();
   }
 
-  /** Reads the language and the words again, then paints. */
+  /** Reloads the language and words, then repaints. */
   protected refresh(): void {
     this.language = languageFor(this);
     this.words = wordsFor(this.language, this.#own);
     this.paint();
   }
 
-  /** Says something happened: a bubbling, composed `CustomEvent` with the part's own name. */
+  /** Dispatches a bubbling, composed `CustomEvent` with the given name. */
   protected emit<T>(name: string, detail: T): boolean {
     return this.dispatchEvent(new CustomEvent<T>(name, { detail, bubbles: true, composed: true }));
   }

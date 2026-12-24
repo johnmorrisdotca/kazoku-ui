@@ -1,22 +1,22 @@
-// The one place the control bar meets the family clock.
+// The stand-in clock that the demo and the tests use to drive the control bar.
 //
-// TODO(MODULES-832): `feat/scene` is building `@johnmorrisdotca/kazoku-ui/clock` (`createFamilyClock`, `FamilyClock`) and it is not on main yet. `BarClock` (clock.ts) is the
-// part of the design's `FamilyClock` the bar drives, so a `FamilyClock` is already a `BarClock` and the bar needs no change when it lands. When it does: delete `createStandInClock`
+// TODO: replace the stand-in with `createFamilyClock` from `@johnmorrisdotca/kazoku-ui/clock`. `BarClock` (clock.ts) is the
+// part of `FamilyClock` that the bar uses, so the bar itself should not need to change. To finish: delete `createStandInClock`
 // below, make `BarClock` an alias of `Pick<FamilyClock, ...>` imported from `../clock/index.ts`, and have the demo use `createFamilyClock`.
 // Nothing outside the demo and the tests uses `createStandInClock`, and it is not exported from the package.
 import type { BarClock, BarClockChange } from "./clock.ts";
 
-/** A clock the demo and the tests drive the bar with until the family clock is on main: a moment, a speed, play and pause, and a count of the real time that passed. */
+/** A clock for the demo and the tests to drive the bar with: a moment, a speed, play and pause, and a count of the real time that has passed. */
 export function createStandInClock(options: { time?: number | "now"; speed?: number; running?: boolean; now?: () => number } = {}): BarClock & { advance(): void } {
   const real = options.now ?? (() => Date.now());
   let time = options.time === undefined || options.time === "now" ? real() : options.time;
   let speed = options.speed ?? 1;
-  // Reduced motion: it opens still, with Play ready (the family clock does the same).
+  // With reduced motion it starts paused, ready for Play (the family clock does the same).
   let running = options.running ?? globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches !== true;
   let last = real();
   const listeners = new Set<(change: BarClockChange) => void>();
   let timer: ReturnType<typeof setInterval> | undefined;
-  // The family clock says "tick" at most four times a second, and not at all while paused or in a hidden tab: so does this.
+  // Like the family clock, this sends "tick" at most four times a second, and never while paused or in a hidden tab.
   const schedule = (): void => {
     const wanted = listeners.size > 0 && running && speed !== 0 && (globalThis.document === undefined || globalThis.document.visibilityState === "visible");
     if (wanted && timer === undefined) {

@@ -1,5 +1,5 @@
 // <kazoku-theme-switch>: Light, Dark and Auto as a row of buttons. It writes the choice as `data-theme` on a target (the page's <html> by default; `auto` removes it),
-// keeps it in the address and, if asked, in localStorage, and tells the page with a `kazoku-themechange` event. It draws nothing of the page: the page's CSS reads `data-theme`.
+// keeps it in the address and optionally in localStorage, and fires a `kazoku-themechange` event. It does not style the page: the page's CSS reads `data-theme`.
 import { createAddressState } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -13,15 +13,15 @@ import { languageOf, type Language, type ThemeWords, wordsFor } from "./words.ts
 
 export { EVENT, TAG };
 
-/** What the `kazoku-themechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-themechange` event. */
 export interface ThemeChangeDetail {
-  /** What the reader chose: `light`, `dark` or `auto`. */
+  /** The user's choice: `light`, `dark` or `auto`. */
   choice: Theme;
-  /** The colours now showing: `light` or `dark`. Auto is the device's. */
+  /** The colours now shown: `light` or `dark`. Auto follows the device. */
   scheme: Scheme;
-  /** `init`, `user` (a button), `set` (the `value` property or attribute), `system` (the device changed under Auto) or `external` (something else wrote the target's `data-theme`). */
+  /** `init`, `user` (a button), `set` (the `value` property or attribute), `system` (the device's setting changed while on Auto) or `external` (other code changed the target's `data-theme`). */
   reason: "init" | "user" | "set" | "system" | "external";
-  /** The element the choice is written on. */
+  /** The element that gets `data-theme`. */
   target: Element;
 }
 
@@ -35,8 +35,8 @@ const ICON: Record<Theme, string> = {
 /**
  * Attributes: `value` (`light`, `dark` or `auto`; the choice), `target` (a CSS selector for the element that gets `data-theme`; the page's <html> by default),
  * `modes` (which buttons: `light dark` leaves Auto out), `address` (keep the choice in `?theme=`, or the key `address-key` names), `storage` (also remember it in
- * localStorage under that key; a bare `storage` uses `kazoku-theme`), `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own look, otherwise the page's).
- * The choice is read, in this order, from the address, the store, `value`, then what the target already holds.
+ * localStorage under that key; a bare `storage` uses `kazoku-theme`), `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own appearance; otherwise the page's).
+ * The starting choice comes from the first of: the address, the store, `value`, then the target's current value.
  */
 export class ThemeSwitchElement extends HTMLElement {
   static observedAttributes = ["value", "target", "modes", "lang"];
@@ -56,7 +56,7 @@ export class ThemeSwitchElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The choice now: `light`, `dark` or `auto`. Setting it applies it (event reason `set`). */
+  /** The current choice: `light`, `dark` or `auto`. Setting it applies it (event reason `set`). */
   get value(): Theme {
     return this.#choice;
   }
@@ -66,12 +66,12 @@ export class ThemeSwitchElement extends HTMLElement {
     if (theme !== undefined) this.#choose(theme, "set");
   }
 
-  /** The colours showing now: `light` or `dark`. */
+  /** The colours now shown: `light` or `dark`. */
   get scheme(): Scheme {
     return resolveTheme(this.#choice, this.#prefersDark());
   }
 
-  /** The element the choice is written on. */
+  /** The element that gets `data-theme`. */
   get target(): Element | undefined {
     return this.#target;
   }
@@ -80,7 +80,7 @@ export class ThemeSwitchElement extends HTMLElement {
     this.#aim(element);
   }
 
-  /** Your own labels over the language's, for example `{ auto: "System" }`. */
+  /** Overrides the built-in labels, for example `{ auto: "System" }`. */
   set words(words: Partial<ThemeWords>) {
     this.#words = words;
     this.#render();
@@ -109,7 +109,7 @@ export class ThemeSwitchElement extends HTMLElement {
     media?.addEventListener("change", onSystem);
     this.#stop.push(() => media?.removeEventListener("change", onSystem));
     this.#ready = true;
-    // Said once the page has had its turn to listen; `value` can be read at any time.
+    // Fired after the page has had a chance to add listeners; `value` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch("init");
     });
@@ -154,7 +154,7 @@ export class ThemeSwitchElement extends HTMLElement {
     this.#watching?.disconnect();
     this.#target = element;
     if (element === undefined) return;
-    // Something else writing the target's data-theme (a page's own button, another switch) moves this one with it.
+    // If other code (a page's button or another switch) changes the target's data-theme, this switch follows.
     this.#watching = new MutationObserver(() => {
       const held = themeOf(element);
       if (held !== this.#choice) {

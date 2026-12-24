@@ -46,7 +46,7 @@ export function exportsOf() {
       const declaration = real.declarations?.[0];
       const kind = declaration ? KIND[declaration.kind] ?? 'value' : 'value';
       // Japanese words in a doc comment are shown as code, so the English reference stays one language.
-      const summary = ts.displayPartsToString(real.getDocumentationComment(checker)).trim().replace(/[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]+/g, (run) => `\`${run}\``);
+      const summary = ts.displayPartsToString(real.getDocumentationComment(checker)).trim().replace(/(`[^`\n]*`)|[\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]+/g, (run, code) => code ?? `\`${run}\``);
       let text = declaration ? declaration.getText() : '';
       if (declaration && kind === 'constant') text = `${declaration.parent.parent.getText().replace(/;$/, '')};`.replace(/^export /, '');
       text = text.replace(/^export\s+(declare\s+)?/, '').replace(/^declare\s+/, '');
@@ -65,7 +65,7 @@ export function apiText() {
     const types = entry.items.filter((item) => ['type', 'interface'].includes(item.kind));
     out.push(`${values.length} value${values.length === 1 ? '' : 's'} and ${types.length} type${types.length === 1 ? '' : 's'}.`, '', '```js', `import { ${values.map((item) => item.name).join(', ') || '/* types only */'} } from '${entry.importPath}';`, '```', '');
     for (const item of [...values, ...types]) {
-      out.push(`### ${item.name}`, '', `*${item.kind}*${item.summary ? `. ${item.summary.split('\n')[0]}` : ''}`, '', '```ts', item.text, '```', '');
+      out.push(`### ${item.name}`, '', `*${item.kind}*${item.summary ? `. ${item.summary.split(/\n{2,}/).map((paragraph) => paragraph.replace(/\n(?!\s*[-*] )/g, ' ')).join('\n\n')}` : ''}`, '', '```ts', item.text, '```', '');
     }
   }
   if (pkg.exports?.['./biome.json']) {

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: page header and credits</title>
-  <meta name="description" content="The header line and the credit line every demo page shows without opening a menu: what the page is, a way home, the printable sheets, and who is credited." />
+  <meta name="description" content="The header and credit lines that every demo page shows without opening a menu: what the page is, a link home, the printable sheets and the credits." />
   <link rel="stylesheet" href="demo.css" />
 </head>
 <body>
@@ -16,13 +16,13 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="page header and credits" what-ja="ページの見出しとクレジット" description="The header line and the credit line every demo page shows without opening a menu: what the page is, a way home, the printable sheets, and who is credited." description-ja="どのデモページにも、メニューを開かなくても見える、見出しの行とクレジットの行があります。ページの内容、ホームへのリンク、印刷用シート、出典が分かります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="page header and credits" what-ja="ページの見出しとクレジット" description="The header and credit lines that every demo page shows without opening a menu: what the page is, a link home, the printable sheets and the credits." description-ja="どのデモページにも、メニューを開かなくても見える、見出しの行とクレジットの行があります。ページの内容、ホームへのリンク、印刷用シート、出典が分かります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html" data-say="back">The view controls</a></p>
-  <p class="intro" data-say="intro">A visitor can land on any page of a demo, from a search, a shared link or a README. So every page says what it is, links to the home page and the printable sheets, and credits its data. This is in the top bar and above the footer, with nothing to open.</p>
+  <p class="intro" data-say="intro">A visitor can land on any page of a demo, from a search, a shared link or a README. So every page says what it is, links to the home page and the printable sheets, and credits its data. All of this is in the top bar and above the footer, visible without opening anything.</p>
   <section class="panel">
     <h2 data-say="headerHead">The header line</h2>
-    <p data-say="headerText">The package's name and what this page shows, with Home and, when the package has sheets, a link to them. Home is marked as the current page on the home page. It sits in the page's own top bar, a row of its own, not a second bar.</p>
+    <p data-say="headerText">The package's name and what this page shows, with Home and, when the package has sheets, a link to them. Home is marked as the current page on the home page. It is a separate row inside the page's own top bar, not a second bar.</p>
     <pre class="code" data-testid="code-header"><code>&lt;kazoku-page-header name="Hoshi Stars" what="The 88 constellations" what-ja="88の星座"
   description="A picture of each of the 88 constellations." sheets="kids.html" meta&gt;&lt;/kazoku-page-header&gt;</code></pre>
   </section>
@@ -39,7 +39,7 @@
   </section>
   <section class="panel">
     <h2 data-say="headHead">The title and the description</h2>
-    <p data-say="headText">The page's title and description are made from the same words as the header line, so they always agree. A build writes them into the HTML with pageHeadHtml; the header's meta attribute changes them when the reader changes language.</p>
+    <p data-say="headText">The page's title and description are built from the same text as the header line, so they always match. A build writes them into the HTML with pageHeadHtml; with the header's meta attribute, they also change when the user changes language.</p>
     <p><output id="meta" data-testid="meta"></output></p>
   </section>
   <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page draws its own shapes and uses no outside data." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の図形を描き、外部のデータは使っていません。" data-testid="page-credits"></kazoku-page-credits>

@@ -18,10 +18,10 @@ export const PAGES: Record<PageName, PageSize> = {
   tabloid: { widthMm: 279.4, heightMm: 431.8 },
 };
 
-/** Half an inch. Home printers cannot print right to the edge (most stop 3 to 6 mm short), so nothing the sheet needs sits nearer than this. */
+/** Half an inch. Home printers cannot print right to the edge (most stop 3 to 6 mm short), so nothing important on the sheet is closer to the edge than this. */
 export const DEFAULT_MARGIN_MM = 12.7;
 
-/** The least margin allowed; a smaller one is raised to it, so a sheet never loses its edge on a home printer. */
+/** The minimum margin; smaller values are raised to it, so a home printer never cuts off the edge. */
 export const MIN_MARGIN_MM = 8;
 
 export interface Layout {
@@ -36,7 +36,7 @@ export const DEFAULT_LAYOUT: Layout = { page: "a4", orientation: "portrait", mar
 
 export const PAGE_NAMES = Object.keys(PAGES) as PageName[];
 
-/** A layout from whatever was given: a name that is not a page, an orientation or a type that is not one, or a margin under the least falls back. */
+/** A complete layout from partial input. An invalid page name, orientation or type, or a margin below the minimum, is replaced with a valid value. */
 export function layoutOf(given: Partial<Layout> = {}): Layout {
   const margin = Number(given.marginMm);
   return {
@@ -48,13 +48,13 @@ export function layoutOf(given: Partial<Layout> = {}): Layout {
   };
 }
 
-/** The whole page, turned for the orientation. */
+/** The page size for the orientation. */
 export function pageSize(page: PageName, orientation: Orientation = "portrait"): PageSize {
   const { widthMm, heightMm } = PAGES[page];
   return orientation === "landscape" ? { widthMm: heightMm, heightMm: widthMm } : { widthMm, heightMm };
 }
 
-/** What is left inside the margins. */
+/** The area inside the margins. */
 export function printableSize(page: PageName, orientation: Orientation = "portrait", marginMm: number = DEFAULT_MARGIN_MM): PageSize {
   const size = pageSize(page, orientation);
   return { widthMm: size.widthMm - marginMm * 2, heightMm: size.heightMm - marginMm * 2 };
@@ -65,26 +65,26 @@ export interface FitOptions {
   /** The picture's size, in any one unit (only its shape and, for `scale`, its millimetre size matter). */
   widthMm: number;
   heightMm: number;
-  /** `"auto"` (the default) takes the turn that makes the picture larger. */
+  /** `"auto"` (the default) picks the orientation that makes the picture larger. */
   orientation?: Orientation | "auto";
   marginMm?: number;
 }
 
 export interface Fit {
   orientation: Orientation;
-  /** The picture's size once scaled: the largest that fits the printable area with its shape kept. */
+  /** The scaled size: the largest that fits the printable area with the same aspect ratio. */
   widthMm: number;
   heightMm: number;
   /** The scaled size over the given size. */
   scale: number;
-  /** Where the scaled picture sits to be centred in the printable area, from the area's top left. */
+  /** The offset that centres the scaled picture in the printable area, from the area's top left. */
   offsetXMm: number;
   offsetYMm: number;
 }
 
 const round3 = (n: number): number => Math.round(n * 1000) / 1000;
 
-/** Scales a picture to the printable area of a page, keeping its shape, and says which turn of the page suits it. Throws a RangeError for a picture of no size or margins that leave no area. */
+/** Scales a picture to a page's printable area, keeping its aspect ratio, and returns the orientation used. Throws a RangeError if the picture has no size or the margins leave no area. */
 export function fitToPage(options: FitOptions): Fit {
   const { page, widthMm, heightMm, orientation = "auto", marginMm = DEFAULT_MARGIN_MM } = options;
   if (!(widthMm > 0) || !(heightMm > 0)) throw new RangeError("A picture needs a width and a height above 0");

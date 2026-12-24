@@ -2,12 +2,12 @@
 title: Print layout
 section: how-to
 order: 21
-description: "A printable sheet for any package: A4, US Letter, A3 and Tabloid pages with safe margins, a header, an info box and a footer with a QR code, a poster tiled over pages with cut marks, large type for children, and a Print / save PDF button that needs no PDF library."
+description: "Printable sheets for any package: A4, US Letter, A3 and Tabloid pages with safe margins, a header, an info box and a footer with a QR code, posters tiled over several pages with cut marks, large type for children, and a Print / save PDF button that needs no PDF library."
 ---
 
-The print part builds a printable sheet: pages of exactly the paper's size with home-printer-safe margins, a header (the brand, the package, the title and a "Name:" label with an underline), an info box, a footer (credits, version, date, the address as a QR code and as text, the page number), and a poster cut over several pages with cut marks. It has two type presets, `kid` (large and round) and `normal`. It never draws a package's picture: the page puts its own picture (an SVG is best) into the sheet.
+The print module builds a printable sheet. Each page is exactly the size of the paper, with margins that are safe for home printers. A sheet has a header (brand, package, title and a "Name:" label with an underline), an info box, a footer (credits, version, date, the address as a QR code and as text, and the page number) and, for posters, tiling over several pages with cut marks. There are two type presets, `kid` (large and rounded) and `normal`. The module never draws your package's picture: your page puts its own picture (preferably SVG) into the sheet.
 
-The brand text is passed in. The part has no name of its own on the paper, so each package prints its own.
+You pass in the brand text. The module prints no name of its own, so each package prints its own brand.
 
 ## Use it
 
@@ -36,7 +36,7 @@ document.querySelector("#preview").append(sheet);
 document.querySelector("#print").addEventListener("click", () => printSheet(sheet));
 ```
 
-`buildSheet` returns one `.kazoku-sheet` holding a `.kazoku-page` for each page. Each page is a box exactly the size of the paper, so the preview on screen matches the printed page. The sheet is built from plain DOM calls and `textContent`: the strings you pass are never read as HTML.
+`buildSheet` returns one `.kazoku-sheet` element containing a `.kazoku-page` for each page. Each page is a box exactly the size of the paper, so the on-screen preview matches the printout. The sheet is built with DOM calls and `textContent`, so the strings you pass are never parsed as HTML.
 
 ## Page sizes
 
@@ -47,36 +47,36 @@ document.querySelector("#print").addEventListener("click", () => printSheet(shee
 | `a3` | 297 × 420 |
 | `tabloid` (the US size closest to A3, 11 × 17 in) | 279.4 × 431.8 |
 
-`PAGES` holds the sizes, `PAGE_NAMES` the names, `pageSize(page, orientation)` the whole page and `printableSize(page, orientation, marginMm)` what is left inside the margins. `orientation` is `"portrait"` (tall, the default) or `"landscape"` (wide).
+`PAGES` contains the sizes and `PAGE_NAMES` the names. `pageSize(page, orientation)` returns the whole page, and `printableSize(page, orientation, marginMm)` the area inside the margins. `orientation` is `"portrait"` (tall, the default) or `"landscape"` (wide).
 
 ## Margins
 
-Home printers cannot print right to the edge: most stop 3 to 6 mm short. The margin is `DEFAULT_MARGIN_MM`, 12.7 mm (half an inch), on every side, and nothing the sheet needs sits nearer the edge. A smaller `marginMm` is raised to `MIN_MARGIN_MM`, 8 mm. The page rule is `@page { size: ...; margin: 0 }` and the margin is the page box's own padding, so Chrome, Safari and Firefox agree.
+Home printers cannot print to the edge; most leave 3 to 6 mm blank. The default margin, `DEFAULT_MARGIN_MM`, is 12.7 mm (half an inch) on every side, and nothing important is placed closer to the edge. A `marginMm` below `MIN_MARGIN_MM` (8 mm) is raised to it. The page rule is `@page { size: ...; margin: 0 }`, and the margin is the page box's own padding, so Chrome, Safari and Firefox lay it out the same way.
 
-`layoutOf(options)` turns whatever it is given into a full layout (`DEFAULT_LAYOUT` is the starting point): an unknown paper becomes A4, an unknown orientation tall, an unknown type `kid`.
+`layoutOf(options)` turns any input into a complete layout, starting from `DEFAULT_LAYOUT`: an unknown paper size becomes A4, an unknown orientation portrait and an unknown type `kid`.
 
 ## The header, the info box and the footer
 
 | Option | Where | What |
 |---|---|---|
-| `brand` | Header | The first line, such as the family's name. Passed in, never built in. |
-| `packageName` | Header | The package's name, under the brand. |
+| `brand` | Header | The first line, such as the family's name. You pass it in; nothing is built in. |
+| `packageName` | Header | The package's name, below the brand. |
 | `title` | Header | The sheet's title, as an `h1`. |
-| `nameBox` | Header | The "Name:" label and an underline the child writes on (on by default; `false` leaves it out). It is a line, not a box. The option keeps its name, `nameBox`, so that nothing breaks. |
-| `info` | Under the header of page 1 | `region`, `flagSrc` and `flagAlt` (a picture), `latitudeBand`, `season`, `level`, `language`, and `more` for boxes of your own. A box with no value is left out. |
-| `credits`, `version`, `date` | Footer | The credits line, the version and the date. A `Date` is written as `YYYY-MM-DD` by `isoDate`; a string is written as it is. |
-| `address` | Footer | The address, as a QR code and as text under the credits. |
-| `pages` | Body | One node for each page. |
-| `poster` | Body | A poster to tile instead of `pages`. |
-| `tileFooter` | Tile pages | `"none"` (the default), `"ends"` or `"all"`: the address as text and a small QR code in the bottom margin of a poster's tile pages. See below. |
-| `pageNumber` | Footer, tile pages | `"always"` (the default), `"many"` or `"never"`: whether the page number is printed. |
-| `words` | | Your own words for any label. |
+| `nameBox` | Header | The "Name:" label and a line for the child to write on. On by default; `false` omits it. Despite its name it is a line, not a box; the option keeps its name for compatibility. |
+| `info` | Below the header on page 1 | `region`, `flagSrc` and `flagAlt` (an image), `latitudeBand`, `season`, `level`, `language`, and `more` for your own boxes. Boxes without a value are omitted. |
+| `credits`, `version`, `date` | Footer | The credits line, version and date. `isoDate` formats a `Date` as `YYYY-MM-DD`; a string is printed as is. |
+| `address` | Footer | The address, as a QR code and as text below the credits. |
+| `pages` | Body | One node per page. |
+| `poster` | Body | A poster to tile, instead of `pages`. |
+| `tileFooter` | Tile pages | `"none"` (the default), `"ends"` or `"all"`: the address as text and a small QR code in the bottom margin of a poster's tile pages (see below). |
+| `pageNumber` | Footer, tile pages | Whether to print page numbers: `"always"` (the default), `"many"` or `"never"`. |
+| `words` | | Replacement text for any label. |
 
-The footer of every page has its page number: "Page 2 of 3" in English, "2 / 3 ページ" in Japanese, from `pageOf`. A one-page sheet, such as a certificate, does not need "Page 1 of 1": `pageNumber: "many"` prints the number only when there is more than one page, and `pageNumber: "never"` leaves it off always. It applies to a poster's tile pages too.
+Every page footer has a page number from `pageOf`: "Page 2 of 3" in English, "2 / 3 ページ" in Japanese. A one-page sheet, such as a certificate, does not need "Page 1 of 1": `pageNumber: "many"` prints numbers only when there is more than one page, and `"never"` never prints them. This applies to poster tile pages too.
 
 ## Type for children
 
-`TYPE_PRESETS` holds two presets. They are CSS custom properties on the sheet (`--kz-name`, `--kz-body`, `--kz-line`), so your own pictures can use them.
+`TYPE_PRESETS` contains two presets. They are set as CSS custom properties on the sheet (`--kz-name`, `--kz-body`, `--kz-line`), so your pictures can use them.
 
 | | `kid` | `normal` |
 |---|---|---|
@@ -84,16 +84,16 @@ The footer of every page has its page number: "Page 2 of 3" in English, "2 / 3 �
 | Names (`.kazoku-name`) | 28 pt (never under 24) | 14 pt |
 | Body | 18 pt | 11 pt |
 | Fine print (credits, address) | 10 pt | 8 pt |
-| The sheet's lines (header rule, info box, Name underline) | 1.2 mm | 0.4 mm |
+| Rules on the sheet (header rule, info box, Name line) | 1.2 mm | 0.4 mm |
 | Font | Rounded system fonts, with Hiragino Maru Gothic for Japanese | The system font |
 
-The `kid` lines are 1.2 mm: a child sees them clearly, and a page is not dominated by heavy black lines (they were 3 mm in 0.24.0 and before). Keep your own lines near that width; a child's page reads best when the type is large and the lines are light.
+In the `kid` preset, lines are 1.2 mm thick: clear to a child without heavy black lines dominating the page (they were 3 mm up to 0.24.0). Keep your own lines about this thick; a child's page reads best with large type and light lines.
 
-Japanese in the info box breaks at a space, not between kana, so one kana is never left alone on the next line. A child's sheet also gives each fact a wider column, so a phrase fits on one line.
+Japanese text in the info box wraps at spaces rather than between kana, so a single kana is never left alone on a line. Children's sheets also give each fact a wider column, so that a phrase fits on one line.
 
-Put a name in an element with the class `kazoku-name` and it is as large as the preset says. Draw your own lines at `var(--kz-line)` thick in the same way.
+Give an element the class `kazoku-name` to set it in the preset's name size. To match the preset's line weight, draw your lines `var(--kz-line)` thick.
 
-## A poster over several pages
+## Posters
 
 ```js
 import { tilePoster } from "@johnmorrisdotca/kazoku-ui/print";
@@ -107,11 +107,11 @@ console.log(plan.pages, plan.columns, plan.rows);
 const sheet = buildSheet({ page: "a4", title: "Big planet poster", poster: { content: posterSvg, widthMm: 400, heightMm: 300 } });
 ```
 
-`tilePoster` says how many pages the poster needs and which part each page prints. Each page's window is the printable area. The pages step by the window less `overlapMm` (10 mm by default), so every page repeats exactly that much of the one before it. That strip is the glue strip: it is shaded and dashed, and labelled "Glue strip" (のりしろ). The last column and row are cut off at the poster's edge. A poster that fits in one window is one page. A poster of no size, or an overlap as big as a window, throws a `RangeError`.
+`tilePoster` calculates how many pages the poster needs and which part each page prints. Each page prints a window the size of the printable area. Consecutive windows are offset by the window size minus `overlapMm` (default 10 mm), so each page repeats exactly that much of the previous one. This strip is where the pages are glued: it is shaded, dashed and labelled "Glue strip" (のりしろ). The last column and row end at the poster's edge. A poster that fits in one window is a single page. A poster with zero size, or an overlap as large as the window, throws a `RangeError`.
 
-Every tile page has cut marks, one line along each edge at each corner of the window pointing out into the margin, made by `cutMarks(page, orientation, marginMm)`, and a line of words on how to cut and glue. The poster's `content` is copied once for each page, so use an SVG or HTML. A copied canvas is blank: draw it to an SVG `<image>` first.
+Every tile page has cut marks (from `cutMarks(page, orientation, marginMm)`), one line at each corner of the window along each edge, pointing into the margin, and a line explaining how to cut and glue. The poster's `content` is copied once per page, so use SVG or HTML. A copied canvas comes out blank; draw it into an SVG `<image>` first.
 
-A tile page has no footer, only its margin, so the address and the QR code are an option: `tileFooter: "all"` puts them in the bottom margin of every tile (it needs `address`), and `tileFooter: "ends"` only on the first and the last tile. The code is as tall as the margin allows less 2 mm (10.7 mm at the default margin) with a quiet zone of 1 module, so it is small, and it scans only from close up. The cut instruction on those tiles is set smaller to make room. The window, and so the tiling, does not change.
+Tile pages have no footer, only a margin, so the address and QR code are optional there. `tileFooter: "all"` (which needs `address`) puts them in the bottom margin of every tile, and `"ends"` only on the first and last. The code is 2 mm shorter than the margin (10.7 mm at the default margin) with a 1-module quiet zone, so it is small and scans only from close up. The cutting instructions on those tiles are set smaller to make room. The window size, and therefore the tiling, stays the same.
 
 ## Fit a picture to a page
 
@@ -123,7 +123,7 @@ console.log(fit.orientation, fit.widthMm, fit.heightMm);
 // landscape 394.6 263.067
 ```
 
-`fitToPage({ page, widthMm, heightMm, orientation, marginMm })` scales a picture to the printable area of a paper size, keeping its shape. It returns the `orientation`, the scaled `widthMm` and `heightMm`, the `scale` (it is more than 1 for a picture smaller than the page) and `offsetXMm` and `offsetYMm`, which centre the picture in the printable area. `orientation` is `"auto"` by default and chooses the one that makes the picture larger (tall if both give the same size); `"portrait"` or `"landscape"` sets it yourself. Pass the result to `buildSheet` and a poster is one page: `buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`. A picture of no size, or margins that leave no area, throw a `RangeError`.
+`fitToPage({ page, widthMm, heightMm, orientation, marginMm })` scales a picture to the printable area of a paper size, keeping its aspect ratio. It returns the `orientation`, the scaled `widthMm` and `heightMm`, the `scale` (more than 1 for a picture smaller than the page), and `offsetXMm` and `offsetYMm`, which centre the picture in the printable area. The default `orientation`, `"auto"`, chooses the one that makes the picture larger (portrait if they are equal); `"portrait"` or `"landscape"` forces one. Pass the result to `buildSheet` to fit a poster on one page: `buildSheet({ page: "a3", orientation: fit.orientation, poster: { content, widthMm: fit.widthMm, heightMm: fit.heightMm } })`. A picture with zero size, or margins that leave no area, throws a `RangeError`.
 
 ## Size a picture to the page body
 
@@ -136,13 +136,13 @@ const [first] = bodyRoom(options);
 const sheet = buildSheet({ ...options, pages: [picture] });
 ```
 
-The body is not a fixed size. The header grows when the title wraps (a long title, or a Japanese title of eight or more characters in the kid type), the footer grows when the address wraps, and page 1 has the info box. `bodyRoom(options)` takes the options you will pass to `buildSheet` (`page`, `orientation`, `marginMm`, `type`, `language`, `title`, `info`, `address` and the rest), lays an empty copy of the sheet out of sight, and returns the `widthMm` and `heightMm` of the body of each page, one for each of `pages` (one when there are none). `pages` itself is not used. It needs a document that is laid out, so call it in a browser, not on a server; a poster has no body and gives an empty list. The Name line shrinks (to 24 mm in the kid type, 20 mm in the normal type) before a long title wraps, so the box stays beside the title.
+The body's size varies. The header grows when the title wraps (a long title, or a Japanese title of eight or more characters in the kid type), the footer grows when the address wraps, and page 1 has the info box. `bodyRoom(options)` takes the options you will pass to `buildSheet` (`page`, `orientation`, `marginMm`, `type`, `language`, `title`, `info`, `address` and so on), lays out an empty copy of the sheet off screen and returns the body's `widthMm` and `heightMm` for each entry in `pages` (one if there are none). It ignores the contents of `pages`. It needs a laid-out document, so call it in a browser, not on a server. A poster has no body, so it returns an empty list. Before a long title wraps, the Name line shrinks (down to 24 mm in the kid type and 20 mm in the normal type), so that it stays beside the title.
 
 ## The QR code
 
-`qrMatrix(text)` is a QR code encoder written for this package, with no dependency: byte mode (UTF-8), error-correction level M, versions 1 to 20, so up to `MAX_BYTES` (666) bytes, and the mask chosen by the standard's four penalty rules. It gives the modules as rows of booleans, `true` being dark. `qrSvg(text, { quiet, dark, light })` gives an SVG string, in modules, with a quiet zone of 4. Text too long throws a `RangeError`; `buildSheet` then prints the address as text only.
+`qrMatrix(text)` is a QR code encoder written for this package, without dependencies. It uses byte mode (UTF-8), error correction level M and versions 1 to 20, so it holds up to `MAX_BYTES` (666) bytes, and chooses the mask with the standard's four penalty rules. It returns the modules as rows of booleans, where `true` is dark. `qrSvg(text, { quiet, dark, light })` returns an SVG string in module units, with a quiet zone of 4. Text that is too long throws a `RangeError`; `buildSheet` then prints the address as text only.
 
-The encoder is tested against known answers: the Reed-Solomon codewords of the standard's "HELLO WORLD" example, a full 21 × 21 code, the hashes of codes drawn by a reference encoder from version 2 to version 20 (all eight masks too), and a decoder, written for the test from the standard, that reads the format, unmasks, checks every block's error correction and returns the text.
+The encoder is tested against known results: the Reed-Solomon codewords of the standard's "HELLO WORLD" example, a complete 21 × 21 code, hashes of codes drawn by a reference encoder for versions 2 to 20 (and all eight masks), and a decoder, written for the test from the standard, that reads the format, removes the mask, checks every block's error correction and returns the text.
 
 ## Print / save PDF
 
@@ -154,19 +154,19 @@ const view = openPrintView(sheet);      // the copy alone, to drive the print yo
 view.close();
 ```
 
-`printSheet` makes a print-only copy of the sheet, a child of `<body>` with the class `ROOT_CLASS` (`kazoku-print-root`), hides it on screen, puts `ROOT_ATTRIBUTE` (`data-kazoku-print`) on `<html>` so that on paper everything else is hidden, calls `window.print()` and removes the copy when `afterprint` comes. The browser's print dialog saves a PDF too ("Save as PDF"), so there is no PDF library. `openPrintView` makes the copy and the page rules without printing, and its `close()` removes them. `layoutFromSheet` reads the layout back from the sheet's data attributes (`LAYOUT_ATTRIBUTES` names them). `printCss(layout)` is all the CSS: the page rule, the print-only rules and the look of the sheet.
+`printSheet` makes a print-only copy of the sheet as a child of `<body>` with the class `ROOT_CLASS` (`kazoku-print-root`), hidden on screen. It sets `ROOT_ATTRIBUTE` (`data-kazoku-print`) on `<html>`, which hides everything else on paper, calls `window.print()` and removes the copy on `afterprint`. The browser's print dialog can also save a PDF ("Save as PDF"), so no PDF library is needed. `openPrintView` creates the copy and page rules without printing, and its `close()` removes them. `layoutFromSheet` reads the layout back from the sheet's data attributes (`LAYOUT_ATTRIBUTES` lists them). `printCss(layout)` returns all the CSS: the page rule, the print-only rules and the sheet's styles.
 
-## The words
+## Words
 
-`WORDS` has the labels in English and Japanese, every key in both: the Name label, the info box's labels, version, date, address, the page number, the glue strip, the cut instruction and the button's text (`wordsFor("ja").button` is "いんさつ / PDFで ほぞん"). The Japanese is plain, mostly hiragana, for children. `languageOf("ja-JP")` is `"ja"`, anything else `"en"`. The part is import-safe on a server: nothing touches the DOM until `buildSheet`, `openPrintView` or `printSheet` is called.
+`WORDS` has the labels in English and Japanese, with every key in both: the Name label, the info box labels, version, date, address, page number, glue strip, cutting instructions and button text (`wordsFor("ja").button` is "いんさつ / PDFで ほぞん"). The Japanese is simple and mostly in hiragana, for children. `languageOf("ja-JP")` is `"ja"`, and anything else is `"en"`. The module is safe to import on a server: it does not touch the DOM until `buildSheet`, `openPrintView` or `printSheet` is called.
 
-## Tested
+## Testing
 
-Unit tests cover the calculations (the sizes, the margins, the tiling, the cut marks, the QR code). The demo, `print.html`, is tested in Chromium and WebKit; in Chromium it is also printed to a PDF with `page.pdf()` for A4, US Letter, A3 and Tabloid, and the PDF is read for its paper size and its page count (one page for the sheet, the tile count for the poster).
+Unit tests cover the calculations (sizes, margins, tiling, cut marks and the QR code). The demo, `print.html`, is tested in Chromium and WebKit. In Chromium it is also printed to PDF with `page.pdf()` for A4, US Letter, A3 and Tabloid, and each PDF is checked for its paper size and page count (one page for the sheet, one per tile for the poster).
 
 ## At a glance
 
-`buildSheet` makes a printable sheet: pages exactly the paper's size (`a4`, `letter`, `a3`, `tabloid`, tall or wide) with margins a home printer will not clip (12.7 mm), a header (the brand text you pass in, the package, the title, a "Name:" label and underline), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, the page number), type for children (names at 28 pt, lines 1.2 mm thick) or normal type, and a poster tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which saves a PDF too. The QR code is encoded by a small encoder in the package (byte mode, level M, versions 1 to 20), tested against known answers and with a decoder.
+`buildSheet` makes a printable sheet. Pages are exactly the paper size (`a4`, `letter`, `a3`, `tabloid`, portrait or landscape) with margins that a home printer will not clip (12.7 mm). A sheet has a header (your brand text, the package, the title and a "Name:" label and line), an info box (region, flag, latitude band, season, level, language), a footer (credits, version, date, the address as a QR code and as text, and the page number), type for children (names at 28 pt, 1.2 mm lines) or normal type, and posters tiled over several pages with cut marks and glue strips. `printSheet` prints a print-only copy through the browser's own dialog, which can also save a PDF. The QR code comes from a small encoder in the package (byte mode, level M, versions 1 to 20), tested against known results and with a decoder.
 
 ```js no-check
 import { buildSheet, printCss, printSheet, tilePoster } from "@johnmorrisdotca/kazoku-ui/print";

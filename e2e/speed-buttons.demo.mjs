@@ -61,7 +61,7 @@ test("any steps: a solar system's days a second, and a replay bar's five speeds"
   expect(await pressed(page, "days-speed")).toEqual(["1"]);
   await press(page, "replay-speed", 4).click();
   expect(await pressed(page, "replay-speed")).toEqual(["4"]);
-  await expect(tid(page, "days-speed").locator("[role='group']")).toHaveAttribute("aria-label", "Days a second");
+  await expect(tid(page, "days-speed").locator("[role='group']")).toHaveAttribute("aria-label", "Days per second");
 });
 
 test("the attribute and the property move the buttons, and new steps keep the nearest speed", async ({ page }) => {

@@ -145,7 +145,7 @@ panel.credits = [
 | `heading` | 共通の見出し「自分のページに入れる」を出します。 |
 | `search`、`no-search` | 選択欄の検索ボックスを、強制的に出す、または隠します。`pick-label`は選択欄の名前です。 |
 | `address`、`kind-key`、`size-key` | タブと大きさをアドレスに残し (`?embed=react&size=240`。最初の状態はアドレスに出ません)、読み戻します。ほかのパラメータは残ります。 |
-| `lang`、`theme` | `en`か`ja`。`light`か`dark`。指定がなければ、いちばん近い`lang`とページの色を使います。 |
+| `lang`、`theme` | `en`、`ja`、`fr`のいずれか。`light`か`dark`。指定がなければ、いちばん近い`lang`とページの色を使います。 |
 
 プロパティは、`generate`、`preview`、`credits`、`note` (上で説明したもの)、`items`、`renderItem`、`labels` (ファミリーに言葉がないタブの名前)、`words` (言語の言葉の上に重ねる自分の言葉)、`kind`、`size`、`value`、`kinds`、`sizes`、`openHref`、`docsHref`、`code` (表示中のタブのコード)、`update()`です。タグが定義される前に設定したプロパティも、要素に届きます。色はファミリーのカスタムプロパティ (`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`) です。`--kazoku-preview-bg`は絵の後ろの色 (ふつうはsurface。惑星なら暗い空)、`--kazoku-preview-width`は絵の列の幅 (260px) です。パーツは、`panel`、`title`、`picker`、`chip`、`search`、`items`、`item`、`size`、`size-button`、`tabs`、`tab`、`preview`、`note`、`code`、`copy`、`open`、`docs`、`credits`です。
 
@@ -178,7 +178,7 @@ console.log(embedSnippet("iframe", { package: "p", cdn: "c", tag: "x-y", element
 // true
 ```
 
-このモジュールはサーバーでも読み込めます。ページには何も触りません。言葉 (`WORDS`、`wordsFor`、`languageOf`、`kindLabel`) は英語と日本語で、すべてのキーが両方にあります。一覧は[ラベル](../../labels.md)にあります。`DEFAULT_KINDS`、`DEFAULT_SIZES`、`DEFAULT_SIZE`、`KIND_ADDRESS_KEY` (`embed`)、`SIZE_ADDRESS_KEY` (`size`) が既定値です。
+このモジュールはサーバーでも読み込めます。ページには何も触りません。言葉 (`WORDS`、`wordsFor`、`languageOf`、`kindLabel`) は英語、日本語、フランス語で、どのキーも3言語すべてにあります。一覧は[ラベル](../../labels.md)にあります。`DEFAULT_KINDS`、`DEFAULT_SIZES`、`DEFAULT_SIZE`、`KIND_ADDRESS_KEY` (`embed`)、`SIZE_ADDRESS_KEY` (`size`) が既定値です。
 
 ## アクセシビリティ
 
@@ -193,7 +193,7 @@ console.log(embedSnippet("iframe", { package: "p", cdn: "c", tag: "x-y", element
 
 ## パッケージのビルダーのページ
 
-多くのパッケージにあるビルダーのページ（`builder.html`の「コード」）は、ファミリーの共有ファイル`scripts/family-template.mjs`の`familyEmbedBuilder`で作ります。その元は kazoku-ui の`templates/family-template.mjs`（FAMILY_TEMPLATE_VERSION 2026-11-12）で、各パッケージにそのままコピーします。ビルダーのページにパネルがあると、ビルダーがパネルを埋めます。コードの種類ごとのタブ（ビルダーの名前のまま：カスタム要素、iframe、ESモジュール、React 19、Vue、Svelte、Angular、HTML、iframe URL）、初期値と異なる選択だけのコード、コピー、選択つきで埋め込みページを開くボタン、異なる選択だけがコードに入るという注記、それにビルダーの設定の`docsHref`と`credits`です。パネル自身の絵と大きさは持ちません。ビルダーのプレビューと選択（大きさもそのひとつ）は、パッケージのものだからです。表示中のタブは、これまでどおりアドレスに残ります（`show=`）。パネルのないビルダーのページは、自分のコードの欄をそのまま使うので、パッケージは準備ができたときに移れます。
+多くのパッケージにあるビルダーのページ（`builder.html`の「コード」）は、`@johnmorrisdotca/kazoku-ui/family-template`の`familyEmbedBuilder`で作ります。1.2より古い kazoku-ui を使うパッケージは、`scripts/family-template.mjs`に自分のコピーを持っています。ビルダーのページにパネルがあると、ビルダーがパネルを埋めます。コードの種類ごとのタブ（ビルダーの名前のまま：カスタム要素、iframe、ESモジュール、React 19、Vue、Svelte、Angular、HTML、iframe URL）、初期値と異なる選択だけのコード、コピー、選択つきで埋め込みページを開くボタン、異なる選択だけがコードに入るという注記、それにビルダーの設定の`docsHref`と`credits`です。パネル自身の絵と大きさは持ちません。ビルダーのプレビューと選択（大きさもそのひとつ）は、パッケージのものだからです。表示中のタブは、これまでどおりアドレスに残ります（`show=`）。パネルのないビルダーのページは、自分のコードの欄をそのまま使うので、パッケージは準備ができたときに移れます。
 
 `builder.html`のコードの欄はパネルになり、ビルダーの2つのボタンはその`actions`スロットに入ります。
 

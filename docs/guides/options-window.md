@@ -2,12 +2,10 @@
 title: Options window
 section: how-to
 order: 18
-description: A small floating window for a package's own controls. One attribute changes it to a shelf or an inspector.
+description: A small floating window for a package's own controls. One attribute turns it into a side shelf or an inspector.
 ---
 
-# Options window
-
-`<kazoku-options-window>` is a small window over a view. The page puts its own controls in the default slot, and handles them itself.
+`<kazoku-options-window>` is a small window over a view. Put your own controls in its default slot; your page handles them.
 
 ```html
 <script type="module">
@@ -24,9 +22,9 @@ description: A small floating window for a package's own controls. One attribute
 
 ## Choosing the frame
 
-`variant` is `card`, `shelf` or `inspector`. `parseVariant` parses it, and any other value is `card`. `VARIANTS` lists the three.
+`variant` is `card` (the default), `shelf` or `inspector`. `parseVariant` parses the value, treating anything else as `card`, and `VARIANTS` lists all three.
 
-The card can be dragged by its title; it snaps to a corner or an edge and stays inside the view. The shelf is at the right edge. The inspector is a wider card. The title, the slot and the help are the same in all three: `frameOf` copies them and changes only the presentation (`float`, `edge` or `wide`).
+You can drag the card by its title; it snaps to a corner or an edge and stays inside the view. The shelf sits at the right edge, and the inspector is a wider card. The title, slot and help are the same in all three: `frameOf` copies them and changes only the presentation (`float`, `edge` or `wide`).
 
 ```ts
 import { addressKeys, frameOf, gestureHelp, namedPlace, OPEN_KEY, parsePlace, parseVariant, PLACE_KEY, settle, SNAPS, WORDS, wordsFor, languageOf, TAG } from "@johnmorrisdotca/kazoku-ui/options-window";
@@ -39,20 +37,20 @@ console.log(placed.snap, frame.presentation, frame.title, addressKeys("open:ow")
 // tl edge Planet options ow 520 true true Collapse ヘルプ ja open place kazoku-options-window
 ```
 
-`settle` keeps the window inside the view and, within 28 pixels of an edge, moves it to that edge. `namedPlace` returns the point for a named corner. `SNAPS` lists the names, and `parsePlace` parses a name or `x,y`.
+`settle` keeps the window inside the view and snaps it to any edge within 28 pixels. `namedPlace` returns the point for a named corner, `SNAPS` lists the names, and `parsePlace` parses a name or `x,y`.
 
 ## Move, fold, help
 
-Drag the title. Escape folds the window to its title chip, and a click on the chip opens it. Collapse does the same. Arrow keys move it while the title has focus.
+Drag the title to move the window, or use the arrow keys while the title has focus. Escape or Collapse folds the window into a chip that shows its title, and clicking the chip opens it again.
 
-The ? button opens help. The first line is `gestureHelp`, the view controls' sentence about gestures. The `help` slot after it is for the package's own help. A page's own Help button can show `gestureHelp` too.
+The ? button opens the help. It starts with `gestureHelp`, the sentence about gestures from the view controls, followed by your own content in the `help` slot. You can show `gestureHelp` from your own Help button too.
 
-On a screen up to 700 pixels wide the window is a sheet at the bottom of the view.
+On screens up to 700 pixels wide, the window is a sheet at the bottom of the view.
 
 ## Storing the position
 
-With `address`, a folded window is stored as `open=off`, and a position other than the top-right corner as `place` (`tl`, or `120,40`). The top-right corner is the default and is not stored. `addressKeys` renames the keys (`open:ow,place:op`). `OPEN_KEY` is `open` and `PLACE_KEY` is `place`.
+With `address`, a folded window is stored as `open=off`, and any position except the default top-right corner as `place` (`tl`, or `120,40`). `addressKeys` renames the keys (`open:ow,place:op`). `OPEN_KEY` is `open` and `PLACE_KEY` is `place`.
 
-Without `address`, both are stored on the device, with the key in `storage`. The default key is `kazoku-options-window`. Two windows on one page need different keys.
+Without `address`, both are stored on the device under the key in `storage`, `kazoku-options-window` by default. Give two windows on one page different keys.
 
-`WORDS`, `wordsFor` and `languageOf` are for the labels. `TAG` is `kazoku-options-window`. The class is `OptionsWindowElement`, and `defineOptionsWindow` registers it.
+`WORDS`, `wordsFor` and `languageOf` provide the labels. `TAG` is `kazoku-options-window`, `OptionsWindowElement` is the class, and `defineOptionsWindow` registers it.

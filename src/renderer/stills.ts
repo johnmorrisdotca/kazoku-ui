@@ -1,25 +1,25 @@
-// Stills: a picture of a view, made once and shown whenever the view is not live. They sit in a least-recently-used list with a byte budget, so a wall of
-// hundreds of views holds only the pictures it has used lately; an evicted picture is made again when its view next needs it.
+// Stills are pictures of views, made once and shown while a view is not live. They are kept in a least-recently-used list with a byte limit, so
+// hundreds of views keep only recently used pictures. An evicted picture is remade when its view next needs it.
 
 export interface Still {
   /** An object URL (or any image URL) for an `<img>`. */
   url: string;
   width: number;
   height: number;
-  /** What it costs in memory once decoded: width x height x 4. */
+  /** Its decoded size in memory: width x height x 4. */
   bytes: number;
 }
 
 export interface StillCacheOptions {
-  /** The most decoded bytes the list may hold (32 MB). The picture just set is always kept. */
+  /** Maximum decoded bytes in the list (32 MB). The picture just added is always kept. */
   maxBytes?: number;
-  /** Called with a picture that leaves the list, to revoke its URL (`URL.revokeObjectURL` by default). */
+  /** Called for each evicted picture, to revoke its URL (`URL.revokeObjectURL` by default). */
   free?: (still: Still) => void;
   onEvict?: (key: string, still: Still) => void;
 }
 
 export interface StillCache {
-  /** The picture for `key`, marked as just used. */
+  /** The picture for `key`, marked as recently used. */
   get(key: string): Still | undefined;
   set(key: string, still: Still): void;
   delete(key: string): void;

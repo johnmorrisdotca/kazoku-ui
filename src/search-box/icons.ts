@@ -1,11 +1,11 @@
-// The icons a search row's action can wear: a few path strings on a 24 by 24 grid, drawn stroked (a toggle's star fills when it is on), the same look as the family's other icons.
-// A page's own icon is path data only, checked here before it is drawn; the box builds the SVG node by node, never from a string of markup, so nothing a page passes can add an element or an attribute.
+// Icons for a search row's actions: path strings on a 24 by 24 grid, stroked (a toggle's star fills when it is on), like the family's other icons.
+// A page's own icon is path data only and is validated here before it is drawn. The box builds the SVG node by node, never from a markup string, so a page cannot add an element or an attribute.
 
-/** The names of the built-in action icons. `eye` and `arrow` are other names for `show` and `go`; `info` is the one the box draws for the preview on a narrow screen. */
+/** The names of the built-in action icons. `eye` and `arrow` are other names for `show` and `go`. The box uses `info` for the preview button on a narrow screen. */
 export const SEARCH_ICON_NAMES = ["star", "show", "go", "dot", "eye", "arrow", "info"] as const;
 export type SearchIconName = (typeof SEARCH_ICON_NAMES)[number];
 
-/** A page's own icon: SVG path data (`d`) on a 24 by 24 grid, one string or several. Stroked, so draw it as lines; a toggle that is on fills it. */
+/** A page's own icon: SVG path data (`d`) on a 24 by 24 grid, one string or several. It is stroked, so draw it with lines. A toggle that is on fills it. */
 export interface SearchIconPath {
   path: string | readonly string[];
 }
@@ -28,7 +28,7 @@ export const MAX_ICON_PATH = 800;
 const SAFE_PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/;
 
 /**
- * Whether a string is path data this box will draw: only the path commands, numbers, signs, commas and spaces, and not longer than `MAX_ICON_PATH`.
+ * Whether a string is path data the box accepts: only path commands, numbers, signs, commas and spaces, and at most `MAX_ICON_PATH` characters.
  *
  * @example
  * isSafePath("M4 12h16"); // true
@@ -37,8 +37,8 @@ const SAFE_PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]+$/;
 export const isSafePath = (d: string): boolean => d.length > 0 && d.length <= MAX_ICON_PATH && SAFE_PATH.test(d);
 
 /**
- * The path data to draw for an action's `icon`, or `undefined` when it has none (the action is then a text button). A built-in name gives its paths; an unknown name, or a page's own
- * path that is not safe path data, gives the dot, so a typo is seen and nothing unsafe is drawn.
+ * The path data to draw for an action's `icon`, or `undefined` if it has none (the action is then a text button). A built-in name returns its paths. An unknown name, or path data
+ * that is not safe, returns the dot, so a typo is visible and nothing unsafe is drawn.
  *
  * @example
  * iconPaths("go"); // ["M4.5 12h14", "M13 6.5l5.5 5.5-5.5 5.5"]
@@ -56,7 +56,7 @@ export function iconPaths(icon: SearchIcon | undefined): readonly string[] | und
 }
 
 /**
- * The names of the built-in icons a result row can wear in the list: `disc` and `star` and `dot` and `square` are filled, `ring` is an outline.
+ * The built-in row icons. `disc`, `star`, `dot` and `square` are filled, and `ring` is an outline.
  *
  * @example
  * ROW_ICON_NAMES.includes("disc"); // true
@@ -84,7 +84,7 @@ export interface RowIconText {
   color?: string;
 }
 
-/** A row icon that is a small picture: an address the page serves. */
+/** A row icon that is a small image, given by its URL. */
 export interface RowIconImage {
   src: string;
 }
@@ -127,7 +127,7 @@ const SAFE_COLOR = /^(#[0-9a-f]{3,8}|[a-z]{3,24}|(rgb|rgba|hsl|hsla|hwb|lab|lch|
 export const isSafeColor = (color: string): boolean => color.length <= 100 && SAFE_COLOR.test(color.trim());
 
 /**
- * Whether an address is one this box will load as a row's or a preview's picture: a relative address, `https:`, `http:`, or a `data:` PNG, JPEG, WebP, GIF or AVIF. Never `javascript:`, never another scheme, and not longer than 2000 characters.
+ * Whether the box will load a URL as a row or preview picture. It accepts relative URLs, `https:`, `http:`, and base64 `data:` PNG, JPEG, WebP, GIF or AVIF, up to 2000 characters. It rejects `javascript:` and every other scheme.
  *
  * @example
  * isSafeImageUrl("/pictures/mars.webp"); // true
@@ -142,8 +142,8 @@ export function isSafeImageUrl(src: string): boolean {
 }
 
 /**
- * What to draw for a row's `icon`, or `undefined` when it has none or is nothing to draw. A built-in name draws its shape (an unknown name is the dot); path data is checked as an action's icon is;
- * text is trimmed and kept to `MAX_ICON_TEXT` characters; an address must pass `isSafeImageUrl`; a colour that is not `isSafeColor` is dropped, so the row's text colour is used.
+ * What to draw for a row's `icon`, or `undefined` if there is nothing to draw. A built-in name gives its shape (an unknown name gives the dot). Path data is validated as for an action icon.
+ * Text is trimmed and cut to `MAX_ICON_TEXT` characters. A URL must pass `isSafeImageUrl`. A colour that fails `isSafeColor` is dropped, so the row's text colour is used.
  *
  * @example
  * rowIconSpec({ name: "disc", color: "#c1440e" }); // { type: "shape", paths: [...], filled: true, color: "#c1440e" }
@@ -164,7 +164,7 @@ export function rowIconSpec(icon: RowIcon | undefined | null): RowIconSpec | und
   }
   if ("path" in icon) {
     const own = (Array.isArray(icon.path) ? icon.path : [icon.path]).filter((d): d is string => typeof d === "string");
-    // path data that is not safe is the dot, as it is for an action
+    // unsafe path data becomes the dot, as for an action
     if (!(own.length > 0 && own.length <= 6 && own.every(isSafePath))) return { type: "shape", paths: BUILT_IN_ROW.dot.paths, filled: true, ...color(icon.color) };
     return { type: "shape", paths: own, filled: icon.filled === true, ...color(icon.color) };
   }

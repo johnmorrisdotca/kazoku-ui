@@ -1,7 +1,7 @@
-// <kazoku-embed-panel>: the family's one "Put it in your page" panel. A package fills it with its own choices and its own code: the panel shows a compact picker for the thing
-// being embedded, a size choice, a tab for each way a page is made (HTML, ES module, React, Vue, Angular, Svelte, iframe and any more the package adds, such as an image), the code
-// with a Copy button that says what it does, the picture the code makes (built from the same choices, and always fitting its box), a link to the embed page, a link to the docs and
-// the credit line. It draws nothing of the package's: the page gives the code (`generate`) and the picture (`preview`), and calls `update()` when its own choices change.
+// <kazoku-embed-panel>: the family's shared "Put it in your page" panel. A package supplies the choices and code. The panel shows a compact picker for the thing
+// being embedded, a size choice, a tab for each kind of code (HTML, ES module, React, Vue, Angular, Svelte, iframe and any the package adds, such as an image), the code
+// with a Copy button, a preview of what the code produces (built from the same choices and scaled to fit), links to the embed page and the docs, and
+// the credit line. The panel renders none of the package's content itself: the page provides the code (`generate`) and the preview (`preview`), and calls `update()` when its choices change.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { watchScheme } from "../shared/scheme.ts";
@@ -29,13 +29,13 @@ function icon(doc: Document, path: string): SVGElement {
 }
 
 /**
- * Attributes: `kinds` (the tabs, `html module react vue angular svelte iframe` by default; add your own such as `image`), `kind` (the tab to start on), `sizes` (`160 240 320 480`) and
- * `size` (the start, 320), `no-size` (no size choice), `value` (the picker's choice), `open-href` (the embed page), `docs-href` (the docs), `aspect` (the picture's height over its width, 1),
- * `no-preview` (no picture), `heading` (show the shared heading), `search` / `no-search` (force the picker's search box on or off), `pick-label` (the picker's name), `address` (keep the tab and
- * the size in the address under `kind-key`, `embed`, and `size-key`, `size`; the starts are left off it), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
+ * Attributes: `kinds` (the tabs, `html module react vue angular svelte iframe` by default; you can add your own, such as `image`), `kind` (the initial tab), `sizes` (`160 240 320 480`) and
+ * `size` (the initial size, 320), `no-size` (hide the size choice), `value` (the picker's selection), `open-href` (the embed page), `docs-href` (the docs), `aspect` (the preview's height divided by its width, 1),
+ * `no-preview` (hide the preview), `heading` (show the shared heading), `search` / `no-search` (force the picker's search box on or off), `pick-label` (the picker's name), `address` (keep the tab and
+ * the size in the address under `kind-key`, `embed`, and `size-key`, `size`; initial values are omitted), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
  * Slots: `lede` (a line under the heading), `picker` (your own picker in place of the built-in one), `options` (your own choices between the size and the tabs), `actions` (more buttons
  * beside Copy: Save SVG, Download). Parts: `panel`, `title`, `picker`, `size`, `tabs`, `tab`, `preview`, `note`, `code`, `copy`, `open`, `docs`, `credits`, `credit-link`.
- * Custom properties: `--kazoku-preview-bg` (behind the picture, the page's surface by default), `--kazoku-preview-width` (the picture's column, 260px).
+ * Custom properties: `--kazoku-preview-bg` (behind the preview, the page's surface colour by default), `--kazoku-preview-width` (the preview column, 260px).
  */
 export class EmbedPanelElement extends HTMLElement {
   static observedAttributes = ["kinds", "kind", "sizes", "size", "value", "open-href", "docs-href", "aspect", "lang", "heading", "no-size", "no-preview", "pick-label", "search", "no-search"];
@@ -78,7 +78,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The tab now: one of `kinds`. Setting one that is not there is ignored. */
+  /** The current tab, one of `kinds`. Setting any other value has no effect. */
   get kind(): string {
     return this.#kind;
   }
@@ -87,7 +87,7 @@ export class EmbedPanelElement extends HTMLElement {
     if (this.#kinds.includes(kind)) this.#choose({ kind }, "set");
   }
 
-  /** The size now, in pixels across: one of `sizes`. Setting a number that is not one takes the nearest. */
+  /** The current width in pixels, one of `sizes`. Setting another number selects the nearest size. */
   get size(): number {
     return this.#size;
   }
@@ -96,7 +96,7 @@ export class EmbedPanelElement extends HTMLElement {
     if (this.#sizes.length > 0) this.#choose({ size: nearestSize(size, this.#sizes) }, "set");
   }
 
-  /** The tabs, in order. Setting a list (or a text such as `html react iframe`) draws them again. */
+  /** The tabs, in order. Setting a list (or a string such as `html react iframe`) redraws them. */
   get kinds(): readonly string[] {
     return this.#kinds;
   }
@@ -105,7 +105,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#aimKinds(parseKinds(typeof list === "string" ? list : list.join(" ")));
   }
 
-  /** The sizes the buttons offer, smallest first. */
+  /** The sizes on the size buttons, smallest first. */
   get sizes(): readonly number[] {
     return this.#sizes;
   }
@@ -114,7 +114,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#aimSizes(parseSizes(typeof list === "string" ? list : list.join(" ")));
   }
 
-  /** The picker's choice: an item's `id`. Setting one that is not in `items` is ignored. */
+  /** The picker's selection (an item's `id`). Setting an id that is not in `items` has no effect. */
   get value(): string {
     return this.#value;
   }
@@ -123,7 +123,7 @@ export class EmbedPanelElement extends HTMLElement {
     if (this.#items.some((item) => item.id === id)) this.#choose({ value: id }, "set");
   }
 
-  /** The things the built-in picker offers. Leave it empty and give the `picker` slot for a picker of your own. */
+  /** The built-in picker's items. To use your own picker, leave this empty and fill the `picker` slot. */
   get items(): readonly PickItem[] {
     return this.#items;
   }
@@ -136,19 +136,19 @@ export class EmbedPanelElement extends HTMLElement {
     this.#renderPicker(true);
   }
 
-  /** How a picker button looks inside: a node (a small picture) or a text. The label by default. */
+  /** Renders the content of a picker button: a node (such as a small picture) or a string. The default is the label. */
   set renderItem(render: ((item: PickItem) => Node | string) | undefined) {
     this.#renderItem = render;
     this.#renderPicker(true);
   }
 
-  /** The text of a tab for the choices as they are. Required: without it the code box is empty. Call `update()` after the page's own choices change. */
+  /** Returns a tab's code for the current choices. Required: without it the code box is empty. Call `update()` after the page's choices change. */
   set generate(generate: ((context: EmbedContext) => string) | undefined) {
     this.#generate = generate;
     this.update();
   }
 
-  /** The picture the code makes, as a node (or nothing). It is called when the picture's choices change; the iframe tab draws the iframe itself when this returns nothing for it. */
+  /** Returns the preview as a node, or nothing. Called when the preview's choices change. If it returns nothing on the iframe tab, the panel draws the iframe itself. */
   set preview(preview: ((context: EmbedContext) => Node | undefined) | undefined) {
     this.#preview = preview;
     this.#previewKey = "";
@@ -156,10 +156,10 @@ export class EmbedPanelElement extends HTMLElement {
   }
 
   /**
-   * The credit line shown under the code (and read by a screen reader): a text, its pieces with some of them links (the
+   * The credit line shown under the code (and read by screen readers): a string, a list of pieces, some of them links (the
    * licence and the source each linked, `["Flag: ", { text: "CC BY 2.5", href }, ", ", { text: "Wikimedia Commons", href }]`),
-   * or a function of the choices that gives either. Only an http, https or relative address links, in a tab of its own.
-   * The credit is the page's, not part of the copied code.
+   * or a function of the choices that returns either. Only http, https and relative addresses become links, which open in a new tab.
+   * The credit is supplied by the page and is not part of the copied code.
    *
    * @example
    * ```ts
@@ -172,25 +172,25 @@ export class EmbedPanelElement extends HTMLElement {
     this.update();
   }
 
-  /** A line above the code for the tab shown ("The embed page is for a site that cannot run script."): a text, or a function of the choices. */
+  /** A note above the code for the current tab ("The embed page is for a site that cannot run script."): a string, or a function of the choices. */
   set note(note: Text) {
     this.#note = note;
     this.update();
   }
 
-  /** The names of the tabs the family has no word for: `{ image: "Image address" }`. */
+  /** Names for tabs that have no built-in name: `{ image: "Image address" }`. */
   set labels(labels: Record<string, string>) {
     this.#labels = labels;
     this.#render();
   }
 
-  /** Your own words over the language's. */
+  /** Overrides for the built-in words. */
   set words(words: Partial<PanelWords>) {
     this.#words = words;
     this.#render();
   }
 
-  /** Where "Open the embed page" goes. Set it again when the choices change the address. */
+  /** The URL of "Open the embed page". Set it again when the choices change the URL. */
   get openHref(): string {
     return this.getAttribute("open-href") ?? "";
   }
@@ -200,7 +200,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#links();
   }
 
-  /** Where "Read the docs" goes. */
+  /** The URL of "Read the docs". */
   get docsHref(): string {
     return this.getAttribute("docs-href") ?? "";
   }
@@ -210,12 +210,12 @@ export class EmbedPanelElement extends HTMLElement {
     this.#links();
   }
 
-  /** The text of the tab shown: what Copy copies. */
+  /** The current tab's code, which Copy copies. */
   get code(): string {
     return this.#code;
   }
 
-  /** Reads the page's choices again: the code, the credit, the note, the links, and the picture if its choices changed. Call it whenever the page's own choices change. It tells no one. */
+  /** Refreshes the code, credit, note and links, and the preview if its choices changed. Call it whenever the page's choices change. It fires no event. */
   update(): void {
     if (!this.#built) return;
     this.#refresh();
@@ -281,7 +281,7 @@ export class EmbedPanelElement extends HTMLElement {
     else this.#render();
   }
 
-  /** A property set before the tag was defined sits on the element itself and hides the setter: take it off and set it again. */
+  /** A property set before the tag was defined is stored on the element and hides the setter, so delete it and assign it again. */
   #upgrade(): void {
     const self = this as unknown as Record<string, unknown>;
     for (const name of ["kinds", "sizes", "items", "renderItem", "labels", "words", "generate", "preview", "credits", "note", "kind", "size", "value", "openHref", "docsHref"]) {
@@ -343,7 +343,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#dispatch(reason);
   }
 
-  /** The `value` attribute follows the picker, so a framework that watches attributes sees it. */
+  /** Reflect the picker in the `value` attribute, so frameworks that watch attributes see it. */
   #sync(): void {
     if (this.#items.length > 0 && this.getAttribute("value") !== this.#value) this.#attr("value", this.#value);
   }
@@ -352,7 +352,7 @@ export class EmbedPanelElement extends HTMLElement {
     return typeof text === "function" ? text({ kind: this.#kind, size: this.#size, preview }) : text;
   }
 
-  /** The credit line's pieces as nodes: texts, and links where the address is http, https or the page's own site. */
+  /** The credit line's pieces as nodes: text, and links where the address is http, https or relative. */
   #creditParts(): (string | HTMLAnchorElement)[] {
     const given = typeof this.#credits === "function" ? this.#credits({ kind: this.#kind, size: this.#size, preview: false }) : this.#credits;
     const parts = typeof given === "string" ? [given] : given;
@@ -479,7 +479,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#timer = setTimeout(() => (status.textContent = ""), 2500);
   }
 
-  /** Everything the words and the lists decide: the headings, the buttons, the tabs, the picker, then the code. */
+  /** Draws everything that depends on the words and lists: headings, buttons, tabs, picker, then the code. */
   #render(): void {
     if (!this.#built) return;
     const words = this.#words_();
@@ -534,7 +534,7 @@ export class EmbedPanelElement extends HTMLElement {
     this.#refresh();
   }
 
-  /** The pressed states, the code and everything that follows the page's choices. */
+  /** Updates the pressed states, the code and everything else that depends on the choices. */
   #refresh(): void {
     if (!this.#built) return;
     const el = this.#el as Record<string, HTMLElement>;
@@ -553,7 +553,7 @@ export class EmbedPanelElement extends HTMLElement {
     const note = this.#text(this.#note);
     el["note"]!.textContent = note;
     el["note"]!.hidden = note === "";
-    // the credit's nodes are made again only when what it says changes, so a focused credit link keeps its focus
+    // recreate the credit's nodes only when its content changes, so a focused credit link keeps focus
     const parts = this.#creditParts();
     const said = JSON.stringify([words.credits, parts.map((one) => (typeof one === "string" ? one : [one.textContent, one.getAttribute("href")]))]);
     if (said !== this.#creditsSaid) {
@@ -611,10 +611,10 @@ export class EmbedPanelElement extends HTMLElement {
     return frame;
   }
 
-  /** Scales the picture to its box. The picture is laid out at its own size and shrunk to fit the width it has, so it is never cut off, at any size on any screen. */
+  /** Scales the picture to its box. The picture is laid out at its full size, then scaled down to the available width, so it is never cut off. */
   #fit(): void {
     if (!this.#built || this.hasAttribute("no-preview")) return;
-    // One frame at a time, never cancelled: a frame already asked for reads the choices as they are when it runs.
+    // Schedule only one animation frame at a time and never cancel it: it reads the current choices when it runs.
     if (this.#frame !== 0) return;
     this.#frame = requestAnimationFrame(() => {
       this.#frame = 0;
@@ -708,7 +708,7 @@ export class EmbedPanelElement extends HTMLElement {
       }),
     );
     (box.querySelector(".none") as HTMLElement).textContent = shown.length === 0 ? words.none : "";
-    // Only the list scrolls to the pressed button: scrollIntoView would also scroll the page to the panel each time it draws.
+    // Scroll only the list to the pressed button: scrollIntoView would also scroll the page to the panel on every redraw.
     const pressed = list.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (pressed !== null) {
       const room = list.getBoundingClientRect();

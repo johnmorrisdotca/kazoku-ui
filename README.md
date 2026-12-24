@@ -7,11 +7,11 @@
 <img alt="The demo: in its header the English and 日本語 choice and the Light, Dark and Auto switch; below, the Space Shuttle in 3D, turned a little and tipped, on a dark ground with dots, and two buttons that choose the Shuttle or Saturn. Under it the view controls: an Angle slider, an Auto-turn button, zoom out, the zoom readout, zoom in and Fit, and a small More button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/hero-light.webp" width="720">
 </picture>
 
-The family's shared interface parts, in one package. Each part has its own subpath, so a page loads only what it uses. No runtime dependencies, MIT.
-The first part is the **view controls** for any 3D or zoomable view. They do not draw the scene: they send the user's choices to your page, and your canvas, WebGL,
+Shared interface parts for the package family, in one package. Each part has its own subpath, so a page loads only what it uses. No runtime dependencies, MIT.
+The main part is the **view controls** for any 3D or zoomable view. They do not draw the scene: they report the user's choices to your page, and your canvas, WebGL,
 SVG or CSS 3D applies them.
 
-ファミリー共通のインターフェース部品を、独自のバージョンを持つパッケージにまとめました。部品ごとにサブパスがあり、ページは使うものだけを読み込みます。実行時の依存関係はなく、MIT ライセンスです。最初の部品は、3D やズームできるビューの**表示の操作**です。シーンの描画は行わず、ユーザーの選択をページに知らせます。ページ側のキャンバス、WebGL、SVG、CSS 3D がそれを反映します。
+ファミリー共通のインターフェース部品を、独自のバージョンを持つパッケージにまとめました。部品ごとにサブパスがあり、ページは使うものだけを読み込みます。実行時の依存関係はなく、MIT ライセンスです。中心となる部品は、3D やズームできるビューの**表示の操作**です。シーンの描画は行わず、ユーザーの選択をページに知らせます。ページ側のキャンバス、WebGL、SVG、CSS 3D がそれを反映します。
 
 [Demo](https://johnmorrisdotca.github.io/kazoku-ui/) · [Layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html) · [Strict-CSP demo](https://johnmorrisdotca.github.io/kazoku-ui/csp.html) · [Theme switch](docs/theme-switch.md) · [Language picker](docs/language-picker.md) · [Address state](docs/address-state.md) · [Save image](docs/save-image.md) · [Speed buttons](docs/guides/speed-buttons.md) · [Options window](docs/guides/options-window.md) · [Wide layout](docs/guides/wide-layout.md) · [Page header and credits](docs/guides/page-frame.md) · [The interface parts](docs/guides/interface.md) · [The data door](docs/guides/data-door.md) · [Embed panel](docs/guides/embed-panel.md) · [Print layout](docs/guides/print.md) · [Collection picker](docs/guides/collection-picker.md) · [Search box](docs/guides/search-box.md) · [Shared 3D renderer](docs/renderer.md) · [The drag rule](docs/drag-rule.md) · [Content-Security-Policy](docs/csp.md) · [Labels, English and 日本語](docs/labels.md) · [Changelog](CHANGELOG.md) · [Builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html) · [API reference](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) · [Guides](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides) · [Family clock](docs/guides/clock.md) · [Flat pan and zoom](docs/guides/pan-zoom.md) · [Shared scene](docs/guides/scene.md)
 ## In 30 seconds / 30秒で始める
@@ -87,12 +87,12 @@ console.log(zoomText(2.44)); // 2.4×
   **お気に入り**は、何にでも付けられるハートボタンと「お気に入り」パネルです。種類ごとにまとまり、検索やメモが使えます。まず端末に保存し、JSON で書き出しや読み込みができ、ページからアカウントに同期するための仕組みも用意されています。[ガイド](docs/guides/favourites.md)
 - **Recent searches** under an existing search input: the history is stored on the device, and each search can be repeated with the keyboard or removed. [Guide](docs/guides/recent-searches.md)
   既存の検索欄の下に**最近の検索**を表示します。履歴は端末に保存し、キーで検索し直したり、1件ずつ削除したりできます。[ガイド](docs/guides/recent-searches.md)
-- **A shared 3D renderer** and its **freeze checks**: one WebGL context, shared assets, stills, a pixel budget.
+- **A shared 3D renderer** and its **freeze tests**: one WebGL context, shared assets, stills, a pixel budget.
   **共有3Dレンダラー**とその**フリーズテスト**では、一つの WebGL コンテキスト、共有素材、静止画、ピクセル数の上限を扱います。
 - **A family clock** and **a shared scene**: every view can share one time, speed and play state, and layers from several packages can share one scene, camera and clock on one WebGL context.
   **ファミリーの時計**と**共有シーン**を使うと、すべてのビューで時刻、速さ、再生状態を共有できます。複数のパッケージのレイヤーを、一つのコンテキストで同じシーン、カメラ、時計にまとめられます。
-- **Labels in English and Japanese**, light and dark, 44 px touch targets (36 px with a mouse), and support for reduced motion.
-  **ラベルは英語と日本語**です。ライトとダーク、44 px のタッチ領域（マウスでは36 px）、動きを減らす設定に対応します。
+- **Labels in English, Japanese and French**, light and dark, 44 px touch targets (36 px with a mouse), and support for reduced motion.
+  **ラベルは英語、日本語、フランス語**です。ライトとダーク、44 px のタッチ領域（マウスでは36 px）、動きを減らす設定に対応します。
 - **Works with a strict Content-Security-Policy:** styles are constructable stylesheets.
   **厳格な Content-Security-Policy にも対応します。** スタイルは構築可能なスタイルシートとして適用します。
 
@@ -112,7 +112,7 @@ Building and testing need Node 22 or later; the parts run in any current browser
 
 ## Use it in your project / プロジェクトで使う
 
-In a bundler or a framework, import the `define` file of each element you use once, in code that runs in the browser, and import the pure modules wherever you like:
+In a bundler or a framework, import each element's `define` file once, in code that runs in the browser, and import the pure modules wherever you like:
 
 バンドラーやフレームワークを使う場合は、使う要素ごとに `define` ファイルをブラウザーで動くコードから一度読み込みます。純粋なモジュールはどこからでも読み込めます。
 
@@ -128,7 +128,7 @@ export const draw = (detail: ViewChangeDetail) => console.log(detail.yaw, detail
 
 ## Use it anywhere / どこでも使う
 
-On a page without a bundler, use an import map for the address of each subpath, and serve the `dist` folder unchanged:
+On a page without a bundler, use an import map to give the address of each subpath, and serve the `dist` folder unchanged:
 
 バンドラーを使わないページでは、インポートマップで各サブパスの場所をブラウザーに伝え、`dist` フォルダーをそのまま配信します。
 
@@ -214,20 +214,20 @@ A part with a custom element has two more subpaths, not listed in the table: `/e
 | `@johnmorrisdotca/kazoku-ui/pan-zoom` | A flat pan and zoom for a chart or a map (`createPanZoomController`): a view `{ x, y, zoom }` moved by one-finger drag, two-finger pinch, the wheel about the pointer and the keys, with your own limits. It does not draw.<br>グラフや地図の平面のパン／ズーム（`createPanZoomController`）です。1本指のドラッグ、2本指のピンチ、ポインターを基準にしたホイール操作、キーでビュー `{ x, y, zoom }` を操作でき、範囲も指定できます。描画は行いません。 |
 | `@johnmorrisdotca/kazoku-ui/stack-layout` | The positions of the cards in a stack, from neat to messy (`stackLayout`). The same seed gives the same stack, and a card added on top does not move the cards under it. It does not draw.<br>カードの山を整然とした状態から雑に重ねた状態まで配置します（`stackLayout`）。同じシード値なら同じ配置になり、上にカードを置いても下のカードは動きません。描画は行いません。 |
 | `@johnmorrisdotca/kazoku-ui/scene` | One scene, one camera and one clock from the layers of many packages (`composeScene`), on the renderer's one WebGL context: the SPX frame in float64 kilometres, a floating origin (`placeInFrame`), two depth slices (`planSlices`). three.js is the page's own. No DOM. Can be imported on a server.<br>複数のパッケージのレイヤーを、レンダラーの一つの WebGL コンテキストで、同じシーン、カメラ、時計にまとめます（`composeScene`）。SPX の座標系は float64 のキロメートル単位で、移動する原点（`placeInFrame`）と二つの奥行き区間（`planSlices`）を使います。three.js はページ側で用意します。DOM は使わず、サーバーでも読み込めます。 |
-| `@johnmorrisdotca/kazoku-ui/testing` | The gesture check (`checkGestures`: every gesture of the view controls, on any view) and the freeze checks for a 3D package's e2e: count contexts, GPU objects, draws and frames; the canvas size against the budget; and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`) so one headless browser runs at a time on a machine, with `kazoku-ci-image` for runs in CI's own Playwright image, several at once. It does not depend on a test framework.<br>ジェスチャーのチェック（`checkGestures`）はどのビューでも表示の操作の全ジェスチャーを調べます。3D パッケージの E2E テストでは、停止時のコンテキスト、GPU オブジェクト、描画、フレーム数や、キャンバスのサイズが上限内かも調べます。ブラウザーロック（`withBrowserLock`、`acquireBrowserLock`、Playwright の `globalSetup`、`kazoku-browser-lock status`）で、1台につき一度に一つのヘッドレスブラウザーを動かします。`kazoku-ci-image` は CI と同じ Playwright イメージで複数の実行を並行させます。テストフレームワークの指定はありません。 |
+| `@johnmorrisdotca/kazoku-ui/testing` | The gesture check (`checkGestures`: every gesture of the view controls, on any view) and the freeze tests for a 3D package's e2e: count contexts, GPU objects, draws and frames; the canvas size against the budget; and the browser lock (`withBrowserLock`, `acquireBrowserLock`, a Playwright `globalSetup`, `kazoku-browser-lock status`) so that only one headless browser runs at a time on a machine; `kazoku-ci-image` can run several at once in CI's Playwright image. It does not depend on a test framework.<br>ジェスチャーのチェック（`checkGestures`）はどのビューでも表示の操作の全ジェスチャーを調べます。3D パッケージの E2E テストでは、停止時のコンテキスト、GPU オブジェクト、描画、フレーム数や、キャンバスのサイズが上限内かも調べます。ブラウザーロック（`withBrowserLock`、`acquireBrowserLock`、Playwright の `globalSetup`、`kazoku-browser-lock status`）で、1台につき一度に一つのヘッドレスブラウザーを動かします。`kazoku-ci-image` は CI と同じ Playwright イメージで複数の実行を並行させます。テストフレームワークの指定はありません。 |
 | `@johnmorrisdotca/kazoku-ui/address-state` | Choices stored in the address: read, write and subscribe to URL parameters with `replaceState`. No custom element. Can be imported on a server.<br>`replaceState` を使い、選択をアドレスに保存します。URL パラメーターの読み書きと変更の購読ができます。要素はなく、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/recent-searches` | History parsing, filtering, deduplication and labels. Can be imported on a server.<br>履歴の読み取り、絞り込み、重複の除去、ラベルです。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons` | The options, the keyboard handling, the labels and `choiceFromSelect`, which replaces a `<select>` with the buttons. Can be imported on a server.<br>選択肢、キーでの選択の移動、ラベル、`<select>` をボタンに置き換える `choiceFromSelect` です。サーバーでも読み込めます。 |
 
 ## Size / サイズ
 
-Gzipped, unbundled. View controls: the element and its definition about 9.3 KB, the controller 5.0 KB, the sight watch 0.6 KB, the maths 2.1 KB, the address 1.4 KB, the levels and layouts 0.6 KB, the zoom scale 1.5 KB, the labels 0.9 KB and the styles 4.0 KB (the four layouts and the slider). Theme switch: the element and its definition 3.3 KB, the choices 1.0 KB, the labels 0.3 KB and the styles 0.3 KB. Language picker: the element and its definition 2.8 KB, the codes and names 1.7 KB, the labels 0.3 KB. Save image: the element and its definition 3.0 KB, the rendering 3.6 KB, the formats and file names 1.0 KB, the labels 0.4 KB. Address state: 2.1 KB. Shared 3D renderer: 9.3 KB (the renderer 4.5, the scheduler 1.6, the assets 1.4, the stills 0.6, the pixel budget 0.8, the index 0.4), the test kit 1.6 KB; three.js is the page's own and is not counted. Shared by parts: the style adoption 0.8 KB, the base styles 1.0 KB, the page's colours 0.5 KB and the target and the store 0.6 KB. `pnpm test:package` prints them. Nothing is loaded from the network.
+Gzipped, unbundled. View controls: the element and its definition about 9.3 KB, the controller 5.0 KB, the visibility watcher 0.6 KB, the math 2.1 KB, the address 1.4 KB, the levels and layouts 0.6 KB, the zoom scale 1.5 KB, the labels 0.9 KB and the styles 4.0 KB (the four layouts and the slider). Theme switch: the element and its definition 3.3 KB, the choices 1.0 KB, the labels 0.3 KB and the styles 0.3 KB. Language picker: the element and its definition 2.8 KB, the codes and names 1.7 KB, the labels 0.3 KB. Save image: the element and its definition 3.0 KB, the rendering 3.6 KB, the formats and file names 1.0 KB, the labels 0.4 KB. Address state: 2.1 KB. Shared 3D renderer: 9.3 KB (the renderer 4.5, the scheduler 1.6, the assets 1.4, the stills 0.6, the pixel budget 0.8, the index 0.4), the test kit 1.6 KB; three.js is the page's own and is not counted. Shared by parts: the style adoption 0.8 KB, the base styles 1.0 KB, the page's colours 0.5 KB and the target and the store 0.6 KB. `pnpm test:package` prints them. Nothing is loaded from the network.
 
 バンドルせず gzip 圧縮したサイズです。表示の操作は、要素と定義が約9.3 KB、コントローラーが5.0 KB、表示範囲の監視が0.6 KB、計算が2.1 KB、アドレスが1.4 KB、操作レベルとレイアウトが0.6 KB、ズームの目盛りが1.5 KB、ラベルが0.9 KB、スタイル（4種類のレイアウトとスライダー）が4.0 KB です。テーマの切り替えは要素と定義が3.3 KB、選択肢が1.0 KB、ラベルとスタイルがそれぞれ0.3 KB です。言語の選択は要素と定義が2.8 KB、コードと名前が1.7 KB、ラベルが0.3 KB です。画像の保存は要素と定義が3.0 KB、描画が3.6 KB、形式とファイル名が1.0 KB、ラベルが0.4 KB です。アドレスの状態は2.1 KB です。共有3Dレンダラーは9.3 KB（レンダラー4.5、スケジューラー1.6、素材1.4、静止画0.6、ピクセル数の上限0.8、インデックス0.4）、テスト用の部品は1.6 KB です。ページ側の three.js は含めません。共通部分はスタイルの適用が0.8 KB、基本スタイルが1.0 KB、ページの配色が0.5 KB、操作対象と保存先が0.6 KB です。`pnpm test:package` で表示できます。ネットワークから読み込むものはありません。
 
 ## Theming / テーマの設定
 
-Every part follows the page's theme: `data-theme="light"` or `"dark"` on the page sets it, and the default is the device's setting. `theme="light"` or `theme="dark"` on one element changes that element only. The colours are custom properties on the element: `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`; the parts are `bar`, `field`, `slider` and `button` (and `group` for the others).
+Every part except the [interface parts](docs/guides/interface.md), which are always dark, follows the page's theme: `data-theme="light"` or `"dark"` on the page sets it, and the default is the device's setting. `theme="light"` or `theme="dark"` on one element changes that element only. The colours are custom properties on the element: `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`; the parts are `bar`, `field`, `slider` and `button` (and `group` for the others).
 
 どの部品もページの配色に従います。ページの `data-theme="light"` または `"dark"` で配色を固定し、指定がなければ端末の設定に従います。一つの要素に `theme="light"` または `theme="dark"` を指定すれば、その要素だけ配色を変えられます。配色には要素のカスタムプロパティ `--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent` を使います。パーツは `bar`、`field`、`slider`、`button`（ほかの要素では `group` も）です。
 
@@ -257,7 +257,7 @@ Controls are on the view or directly beside it, and visible without scrolling. C
   **動いている複数の 3D ビューを同時に表示すること**は、共有レンダラーの設計上、対応していません。
 - **WebKit has no software GL switch,** so off CI its tests skip the pages that draw WebGL.
   **WebKit にはソフトウェア GL への切り替えがないため**、CI 以外のテストでは WebGL で描画するページをスキップします。
-- **Changes to the interface follow [Versions](docs/guides/upgrading.md#versions):** [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists the changes that need action.
+- **Changes to the public API follow [Versions](docs/guides/upgrading.md#versions):** [Upgrading](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md) lists the changes that need action.
   **インターフェースの変更は[バージョン](docs/guides/ja/upgrading.md)のルールに従います。** 対応が必要な変更は[アップグレード](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/upgrading.md)に載っています。
 
 ## Browser and runtime support / 対応ブラウザーと実行環境
@@ -274,9 +274,9 @@ if ("customElements" in window) {
 
 ## Languages / 言語
 
-Every label is in English and Japanese, and a unit test checks that every key is in both. `lang="ja"` (on the element or on a parent) selects Japanese; any other value is English. You can override the labels of either language: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`. The language picker names each language in its own language. The Japanese versions of the guides are in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja).
+Every label is in English, Japanese and French, and a unit test checks that every key is in all three. `lang="ja"` (on the element or on a parent) selects Japanese, `lang="fr"` selects French and any other value selects English. You can override the labels of any language: `element.words = { front: "Home" }`, or `wordsFor("ja", { front: "ホーム" })`. The language picker names each language in its own language. The Japanese versions of the guides are in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja).
 
-すべてのラベルは英語と日本語で用意され、どのキーも両方にあることをユニットテストで確認します。要素か親要素に `lang="ja"` を付けると日本語、それ以外は英語です。どちらの文言も `element.words = { front: "Home" }` や `wordsFor("ja", { front: "ホーム" })` で上書きできます。言語の選択では各言語をその言語の名前で表示します。ガイドの日本語版は [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。
+すべてのラベルは英語、日本語、フランス語で用意され、どのキーも3言語すべてにあることをユニットテストで確認します。要素か親要素に `lang="ja"` を付けると日本語、`lang="fr"` を付けるとフランス語、それ以外は英語です。どの言語の文言も `element.words = { front: "Home" }` や `wordsFor("ja", { front: "ホーム" })` で上書きできます。言語の選択では各言語をその言語の名前で表示します。ガイドの日本語版は [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。
 
 ## Roadmap / 今後の予定
 
@@ -328,9 +328,9 @@ Each part has its own subpath, with three files: the pure code, the element and 
 | [Filter bar](docs/guides/filter-bar.md)<br>[絞り込みバー](docs/guides/ja/filter-bar.md) | A chip for each filter on a computer, a Filters button and sheet on a phone, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/filters.html)<br>パソコンでは条件ごとのチップ、スマートフォンでは絞り込みボタンとパネルが出ます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/filters.html) |
 | [Favourites](docs/guides/favourites.md)<br>[お気に入り](docs/guides/ja/favourites.md) | A heart button and a My favourites panel, stored on the device, with export, import, a sync adapter and a [demo](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html)<br>ハートボタンと「お気に入り」パネルです。まず端末に保存し、書き出しと読み込み、同期用のアダプターが使えます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html) |
 | [Recent searches](docs/guides/recent-searches.md)<br>[最近の検索](docs/guides/ja/recent-searches.md) | A local history under a search input, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html)<br>検索欄の下に出る、端末に保存した履歴です。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html) |
-| [Choice buttons](docs/guides/choice-buttons.md)<br>[選択ボタン](docs/guides/ja/choice-buttons.md) | One group of buttons in place of a drop-down, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/choice.html); a 2D or 3D view choice is always buttons<br>ドロップダウンに代わる一組のボタンです。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/choice.html)があります。2D と 3D のビューを選ぶときは常にボタンを使います。 |
+| [Choice buttons](docs/guides/choice-buttons.md)<br>[選択ボタン](docs/guides/ja/choice-buttons.md) | One group of buttons in place of a drop-down, with a [demo](https://johnmorrisdotca.github.io/kazoku-ui/choice.html); a choice between 2D and 3D views always uses buttons<br>ドロップダウンに代わる一組のボタンです。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/choice.html)があります。2D と 3D のビューを選ぶときは常にボタンを使います。 |
 | [Speed buttons](docs/guides/speed-buttons.md)<br>[速さのボタン](docs/guides/ja/speed-buttons.md) | 0.5×, 1×, 2× or your own steps, stored in an attribute and the address<br>0.5×、1×、2×、または独自の段階を指定でき、選択は属性とアドレスに残ります。 |
-| [The shared renderer](docs/guides/renderer.md)<br>[共有レンダラー](docs/guides/ja/renderer.md) | One WebGL context, and the freeze checks<br>一つの WebGL コンテキストとフリーズテスト |
+| [The shared renderer](docs/guides/renderer.md)<br>[共有レンダラー](docs/guides/ja/renderer.md) | One WebGL context, and the freeze tests<br>一つの WebGL コンテキストとフリーズテスト |
 | [The family clock](docs/guides/clock.md)<br>[ファミリーの時計](docs/guides/ja/clock.md) | One time, speed and play state for every view, running at the start; reduced motion<br>すべてのビューで時刻、速さ、再生状態を共有します。最初から動き、動きを減らす設定にも対応します。 |
 | [The shared scene](docs/guides/scene.md)<br>[共有シーン](docs/guides/ja/scene.md) | One scene, camera and clock for layers from several packages, the SPX frame, two depth slices<br>複数パッケージのレイヤーを一つのシーン、カメラ、時計で扱います。SPX の座標系と二つの奥行き区間を使います。 |
 | [The browser lock](docs/guides/browser-lock.md)<br>[ブラウザロック](docs/guides/ja/browser-lock.md) | One headless browser at a time: a line in `playwright.config`, or `withBrowserLock` in a script; and `kazoku-ci-image`, which runs in CI's own image with a CPU limit for each run<br>`playwright.config` の一行か、スクリプトの `withBrowserLock` でヘッドレスブラウザーを一度に一つに制限します。`kazoku-ci-image` は CI と同じイメージで、CPU の割り当てを分けて実行できます。 |
@@ -339,7 +339,7 @@ Each part has its own subpath, with three files: the pure code, the element and 
 | [Architecture](docs/guides/architecture.md)<br>[アーキテクチャ](docs/guides/ja/architecture.md) | The parts and the rules<br>部品とルール |
 | [Troubleshooting and FAQ](docs/guides/troubleshooting.md)<br>[困ったとき・よくある質問](docs/guides/ja/troubleshooting.md) | A bar that does nothing, an unknown tag<br>バーが動かないときや、タグが認識されないとき |
 | [Upgrading](docs/guides/upgrading.md)<br>[アップグレード](docs/guides/ja/upgrading.md) | What to change for each version<br>バージョンごとに必要な対応 |
-| [Every part and subpath](docs/guides/parts.md)<br>[部品とサブパスの一覧](docs/guides/ja/parts.md) | What each subpath has, and whether it can be imported on a server.<br>各サブパスの内容と、サーバーで読み込めるかどうかです。 |
+| [Parts and subpaths](docs/guides/parts.md)<br>[部品とサブパスの一覧](docs/guides/ja/parts.md) | What each subpath has, and whether it can be imported on a server.<br>各サブパスの内容と、サーバーで読み込めるかどうかです。 |
 | [The demo pages](docs/guides/demos.md)<br>[デモのページ](docs/guides/ja/demos.md) | Every demo page and what it shows.<br>すべてのデモのページと、その内容です。 |
 | [Releases, checks and shared files](docs/guides/maintaining.md)<br>[リリース、チェック、共通ファイル](docs/guides/ja/maintaining.md) | The release workflow, the shared AGENTS.md and what the checks cover.<br>共通のリリースワークフロー、AGENTS.md、チェックの内容です。 |
 | [A name on the globe](docs/guides/body-label.md)<br>[天体に書く名前](docs/guides/ja/body-label.md) | A name written on a globe<br>球の表面に書く名前 |

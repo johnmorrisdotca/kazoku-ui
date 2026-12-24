@@ -1,4 +1,4 @@
-/** The element a part writes to, from a CSS selector: found in the part's own tree first (so it works inside a shadow root), then in the document. No selector is the page's <html>. A selector that matches nothing, or is not one, is `undefined`. */
+/** Finds a part's target element from a CSS selector, searching the part's own tree first (so it works inside a shadow root), then the document. With no selector it returns the page's <html>. Returns `undefined` if the selector is invalid or matches nothing. */
 export function resolveTarget(host: HTMLElement, selector: string | null): Element | undefined {
   if (selector === null || selector === "") return host.ownerDocument.documentElement;
   try {

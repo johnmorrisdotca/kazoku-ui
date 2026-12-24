@@ -52,7 +52,7 @@ view.icons = {
 | `label` | ボタンの上に表示され、スクリーンリーダーが読む、グループの名前です。既定は日本語で「選択」（英語では"Choice"）。`no-label`で、見た目からだけ隠せます（スクリーンリーダーには残ります）。 |
 | `layout` | `row`（既定）は、絵をラベルの横に置きます。`tiles`は、絵をラベルの上に置きます。 |
 | `address`, `address-key` | 選んだ値を、ページのアドレスに残します。キーは`address-key`で決め、なければ要素の`name`、それもなければ`choice`です。開始値のときはアドレスから外し、ほかのパラメーターは残します。 |
-| `lang`, `theme` | `en`か`ja`（なければページの`lang`）。`light`か`dark`（なければページの設定）。 |
+| `lang`, `theme` | `en`、`ja`、`fr`のいずれか（なければページの`lang`）。`light`か`dark`（なければページの設定）。 |
 
 `element.value`で、選択を読み書きできます。`element.options`、`element.icons`、`element.words`（言語のラベルより優先される自分のラベル、`{ group }`）はスクリプトから設定します。色は`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`、角の丸みは`--kui-radius-control`（8px）で、パーツ名は`label`、`group`、`button`、`icon`、`text`です。動きを減らす設定を尊重し、その設定のときは何もアニメーションしません。
 

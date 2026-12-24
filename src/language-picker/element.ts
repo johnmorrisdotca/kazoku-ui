@@ -1,5 +1,5 @@
 // <kazoku-language-picker>: a globe button with the current code that opens the language list, or, with `inline`, a row of language buttons. It writes the choice as `lang` on a target (the page's <html> by default),
-// keeps it in the address and, if asked, in localStorage, and tells the page with a `kazoku-languagechange` event. It translates nothing: the page reads the event and says its words.
+// keeps it in the address and optionally in localStorage, and fires a `kazoku-languagechange` event. It does not translate anything: the page updates its own text from the event.
 import { createAddressState } from "../address-state/address.ts";
 import { WORDS as MENU_WORDS } from "../menu/words.ts";
 import { adoptStyles } from "../shared/adopt.ts";
@@ -23,22 +23,22 @@ function englishName(code: string): string {
   }
 }
 
-/** What the `kazoku-languagechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-languagechange` event. */
 export interface LanguageChangeDetail {
-  /** The language now chosen: one of the codes the page gave, lower case ("en", "ja"). */
+  /** The chosen language: one of the page's codes, in lower case ("en", "ja"). */
   lang: string;
-  /** The one before; `undefined` at `init`. */
+  /** The previous language; `undefined` at `init`. */
   previous: string | undefined;
-  /** `init` (once, a moment after it connects), `user` (a button), `set` (the `value` property or attribute) or `external` (something else wrote the target's `lang`). */
+  /** `init` (once, shortly after it connects), `user` (a button), `set` (the `value` property or attribute) or `external` (other code changed the target's `lang`). */
   reason: "init" | "user" | "set" | "external";
-  /** The element the choice is written on. */
+  /** The element that gets `lang`. */
   target: Element;
 }
 
 /**
- * Attributes: `languages` (the codes, `en ja` by default), `value` (the language to start in), `target` (a CSS selector for the element that gets `lang`; the page's <html>
+ * Attributes: `languages` (the codes, `en ja` by default), `value` (the starting language), `target` (a CSS selector for the element that gets `lang`; the page's <html>
  * by default), `address` (keep the choice in `?lang=`, or the key `address-key` names), `storage` (also remember it in localStorage under that key; a bare `storage` uses
- * `kazoku-lang`), `theme` (`light` or `dark`: its own look), `inline` (a row of language buttons in place of the globe button and its list; `compact`, the default, is still accepted). The start is read, in this order, from the address, the store, `value`, the reader's languages
+ * `kazoku-lang`), `theme` (`light` or `dark`: its own appearance), `inline` (a row of language buttons in place of the globe button and its list; `compact`, the default, is still accepted). The starting language is taken from the first of: the address, the store, `value`, the user's languages
  * (`navigator.languages`), the target's own `lang`, then the first code.
  */
 export class LanguagePickerElement extends HTMLElement {
@@ -61,7 +61,7 @@ export class LanguagePickerElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The language now chosen. Setting it applies it (event reason `set`); a code that is not in `languages` is ignored. */
+  /** The chosen language. Setting it applies it (event reason `set`); a code not in `languages` is ignored. */
   get value(): string {
     return this.#lang;
   }
@@ -71,7 +71,7 @@ export class LanguagePickerElement extends HTMLElement {
     if (match !== undefined) this.#choose(match, "set");
   }
 
-  /** The codes the picker offers. */
+  /** The language codes the picker offers. */
   get languages(): readonly string[] {
     return this.#list;
   }
@@ -84,13 +84,13 @@ export class LanguagePickerElement extends HTMLElement {
     this.#aim(element);
   }
 
-  /** Your own names over the family's, for example `{ fr: "Français (Canada)" }`. */
+  /** Overrides the built-in language names, for example `{ fr: "Français (Canada)" }`. */
   set names(names: Record<string, string>) {
     this.#names = names;
     this.#render();
   }
 
-  /** Your own words over the language's, for example `{ group: "Choose a language" }`. */
+  /** Overrides the built-in labels, for example `{ group: "Choose a language" }`. */
   set words(words: Partial<PickerWords>) {
     this.#words = words;
     this.#render();
@@ -122,7 +122,7 @@ export class LanguagePickerElement extends HTMLElement {
     if (this.#target !== undefined) applyLanguage(this.#target, this.#lang);
     this.#render();
     this.#ready = true;
-    // Said once the page has had its turn to listen; `value` can be read at any time.
+    // Fired after the page has had a chance to add listeners; `value` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch(undefined, "init");
     });
@@ -166,7 +166,7 @@ export class LanguagePickerElement extends HTMLElement {
     this.#watching?.disconnect();
     this.#target = element;
     if (element === undefined) return;
-    // Something else writing the target's lang (a page's own script, another picker) moves this one with it, when it is one of ours.
+    // If other code (a page script or another picker) sets the target's lang to one of our codes, this picker follows.
     this.#watching = new MutationObserver(() => {
       const held = matchLanguage(element.getAttribute("lang"), this.#list);
       if (held !== undefined && held !== this.#lang) {
@@ -301,7 +301,7 @@ export class LanguagePickerElement extends HTMLElement {
     }
   }
 
-  /** Puts the open list under its button, its right edge on the button's, or above it when there is only room there, and at least 8 px inside the window. The sheet on a phone is left where it is. */
+  /** Places the open list under its button with their right edges aligned, or above it if there is only room there, at least 8 px inside the window. The phone sheet is not moved. */
   #place(panel: HTMLElement, button: HTMLElement): void {
     panel.style.top = "";
     panel.style.left = "";
@@ -316,7 +316,7 @@ export class LanguagePickerElement extends HTMLElement {
     panel.style.top = `${Math.round((above ? at.top - 8 - height : at.bottom + 8) + window.scrollY)}px`;
   }
 
-  // Escape is handled here, not left to the browser: a menu around the picker listens for it too, and would close instead of the list.
+  // Escape is handled here because a menu around the picker also listens for it and would close instead of the list.
   #onListKey(event: KeyboardEvent, panel: HTMLElement, opener: HTMLButtonElement): void {
     const choices = [...panel.querySelectorAll<HTMLButtonElement>(".group button")];
     const at = choices.indexOf(this.#root.activeElement as HTMLButtonElement);

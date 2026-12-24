@@ -71,6 +71,13 @@ test("Japanese: the names, the headings and the date label follow the page", asy
   await expect(rows(page).first().locator("time")).toContainText("追加した日");
 });
 
+test("French puts a non-breaking space before the colon of the date label", async ({ page }) => {
+  await ready(page);
+  await heart(page, MARS).click();
+  await page.evaluate(() => { document.documentElement.lang = "fr"; });
+  await expect.poll(() => rows(page).first().locator("time").evaluate((el) => /\S\u00a0: \d/.test(el.textContent))).toBe(true);
+});
+
 test("export is a favourites file, import takes it back, and a file that is not one is said so", async ({ page }) => {
   await ready(page);
   await heart(page, MARS).click();

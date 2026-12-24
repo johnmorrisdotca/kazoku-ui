@@ -1,20 +1,20 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface FilterWords {
   /** The name of the whole bar, the phone's button and the sheet's title. */
   filters: string;
-  /** What a chip says when nothing is chosen: "Month: any". */
+  /** The chip text when nothing is chosen: "Month: any". */
   any: string;
-  /** What a chip says when more than one is chosen; `{n}` is the number. */
+  /** The chip text when more than one is chosen; `{n}` is the number. */
   chosen: string;
   /** The sheet's button that shows the results; `{n}` is the number the page gives as `resultCount`. */
   show: string;
-  /** The same button when the page has not given a count. */
+  /** The same button when the page has not set a count. */
   showResults: string;
   /** The sheet's button that turns every filter off. */
   clear: string;
   /** The sheet's button that closes it. */
   close: string;
-  /** What a screen reader adds to the phone's button for the filters that are on; `{n}` is the number. */
+  /** Added to the phone button's name for screen readers, for the active filters; `{n}` is the number. */
   active: string;
 }
 

@@ -1,12 +1,12 @@
-// The labels, in English, Japanese and French. The gesture line is the view controls' own, so a window and a page say it once.
+// The labels, in English, Japanese and French. The gesture instructions come from the view controls, so the wording is defined once.
 import { wordsFor as viewWords } from "../view-controls/words.ts";
 
 export interface OptionsWords {
-  /** The name of the window when the page gives it none. */
+  /** The window's default name. */
   group: string;
-  /** The button that folds the window to its title. */
+  /** The button that collapses the window to its title. */
   collapse: string;
-  /** The title chip that opens a folded window. */
+  /** The title chip that opens a collapsed window. */
   expand: string;
   /** The ? button. */
   help: string;
@@ -27,5 +27,5 @@ export const languageOf = (lang: string | null | undefined): Language => (/^fr\b
 
 export const wordsFor = (language: Language, overrides: Partial<OptionsWords> = {}): OptionsWords => ({ ...WORDS[language], ...overrides });
 
-/** The view's mouse and keyboard, in the reader's language. The same sentence the view controls show. */
+/** The view's mouse and keyboard instructions in the user's language, the same text the view controls show. */
 export const gestureHelp = (language: Language): string => viewWords(language).gestures;

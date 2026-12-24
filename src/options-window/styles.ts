@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// A small card over the view. Shelf docks to the right. Inspector is a wider card. A phone (the sheet class) sits it on the bottom.
+// A small card over the view. Shelf docks to the right. Inspector is a wider card. On a phone (the sheet class) it sits at the bottom.
 export const STYLES = `${BASE_STYLES}
 :host { position: absolute; z-index: 2; width: 280px; max-width: calc(100% - 16px); outline: none; }
 :host([hidden]) { display: none; }

@@ -1,9 +1,9 @@
 // family-template: the header, the footer and the language chooser that every
-// johnmorrisdotca package's demo site shares, beside family.css. It lives in kazoku-ui
-// (@johnmorrisdotca/kazoku-ui/family-template); a package never keeps a copy.
+// johnmorrisdotca package's demo site shares, along with family.css. It is part of kazoku-ui
+// (@johnmorrisdotca/kazoku-ui/family-template); packages do not keep copies.
 //
-// It is also the one list of the family: FAMILY (who, in what order), FAMILY_PITCH (a line on each) and
-// FAMILY_TEMPLATE_VERSION (the day this text was last changed). The footer reads the list, and so does the
+// It also has the only list of the family: FAMILY (the members, in order), FAMILY_PITCH (a line on each) and
+// FAMILY_TEMPLATE_VERSION (the day this file was last changed). The footer reads the list, and so does the
 // README's "The family" block, which `@johnmorrisdotca/kazoku-ui/family-readme` writes from it. A new package is added
 // to the list here, once, with a new version marker; every site picks it up with its next kazoku-ui.
 //
@@ -16,12 +16,12 @@
 //     <body><main>${familyHeader({ id: "kyuubu" })} … ${familyUnreviewed({ id: "kyuubu" })} … ${familyFooter({ id: "kyuubu" })}</main>
 //     <script>${FAMILY_SCRIPT}</script><script type="module"> … familyLanguage({ id: "kyuubu", words: WORDS, onChange }) … </script></body></html>`;
 //
-// The page's own words are a table { en: { pitch, name, nameLink, foot, … }, ja: { … } }; every
+// The page's own text is a table { en: { pitch, name, nameLink, foot, … }, ja: { … } }; every
 // element with data-say="key" is given words[lang][key] as text, never as HTML.
 //
 // THE HELP SWITCH. The header's Menu carries a "Help" / 「説明」 switch under the cloth patches, a fixed width in
 // both languages and no taller than a patch, so that the header wraps and measures the same in both. Off (the
-// default), a demo looks as it always did. On, every OPTION ROW shows one short plain line under it,
+// default), a demo looks unchanged. On, every OPTION ROW shows one short plain line under it,
 // saying what the row does and how to use it. A page marks a row with the words for it in both
 // languages, and the template does the rest:
 //
@@ -34,12 +34,12 @@
 //   takes no room while the switch is off. A page draws nothing itself. Rows a page draws later are
 //   found too (a MutationObserver), so a row that is re-rendered keeps its line.
 // - Every button inside a marked row that has no title of its own gets the row's line as its hover
-//   text, in either state of the switch. A control that deserves its own words says them with
-//   data-tip-en / data-tip-ja, which set `title` on any element, marked row or not.
+//   text, whether the switch is on or off. To give a control its own text, use
+//   data-tip-en / data-tip-ja, which set `title` on any element, in a marked row or not.
 // - The choice is kept on the device (localStorage "johnmorrisdotca.help", one key for the whole family
-//   because the demos share an origin) and may be asked for in the address (?help=on or ?help=off).
-// - <html data-help="on|off"> says which; a "family-help" event ({ detail: { on } }) fires on each change,
-//   for a component that draws its own rows (it keeps its own words and shows its own lines).
+//   because the demos share an origin) and can be set in the address (?help=on or ?help=off).
+// - <html data-help="on|off"> shows the current state; a "family-help" event ({ detail: { on } }) fires on each change,
+//   for components that draw their own rows (with their own text and lines).
 // - `familyHelp.refresh()` re-reads the rows now; `familyHelp.on` and `familyHelp.set(true|false)` read and change it.
 
 const OWNER = "johnmorrisdotca";
@@ -47,7 +47,7 @@ const OWNER = "johnmorrisdotca";
 /** The day this file was last changed. */
 export const FAMILY_TEMPLATE_VERSION = "2026-12-24";
 
-/** The packages, in the order the footer lists them. `kana` is the name as it is written in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
+/** The packages, in the order the footer lists them. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
   { id: "domino", name: "Domino", kana: "ドミノ" },
   { id: "gunjin", name: "Gunjin", kana: "軍人" },
@@ -121,15 +121,15 @@ export const FAMILY_GROUPS = [
  */
 export const FAMILY_NOT_ON_NPM = ["kamon-font"];
 
-/** The members of FAMILY that are applications, never npm packages. Such a member's header has no npm pill, and its footer says it runs on the reader's own computer in place of the install line. */
+/** The members of FAMILY that are applications, never npm packages. Their headers have no npm pill, and in place of the install line the footer says they run on the user's own computer. */
 export const FAMILY_APPS = ["moji-editor"];
 
-/** Packages under the scope that are not demo sites, so are not in FAMILY: the shared library itself. */
+/** Packages under the scope that have no demo site and so are not in FAMILY, such as the shared library. */
 export const FAMILY_NOT_SITES = ["kazoku-ui"];
 
 /**
  * The ids in `published` (package names under the scope, with or without the scope) that FAMILY does not list and
- * FAMILY_NOT_SITES does not excuse. A package published to npm and missing here is missing from every menu and footer.
+ * FAMILY_NOT_SITES does not list. A package published to npm and missing here is missing from every menu and footer.
  */
 export function familyMissing(published) {
   return published
@@ -138,8 +138,8 @@ export function familyMissing(published) {
 }
 
 /**
- * One line about each package, for the tooltips in the footer: lower case, no full stop, and no number that can go
- * out of date. It is separate from FAMILY so that a package's own test can still match a member's whole row.
+ * One line about each package, for the tooltips in the footer: lower case, no full stop, and no numbers that can go
+ * out of date. It is separate from FAMILY so that packages' tests can still match a member's whole row.
  */
 export const FAMILY_PITCH = {
   korokoro: "dice with notation, exact odds, real sounds and the dice of many games",
@@ -216,9 +216,9 @@ export const FAMILY_PITCH_JA = {
 };
 
 /**
- * THE CLOTHS A TABLE MAY BE LAID IN, the same five itsutsu.com's boards offer: green (the family's own,
- * and the default), blue, red, black, and wood. Each is the felt's colour, its deep edge, and the ink
- * written on it. Chosen on the patches in every demo's header (`familyCloth`), kept in the address
+ * TABLE CLOTH COLOURS, the same five that itsutsu.com's boards offer: green (the family's own,
+ * and the default), blue, red, black, and wood. Each has the felt colour, its deep edge colour and the ink
+ * colour for text on it. The user picks one with the patches in any demo's header (`familyCloth`). It is kept in the address
  * (`?cloth=`) and on this device for every demo of the family, since they are one site.
  */
 export const FAMILY_CLOTHS = {
@@ -229,7 +229,7 @@ export const FAMILY_CLOTHS = {
   wood: { felt: "#e2ba7a", deep: "#c4954f", ink: "#2b1d0e" },
 };
 
-/** The words the shared header and footer say themselves, in both languages. A page's own table is laid over these. */
+/** The built-in text of the shared header and footer, in both languages. A page's own table overrides it. */
 export const FAMILY_WORDS = {
   en: { family: "The family:", licence: "MIT", app: "An app that runs on your own computer", menu_language: "Language", menu_theme: "Theme", help: "Help", helpTip: "Show a short explanation under each option", cloth: "Table colour", cloth_green: "Green", cloth_blue: "Blue", cloth_red: "Red", cloth_black: "Black", cloth_wood: "Wood", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.en])) },
   ja: { family: "ファミリー：", licence: "MIT", app: "自分のパソコンで動くアプリです", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
@@ -262,14 +262,14 @@ export function familyHead({ id, title, description, ogTitle, ogDescription }) {
   ].join("\n    ");
 }
 
-/** The path a header link names, without a query or a hash, so `docs/index.html` is not the same page as `index.html`. */
+/** A header link's path without the query or hash, so `docs/index.html` is not the same page as `index.html`. */
 const linkPath = (href) => String(href).split("?")[0].split("#")[0].replace(/^\.\//, "");
 
-/** Whether this link is the page being read: its own href, or a file named in `also` (a constellation page is the Constellations link). */
+/** Whether this link is for the current page: its href, or a file listed in `also` (a constellation page counts as the Constellations link). */
 const linkIsCurrent = (link, current) => current !== "" && (linkPath(link.href) === current || (Array.isArray(link.also) && link.also.includes(current)));
 
 /**
- * One header pill. `aria-current="page"` is the page being read, and the stylesheet gives it the pressed look of the family's buttons.
+ * One header pill. The current page's pill gets `aria-current="page"`, which the stylesheet styles like a pressed button.
  * @param { { href: string, say: string, also?: readonly string[] } } link
  * @param { string } current
  */
@@ -329,13 +329,13 @@ ${settings.map((row) => `            ${menuRow(escapeHtml(row.say), row.html)}\n
       </header>`;
 }
 
-/** The line shown only in Japanese: that the Japanese has not yet been read by a native reader, with the way to correct it. */
+/** The line shown only in Japanese: saying that the Japanese has not yet been reviewed by a native speaker, and how to correct it. */
 export function familyUnreviewed({ id }) {
   member(id);
   return `<p class="unreviewed" id="unreviewed" lang="ja" hidden>この日本語は、まだ日本語を母語とする方の確認を受けていません。<a href="${repo(id)}/issues/new?template=fix-a-translation.md">訂正を歓迎します</a>。</p>`;
 }
 
-/** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, each by its demo site, this package marked as the one being read. */
+/** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, with links to each demo site and this package marked as the current one. */
 export function familyFooter({ id }) {
   const { licence } = member(id);
   const groups = FAMILY_GROUPS.map((group) => {
@@ -355,14 +355,14 @@ export function familyFooter({ id }) {
 }
 
 /**
- * The chooser's behaviour, as the source of a classic script that defines `familyLanguage`.
- * The address first (?lang=ja or ?lang=en), then what this device chose, then the browser's
+ * The language chooser, as the source of a classic script that defines `familyLanguage`.
+ * The language comes from the address (?lang=ja or ?lang=en), else the choice saved on the device, else the browser's
  * language. `familyLanguage({ id, words, onChange })` fills every [data-say], sets <html lang>,
  * shows the not-yet-reviewed line in Japanese only, and returns { lang, asked, say(), set(lang) }.
- * The choosing itself is the header's <kazoku-language-picker>: its `kazoku-languagechange` event moves the page.
+ * The user chooses with the header's <kazoku-language-picker>, and its `kazoku-languagechange` event switches the page.
  * `onChange(lang)` runs after each switch, not on the first fill.
  * [data-say-label] sets aria-label, [data-say-placeholder] sets placeholder and [data-say-title] sets title, the same way.
- * Each switch of language also re-reads the rows marked for the Help switch (see the top of this file).
+ * Each language switch also re-reads the rows marked for the Help switch (see the top of this file).
  */
 export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
   var KEY = "johnmorrisdotca.help";
@@ -374,10 +374,10 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
   var root = document.documentElement;
   var asked = new globalThis.URLSearchParams(location.search).get("help");
   var kept = null;
-  try { kept = localStorage.getItem(KEY); } catch (error) { /* A browser that keeps nothing starts with Help off. */ }
+  try { kept = localStorage.getItem(KEY); } catch (error) { /* Without storage, Help starts off. */ }
   var state = { on: asked === "on" || asked === "1" ? true : asked === "off" || asked === "0" ? false : kept === "on" };
   var japanese = function () { return root.lang === "ja"; };
-  // The words of an element in the page's language, the other language's when this one has none.
+  // An element's text in the page's language, or in the other language if there is none.
   var words = function (el, name) {
     var en = el.getAttribute("data-" + name + "-en");
     var ja = el.getAttribute("data-" + name + "-ja");
@@ -388,8 +388,8 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
     document.querySelectorAll("[data-help-en],[data-help-ja]").forEach(function (row) {
       var text = words(row, "help");
       var line = null;
-      // A segmented choice is a pill, so its line goes under it; so does a container a page's own script fills
-      // and counts the children of, which says data-help-after. Any other row holds its line as its last child.
+      // A segmented choice is a pill, so its line goes after it. The same applies to a container that the page's script fills
+      // and whose children it counts, marked data-help-after. In any other row the line is the last child.
       var under = row.classList.contains("fam-seg") || row.hasAttribute("data-help-after");
       if (under) {
         if (row.nextElementSibling !== null && row.nextElementSibling.classList.contains("fam-help")) line = row.nextElementSibling;
@@ -402,7 +402,7 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
         if (under) row.insertAdjacentElement("afterend", line); else row.appendChild(line);
       }
       if (line.textContent !== text) line.textContent = text;
-      // Every button of the row says what the row does on hover, unless it has words of its own.
+      // Each button in the row gets the row's line as hover text, unless it has its own.
       row.querySelectorAll("button, [role=button]").forEach(function (button) {
         if (nearestRow(button) !== row || button.hasAttribute("data-tip-en") || button.hasAttribute("data-tip-ja")) return;
         if (button.hasAttribute("title") && !button.hasAttribute("data-help-title")) return;
@@ -418,8 +418,8 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
   var pending = false;
   var MARKED = "[data-help-en],[data-help-ja],[data-tip-en],[data-tip-ja]";
   var isLine = function (node) { return node.nodeType === 1 && node.classList.contains("fam-help"); };
-  // A change matters when it happens inside a help row (its line or a button may be gone or new), or adds something marked.
-  // A picture that rebuilds its nodes every frame, an svg above all, matters to none of them.
+  // Only refresh for changes inside a help row (its line or a button may have been removed or added) or that add a marked element.
+  // This ignores pictures that rebuild their nodes every frame, especially SVGs.
   var matters = function (records) {
     return records.some(function (record) {
       var target = record.target;
@@ -439,7 +439,7 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
     root.dataset.help = on ? "on" : "off";
     document.querySelectorAll("[data-help-switch]").forEach(function (button) { button.setAttribute("aria-pressed", String(on)); });
     if (keep) {
-      try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (error) { /* Not remembered; still shown. */ }
+      try { localStorage.setItem(KEY, on ? "on" : "off"); } catch (error) { /* Not saved; still shown. */ }
     }
     document.dispatchEvent(new CustomEvent("family-help", { detail: { on: on } }));
   };
@@ -457,7 +457,7 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
   var KEY = "johnmorrisdotca.cloth";
   var asked = new globalThis.URLSearchParams(location.search).get("cloth");
   var kept = null;
-  try { kept = localStorage.getItem(KEY); } catch (error) { /* A browser that keeps nothing starts on green. */ }
+  try { kept = localStorage.getItem(KEY); } catch (error) { /* Without storage, the cloth starts green. */ }
   var wear = function (name, keep) {
     if (!(name in CLOTHS)) name = "green";
     var cloth = CLOTHS[name];
@@ -470,12 +470,12 @@ export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
       if (patch === document.documentElement) return;
       var chosen = patch.dataset.cloth === name;
       patch.setAttribute("aria-checked", String(chosen));
-      // The patch is the middle 28 pixels of a 44-pixel button: the chosen one is ringed close round it.
+      // The patch is the middle 28 pixels of a 44-pixel button: the selected one has a ring close around it.
       patch.style.outline = chosen ? "2px solid currentColor" : "none";
       patch.style.outlineOffset = "-5px";
     });
     if (keep) {
-      try { localStorage.setItem(KEY, name); } catch (error) { /* Not remembered; still worn. */ }
+      try { localStorage.setItem(KEY, name); } catch (error) { /* Not saved; still applied. */ }
       var query = new globalThis.URLSearchParams(location.search);
       if (name === "green") query.delete("cloth"); else query.set("cloth", name);
       var search = query.toString();
@@ -494,7 +494,7 @@ function familyLanguage(options) {
   var asked = new globalThis.URLSearchParams(location.search).get("lang");
   if (asked !== "ja" && asked !== "en") asked = null;
   var kept = null;
-  try { kept = localStorage.getItem(KEY); } catch (error) { /* A browser that keeps nothing follows its own language. */ }
+  try { kept = localStorage.getItem(KEY); } catch (error) { /* Without storage, the browser's language is used. */ }
   var pick = function (tag) { return String(tag).toLowerCase().indexOf("ja") === 0 ? "ja" : "en"; };
   var state = { lang: asked !== null ? asked : kept === "ja" || kept === "en" ? kept : pick(navigator.language), asked: asked };
   var word = function (key) {
@@ -519,7 +519,7 @@ function familyLanguage(options) {
   };
   state.set = function (lang) {
     var picker = document.querySelector("kazoku-language-picker");
-    try { localStorage.setItem(KEY, lang === "ja" ? "ja" : "en"); } catch (error) { /* Not remembered; still switched. */ }
+    try { localStorage.setItem(KEY, lang === "ja" ? "ja" : "en"); } catch (error) { /* Not saved; still switched. */ }
     follow(lang);
     if (picker !== null && picker.value !== state.lang) picker.value = state.lang;
   };
@@ -533,16 +533,16 @@ function familyLanguage(options) {
 /**
  * The shared embed builder. A package supplies its option list, groups, makers,
  * version and words; rendering a live preview remains the package's job.
- * This function is self-contained so a site can emit it as a browser module.
+ * This function is self-contained, so a site can write it out as a browser module.
  *
  * The code section. A builder page that holds the family's embed panel, <kazoku-embed-panel id="bld-embed">
- * (kazoku-ui's embed-panel, defined by the page), gets it filled: one tab for each of the maker's formats with
+ * (kazoku-ui's embed-panel, defined by the page) has it filled in: one tab for each of the maker's formats with
  * the builder's own names, the code of the choices that differ from the defaults, Copy, "Open the embed page"
- * (the maker's embed page with the choices), the note that only differing choices are in the code, and from
- * the config `docsHref` and `credits` (a text, pieces some of which link, or a function of { maker, settings, lang }). The panel shows no
- * picture and no size of its own: the builder's preview and its choices (a size among them) are the package's. The builder's
- * "Copy a link to this setup" and "Start again" go in the panel's actions slot. A page without the panel keeps
- * its own code section (#bld-formats, #bld-panel, #bld-code, #bld-copy), so a package moves when it is ready.
+ * (the maker's embed page with the choices), a note that the code includes only non-default choices, and, from
+ * the config, `docsHref` and `credits` (a string, a list of pieces, some of them links, or a function of { maker, settings, lang }). The panel shows no
+ * preview or size choice of its own, because the package provides the preview and choices (including size). The builder's
+ * "Copy a link to this setup" and "Start again" go in the panel's actions slot. A page without the panel uses
+ * its own code section (#bld-formats, #bld-panel, #bld-code, #bld-copy), so packages can switch when ready.
  */
 export const FAMILY_EMBED_BUILDER_WORDS = {
   "en": {
@@ -751,7 +751,7 @@ export function familyEmbedBuilder(config) {
     if (missing.length) throw new Error(`Embed options need rows or reasons: ${missing.join(", ")}`);
     return true;
   }
-  /** Restore a copied setup from schema defaults; starter choices apply only on a fresh visit. */
+  /** Restore a copied setup from schema defaults; starter choices apply only when the address is not a copied link. */
   function restoreState(address, initial = {}, list = options) {
     const asked = fromAddress(address, list);
     const linked = new globalThis.URLSearchParams(String(address ?? "").replace(/^#/, "")).has("make");
@@ -781,14 +781,14 @@ export function familyEmbedBuilder(config) {
     let preview = null;
     let previewKey = "";
     let typing = 0;
-    /** Typed text is waiting for its next key: the code shown is not yet up to date. */
+    /** A text update is waiting for more typing, so the code shown is out of date. */
     let pending = false;
 
     const page = language({ id: config.id, words: WORDS, onChange: () => draw() });
     const say = (key, values = {}) => Object.entries(values).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, String(value)), WORDS[page.lang]?.[key] ?? page.word(key) ?? key);
 
     const spec = () => makerList[maker];
-    /** Whether a choice is there for the way of making a preview chosen. */
+    /** Whether a choice applies to the selected maker. */
     const applies = (option) => option.names[spec().names] !== undefined || (spec().element !== undefined && option.names[spec().element] !== undefined);
     const optionValue = (option) => settings[option.id] ?? option.default;
     const unit = (option) => config.unit?.(option) ?? option.unit ?? "";
@@ -807,14 +807,14 @@ export function familyEmbedBuilder(config) {
       preview = renderPreview({ stage, maker, settings, call: state.call, attrs: state.attrs, note, say });
     }
 
-    /** The family's embed panel, when the page has one (`<kazoku-embed-panel id="bld-embed">`): it draws the tabs, the code, Copy, the embed page, the docs and the credit. Without it the page's own code section is used. */
+    /** The family's embed panel, when the page has one (`<kazoku-embed-panel id="bld-embed">`): it shows the tabs, code, Copy, embed page link, docs link and credit. Without it the page's own code section is used. */
     const panel = $("bld-embed");
     let panelKinds = "";
     let panelLang = "";
 
     function drawPanel() {
       const formats = spec().formats;
-      // the tabs, their names and the language are set only when they change, so a choice re-renders the panel once
+      // set the tabs, their names and the language only when they change, so each choice re-renders the panel once
       if (panelKinds !== formats.join(" ")) {
         panelKinds = formats.join(" ");
         panel.kinds = formats;
@@ -826,23 +826,23 @@ export function familyEmbedBuilder(config) {
         panel.setAttribute("lang", page.lang);
       }
       if (panel.kind !== format) panel.kind = format;
-      // links as attributes and update only once the tag is defined: the page may define the panel after the builder mounts, and the panel reads all of it when it comes up
+      // set links as attributes and call update only once the tag is defined: the page may define the panel after the builder mounts, and the panel reads everything at startup
       panel.setAttribute("open-href", api.embedAddress(optionList, settings, maker) ?? "");
       panel.update?.();
     }
 
-    /** The reader chose a tab in the panel: the builder's format and the address follow. */
+    /** When the user picks a tab in the panel, update the builder's format and the address. */
     const panelKind = (event) => {
       if (event.detail.reason !== "kind" || event.detail.kind === format) return;
       format = event.detail.kind;
       keepAddress();
     };
-    /** A press inside the panel (Copy above all) while typed text still waits for its next key: the code is brought up to date first. */
+    /** On a press inside the panel (especially Copy) while a text update is pending, update the code first. */
     const panelPress = () => {
       if (pending) changed();
     };
     if (panel) {
-      // the builder's preview and its own choices (a size among them) are the package's, so the panel shows neither
+      // the package provides the preview and choices (including size), so hide both in the panel
       panel.toggleAttribute("no-preview", true);
       panel.toggleAttribute("no-size", true);
       if (config.docsHref) panel.setAttribute("docs-href", config.docsHref);
@@ -873,7 +873,7 @@ export function familyEmbedBuilder(config) {
             format = name;
             drawCode();
             keepAddress();
-            // The tabs were drawn again, so the focus is put back on the one now chosen.
+            // The tabs were redrawn, so return focus to the selected one.
             $(`bld-tab-${format}`).focus();
           });
           tab.addEventListener("keydown", (event) => {
@@ -905,7 +905,7 @@ export function familyEmbedBuilder(config) {
       globalThis.history.replaceState(null, "", `#${toAddress(maker, optionList, settings)}&show=${format}`);
     }
 
-    /** Something was chosen: the preview, the code and the address follow. Text being typed waits a moment for the next key. */
+    /** Updates the preview, code and address after a choice. Typed text is debounced. */
     function changed(slowly = false) {
       const now = () => {
         pending = false;

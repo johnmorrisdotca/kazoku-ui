@@ -13,7 +13,7 @@ const image = ctx.createImageData(size, size);
 
 if (new URLSearchParams(location.search).get("grab") !== "off") controls.setAttribute("grab-radius", String(RADIUS));
 
-/** The ground at a longitude and latitude (radians): rough blotches in two greys and a colour, with no two neighbouring places alike. */
+/** The ground at a longitude and latitude (radians): rough blotches in two greys and a colour, with no two neighbouring places looking the same. */
 function ground(lon, lat) {
   const v = Math.sin(lon * 7 + Math.sin(lat * 9) * 2) + Math.sin(lat * 11 - lon * 3) + Math.sin((lon + lat) * 17) * 0.7 + Math.sin(lon * 23 - lat * 5) * 0.5;
   const grid = Math.abs(Math.sin(lon * 6)) < 0.06 || Math.abs(Math.sin(lat * 6)) < 0.06 ? 60 : 0;

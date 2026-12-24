@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: shared 3D renderer</title>
-  <meta name="description" content="One shared 3D renderer for a whole page of views: one graphics context, drawing only what is in sight, with still pictures for the rest." />
+  <meta name="description" content="One shared 3D renderer for a whole page of views: one graphics context, drawing only what is visible, with still images for the rest." />
   <link rel="stylesheet" href="demo.css" />
   <style>
     main { max-width: 1100px; }
@@ -29,10 +29,10 @@
     <div class="tools">
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="shared 3D renderer" what-ja="共有3Dレンダラー" description="One shared 3D renderer for a whole page of views: one graphics context, drawing only what is in sight, with still pictures for the rest." description-ja="ページ上のたくさんの表示を、一つの3Dレンダラーでまとめて描きます。グラフィックスコンテキストは一つだけで、描くのは見えているものだけ、残りは静止画です。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="shared 3D renderer" what-ja="共有3Dレンダラー" description="One shared 3D renderer for a whole page of views: one graphics context, drawing only what is visible, with still images for the rest." description-ja="ページ上のたくさんの表示を、一つの3Dレンダラーでまとめて描きます。グラフィックスコンテキストは一つだけで、描くのは見えているものだけ、残りは静止画です。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
-  <p class="intro nav"><a href="index.html">The view controls</a> · <a href="address.html">Choices kept in the address</a> · <a href="save-image.html">Save as an image</a></p>
-  <p class="intro">Thirty views, one WebGL context. The one you focus (click, or Tab to it) goes live and turns with the controls; the others are stills, made once from the same renderer. Nothing is drawn while it rests, or when it is out of sight.</p>
+  <p class="intro nav"><a href="index.html">The view controls</a> · <a href="address.html">Choices stored in the address</a> · <a href="save-image.html">Save as an image</a></p>
+  <p class="intro">Thirty views, one WebGL context. The one you focus (click it, or Tab to it) goes live and rotates with the controls. The others are still images, each rendered once by the same renderer. Nothing is drawn while the view is idle or off screen.</p>
   <div class="tray">
     <kazoku-view-controls id="controls" data-testid="controls"></kazoku-view-controls>
     <div class="row"><button type="button" class="pill" id="fill" aria-pressed="false" data-testid="fill">Fill the window</button></div>

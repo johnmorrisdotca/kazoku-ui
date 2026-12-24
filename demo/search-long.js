@@ -34,7 +34,7 @@ box.addEventListener("kazoku-search-pick", (event) => {
 });
 
 const SAY = {
-  en: { title: "search long list", back: "The search box", intro: "Type starlink, then press See all. The page makes ten thousand names; the box draws a window of them and goes on as you scroll, or press Down or Page Down.", pickedLabel: "Picked" },
+  en: { title: "search long list", back: "The search box", intro: "Type starlink, then press See all. The page generates ten thousand names. The box draws some of them and adds more as you scroll or press Down or Page Down.", pickedLabel: "Picked" },
   ja: { title: "検索の長い一覧", back: "検索ボックス", intro: "starlink と入力し、「すべてを見る」を押します。このページは1万件の名前を作り、ボックスはその一部を表示して、スクロールや下キー、Page Downで続きを表示します。", pickedLabel: "選択" },
 };
 const show = () => {

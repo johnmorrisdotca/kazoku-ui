@@ -1,8 +1,8 @@
 import { acquireBrowserLock } from "./lock.ts";
 
 /**
- * A Playwright `globalSetup` that takes the browser lock before any test starts and returns the teardown that lets it go. Name it in `playwright.config`; the
- * workers it starts run under the lock.
+ * A Playwright `globalSetup` that takes the browser lock before any test starts and returns a teardown that releases it. Name it in `playwright.config`;
+ * the workers it starts run under the lock.
  *
  * @example
  * // playwright.config.mjs

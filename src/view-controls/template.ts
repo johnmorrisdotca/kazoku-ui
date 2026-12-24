@@ -1,4 +1,4 @@
-// What the view controls draw into their shadow root: the icons and the markup, made once as a string. Moved out of element.ts as it was.
+// The icons and markup for the view controls' shadow root, built once as a string.
 
 const icon = (path: string, cls = ""): string => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}"><path d="${path}"/></svg>`;
 const ICON = {

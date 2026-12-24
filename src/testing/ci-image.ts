@@ -8,31 +8,31 @@ import { acquireBrowserLock, type BrowserLock, type BrowserLockOptions } from ".
 import { alive } from "./queue.ts";
 import { slotsFile } from "./slots.ts";
 
-/** The label every container this command makes carries, with the pid of the run that made it, so a container whose run was killed can be found and removed. */
+/** The label on each container this command creates. Its value is the pid of the run, so containers left by killed runs can be found and removed. */
 const LABEL = "kazoku-ci-image";
-/** The named volume the runs share: the package store, so an install in the second run copies from disk instead of downloading. Safe to remove; the next run fills it. */
+/** The named volume that runs share for the package store, so a later install copies from disk instead of downloading. It is safe to remove; the next run fills it again. */
 const CACHE_VOLUME = "kazoku-ci-cache";
 const PLAYWRIGHT_COMMANDS = new Set(["test", "install", "install-deps", "codegen", "show-report", "show-trace", "merge-reports", "clear-cache", "test-server", "init-agents"]);
 
-/** What one run in the CI image is asked to do. */
+/** Options for one run in the CI image. */
 export interface CiImageOptions {
-  /** The folder of the repo. The current folder. */
+  /** The repo's folder. Defaults to the current folder. */
   repo?: string;
-  /** CPUs the container may use (`docker --cpus`). 3. */
+  /** CPUs the container may use (`docker --cpus`). Defaults to 3. */
   cpus?: number;
-  /** The container's memory, swap included (`docker --memory`, so `8g`, `4096m`). 8g. */
+  /** The container's memory, swap included (`docker --memory`, such as `8g` or `4096m`). Defaults to 8g. */
   memory?: string;
-  /** Playwright's own arguments: `["test", "e2e/a.demo.mjs", "--project=chromium-desk"]`. A first word that is not a Playwright command means `test`. */
+  /** Playwright's arguments, for example `["test", "e2e/a.demo.mjs", "--project=chromium-desk"]`. `test` is added if the first word is not a Playwright command. */
   args: readonly string[];
-  /** The folder the container's `test-results` and `playwright-report` are copied into. By default a folder of its own for each run, `test-results/ci-image/<time>-<pid>` in the repo (the newest ten are kept), so runs side by side never overwrite each other. */
+  /** Where the container's `test-results` and `playwright-report` are copied. By default each run gets its own folder, `test-results/ci-image/<time>-<pid>` in the repo (the newest ten are kept), so concurrent runs never overwrite each other. */
   out?: string;
   /** Shell commands that replace the default build (`pnpm build`, then `pnpm site` when there is a `site` script). The install always runs first. */
   setup?: string;
-  /** A Node major to put in the container (`24`, as CI's `setup-node` has), else the image's own Node. */
+  /** A Node version to install in the container (for example `24`, as CI's `setup-node` has). Otherwise the image's own Node is used. */
   node?: string;
-  /** Show the plan (image, the container's options and its script) and run nothing. */
+  /** Print the plan (the image, the container's options and its script) without running anything. */
   dryRun?: boolean;
-  /** Where progress goes. Standard error. */
+  /** Receives progress messages. Defaults to standard error. */
   log?: (line: string) => void;
   /** Passed to the slot lock (a test sets `pollMs`). */
   lock?: Pick<BrowserLockOptions, "pollMs" | "reportMs" | "maxAgeMs">;
@@ -50,7 +50,7 @@ export interface CiImagePlan {
   manager: "pnpm" | "npm";
   /** The commands run in the container before Playwright, in order. */
   steps: string[];
-  /** The Playwright arguments, with `test` and `--workers` filled in. */
+  /** The Playwright arguments, with `test` and `--workers` added. */
   args: string[];
   /** The shell script the container runs (the Playwright arguments reach it as `"$@"`). */
   script: string;
@@ -71,12 +71,12 @@ export function playwrightVersion(lockfile: string): string | null {
   return yarn?.[1] ?? null;
 }
 
-/** Playwright's image for a version: its browsers, their system libraries and its fonts, as CI's job runs in. */
+/** The Playwright image for a version. It has the browsers, system libraries and fonts that CI's job runs with. */
 export const ciImageName = (version: string): string => `mcr.microsoft.com/playwright:v${version}-noble`;
 
 /**
- * What the container runs before Playwright. The lockfile's install, then `pnpm build` and, when there is a `site` script, `pnpm site` (that script's own build step is not run
- * twice). `setup` replaces the build steps.
+ * The commands the container runs before Playwright: the lockfile's install, then `pnpm build` and, if there is a `site` script, `pnpm site` (if that script already builds, `build` is not run separately).
+ * `setup` replaces the build steps.
  *
  * @example
  * ciImageSteps({ scripts: { build: "tsc", site: "pnpm build && node scripts/site.mjs" } }, "pnpm"); // ["pnpm install --frozen-lockfile ...", "pnpm site"]
@@ -93,7 +93,7 @@ export function ciImageSteps(pkg: { scripts?: Record<string, string> }, manager:
   return steps;
 }
 
-/** Playwright's arguments as they are run: `test` first unless a Playwright command is named, and as many workers as half the container's CPUs unless `--workers` is given. */
+/** Playwright's arguments as they are run: `test` is added unless a Playwright command is named, and `test` gets half the container's CPUs as workers unless `--workers` is given. */
 export function ciImageArgs(args: readonly string[], cpus: number): string[] {
   const full = args.length === 0 || !PLAYWRIGHT_COMMANDS.has(args[0] as string) ? ["test", ...args] : [...args];
   if (full[0] === "test" && !full.some((word) => word === "--workers" || word.startsWith("--workers=") || word === "-j" || word.startsWith("-j"))) full.push(`--workers=${Math.max(1, Math.round(cpus / 2))}`);
@@ -103,8 +103,8 @@ export function ciImageArgs(args: readonly string[], cpus: number): string[] {
 const quote = (text: string): string => `'${text.replace(/'/g, `'\\''`)}'`;
 
 /**
- * The plan for one run: the image, the limits, the commands and the script, based on the repo's lockfile, `package.json` and the options. It only reads files.
- * Throws with a plain sentence when the repo has no lockfile that names `@playwright/test`.
+ * Builds the plan for one run (the image, the limits, the commands and the script) from the repo's lockfile, `package.json` and the options. It only reads files.
+ * Throws if an option is invalid or the repo has no pnpm or npm lockfile that names `@playwright/test`.
  *
  * @example
  * const { image, steps } = ciImagePlan({ args: ["test", "e2e/a.demo.mjs", "--project=chromium-desk"] });
@@ -119,7 +119,7 @@ export function ciImagePlan(options: CiImageOptions): CiImagePlan {
   if (options.node !== undefined && !/^\d+(?:\.\d+){0,2}$/.test(options.node)) throw new Error(`--node must be a version like 24, not ${options.node}`);
   const read = (name: string): string | null => (existsSync(join(repo, name)) ? readFileSync(join(repo, name), "utf8") : null);
   const manager = existsSync(join(repo, "pnpm-lock.yaml")) ? "pnpm" : existsSync(join(repo, "package-lock.json")) ? "npm" : null;
-  if (!manager) throw new Error(`${repo} has no pnpm-lock.yaml or package-lock.json: the version of @playwright/test, and so the image, comes from the lockfile`);
+  if (!manager) throw new Error(`${repo} has no pnpm-lock.yaml or package-lock.json: the lockfile gives the @playwright/test version, which picks the image`);
   const playwright = playwrightVersion(read(manager === "pnpm" ? "pnpm-lock.yaml" : "package-lock.json") ?? "");
   if (!playwright) throw new Error(`the lockfile in ${repo} does not name @playwright/test, so there is no image to pick`);
   const pkg = JSON.parse(read("package.json") ?? "{}") as { scripts?: Record<string, string>; packageManager?: string };
@@ -143,7 +143,7 @@ export function ciImagePlan(options: CiImageOptions): CiImagePlan {
   return { image: ciImageName(playwright), playwright, cpus, memory, manager, steps, args, script: lines.join("\n") };
 }
 
-/** The arguments of `docker create` for a plan. */
+/** The `docker create` arguments for a plan. */
 export function ciImageDockerArgs(plan: CiImagePlan, name: string, pid: number): string[] {
   return [
     "create",
@@ -163,15 +163,15 @@ export function ciImageDockerArgs(plan: CiImagePlan, name: string, pid: number):
   ];
 }
 
-/** What a command line asks for. */
+/** A parsed command line. */
 export interface CiImageCommandLine extends Omit<CiImageOptions, "args"> {
   args: string[];
   help: boolean;
 }
 
 /**
- * The command line of `kazoku-ci-image`: `[--cpus 3] [--memory 8g] [--out dir] [--setup "cmd"] [--node 24] [--dry-run] [--] <playwright arguments>`. Everything after `--`, or from
- * the first word that is not one of these options, is Playwright's. Throws with a plain sentence for an option it does not know.
+ * Parses the `kazoku-ci-image` command line: `[--cpus 3] [--memory 8g] [--out dir] [--setup "cmd"] [--node 24] [--dry-run] [--] <playwright arguments>`. Everything after `--`, or from
+ * the first word that is not one of these options, is passed to Playwright. Throws if an option is missing its value.
  *
  * @example
  * parseCiImageArgs(["--cpus", "2", "--", "test", "e2e/a.demo.mjs"]); // { cpus: 2, args: ["test", "e2e/a.demo.mjs"], help: false }
@@ -222,7 +222,7 @@ type Docker = (args: readonly string[], input?: string) => SpawnSyncReturns<stri
 const dockerBinary = (): string => process.env.KAZOKU_DOCKER || "docker";
 const docker: Docker = (args, input) => spawnSync(dockerBinary(), [...args], { encoding: "utf8", ...(input !== undefined ? { input } : {}), timeout: 120_000 });
 
-/** Why Docker cannot be used, in a sentence a person can act on, or null when it can. */
+/** Returns why Docker cannot be used, with what to do about it, or null if it can. */
 export function dockerProblem(run: Docker = docker): string | null {
   const info = run(["info", "--format", "{{.ServerVersion}}"]);
   if (info.error && (info.error as NodeJS.ErrnoException).code === "ENOENT") return "Docker is not installed (there is no `docker` command). Install Docker Desktop, then run this again.";
@@ -230,7 +230,7 @@ export function dockerProblem(run: Docker = docker): string | null {
   return null;
 }
 
-/** Remove the containers of runs that were killed before they could remove their own: a container whose labelled pid is gone. Returns how many. */
+/** Removes the containers left by killed runs (those whose labelled pid is no longer running) and returns how many. */
 export function removeOrphanContainers(run: Docker = docker, running: (pid: number) => boolean = alive): number {
   const listed = run(["ps", "-a", "--filter", `label=${LABEL}`, "--format", `{{.ID}} {{.Label "${LABEL}"}}`]);
   if (listed.status !== 0) return 0;
@@ -242,7 +242,7 @@ export function removeOrphanContainers(run: Docker = docker, running: (pid: numb
   return removed;
 }
 
-/** The files CI would see: what git tracks and what it does not ignore, that still exist, but never a `.env*` file. Without git, everything but `node_modules`, `.git`, `dist`, `site` and the results. */
+/** The files CI would see: existing files that git tracks or does not ignore, never a `.env*` file. Returns null without git; then everything but `node_modules`, `.git`, `dist`, `site` and the results is copied. */
 function repoFiles(repo: string): string[] | null {
   const listed = spawnSync("git", ["-C", repo, "ls-files", "-z", "--cached", "--others", "--exclude-standard"], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   if (listed.status !== 0) return null;
@@ -257,7 +257,7 @@ function repoFiles(repo: string): string[] | null {
   });
 }
 
-/** Put the repo into the container's /work as a tar stream: no bind mount, so the Mac's node_modules never reach Linux. The tar is made whole first, so a failure of tar is seen, not half a repo in the container. */
+/** Copies the repo into the container's /work as a tar stream. There is no bind mount, so the Mac's node_modules never reach Linux. The whole archive is written first, so if tar fails the container does not get half a repo. */
 function copyRepoIn(repo: string, name: string): { ok: boolean; files: number | null; error: string } {
   const files = repoFiles(repo);
   const scratch = mkdtempSync(join(tmpdir(), "kazoku-ci-image-"));
@@ -301,10 +301,9 @@ function pruneRuns(dir: string, keep: number): void {
 }
 
 /**
- * Run Playwright in CI's own image, in a container with limited CPUs and memory, and return Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker
- * is not running). It takes one of the machine's image slots (`~/.config/kazoku-ui/browser-slots.json`), waiting if they are all held, copies the repo's files in (what git
- * tracks or would not ignore: never the Mac's `node_modules`), installs from the lockfile and builds as CI does, runs `playwright <args>`, copies `test-results` and
- * `playwright-report` out, and removes the container whatever happens, including on SIGINT, SIGTERM and SIGHUP.
+ * Runs Playwright in CI's own image, in a container with limited CPUs and memory, and returns Playwright's exit code (2 for a mistake in the options or the repo, 3 when Docker is not installed or not running).
+ * It takes one of the machine's image slots (`~/.config/kazoku-ui/browser-slots.json`), waiting if they are all held. It copies in the repo's files (those git tracks or does not ignore, never the Mac's `node_modules`), installs from
+ * the lockfile and builds as CI does, runs `playwright <args>`, and copies `test-results` and `playwright-report` out. It always removes the container, including on SIGINT, SIGTERM and SIGHUP.
  *
  * @example
  * const code = await runCiImage({ args: ["test", "e2e/renderer.demo.mjs", "--project=chromium-desk"], cpus: 3, memory: "8g" });
@@ -361,7 +360,7 @@ export async function runCiImage(options: CiImageOptions): Promise<number> {
       log(`kazoku-ci-image: pulling ${plan.image} (once; about 1 GB)`);
       const pull = spawnSync(dockerBinary(), ["pull", plan.image], { stdio: ["ignore", "inherit", "inherit"] });
       if (pull.status !== 0) {
-        log(`kazoku-ci-image: could not pull ${plan.image}; is there a network, and is the lockfile's Playwright ${plan.playwright} a released version?`);
+        log(`kazoku-ci-image: could not pull ${plan.image}; check the network connection, and that Playwright ${plan.playwright} (from the lockfile) is a released version`);
         return 1;
       }
     }

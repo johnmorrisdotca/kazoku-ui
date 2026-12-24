@@ -1,4 +1,4 @@
-// <kazoku-scale-switch>: part 3. Surface, Moons, Solar system, Stars, Galaxy, always in that order. On a desk a vertical panel at the left edge (148 px wide, each step 44 px tall, the current one
+// <kazoku-scale-switch>: part 3. Surface, Moons, Solar system, Stars, Galaxy, always in that order. On a desktop it is a vertical panel at the left edge (148 px wide, each step 44 px tall, the current one
 // filled `line` with a 2 px `sun` mark on its left edge); on a phone a row of pills under the top bar that scrolls sideways (36 px pills, each a 44 px target, the current one with a `sun` border).
 import { h, setAttr, setText } from "../dom.ts";
 import { InterfacePart } from "../part.ts";
@@ -9,11 +9,11 @@ import { kui, SIZES } from "../tokens.ts";
 export const SCALE_SWITCH_TAG = "kazoku-scale-switch";
 export const SCALE_EVENT = "kazoku-scalechange";
 
-/** What `kazoku-scalechange` carries in `detail`. */
+/** The `detail` of the `kazoku-scalechange` event. */
 export interface ScaleChangeDetail {
   value: ScaleStep;
   previous: ScaleStep | undefined;
-  /** `user` (a press) or `set` (the `value` property or attribute). */
+  /** `user` (a button press) or `set` (the `value` property or attribute). */
   reason: "user" | "set";
 }
 
@@ -44,9 +44,9 @@ ${PHONE} {
 `;
 
 /**
- * Attributes: `value` (the step now: surface, moons, solar, stars or galaxy), `steps` (the ones this view offers, for example `solar stars galaxy`; all five when it is left off; they always keep the
- * design's order), `label` (the group's name for a screen reader), `placement` (`fixed` by default, `absolute` or `static`), `lang`. Each step is a `<button>` with `aria-pressed`.
- * The page hears `kazoku-scalechange` with `{ value, previous, reason }`. Parts: `group`, `step`, `pill`.
+ * Attributes: `value` (the current step: surface, moons, solar, stars or galaxy), `steps` (the steps this view offers, for example `solar stars galaxy`; all five if omitted; they are always in the
+ * design's order), `label` (the group's name for screen readers), `placement` (`fixed` by default, `absolute` or `static`), `lang`. Each step is a `<button>` with `aria-pressed`.
+ * It fires `kazoku-scalechange` with `{ value, previous, reason }`. Parts: `group`, `step`, `pill`.
  *
  * @example
  * <kazoku-scale-switch value="solar" steps="surface solar stars galaxy"></kazoku-scale-switch>
@@ -58,7 +58,7 @@ export class ScaleSwitchElement extends InterfacePart {
   #value: ScaleStep | undefined;
   #shown = "";
 
-  /** The step now. Setting it to one this view does not offer is ignored. */
+  /** The current step. Setting a step that this view does not offer has no effect. */
   get value(): ScaleStep {
     return this.#value ?? (parseScaleSteps(this.getAttribute("steps"))[0] as ScaleStep);
   }

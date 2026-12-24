@@ -1,4 +1,4 @@
-// Where a floating window sits: inside the view, snapped to a corner or an edge. Nothing here touches the DOM.
+// Positions a floating window inside the view, snapped to a corner or edge. Nothing here touches the DOM.
 
 export const VARIANTS = ["card", "shelf", "inspector"] as const;
 export type Variant = (typeof VARIANTS)[number];
@@ -20,14 +20,14 @@ export interface Place extends Point {
   snap: Snap;
 }
 
-/** The frame a page asked for. Anything else is the card. */
+/** The requested frame; the default is the card. */
 export function parseVariant(value: string | null | undefined): Variant {
   return (VARIANTS as readonly string[]).includes(value ?? "") ? (value as Variant) : "card";
 }
 
 const NAMED = SNAPS.filter((snap) => snap !== "free");
 
-/** A remembered place: a corner or edge name, or `x,y` pixels. Anything else is nothing. */
+/** Parses a saved position: a corner or edge name, or `x,y` pixels. Returns nothing for anything else. */
 export function parsePlace(value: string | null | undefined): { snap: Exclude<Snap, "free"> } | Point | null {
   if (!value) return null;
   const text = value.trim();
@@ -46,7 +46,7 @@ function edges(view: ViewSize, size: ViewSize): { maxX: number; maxY: number } {
   return { maxX: Math.max(0, view.width - size.width), maxY: Math.max(0, view.height - size.height) };
 }
 
-/** The top-left of a window sitting on a named corner or edge, held inside the view. */
+/** The top-left position of a window on a named corner or edge, kept inside the view. */
 export function namedPlace(view: ViewSize, size: ViewSize, snap: Snap): Point {
   const { maxX, maxY } = edges(view, size);
   switch (snap) {
@@ -72,8 +72,8 @@ export function namedPlace(view: ViewSize, size: ViewSize, snap: Snap): Point {
 }
 
 /**
- * A window dragged to `at`, held inside the view. Within `snapPx` of an edge it sits on that edge, and on a corner when it is near two.
- * `snapPx` of 0 leaves it where the drag ended, still inside the view.
+ * Places a window dragged to `at`, kept inside the view. Within `snapPx` of an edge it snaps to it, and near two edges to the corner.
+ * With `snapPx` 0 it stays where the drag ended, still inside the view.
  */
 export function settle(view: ViewSize, size: ViewSize, at: Point, snapPx = 28): Place {
   const { maxX, maxY } = edges(view, size);
@@ -111,7 +111,7 @@ export interface WindowContent {
   open: boolean;
 }
 
-/** The same title, help and open state in whichever frame the page picked. Only the presentation changes. */
+/** Combines the content (title, help and open state) with the chosen frame. Only the presentation differs between frames. */
 export function frameOf(variant: Variant, content: WindowContent): WindowContent & { variant: Variant; presentation: "float" | "edge" | "wide" } {
   return {
     title: content.title,
@@ -125,7 +125,7 @@ export function frameOf(variant: Variant, content: WindowContent): WindowContent
 export const OPEN_KEY = "open";
 export const PLACE_KEY = "place";
 
-/** `open:ow,place:op` renames either key. A missing half keeps its own name. */
+/** `open:ow,place:op` renames either key. A key not named keeps its default. */
 export function addressKeys(raw: string | null | undefined): { open: string; place: string } {
   const keys = { open: OPEN_KEY, place: PLACE_KEY };
   if (!raw) return keys;

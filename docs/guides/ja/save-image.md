@@ -38,7 +38,7 @@ description: キャンバス、SVG、任意の要素を、1つの要素か関数
 | `background` | PNGの背後に塗るCSSの色。なければ透明。 |
 | `manual` | 画像を作ってイベントを送りますが、ダウンロードはしません（ページがBlobを持ちます）。 |
 | `no-inline-styles` | 保存するものに、計算済みのスタイルを含めません。 |
-| `lang`、`theme` | `en`か`ja`。`light`か`dark`。 |
+| `lang`、`theme` | `en`、`ja`、`fr`のいずれか。`light`か`dark`。 |
 
 `element.save(format?)`は、ボタンと同じように保存し、イベントと同じ内容で解決します。`element.words = { png: "Download PNG" }`でラベルを置き換えられます。色は`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`で、パーツは`group`と`button`です。
 

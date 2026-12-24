@@ -1,9 +1,9 @@
-// The maths of the shared scene, pure and in float64: the floating origin, the orbit camera, the two depth slices, and a Sun for a host that has none of its own.
+// The shared scene's maths, pure and in float64: the floating origin, orbit camera, two depth slices and a default Sun position.
 import type { Object3DLike, SceneFrame, Vec3Km } from "./types.ts";
 
 /** The astronomical unit in kilometres. */
 export const AU_KM = 149_597_870.7;
-/** Where a layer's sky sits, in scene units from the origin (the host's sky camera sees 1 to 1000). */
+/** The radius of a layer's sky, in scene units from the origin (the sky camera sees from 1 to 1000). */
 export const SKY_RADIUS = 100;
 /** The sky camera's near and far planes. */
 export const SKY_NEAR = 1;
@@ -17,13 +17,13 @@ export const subKm = (a: Vec3Km, b: Vec3Km): Vec3Km => [a[0] - b[0], a[1] - b[1]
 export const lengthKm = (a: Vec3Km): number => Math.hypot(a[0], a[1], a[2]);
 
 /**
- * Put an object where a body is, relative to the frame's floating origin: `position = (place - focus) / unit`, `scale = sizeKm / unit`. The one line each layer writes, so none of them
- * can bake an absolute coordinate into geometry.
+ * Places an object at a body's position relative to the floating origin: `position = (place - focus) / unit`, `scale = sizeKm / unit`. Each layer calls this one function, so none
+ * puts absolute coordinates into geometry.
  *
  * @param object - The body's root.
- * @param placeKm - Where its centre is, in the SPX frame, in kilometres.
+ * @param placeKm - The position of its centre, in the SPX frame, in kilometres.
  * @param frame - This frame.
- * @param sizeKm - What one unit of the object's own size is, in kilometres (1 when the geometry is built in kilometres; the radius when it is built with radius 1).
+ * @param sizeKm - The size of one unit of the object, in kilometres (1 when the geometry is built in kilometres; the radius when it is built with radius 1).
  * @returns The position given to the object, in scene units.
  */
 export function placeInFrame(object: Object3DLike, placeKm: Vec3Km, frame: Pick<SceneFrame, "focusKm" | "unitKm">, sizeKm = 1): Vec3Km {
@@ -34,7 +34,7 @@ export function placeInFrame(object: Object3DLike, placeKm: Vec3Km, frame: Pick<
 }
 
 /**
- * Where the camera is, as an offset from what it looks at: `distanceKm` away, `yaw` degrees round the north axis (0 looks from +z), `tilt` degrees above the equator.
+ * The camera's position as an offset from its target: `distanceKm` away, `yaw` degrees round the north axis (0 looks from +z), `tilt` degrees above the equator.
  *
  * @param distanceKm - How far from the centre, in kilometres.
  * @param yawDeg - Degrees round y.
@@ -47,12 +47,12 @@ export function orbitOffsetKm(distanceKm: number, yawDeg: number, tiltDeg: numbe
   return [distanceKm * Math.cos(tilt) * Math.sin(yaw), distanceKm * Math.sin(tilt), distanceKm * Math.cos(tilt) * Math.cos(yaw)];
 }
 
-/** How far from a body's centre a camera must be for the whole body to fill the view across, in kilometres (a little beyond, so it does not touch the edge). */
+/** The camera distance from a body's centre at which the body fills the view's width, in kilometres (slightly farther, so it does not touch the edges). */
 export function fitDistanceKm(radiusKm: number, fovDeg: number, margin = 1.15): number {
   return (radiusKm * margin) / Math.sin(rad(Math.max(1, fovDeg)) / 2);
 }
 
-/** One body as the depth planner sees it. */
+/** A body, as input to the depth planner. */
 export interface SliceBody {
   id: string;
   /** From the camera to the body's centre, in kilometres. */
@@ -60,7 +60,7 @@ export interface SliceBody {
   radiusKm: number;
 }
 
-/** A range of the camera's depth that some bodies are drawn in, with the depth buffer cleared before it. */
+/** A depth range in which some bodies are drawn, after clearing the depth buffer. */
 export interface DepthSlice {
   ids: readonly string[];
   /** The near and far planes of this pass, in kilometres. */
@@ -70,26 +70,26 @@ export interface DepthSlice {
 
 /** The limits for `planSlices`. */
 export interface SliceOptions {
-  /** A body belongs to the near slice when its nearest surface is within this many times the nearest surface of all (1000). */
+  /** A body is in the near slice if the distance to its surface is within this multiple of the closest surface distance (1000). */
   ratio?: number;
-  /** The nearest a near plane may be, in kilometres (0.00001, a centimetre). */
+  /** The minimum near plane distance, in kilometres (0.00001, a centimetre). */
   minNearKm?: number;
 }
 
 /**
- * Two depth slices, not a logarithmic depth buffer (which a custom shader does not follow without editing). The bodies are dealt into a near slice (those whose nearest surface is within `ratio`
- * times the nearest surface of all) and a far slice (the rest); the far one is drawn first, the depth buffer is cleared, and the near one is drawn over it. Each slice's planes are set from the
- * bodies in it: the near plane half the nearest surface, the far plane just past the farthest edge, so no body is cut, and the ratio of far to near stays within what a 24-bit depth buffer
+ * Splits bodies into two depth slices, instead of using a logarithmic depth buffer (which custom shaders do not support without changes). The near slice has the bodies whose surface is within `ratio`
+ * times the closest surface distance, and the far slice has the rest. The far slice is drawn first, the depth buffer is cleared and the near slice is drawn over it. Each slice's planes are set from its
+ * bodies: the near plane at half the closest surface distance and the far plane just past the farthest edge, so no body is clipped and the far-to-near ratio stays within what a 24-bit depth buffer
  * resolves. From 400 km above the Earth with the camera a few metres from a rocket, the rocket is the near slice and the Earth and the Moon are the far one; a kilometre back, the rocket
  * and the Earth share the near slice and only the Moon is far.
- * A body is drawn whole in one slice, so the near slice always draws over the far one: a body behind a nearer one in another slice is never hidden by it.
+ * Each body is drawn whole in one slice, and the near slice always draws over the far one, so a far body never hides a near one.
  *
- * @param bodies - Each body's distance from the camera and radius.
- * @param options - The ratio and the nearest near plane.
+ * @param bodies - Each body's radius and distance from the camera.
+ * @param options - The ratio and the minimum near plane distance.
  * @returns The slices, far first, one or two (none for no bodies).
  * @example
  * planSlices([{ id: "rocket", distanceKm: 0.05, radiusKm: 0.01 }, { id: "earth", distanceKm: 6778, radiusKm: 6378 }]);
- * // far first: [{ ids: ["earth"], nearKm: 200, farKm: 13_200 }, { ids: ["rocket"], nearKm: 0.02, farKm: 0.06 }] (the planes rounded)
+ * // far first: [{ ids: ["earth"], nearKm: 200, farKm: 13_500 }, { ids: ["rocket"], nearKm: 0.02, farKm: 0.08 }] (the planes rounded)
  */
 export function planSlices(bodies: readonly SliceBody[], options: SliceOptions = {}): DepthSlice[] {
   if (bodies.length === 0) return [];
@@ -108,11 +108,11 @@ export function planSlices(bodies: readonly SliceBody[], options: SliceOptions =
 }
 
 /**
- * Where the Sun is, geocentric, in the SPX frame, in kilometres: the Astronomical Almanac's low-precision formula (about 0.01 degrees from 1950 to 2050). A host with wakusei-planets' `frameAt`
- * passes that as the scene's `sun` instead; this is what a page without it gets.
+ * The Sun's geocentric position in the SPX frame, in kilometres, from the Astronomical Almanac's low-precision formula (about 0.01 degrees from 1950 to 2050). A host with wakusei-planets' `frameAt`
+ * should pass that as the scene's `sun` instead; this is the default.
  *
  * @param ms - The moment, in milliseconds since 1970.
- * @returns The Sun's place.
+ * @returns The Sun's position.
  */
 export function lowPrecisionSun(ms: number): Vec3Km {
   const n = ms / 86_400_000 - 10_957.5; // days from J2000.0 (2000-01-01 12:00 UTC)

@@ -1,48 +1,48 @@
-// A package's own custom element carries the view controls: the drag, the pinch, the wheel and the keys, with no bar. It touches the DOM only when called.
+// View controls for a package's own custom element: drag, pinch, wheel and keys, with no bar. Nothing touches the DOM until it is called.
 import { type ChangeInfo, createViewController, type ViewController, type ViewControllerOptions, type ViewState } from "./controller.ts";
 import { parseZooming, type Zooming } from "./levels.ts";
 import { DEFAULT_LIMITS, type Limits, readLimits } from "./math.ts";
 
-/** A `<kazoku-view-controls for="...">` marks the view it is bound to with this attribute and says so with `BAR_EVENT`: the bar's hands are then the only ones, and the element's stand down until the bar goes. */
+/** A `<kazoku-view-controls for="...">` sets this attribute on the view it is bound to and fires `BAR_EVENT`. Until the bar is removed, only the bar handles input and the element's own gestures are off. */
 export const BAR_MARK = "data-kazoku-bar";
 export const BAR_EVENT = "kazoku-viewbar";
-/** While a bar is bound, the element says what its limits are with this event, whenever they may have changed: `detail.limits`, and whether the view is immersive: `detail.immersive`. The bar uses the limits under its own `zoom-min`, `zoom-max`, `tilt-max` and `roll-max`, and follows `immersive` unless the bar itself has that attribute. */
+/** While a bar is bound, the element fires this event whenever its settings may have changed, with `detail.limits`, `detail.immersive` and `detail.zooming`. The bar's `zoom-min`, `zoom-max`, `tilt-max`, `roll-max` and `zooming` attributes override these values, and the bar is immersive if it or the element is. */
 export const CARRY_EVENT = "kazoku-viewcarry";
-/** The view the element is showing now, so a bound bar keeps it: `detail` is a partial view (`yaw`, `tilt`, `zoom`, and `roll`, `panX`, `panY` when the element has them). The bar takes it and does not send `kazoku-viewchange`. */
+/** Tells a bound bar the view the element is showing now. `detail` is a partial view (`yaw`, `tilt`, `zoom`, and `roll`, `panX`, `panY` when the element has them). The bar applies it and does not send `kazoku-viewchange`. */
 export const SHOW_EVENT = "kazoku-viewshow";
-/** With no bar bound, the element itself tells what the view is now with the bar's own event (it does not bubble), so `checkGestures` reads an element with its own hands as it reads a bar. */
+/** With no bar bound, the element reports its view with the bar's event name (the event does not bubble), so `checkGestures` can read an element with its own controls the same way it reads a bar. */
 export const ELEMENT_CHANGE_EVENT = "kazoku-viewchange";
 
 export interface CarryOptions extends Omit<ViewControllerOptions, "onChange"> {
-  /** The page's own drawing: apply the state. The element's drag, pinch, wheel and keys all arrive here. */
+  /** Draws the state. Changes from the element's drag, pinch, wheel and keys all arrive here. */
   onChange: (state: ViewState, info: ChangeInfo) => void;
-  /** Whether the element carries its controls when it has no `controls` attribute. True by default; a still picture passes false. `controls="none"` always turns them off. */
+  /** Whether the controls are on when the element has no `controls` attribute. True by default; pass false for a still picture. `controls="none"` always turns them off. */
   on?: boolean;
 }
 
 export interface ElementControls {
-  /** The controller behind the hands, for the element's own `set`, `fit` and `state`. */
+  /** The controller that handles the gestures, for the element's own `set`, `fit` and `state`. */
   readonly controller: ViewController;
-  /** Change the package's own limits after setup, for a view whose detail changes (map tiles found, a body ridden). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still win. A zoom outside the new limits is moved inside them, and a bar bound to the element hears the new limits (`CARRY_EVENT`). */
+  /** Changes the package's own limits after setup, for a view whose level of detail changes (new map tiles load, or the camera is attached to a moving body). The attributes `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` still override them. A zoom outside the new limits is clamped, and a bound bar receives the new limits (`CARRY_EVENT`). */
   setLimits(limits: Partial<Limits>): void;
   /**
-   * The view the element is showing now, after it moved itself (a chosen place, not a drag). The controller takes it and `onChange` is not called.
-   * While a bar is bound, the element sends `SHOW_EVENT` and the bar takes the same view, so the bar's next change keeps this yaw and tilt.
+   * Tells the controls the view the element is now showing, after the element moved it (for example to a chosen place, not by a drag). The controller applies it without calling `onChange`.
+   * While a bar is bound, the element also sends `SHOW_EVENT`, so the bar's next change keeps this yaw and tilt.
    */
   show(view: Partial<ViewState>): void;
-  /** Let the hands go and destroy the controller. Call it in `disconnectedCallback`. */
+  /** Removes the gestures and destroys the controller. Call it in `disconnectedCallback`. */
   unbind(): void;
 }
 
 /**
- * Give `element` the shared hands, from `connectedCallback`. A drag turns it (and moves it once zoomed), two fingers pinch, Ctrl or Command and the wheel zoom about the pointer, the plain wheel moves it
- * and, at Fit, scrolls the page; the arrow keys, + and -, 0 and Home work once it is focused, so it gets `tabindex="0"` unless it has one (also when a bar was bound to it first). `touch-action` follows the zoom, and a view that is inline
- * becomes a block, or no touch would reach it. Nothing starts by itself, so reduced motion has nothing to hold back.
+ * Adds the shared view gestures to `element`. Call it from `connectedCallback`. A drag turns the view, two fingers pinch, Ctrl or Command with the wheel zooms about the pointer, and a plain wheel moves the view or, at Fit, scrolls the page.
+ * The arrow keys, + and -, 0 and Home work once the element has focus, so it gets `tabindex="0"` unless it has one (also when a bar was bound to it first). `touch-action` follows the zoom, and an inline element is made a block, because touch gestures would not reach it otherwise.
+ * Nothing moves by itself, so there is nothing to disable for reduced motion.
  *
- * The element's attributes are read now and watched: `controls="none"` takes the hands off, and `zoom-min` and `zoom-max` (also `tilt-max` and `roll-max`) set the limits over the `limits` given here,
- * which sit over `DEFAULT_LIMITS`. `immersive` (the attribute, or `immersive: true`) makes a plain wheel zoom about the pointer and a finger drag turn and tip; a bound bar follows it (`CARRY_EVENT`).
- * `double-press="off"` (or `doublePress: false`) leaves a double tap alone. Both are read again only when that attribute changes, so a value set on the controller by hand survives a later `zoom-min` change.
- * A `<kazoku-view-controls>` for the same element takes the hands over while it is there. The bar has its own `double-press`; the element's `double-press` applies to the element's own hands, which stand down while the bar is bound.
+ * The element's attributes are read now and watched. `controls="none"` turns the gestures off. `zoom-min`, `zoom-max`, `tilt-max` and `roll-max` override the `limits` option, which overrides `DEFAULT_LIMITS`.
+ * `immersive` (the attribute, or `immersive: true`) makes a plain wheel zoom about the pointer and a finger drag turn and tip; a bound bar follows it (`CARRY_EVENT`). `double-press="off"` (or `doublePress: false`) disables the double-tap zoom.
+ * Each is read again only when its attribute changes, so a value set directly on the controller survives a later `zoom-min` change.
+ * A `<kazoku-view-controls>` for the same element takes over while it is there. The bar has its own `double-press`; the element's applies only to the element's own gestures, which are off while a bar is bound.
  *
  * @example
  * const hands = carryControls(element, { immersive: true, doublePress: false, onChange: (state) => draw(state) });
@@ -63,7 +63,7 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
     return attr !== null ? parseZooming(attr) : (zooming ?? "always");
   };
   const { onChange } = rest;
-  // The element's own hands send the bar's event too, unless a bar is bound (it sends the event for the view then).
+  // The element sends the bar's event too, unless a bar is bound (then the bar sends it).
   const tell = (state: ViewState, info: ChangeInfo): void => {
     onChange(state, info);
     if (!element.hasAttribute(BAR_MARK)) element.dispatchEvent(new CustomEvent(ELEMENT_CHANGE_EVENT, { detail: { ...state, ...info } }));
@@ -73,7 +73,7 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
   let gaveTab = false;
   let gaveBlock = false;
 
-  /** Let go of the hands; with `all`, of the tabindex and the block too (a bar standing in still needs them). */
+  /** Unbind the gestures. With `all`, also remove the added tabindex and block display (a bound bar still needs them). */
   const hold = (all: boolean): void => {
     off?.();
     off = undefined;
@@ -97,7 +97,7 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
     const wanted = asked === null ? on : asked !== "none";
     if (!wanted) hold(true);
     else {
-      // A bar standing in, bound before the element started, still needs the focus for its keys and a block for its touch.
+      // A bar bound before the element started still needs focus for its keys and a block for its touch gestures.
       if (!element.hasAttribute("tabindex")) {
         element.tabIndex = 0;
         gaveTab = true;
@@ -121,7 +121,7 @@ export function carryControls(element: HTMLElement, options: CarryOptions): Elem
   element.addEventListener(BAR_EVENT, onBar);
   apply();
 
-  // The bar's surface, for a test or a page that reads the element as it reads a bar: `controller`, `state` and `pause`, each only when the element has no property of that name.
+  // The bar's properties (`controller`, `state` and `pause`), so a test or a page can read the element as it reads a bar. Each is added only if the element has no property of that name.
   const surface: Record<string, PropertyDescriptor> = {
     controller: { get: () => controller },
     state: { get: () => controller.state },

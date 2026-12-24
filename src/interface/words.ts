@@ -1,4 +1,4 @@
-// The words the interface parts say themselves, in English, Japanese and French. Every key is in all three; a test holds that. A page's own words (an object's name, a layer's label) come from the page.
+// The interface parts' built-in text, in English, Japanese and French. A test checks that all three have every key. Page-specific text (an object's name, a layer's label) comes from the page.
 import { languageOf, type Language } from "../shared/language.ts";
 
 export interface InterfaceWords {
@@ -63,5 +63,5 @@ export const WORDS: Record<Language, InterfaceWords> = {
 
 export { languageOf, type Language };
 
-/** The words in a language, with a page's own over them: `wordsFor("en", { layers: "Show" })`. */
+/** The words in a language, with the page's overrides applied: `wordsFor("en", { layers: "Show" })`. */
 export const wordsFor = (language: Language, overrides: Partial<InterfaceWords> = {}): InterfaceWords => ({ ...WORDS[language], ...overrides });

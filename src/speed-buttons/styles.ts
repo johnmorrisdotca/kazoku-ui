@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// One button for each speed, side by side; the one that is on is filled. The name comes first and is hidden (for the eye) by `::part(label)` where a page is short of room.
+// One button for each speed, side by side; the selected one is filled. The name comes first; a page short of room can hide it visually with `::part(label)`.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }

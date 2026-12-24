@@ -12,7 +12,7 @@ description: 共通のリリースワークフロー、AGENTS.md、チェック�
 ```yaml
 jobs:
   release:
-    uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@v0.7.2
+    uses: johnmorrisdotca/kazoku-ui/.github/workflows/reusable-release.yml@<release-tag>
 ```
 
 npm は呼び出されたワークフローからも公開できます。npmjs.com の trusted publisher 設定には**呼び出し元**のファイル（`release.yml`）を指定し、両方に `id-token: write` を設定します。リポジトリを移行するときは、`release.yml` の名前を保ち、中身を呼び出しに置き換え、公開済みのタグに固定します。入力、参照先、手順は [docs/release-workflow.md](../../release-workflow.md) にあります。

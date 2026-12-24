@@ -1,5 +1,5 @@
-// Keeps `data-scheme="light|dark"` on an element the same as the colours the page is in: the page's forced theme (`data-theme` on <html>) or else the device's.
-// An element's styles read that attribute, so it is dark in a page that forced dark on a light device. It cannot use `:host-context`, which Firefox and Safari lack.
+// Keeps an element's `data-scheme="light|dark"` in step with the page: the page's forced theme (`data-theme` on <html>), else the device's setting.
+// Element styles use that attribute, so an element is dark on a page that forces dark on a light device. `:host-context` would not work, because Firefox and Safari do not support it.
 export function watchScheme(host: HTMLElement): () => void {
   const root = host.ownerDocument.documentElement;
   const media = globalThis.matchMedia?.("(prefers-color-scheme: dark)");

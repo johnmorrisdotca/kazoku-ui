@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// A search box, a short suggestion list, and the chosen rows. The suggestion list is absolutely placed so opening it does not push the page down.
+// A search box, a short suggestion list, and the chosen rows. The suggestion list is absolutely positioned, so opening it does not push the page down.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: block; max-width: 28rem; }
