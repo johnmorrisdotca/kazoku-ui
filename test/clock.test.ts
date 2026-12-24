@@ -205,3 +205,14 @@ test("the address names a moment, a speed and a pause, and says them back", () =
   assert.deepEqual(clockAddress(clock), { time: "2026-01-01T00:00:00.000Z", speed: "60", play: "on" });
   assert.deepEqual(readClockAddress(new URLSearchParams(clockAddress(clock))), { start: Date.UTC(2026, 0, 1), speed: 60, paused: false });
 });
+
+test("a time past the range of a Date in a link is left out, and no time or speed makes the address throw", () => {
+  assert.deepEqual(readClockAddress("?time=99999999999999999999"), {});
+  const { source } = fake();
+  const clock = createFamilyClock({ start: 1000, speed: 1e308, source });
+  clock.set(1e20);
+  assert.doesNotThrow(() => clockAddress(clock));
+  clock.set(2000);
+  clock.set(Number.NaN);
+  assert.ok(Number.isFinite(clock.time));
+});

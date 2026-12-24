@@ -169,6 +169,7 @@ export function createFamilyClock(options: FamilyClockOptions = {}): FamilyClock
       return time;
     },
     set(value, now = source.now()) {
+      if (value !== "now" && !Number.isFinite(value)) return;
       mode = value;
       time = value === "now" ? source.wall() : value;
       last = now;

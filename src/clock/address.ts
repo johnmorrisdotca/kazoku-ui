@@ -4,6 +4,9 @@ import type { FamilyClock, FamilyClockOptions } from "./clock.ts";
 /** The address keys for the time, the speed and playback. */
 export const CLOCK_KEYS = { time: "time", speed: "speed", play: "play" } as const;
 
+/** The farthest a `Date` reaches from 1970, either way, in ms. */
+const MAX_DATE_MS = 8.64e15;
+
 /**
  * Reads the clock settings from an address, as options for `createFamilyClock`. `time` is `now`, a number of milliseconds since 1970, or a date and time (`2026-11-10T12:00:00Z`);
  * `speed` is a number; `play` is `on` or `off` (`off` is a pause). Other values and missing keys are ignored, so the clock uses its default.
@@ -21,7 +24,8 @@ export function readClockAddress(search: string | URLSearchParams): FamilyClockO
   if (time === "now") out.start = "now";
   else if (time) {
     const value = /^-?\d+$/.test(time) ? Number(time) : Date.parse(time);
-    if (Number.isFinite(value)) out.start = value;
+    // Past the range of a Date there is no time to show.
+    if (Math.abs(value) <= MAX_DATE_MS) out.start = value;
   }
   const speed = params.get(CLOCK_KEYS.speed)?.trim();
   if (speed && Number.isFinite(Number(speed))) out.speed = Number(speed);
@@ -40,5 +44,5 @@ export function readClockAddress(search: string | URLSearchParams): FamilyClockO
  * clockAddress(createFamilyClock({ start: Date.UTC(2026, 0, 1), speed: 60 })); // { time: "2026-01-01T00:00:00.000Z", speed: "60", play: "on" }
  */
 export function clockAddress(clock: Pick<FamilyClock, "time" | "speed" | "running">): Record<string, string> {
-  return { [CLOCK_KEYS.time]: new Date(clock.time).toISOString(), [CLOCK_KEYS.speed]: String(clock.speed), [CLOCK_KEYS.play]: clock.running ? "on" : "off" };
+  return { [CLOCK_KEYS.time]: new Date(Math.max(-MAX_DATE_MS, Math.min(MAX_DATE_MS, clock.time))).toISOString(), [CLOCK_KEYS.speed]: String(clock.speed), [CLOCK_KEYS.play]: clock.running ? "on" : "off" };
 }

@@ -239,3 +239,7 @@ test("every icon is stroked paths, and the page footer is written for a build", 
   assert.match(footer, /Sheets to print/);
   assert.match(pageFooterHtml({ href: "c.html" }), /Positions computed for the time shown · <a href="c.html">Data and credits<\/a>/);
 });
+
+test("a speed that is not a number reads as paused", () => {
+  assert.equal(speedWords(Number.NaN, "en", true, WORDS.en), WORDS.en.paused);
+});

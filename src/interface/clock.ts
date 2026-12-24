@@ -47,7 +47,7 @@ const plain = (value: number): string => String(Number(value.toPrecision(3)));
  * speedWords(3600, "en", true, WORDS.en); // "1 hour each second"
  */
 export function speedWords(speed: number, language: Language, running: boolean, words: Pick<InterfaceWords, "paused" | "realTime" | "backwards">): string {
-  if (!running || speed === 0) return words.paused;
+  if (!running || speed === 0 || Number.isNaN(speed)) return words.paused;
   const size = Math.abs(speed);
   let text: string;
   if (size === 1) text = words.realTime;
