@@ -574,7 +574,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         if (Math.abs(dx) + Math.abs(dy) > 3) gesture.moved = true;
         if (!canTurn()) return;
         const r = view.getBoundingClientRect();
-        // Up and down tips it for a mouse; on a finger the browser keeps the vertical drag to scroll the page, and the tilt slider tips it.
+        // Up and down tips it for a mouse; on a finger the browser keeps the vertical drag to scroll the page, and the slider tips it when tilt is the chosen axis.
         const radius = controller.grabRadius === "fit" ? Math.min(r.width, r.height) / 2 : controller.grabRadius;
         take({ ...camera(), ...dragTurn(gesture.camera, dx, dy, { width: r.width, height: r.height }, e.pointerType !== "touch" || controller.immersive, limits, controller.tiltStep, radius * gesture.camera.zoom) });
         emit(false, "drag");

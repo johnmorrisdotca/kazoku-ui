@@ -21,7 +21,7 @@ description: バーが出るのに動かない、タグが認識されない、�
 
 ## 「HTMLElement is not defined」
 
-`element`か`define`のファイルを、サーバーでインポートしています。これらはブラウザーだけでインポートしてください。純粋なパス（`/view-controls`や`/theme-switch`など）は、どこでも安全です（[部品とサブパスの一覧](parts.md)を参照）。[フレームワークとCSP](frameworks-and-csp.md#サーバーで)を参照してください。
+`element`か`define`のファイルを、サーバーでインポートしています。これらはブラウザーだけでインポートしてください。`/view-controls`や`/theme-switch`などの純粋なモジュールは、どこでインポートしても安全です（[部品とサブパスの一覧](parts.md)を参照）。[フレームワークとCSP](frameworks-and-csp.md#サーバーで)もご覧ください。
 
 ## 厳格なポリシーの下で、スタイルが適用されない
 
