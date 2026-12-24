@@ -15,7 +15,7 @@ The public API is every export of every subpath ([API reference](../API.md)) and
 
 ## To 1.2
 
-No changes needed. New in this version: the family's look as parts (`family.css`, `family-style`, `family-template`, `family-readme`, `docs-site`), so that packages no longer need their own copies. To switch, follow [The family's look](family-look.md#moving-a-package-to-the-shared-files).
+No changes needed. New in this version: the family's look as parts (`family.css`, `family-style`, `family-template`, `family-readme`, `docs-site`), so that packages no longer need their own copies. To switch, follow [The family's look](family-look.md#switching-to-the-shared-files).
 
 ## To 1.0
 
