@@ -76,11 +76,15 @@ Do not offer a language until all of its public pages are translated.
 
 ## Existing sites
 
-New sites start with these rules. An existing site moves in this order, and each step can be released by itself:
+Every existing site moves to these rules, one site at a time, and each site is released by itself:
 
-1. Correct the language codes, with redirects and an update of stored settings if either contains the old code.
-2. Give public pages an address per language, with the links between them. Old addresses keep working.
-3. Move the words to next-intl. If the site has its own working library, do this last, one area at a time, and only when that library needs work. Readers gain little from this step alone.
+1. Correct the language codes everywhere, and convert the language that members have saved.
+2. Give public pages an address per language, with the links between them.
+3. Move the words to next-intl and remove the site's own language library. Keep its record of reviewed translations.
+
+Old addresses, cookies and codes need no redirects or fallbacks, because the sites are new. If a site already has many visitors from search, redirect its old addresses.
+
+A site that is not built with Next.js follows the same rules for addresses, words and codes. It can use [use-intl](https://next-intl.dev/docs/environments/core-library), the part of next-intl that works without Next.js.
 
 ## Check
 
