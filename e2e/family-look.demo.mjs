@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { DOCS_CSS } from "../src/docs-site/index.mjs";
 
 // demo/family-look.html: family.css, the page tabs, the Resources list, and the Menu with a row of the page's own.
 
@@ -54,16 +55,25 @@ test("a row of choices looks the same in a fieldset, and an embed panel takes th
   expect(seen.ink.trim()).toBe(seen.page.trim());
 });
 
-test("a short link in the header is as wide as it is high", async ({ page }) => {
+test("a short link in the header is wide enough to touch, with its text in the middle; the docs' side menu starts at the left", async ({ page }) => {
   await page.goto("/family-look.html");
   await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
-  const box = await page.evaluate(() => {
-    const link = document.createElement("a");
-    link.href = "#";
-    link.textContent = "A";
-    document.querySelector("[data-testid=header-nav]").append(link);
-    const { width, height } = link.getBoundingClientRect();
-    return { width, height };
+  await page.addStyleTag({ content: DOCS_CSS });
+  const [header, side] = await page.evaluate(() => {
+    document.body.insertAdjacentHTML("beforeend", '<nav class="docs-side" style="width: 300px"><ul><li></li></ul></nav>');
+    return ["[data-testid=header-nav]", "nav.docs-side li"].map((home) => {
+      const link = document.querySelector(home).appendChild(document.createElement("a"));
+      link.href = "#";
+      link.textContent = "A";
+      const box = link.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(link);
+      const text = range.getBoundingClientRect();
+      return { width: box.width, least: matchMedia("(pointer: coarse)").matches ? 44 : 36, left: text.left - box.left, right: box.right - text.right };
+    });
   });
-  expect(box.width).toBeGreaterThanOrEqual(box.height);
+  expect(header.width).toBeGreaterThanOrEqual(header.least);
+  expect(Math.abs(header.left - header.right)).toBeLessThan(1);
+  expect(side.width).toBeGreaterThan(290);
+  expect(side.left).toBeLessThan(12);
 });

@@ -85,7 +85,8 @@ header p { margin: 2px 0 0; color: var(--muted); }
 @media (min-width: 700px) { .intro { min-height: var(--intro-room-wide); } }
 .name { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
 nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-nav a { text-decoration: none; color: var(--muted); border-radius: var(--control-radius); padding: 0 10px; min-width: var(--control-height); min-height: var(--control-height); display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 600; }
+nav a { text-decoration: none; color: var(--muted); border-radius: var(--control-radius); padding: 0 10px; min-height: var(--control-height); display: inline-flex; align-items: center; font-size: .9rem; font-weight: 600; }
+header nav a { min-width: var(--control-height); justify-content: center; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }
