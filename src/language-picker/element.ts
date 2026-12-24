@@ -162,7 +162,8 @@ export class LanguagePickerElement extends HTMLElement {
   }
 
   #aim(element: Element | undefined): void {
-    if (element === this.#target) return;
+    // Taken out and put back, the element has the same target and no observer, so it needs a new one.
+    if (element === this.#target && this.#watching !== undefined) return;
     this.#watching?.disconnect();
     this.#target = element;
     if (element === undefined) return;

@@ -41,6 +41,7 @@ export class WideToggleElement extends HTMLElement {
 
   #root: ShadowRoot;
   #wide = false;
+  #picked = false;
   #target: Element | undefined;
   #words: Partial<WideWords> = {};
   #ready = false;
@@ -100,7 +101,7 @@ export class WideToggleElement extends HTMLElement {
       ...(this.hasAttribute("address") ? { search: globalThis.location?.search ?? "", addressKey: this.#addressKey() } : {}),
       ...(this.hasAttribute("storage") ? { storage: localStore(), storageKey: this.#storageKey() } : {}),
     });
-    this.#wide = remembered ?? parseWide(this.getAttribute("value")) ?? (target !== undefined ? wideOf(target) : false);
+    this.#wide = remembered ?? (this.#picked ? this.#wide : undefined) ?? parseWide(this.getAttribute("value")) ?? (target !== undefined ? wideOf(target) : false);
     if (target !== undefined) applyWide(target, this.#wide);
     this.#render();
     const onKey = (event: KeyboardEvent): void => {
@@ -126,7 +127,11 @@ export class WideToggleElement extends HTMLElement {
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
-    if (!this.#ready) return;
+    if (!this.#ready) {
+      // Set while the toggle is out of the page, the attribute is newer than an earlier choice.
+      if (name === "value") this.#picked = false;
+      return;
+    }
     if (name === "value") {
       const wide = parseWide(value);
       if (wide !== undefined) this.#choose(wide, "set");
@@ -149,7 +154,8 @@ export class WideToggleElement extends HTMLElement {
   }
 
   #aim(element: Element | undefined): void {
-    if (element === this.#target) return;
+    // Taken out and put back, the element has the same target and no observer, so it needs a new one.
+    if (element === this.#target && this.#watching !== undefined) return;
     this.#watching?.disconnect();
     this.#target = element;
     if (element === undefined) return;
@@ -169,6 +175,7 @@ export class WideToggleElement extends HTMLElement {
     if (this.#target !== undefined) applyWide(this.#target, wide);
     const changed = wide !== this.#wide;
     this.#wide = wide;
+    this.#picked = true;
     this.#render();
     if (this.hasAttribute("address")) this.#address.set(this.#addressKey(), wide ? "on" : null);
     if (this.hasAttribute("storage")) remember(this.#storageKey(), wide ? "on" : "off");

@@ -43,6 +43,7 @@ export class ThemeSwitchElement extends HTMLElement {
 
   #root: ShadowRoot;
   #choice: Theme = "auto";
+  #picked = false;
   #target: Element | undefined;
   #words: Partial<ThemeWords> = {};
   #ready = false;
@@ -99,7 +100,7 @@ export class ThemeSwitchElement extends HTMLElement {
       ...(this.hasAttribute("address") ? { search: globalThis.location?.search ?? "", addressKey: this.#addressKey() } : {}),
       ...(this.hasAttribute("storage") ? { storage: localStore(), storageKey: this.#storageKey() } : {}),
     });
-    this.#choice = remembered ?? parseTheme(this.getAttribute("value")) ?? (target !== undefined && target.hasAttribute("data-theme") ? themeOf(target) : "auto");
+    this.#choice = remembered ?? (this.#picked ? this.#choice : undefined) ?? parseTheme(this.getAttribute("value")) ?? (target !== undefined && target.hasAttribute("data-theme") ? themeOf(target) : "auto");
     if (target !== undefined) applyTheme(target, this.#choice);
     this.#render();
     const media = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
@@ -123,7 +124,11 @@ export class ThemeSwitchElement extends HTMLElement {
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
-    if (!this.#ready) return;
+    if (!this.#ready) {
+      // Set while the switch is out of the page, the attribute is newer than an earlier choice.
+      if (name === "value") this.#picked = false;
+      return;
+    }
     if (name === "value") {
       const theme = parseTheme(value);
       if (theme !== undefined) this.#choose(theme, "set");
@@ -150,7 +155,8 @@ export class ThemeSwitchElement extends HTMLElement {
   }
 
   #aim(element: Element | undefined): void {
-    if (element === this.#target) return;
+    // Taken out and put back, the element has the same target and no observer, so it needs a new one.
+    if (element === this.#target && this.#watching !== undefined) return;
     this.#watching?.disconnect();
     this.#target = element;
     if (element === undefined) return;
@@ -170,6 +176,7 @@ export class ThemeSwitchElement extends HTMLElement {
     if (this.#target !== undefined) applyTheme(this.#target, theme);
     const changed = theme !== this.#choice;
     this.#choice = theme;
+    this.#picked = true;
     this.#render();
     if (this.hasAttribute("address")) this.#address.set(this.#addressKey(), theme === "auto" ? null : theme);
     if (this.hasAttribute("storage")) {
