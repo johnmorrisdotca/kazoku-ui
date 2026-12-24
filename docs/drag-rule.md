@@ -3,17 +3,17 @@
 In every 3D or turnable view of the family (a globe, a garment, a rocket, a card, a device), **the surface under the pointer follows the pointer**:
 
 - Drag right and the surface under the pointer moves right. Drag up and it moves up.
-- The arrow keys agree: Arrow Right moves the surface right, and Arrow Up moves it up (the way a drag up does; `key-tilt="wheel"` swaps only the up and down keys). Shift and Left or Right rolls, clockwise to the right. The wheel moves the view and never tips; Shift and the wheel moves sideways. Ctrl, Command or Alt with the wheel zooms about the pointer. Space and a drag, or the middle button, moves it. A plain left drag still turns. Shift and a left drag rolls, and the surface above the middle moves with the pointer.
-- Auto-turn goes the object's real way: a globe turns west to east, so its surface moves left to right.
+- The arrow keys do the same: Arrow Right moves the surface right, and Arrow Up moves it up (the way a drag up does; `key-tilt="wheel"` swaps only the up and down keys). Shift and Left or Right rolls, clockwise to the right. The wheel moves the view and never tips; Shift and the wheel moves sideways. Ctrl, Command or Alt with the wheel zooms about the pointer. Space and a drag, or the middle button, moves it. A plain left drag still turns. Shift and a left drag rolls, and the surface above the middle moves with the pointer.
+- Auto-turn follows the object's real motion: a globe turns west to east, so its surface moves left to right.
 - On a globe, or any piece with a known on-screen radius, the point you touch **stays under the pointer**: a drag of 40 pixels moves the ground at the middle of the globe by 40 pixels. That is *exact grab*.
 
-The shared controls' numbers (`yaw` goes up as the hand goes right, `tilt` goes up as the hand goes up) are the same in every package; the package decides what they mean in its scene. A package whose scene moves the other way when `yaw` goes up has the drawing's sign wrong, not the controls: change the drawing, never the key or the drag.
+The shared controls' numbers (`yaw` goes up as the pointer goes right, `tilt` goes up as the pointer goes up) are the same in every package; the package decides what they mean in its scene. A package whose scene moves the other way when `yaw` goes up has the drawing's sign wrong, not the controls: change the drawing, never the key or the drag.
 
-A view that has been dragged away is put right with **Centre** (`element.centre()`, and the key Home): the object in the middle at Fit and the default angle.
+**Centre** brings back a view that has been dragged away (`element.centre()`, and the key Home): the object in the middle at Fit and the default angle.
 
 ## Exact grab
 
-By default a drag turns the view by a fixed angle across its size: a half turn (180 degrees) across the width and 60 degrees down the height. On a round object that is not what the hand expects: in a view 300 pixels wide the ground of a globe moves about 1.5 pixels for each pixel of drag sideways and half a pixel up and down, and in a wide view much less. Give the controls the object's radius and the angle comes from it instead:
+By default a drag turns the view by a fixed angle across its size: a half turn (180 degrees) across the width and 60 degrees down the height. On a round object that does not match the pointer: in a view 300 pixels wide the ground of a globe moves about 1.5 pixels for each pixel of drag sideways and half a pixel up and down, and in a wide view much less. Give the controls the object's radius and the angle comes from it instead:
 
 ```html
 <kazoku-view-controls for="globe" grab-radius="120"></kazoku-view-controls>
@@ -23,8 +23,8 @@ By default a drag turns the view by a fixed angle across its size: a half turn (
 - `grab-radius` is the on-screen radius of the globe, in CSS pixels, at Fit (zoom 1). `fit` takes half the smaller side of the view, for a globe that fills it.
 - A drag of *d* pixels then turns the view by *d / radius* radians on both axes, the angle that carries a point at the middle of the face by *d* pixels. At a zoom of *z* the radius is *z* times larger, so the same pixels turn it less.
 - Left out (the default), nothing changes: the fixed angle across the view, as before.
-- In code: `createViewController({ grabRadius: 120 })` and `view.grabRadius = "fit"` (a member that can change at any time), and `dragTurn(..., grabRadius)` and `degreesPerPixel(radius)` in the maths.
-- A finger still does not tilt (the page's own scroll keeps the vertical drag), and the tilt limit holds.
+- In code: `createViewController({ grabRadius: 120 })` and `view.grabRadius = "fit"` (which you can change at any time), and the functions `dragTurn(..., grabRadius)` and `degreesPerPixel(radius)`.
+- A finger still does not tilt (a vertical drag scrolls the page), and the tilt limit still applies.
 
 The exact angle is exact at the middle of the face; near the edge of a sphere the surface moves less than the pointer (the sphere is turning away), which is how a real ball under a finger behaves.
 
@@ -53,7 +53,7 @@ test("the globe follows the hand", async ({ page }) => {
 | `settledPicture(page, view, { before, ready, settle, timeout })`, `windowAround(aim, span)`, `frames(page, count)` | A picture of the view once it has stopped changing; the patch of a picture around a point; a wait for the page's frames. |
 | `bestShift(before, after, w, h, reach)` | The finder itself, on grey values; it runs in Node and has its own unit test. |
 
-`view` is the element the hands are bound to and `picture` what is photographed (the view unless you name another): when the view is much wider than the globe, name the globe's own canvas so that the middle of the picture is ground. `window` is the part of the picture that is followed, `[left, right, top, bottom]` as shares (the middle 40% by default): for a thin object such as a rocket, give the part that holds it. Use a picture with texture in the middle: a plain colour has no ground to follow, and the check says it could not find one. The pictures are taken at CSS pixel scale, so a screen with a pixel ratio of 2 gives the same numbers.
+`view` is the bound element and `picture` is the element that is photographed (the view unless you name another): when the view is much wider than the globe, name the globe's own canvas so that the middle of the picture is ground. `window` is the part of the picture that is followed, `[left, right, top, bottom]` as shares (the middle 40% by default): for a thin object such as a rocket, give the part that holds it. Use a picture with texture in the middle: a plain colour has no ground to follow, and the check says it could not find one. The pictures are taken at CSS pixel scale, so a screen with a pixel ratio of 2 gives the same numbers.
 
 ### When the picture is taken
 
@@ -63,7 +63,7 @@ Two options for a package that needs them, on both checks: `ready`, a function r
 
 ### Which views the picture check fits
 
-The picture check follows the ground at the middle of the picture, so it fits a view whose ground moves there when the hand moves it: a globe, a flat map, a WebGL canvas with texture in the middle. It does not fit a view that turns about its own middle, such as a turntable or a floor drawn with a CSS `matrix3d`: the ground at the middle does not travel, and the finder answers 0,0 or noise whatever `window` is given. Check such a view by a part off the axis instead: name an element that stays at a fixed place on the object (a marker, the nearest corner) and read where it went.
+The picture check follows the ground at the middle of the picture, so it fits a view whose ground moves there during a drag: a globe, a flat map, a WebGL canvas with texture in the middle. It does not fit a view that turns about its own middle, such as a turntable or a floor drawn with a CSS `matrix3d`: the ground at the middle does not travel, and the finder answers 0,0 or noise whatever `window` is given. Check such a view by a part that is not on the axis: name an element that stays at a fixed place on the object (a marker, the nearest corner) and read where it went.
 
 ```js
 import { dragBy, partMovedBy } from "./ground.mjs";
@@ -75,7 +75,7 @@ expect(Math.abs(moved.y)).toBeLessThan(4);
 
 ### Aim
 
-`checkExactGrab` follows a small patch of the picture and starts its drag on it. `aim` is the point, as shares of the picture's width and height (`[0.5, 0.5]`, the middle, by default; the middle of the globe when the globe sits elsewhere in its picture) and `span` the width and height of the patch as a share of the picture (0.2; it was a fixed 0.4 before 0.23, which averages the ground's move over a wide patch). `window: [left, right, top, bottom]` names the patch outright. The point under the pointer is what exact grab promises, so a narrow patch measures that point and not its neighbours; away from the middle of a sphere the ground moves a little less than the pointer, so aim near the middle.
+`checkExactGrab` follows a small patch of the picture and starts its drag on it. `aim` is the point, as shares of the picture's width and height (`[0.5, 0.5]`, the middle, by default; the middle of the globe when the globe sits elsewhere in its picture) and `span` the width and height of the patch as a share of the picture (0.2; it was a fixed 0.4 before 0.23, which averages the ground's move over a wide patch). `window: [left, right, top, bottom]` names the patch outright. Exact grab is about the point under the pointer, so a narrow patch measures that point and not its neighbours; away from the middle of a sphere the ground moves a little less than the pointer, so aim near the middle.
 
 ```js
 await checkExactGrab(page, { view: "#scene", picture: "#globe", radius: 120, aim: [0.5, 0.5], span: 0.1 });

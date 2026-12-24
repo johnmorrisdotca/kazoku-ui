@@ -10,8 +10,8 @@
 
 ### Changed
 
-- **The shared texts are in plainer English:** the README, the package standard, the UX guidelines, the templates, `AGENTS.md`, `CONTRIBUTING.md` and the guides. The rules and the documented behaviour are the same.
-- **The short descriptions in the family list** say what each package is: `hako-devices` is “drawings of computers, phones and game consoles”, and `kumimoji` is “a fast crossword tile game”. `address-plus` is now “address parsing and formatting for seven countries” / 「7か国の住所の解析と整形」. Run `kazoku-family-readme` to update the README block.
+- **The shared texts are in plainer English:** the README, the package standard, the UX guidelines, the templates, `AGENTS.md`, `CONTRIBUTING.md`, the guides and the notes in `docs/`. The rules and the documented behaviour are the same.
+- **The short descriptions in the family list** say what each package is: `hako-devices` is “computer, phone and console drawings”, and `kumimoji` is “a fast crossword tile game”. Run `kazoku-family-readme` to update the README block.
 - **Some labels have new English:** “No matches” (embed panel, collection picker), “No matching favourites.”, “{n} active” (filter bar), “Type of code” and “What to embed” (embed panel, with 「コードの種類」 in Japanese and « Type de code » in French), “Your location” and “Comparison and source” (interface parts), “Table colour” and a shorter Help tip (the Menu). The label keys are the same.
 - **`check-standard.mjs` is version 2026-12-23b,** with clearer messages. The checks are the same. `data-door.ts` has new comments and the same code, so its recorded hash changed: update both files in a package together.
 

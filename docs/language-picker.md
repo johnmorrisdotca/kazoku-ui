@@ -1,8 +1,8 @@
 # Language picker
 
-`<kazoku-language-picker>` offers the languages the page gives, each in its own name (English, 日本語, Français). It writes the choice as `lang` on a target
+`<kazoku-language-picker>` offers the languages that the page lists, each in its own name (English, 日本語, Français). It writes the choice as `lang` on a target
 (the page's `<html>` unless you name another), keeps it in the address and, if asked, in `localStorage`, and tells the page with an event. It translates nothing: your page
-reads the event and says its words.
+listens for the event and changes its own text.
 
 The picker is one button, a globe and the current language code. It opens a list titled “Language” under the button, as the Menu does (a sheet from the bottom on a phone), with each language's own name and, where it differs, its English name in small text under it. `inline` shows a row of buttons instead, for the rare place that needs every language on show; keep it out of the header. See the [shared UX guidelines](ux-guidelines.md).
 
@@ -25,7 +25,7 @@ The picker is one button, a globe and the current language code. It opens a list
 | `value` | The language to start in. Setting it later applies it. |
 | `target` | A CSS selector for the element that gets `lang`. The page's `<html>` by default. Found in the picker's own tree first, so it works inside a shadow root. Or set `element.target = someElement`. |
 | `address` | Keep the choice in the address (`?lang=ja`). `address-key` renames the parameter. |
-| `storage` | Also remember it in `localStorage`. A bare `storage` uses the key `kazoku-lang`; `storage="my-key"` names it. A browser that keeps nothing still switches. |
+| `storage` | Also remember it in `localStorage`. A bare `storage` uses the key `kazoku-lang`; `storage="my-key"` names it. The switch still works in a browser that stores nothing. |
 | `theme` | `light` or `dark`: its own look, otherwise the page's. |
 
 **Which language it starts in**, strongest first: the address, the store, `value`, the reader's languages (`navigator.languages`: a browser asking for `ja-JP` gets `ja`), what the
@@ -46,7 +46,7 @@ Each name carries its own `lang`, so a screen reader says the native name in its
 | `reason` | `init` (once, a moment after it connects, with the start), `user` (a button), `set` (the `value` property or attribute, or the list no longer holding the language), or `external` (something else wrote the target's `lang`). |
 | `target` | The element the choice is written on. |
 
-Something else writing `lang` on the target moves the picker with it, when the new value is one of its codes (`ja-JP` moves it to `ja`).
+When something else writes `lang` on the target, the picker follows, if the new value is one of its codes (`ja-JP` moves it to `ja`).
 
 ## Without the element
 
@@ -62,10 +62,10 @@ languageName("ja"); // "日本語"
 
 ## Content-Security-Policy
 
-The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `demo/csp.html` and `demo/csp-nonce.html` carry a picker under a strict `style-src`.
+The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `demo/csp.html` and `demo/csp-nonce.html` have a picker under a strict `style-src`.
 
-## Looking at it
+## The demo and the tests
 
-Buttons 44 px tall for a finger and 36 px with a mouse, light and dark (it follows the page's `data-theme`, so it is dark when the theme switch forces dark). `pnpm test:demo` plays it in Chromium and WebKit at a phone's width and a desk's
+Buttons 44 px tall for a finger and 36 px with a mouse, light and dark (it follows the page's `data-theme`, so it is dark when the theme switch forces dark). `pnpm test:demo` tests it in Chromium and WebKit at a phone's width and a desk's
 (`e2e/language-picker.demo.mjs`): the globe button and its list, the inline row, each name, `lang` on the page, the event for each reason, a reader whose browser asks for Japanese, the address, the store, a browser with no store,
-another writer of `lang`, a changed list, a picker inside another element's shadow root. The demo's own page, view controls and theme switch answer to it.
+another writer of `lang`, a changed list, a picker inside another element's shadow root. The demo's own page, view controls and theme switch follow it.

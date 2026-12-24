@@ -16,7 +16,7 @@ address and, if asked, in `localStorage`, and tells the page with an event. It n
 :root[data-theme="dark"] { --bg: #121317; color-scheme: dark; }
 ```
 
-That is the family's convention (see each demo's `family.css`): no `data-theme` means the device decides, `light` and `dark` force it. **Auto takes the attribute off**,
+That is the family's convention (see `family.css`): without `data-theme` the device decides, and `light` and `dark` override it. **Auto takes the attribute off**,
 so a page written this way needs nothing else.
 
 ## Attributes
@@ -27,7 +27,7 @@ so a page written this way needs nothing else.
 | `target` | A CSS selector for the element that gets `data-theme`. The page's `<html>` by default. Found in the switch's own tree first, so it works inside another element's shadow root. Or set `element.target = someElement`. |
 | `modes` | Which buttons: `light dark` leaves Auto out. All three by default. |
 | `address` | Keep the choice in the address (`?theme=dark`). Auto leaves the address. `address-key` renames the parameter. |
-| `storage` | Also remember it in `localStorage`. A bare `storage` uses the key `kazoku-theme`; `storage="my-key"` names it. A browser that keeps nothing still switches. |
+| `storage` | Also remember it in `localStorage`. A bare `storage` uses the key `kazoku-theme`; `storage="my-key"` names it. The switch still works in a browser that stores nothing. |
 | `lang` | `en` or `ja`. Otherwise the nearest `lang` above it, else English. |
 | `theme` | `light` or `dark`: its own look, otherwise the page's (see below). |
 
@@ -46,7 +46,7 @@ The choice is read in this order: the address, the store, `value`, then what the
 | `reason` | `init` (once, a moment after it connects), `user` (a button), `set` (the `value` property or attribute), `system` (the device changed while on Auto) or `external` (something else wrote the target's `data-theme`: a page's own button, another switch). |
 | `target` | The element the choice is written on. |
 
-Something else writing `data-theme` on the target moves the switch with it, so two switches on one page agree.
+When something else writes `data-theme` on the target, the switch follows, so two switches on one page always match.
 
 ## Other family parts
 
@@ -76,10 +76,10 @@ applyTheme(document.documentElement, readTheme({ search: location.search, storag
 
 ## Content-Security-Policy
 
-The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `demo/csp.html` and `demo/csp-nonce.html` carry a theme switch under a strict `style-src`.
+The styles are adopted as a constructable stylesheet (see [csp.md](csp.md)); `demo/csp.html` and `demo/csp-nonce.html` have a theme switch under a strict `style-src`.
 
-## Looking at it
+## The demo and the tests
 
-Buttons 44 px tall for a finger and 36 px with a mouse; on a phone the words are left to a screen reader and the icons stay. Labels in English and Japanese ([labels.md](labels.md)). `pnpm test:demo` plays it in Chromium and WebKit
+Buttons 44 px tall for a finger and 36 px with a mouse; on a phone only the icons show, and a screen reader still reads the words. Labels in English and Japanese ([labels.md](labels.md)). `pnpm test:demo` tests it in Chromium and WebKit
 at a phone's width and a desk's (`e2e/theme-switch.demo.mjs`): each button, the page's colours changing, the event for each reason, the address, the store, a browser with no store,
 another writer of `data-theme`, a switch inside another element's shadow root.
