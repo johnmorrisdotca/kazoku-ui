@@ -1024,7 +1024,7 @@ export function familyEmbedBuilder(config) {
       if (option.kind === "number") {
         const { min, max, step } = option.range;
         if ((max - min) / step <= 6) {
-          main = segmented(option, Array.from({ length: Math.round((max - min) / step) + 1 }, (_, at) => String(min + at * step)), (value) => value);
+          main = segmented(option, Array.from({ length: Math.round((max - min) / step) + 1 }, (_, at) => String(Number((min + at * step).toFixed(6)))), (value) => value);
           const heading = globalThis.document.createElement("span");
           heading.className = "fam-label";
           heading.id = `opt-${option.id}-label`;
