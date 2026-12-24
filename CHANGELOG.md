@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A phone's header has one row of links in Japanese too.** On a 360px phone the longer Japanese links used to push the Menu to a second row, so the page moved when the language changed. The links now have less room at their sides below 480px, and the link to the name's section no longer breaks in the middle.
+
 ## [1.15.0] - 2026-12-24
 
 ### Added

@@ -84,9 +84,12 @@ header p { margin: 2px 0 0; color: var(--muted); }
 .intro { min-height: var(--intro-room); }
 @media (min-width: 700px) { .intro { min-height: var(--intro-room-wide); } }
 .name { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
+header .name a { white-space: nowrap; }
 nav { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 nav a { text-decoration: none; color: var(--muted); border-radius: var(--control-radius); padding: 0 10px; min-height: var(--control-height); display: inline-flex; align-items: center; font-size: .9rem; font-weight: 600; }
 header nav a { min-width: var(--control-height); justify-content: center; }
+/* On a phone the Japanese links are wider than the English ones: with less room at their sides both fit in one row, so the page keeps its place when the language changes. */
+@media (max-width: 479px) { header nav { gap: 4px 3px; } header nav a { padding: 0 2px; } header nav a[aria-current="page"] { padding: 0 8px; } }
 nav a:hover { color: var(--ink); }
 nav a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }

@@ -191,3 +191,15 @@ test("the header's reserved room holds the longest family pitch on a narrow phon
     expect(await high(), text).toBe(room);
   }
 });
+
+test("on a phone the links keep to one row in both languages, so the page stays where it is", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const high = [];
+  for (const lang of ["en", "ja"]) {
+    await open(page, `?lang=${lang}`);
+    const rows = await page.locator("header nav > *").evaluateAll((all) => new Set(all.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+    expect(rows, `${lang}: rows of links`).toBe(1);
+    high.push(await page.locator("header").evaluate((el) => el.getBoundingClientRect().height));
+  }
+  expect(high[1]).toBe(high[0]);
+});
