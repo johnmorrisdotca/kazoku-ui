@@ -13,7 +13,7 @@ import { languageOf, type Language, type ThemeWords, wordsFor } from "./words.ts
 
 export { EVENT, TAG };
 
-/** What the `kazoku-themechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-themechange` event. */
 export interface ThemeChangeDetail {
   /** The user's choice: `light`, `dark` or `auto`. */
   choice: Theme;

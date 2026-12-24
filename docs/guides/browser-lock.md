@@ -122,7 +122,7 @@ This writes the folder to a `priority` file beside the lock (`priority-image` wi
 
 ```sh
 npx kazoku-browser-lock status          # free, or who holds it and who waits; exit 1 while a live run holds a native slot; a run in the CI image does not count
-npx kazoku-browser-lock clear           # remove a stale lock; refuses while the holder is running
+npx kazoku-browser-lock clear           # remove a stale lock; fails while the holder is running
 npx kazoku-browser-lock clear --force   # remove it anyway
 ```
 

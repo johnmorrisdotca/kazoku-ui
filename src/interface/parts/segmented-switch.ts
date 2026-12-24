@@ -10,7 +10,7 @@ import { kui, RADII } from "../tokens.ts";
 export const SEGMENTED_SWITCH_TAG = "kazoku-segmented-switch";
 export const SEGMENT_EVENT = "kazoku-segmentchange";
 
-/** What `kazoku-segmentchange` carries in `detail`. */
+/** The `detail` of the `kazoku-segmentchange` event. */
 export interface SegmentChangeDetail {
   /** The new value. */
   value: string;

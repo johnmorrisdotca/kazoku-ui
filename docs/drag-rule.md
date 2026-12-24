@@ -26,7 +26,7 @@ By default a drag turns the view by a fixed angle across its size: a half turn (
 ```
 
 - `grab-radius` is the on-screen radius of the globe, in CSS pixels, at Fit (zoom 1). `fit` takes half the smaller side of the view, for a globe that fills it.
-- A drag of *d* pixels then turns the view by *d / radius* radians on both axes, the angle that carries a point at the middle of the face by *d* pixels. At a zoom of *z* the radius is *z* times larger, so the same pixels turn it less.
+- A drag of *d* pixels then turns the view by *d / radius* radians on both axes, the angle that moves a point at the middle of the face by *d* pixels. At a zoom of *z* the radius is *z* times larger, so the same pixels turn it less.
 - Left out (the default), nothing changes: the fixed angle across the view, as before.
 - In code: `createViewController({ grabRadius: 120 })` and `view.grabRadius = "fit"` (which you can change at any time), and the functions `dragTurn(..., grabRadius)` and `degreesPerPixel(radius)`.
 - A finger still does not tilt (a vertical drag scrolls the page), and the tilt limit still applies.

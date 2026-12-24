@@ -15,7 +15,7 @@ import { languageOf, type Language, type WideWords, wordsFor } from "./words.ts"
 
 export { EVENT, TAG };
 
-/** What the `kazoku-widechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-widechange` event. */
 export interface WideChangeDetail {
   /** Whether the page is wide now. */
   wide: boolean;

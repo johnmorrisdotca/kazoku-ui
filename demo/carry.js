@@ -1,4 +1,4 @@
-// A tiny element that carries the view controls itself with `carryControls`, four ways: the defaults, its own limits, controls off, and with a bar.
+// A tiny element that adds the view controls itself with `carryControls`, four ways: the defaults, its own limits, controls off, and with a bar.
 import "./dist/language-picker/define.js";
 import "./dist/theme-switch/define.js";
 import "./dist/view-controls/define.js";

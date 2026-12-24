@@ -12,7 +12,7 @@ import { languageOf, type Language, type SpeedWords, wordsFor } from "./words.ts
 
 export { EVENT, TAG };
 
-/** What the `kazoku-speedchange` event carries in `detail`. */
+/** The `detail` of the `kazoku-speedchange` event. */
 export interface SpeedChangeDetail {
   /** The current speed: one of `steps`. */
   value: number;

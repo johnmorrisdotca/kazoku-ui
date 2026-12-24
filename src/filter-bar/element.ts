@@ -12,7 +12,7 @@ import { type FilterWords, wordsFor } from "./words.ts";
 
 export { EVENT, TAG };
 
-/** What the `kazoku-filterchange` event carries in `detail`. */
+/** The `detail` of the `kazoku-filterchange` event. */
 export interface FilterChangeDetail {
   /** The current choices by group id. Every group is present, with an empty list if nothing is chosen. */
   value: FilterValue;

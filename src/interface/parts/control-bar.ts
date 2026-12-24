@@ -12,7 +12,7 @@ import { defineBasics } from "./basics.ts";
 export const CONTROL_BAR_TAG = "kazoku-control-bar";
 export const CONTROL_EVENT = "kazoku-control";
 
-/** What `kazoku-control` carries in `detail`: the control that was pressed and its new value. */
+/** The `detail` of the `kazoku-control` event: the control that was pressed and its new value. */
 export interface ControlDetail {
   action: ControlName;
   /** For `look`, the new look; for `layers`, `place` and `flight`, whether it is on; for `play`, whether the clock is running; for `slower` and `faster`, the speed; for `clock`, the new moment. */

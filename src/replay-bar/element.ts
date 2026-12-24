@@ -14,7 +14,7 @@ import { languageOf, type Language, type ReplayWords, wordsFor } from "./words.t
 
 export { EVENT, TAG };
 
-/** What the `kazoku-replay` event carries in `detail`. */
+/** The `detail` of the `kazoku-replay` event. */
 export interface ReplayDetail {
   /** What was pressed. `play` and `pause` share one button. */
   action: "play" | "pause" | "start" | "repeat";

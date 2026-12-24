@@ -4,7 +4,7 @@
 
 ### Changed
 
-- **Plainer English** in the README, the guides, the API reference, error messages, the demo pages and the package description. Errors in the guides are corrected: the view controls' attribute is `axis`, not `turn-axis`; the family clock (`/clock`) is released; and the view controls have 37 label keys, not 23. Some error messages are worded differently, so update any code that matches on their text.
+- **Plainer English** in the README, the guides, the API reference, error messages, the demo pages and the package description. Errors in the guides are corrected: the view controls' attribute is `axis`, not `turn-axis`; the family clock (`/clock`) is released; and the view controls have 37 label keys, not 23. Some error messages are worded differently, so update any code that matches on their text. The API reference shows the whole summary of each export, not just its first line.
 
 ### Fixed
 

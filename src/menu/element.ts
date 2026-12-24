@@ -8,7 +8,7 @@ import { languageOf, parseWhich, type MenuWhich, wordsFor } from "./words.ts";
 
 export { EVENT, TAG };
 
-/** What the `kazoku-menutoggle` event carries in `detail`. */
+/** The `detail` of the `kazoku-menutoggle` event. */
 export interface MenuToggleDetail {
   /** Whether the panel is open after the change. */
   open: boolean;

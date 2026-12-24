@@ -10,7 +10,7 @@ import { kui, SIZES } from "../tokens.ts";
 export const LAYERS_PANEL_TAG = "kazoku-layers-panel";
 export const LAYER_EVENT = "kazoku-layerchange";
 
-/** What `kazoku-layerchange` carries in `detail`. */
+/** The `detail` of the `kazoku-layerchange` event. */
 export interface LayerChangeDetail {
   /** `layer` for one of the view's own layers, `source` for an outside data source. */
   kind: "layer" | "source";

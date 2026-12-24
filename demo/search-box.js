@@ -131,7 +131,7 @@ const LABELS = {
   en: { stars: "Stars", planets: "Planets and moons", craft: "Craft", places: "Places", cities: "Cities", show: "Show", go: "Go", fav: "Favourite", noMaps: "Maps of places are not ready yet", nothing: "nothing yet", none: "none", notDone: "none" },
   ja: { stars: "星", planets: "惑星・衛星", craft: "宇宙機", places: "場所", cities: "都市", show: "表示", go: "移動", fav: "お気に入り", noMaps: "場所の地図はまだ使えません", nothing: "まだありません", none: "なし", notDone: "なし" },
 };
-// which actions each kind carries; `fav` is the toggle
+// which actions each kind has; `fav` is the toggle
 const ACTIONS = { stars: ["show", "go", "fav"], planets: ["show", "go", "fav"], craft: ["go", "fav"], places: ["go"], cities: ["go", "fav"] };
 const DETAIL = {
   en: { stars: "Star", planets: "Planet or moon", craft: "Craft", places: "Place", cities: "City" },

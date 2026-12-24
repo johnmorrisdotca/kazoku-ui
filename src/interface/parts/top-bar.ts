@@ -12,7 +12,7 @@ import { SEGMENT_EVENT, SEGMENTED_SWITCH_TAG, type SegmentChangeDetail } from ".
 export const TOP_BAR_TAG = "kazoku-top-bar";
 export const TOP_BAR_EVENT = "kazoku-topbar";
 
-/** What `kazoku-topbar` carries in `detail`. */
+/** The `detail` of the `kazoku-topbar` event. */
 export interface TopBarDetail {
   /** `search` (the field was submitted; `value` is the text), `culture` (the sky culture changed; `value` is it), `language` (the language changed), or `menu` (the menu button; `value` is whether it is open). */
   action: "search" | "culture" | "language" | "menu";

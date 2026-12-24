@@ -11,7 +11,7 @@ export interface EmbedContext {
   preview: boolean;
 }
 
-/** What the `kazoku-embedchange` event carries in `detail`. */
+/** The `detail` of the `kazoku-embedchange` event. */
 export interface EmbedChangeDetail {
   kind: string;
   size: number;

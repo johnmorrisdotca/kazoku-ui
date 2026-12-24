@@ -10,7 +10,7 @@ import { languageOf, wordsFor, type CollectionWords } from "./words.ts";
 
 export { EVENT, TAG };
 
-/** What `kazoku-collectionchange` carries in `detail`. */
+/** The `detail` of the `kazoku-collectionchange` event. */
 export interface CollectionDetail {
   /** The chosen ids, in the user's order. */
   ids: string[];

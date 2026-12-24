@@ -9,7 +9,7 @@ import { kui, SIZES } from "../tokens.ts";
 export const SCALE_SWITCH_TAG = "kazoku-scale-switch";
 export const SCALE_EVENT = "kazoku-scalechange";
 
-/** What `kazoku-scalechange` carries in `detail`. */
+/** The `detail` of the `kazoku-scalechange` event. */
 export interface ScaleChangeDetail {
   value: ScaleStep;
   previous: ScaleStep | undefined;

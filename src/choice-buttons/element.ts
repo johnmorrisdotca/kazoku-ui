@@ -11,7 +11,7 @@ import { type ChoiceWords, type Language, wordsFor } from "./words.ts";
 
 export { EVENT, TAG };
 
-/** What the `kazoku-choicechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-choicechange` event. */
 export interface ChoiceChangeDetail {
   /** The current value: one of the options' values. */
   value: string;

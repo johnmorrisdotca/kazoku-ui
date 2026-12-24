@@ -74,7 +74,7 @@ const previewOf = (kind, line, lang) => {
   if (line[0] === "jupiter") Object.assign(preview, { picture: "interface-jupiter.svg", pictureAlt: LABELS[lang].jupiter });
   if (line[0] === "mars") {
     const disc = document.createElement("span");
-    // the node is drawn inside the box's own shadow tree, where the page's stylesheet does not reach: it carries its own look
+    // the node is drawn inside the box's own shadow tree, where the page's stylesheet does not reach: it has its own styles
     Object.assign(disc.style, { display: "block", width: "96px", height: "96px", borderRadius: "50%", background: "radial-gradient(circle at 35% 30%, #e8a077, #c1440e 55%, #5e1f05)" });
     disc.className = "disc";
     disc.setAttribute("role", "img");

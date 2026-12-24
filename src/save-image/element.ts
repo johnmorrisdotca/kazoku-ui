@@ -11,7 +11,7 @@ import { languageOf, type SaveWords, wordsFor } from "./words.ts";
 
 export { EVENT, ERROR_EVENT, TAG };
 
-/** What the `kazoku-save` event carries in `detail`. */
+/** The `detail` of the `kazoku-save` event. */
 export interface SaveDetail extends Picture {
   /** The suggested file name, with the extension. */
   filename: string;
@@ -19,7 +19,7 @@ export interface SaveDetail extends Picture {
   reason: "user" | "api";
 }
 
-/** What the `kazoku-saveerror` event carries in `detail`. */
+/** The `detail` of the `kazoku-saveerror` event. */
 export interface SaveErrorDetail {
   format: Format;
   error: Error;

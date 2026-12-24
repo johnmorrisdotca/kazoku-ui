@@ -12,7 +12,7 @@ import { languageOf, type Language, type ScrubberWords, wordsFor } from "./words
 
 export { EVENT, TAG };
 
-/** What the `kazoku-timechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-timechange` event. */
 export interface TimeChangeDetail {
   /** The moment, in milliseconds since 1970 (UTC midnight of the day, or the instant in an instant range). */
   value: number;

@@ -27,7 +27,7 @@ export interface Poster {
   overlapMm?: number;
 }
 
-/** `"all"`: every tile page carries the address and its QR code in the bottom margin; `"ends"`: the first and the last only; `"none"` (the default): neither. */
+/** `"all"`: every tile page has the address and its QR code in the bottom margin; `"ends"`: the first and the last only; `"none"` (the default): neither. */
 export type TileFooter = "none" | "ends" | "all";
 
 /** `"always"` (the default); `"many"`: only a sheet of more than one page; `"never"`. */

@@ -23,7 +23,7 @@ function englishName(code: string): string {
   }
 }
 
-/** What the `kazoku-languagechange` event carries in `detail`. */
+/** The `detail` of the `kazoku-languagechange` event. */
 export interface LanguageChangeDetail {
   /** The chosen language: one of the page's codes, in lower case ("en", "ja"). */
   lang: string;

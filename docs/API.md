@@ -1381,7 +1381,7 @@ class ThemeSwitchElement extends HTMLElement {
 
 ### ThemeChangeDetail
 
-*interface*. What the `kazoku-themechange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-themechange` event.
 
 ```ts
 interface ThemeChangeDetail {
@@ -1541,7 +1541,7 @@ const TAG = "kazoku-menu";
 
 ### MenuToggleDetail
 
-*interface*. What the `kazoku-menutoggle` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-menutoggle` event.
 
 ```ts
 interface MenuToggleDetail {
@@ -1796,7 +1796,7 @@ const TAG = "kazoku-language-picker";
 
 ### LanguageChangeDetail
 
-*interface*. What the `kazoku-languagechange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-languagechange` event.
 
 ```ts
 interface LanguageChangeDetail {
@@ -2025,7 +2025,7 @@ const TAG = "kazoku-collection-picker";
 
 ### CollectionDetail
 
-*interface*. What `kazoku-collectionchange` carries in `detail`.
+*interface*. The `detail` of the `kazoku-collectionchange` event.
 
 ```ts
 interface CollectionDetail {
@@ -3607,7 +3607,7 @@ class TimeScrubberElement extends HTMLElement {
 
 ### TimeChangeDetail
 
-*interface*. What the `kazoku-timechange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-timechange` event.
 
 ```ts
 interface TimeChangeDetail {
@@ -3877,7 +3877,7 @@ const TAG = "kazoku-choice-buttons";
 
 ### ChoiceChangeDetail
 
-*interface*. What the `kazoku-choicechange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-choicechange` event.
 
 ```ts
 interface ChoiceChangeDetail {
@@ -4659,7 +4659,7 @@ const TAG = "kazoku-filter-bar";
 
 ### FilterChangeDetail
 
-*interface*. What the `kazoku-filterchange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-filterchange` event.
 
 ```ts
 interface FilterChangeDetail {
@@ -5261,7 +5261,7 @@ const TAG = "kazoku-save-image";
 
 ### SaveDetail
 
-*interface*. What the `kazoku-save` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-save` event.
 
 ```ts
 interface SaveDetail extends Picture {
@@ -5274,7 +5274,7 @@ interface SaveDetail extends Picture {
 
 ### SaveErrorDetail
 
-*interface*. What the `kazoku-saveerror` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-saveerror` event.
 
 ```ts
 interface SaveErrorDetail {
@@ -5496,7 +5496,7 @@ const TAG = "kazoku-speed-buttons";
 
 ### SpeedChangeDetail
 
-*interface*. What the `kazoku-speedchange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-speedchange` event.
 
 ```ts
 interface SpeedChangeDetail {
@@ -5710,7 +5710,7 @@ const TAG = "kazoku-replay-bar";
 
 ### ReplayDetail
 
-*interface*. What the `kazoku-replay` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-replay` event.
 
 ```ts
 interface ReplayDetail {
@@ -6401,7 +6401,7 @@ type Credits = string | readonly CreditPart[] | ((context: EmbedContext) => stri
 
 ### EmbedChangeDetail
 
-*interface*. What the `kazoku-embedchange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-embedchange` event.
 
 ```ts
 interface EmbedChangeDetail {
@@ -6681,7 +6681,7 @@ class WideToggleElement extends HTMLElement {
 
 ### WideChangeDetail
 
-*interface*. What the `kazoku-widechange` event carries in `detail`.
+*interface*. The `detail` of the `kazoku-widechange` event.
 
 ```ts
 interface WideChangeDetail {
@@ -8779,7 +8779,7 @@ class TopBarElement extends InterfacePart {
 
 ### ControlDetail
 
-*interface*. What `kazoku-control` carries in `detail`: the control that was pressed and its new value.
+*interface*. The `detail` of the `kazoku-control` event: the control that was pressed and its new value.
 
 ```ts
 interface ControlDetail {
@@ -8791,7 +8791,7 @@ interface ControlDetail {
 
 ### LayerChangeDetail
 
-*interface*. What `kazoku-layerchange` carries in `detail`.
+*interface*. The `detail` of the `kazoku-layerchange` event.
 
 ```ts
 interface LayerChangeDetail {
@@ -8804,7 +8804,7 @@ interface LayerChangeDetail {
 
 ### ScaleChangeDetail
 
-*interface*. What `kazoku-scalechange` carries in `detail`.
+*interface*. The `detail` of the `kazoku-scalechange` event.
 
 ```ts
 interface ScaleChangeDetail {
@@ -8817,7 +8817,7 @@ interface ScaleChangeDetail {
 
 ### SegmentChangeDetail
 
-*interface*. What `kazoku-segmentchange` carries in `detail`.
+*interface*. The `detail` of the `kazoku-segmentchange` event.
 
 ```ts
 interface SegmentChangeDetail {
@@ -8832,7 +8832,7 @@ interface SegmentChangeDetail {
 
 ### TopBarDetail
 
-*interface*. What `kazoku-topbar` carries in `detail`.
+*interface*. The `detail` of the `kazoku-topbar` event.
 
 ```ts
 interface TopBarDetail {
@@ -10477,7 +10477,7 @@ interface Tile {
 
 ### TileFooter
 
-*type*. `"all"`: every tile page carries the address and its QR code in the bottom margin; `"ends"`: the first and the last only; `"none"` (the default): neither.
+*type*. `"all"`: every tile page has the address and its QR code in the bottom margin; `"ends"`: the first and the last only; `"none"` (the default): neither.
 
 ```ts
 type TileFooter = "none" | "ends" | "all";
