@@ -134,8 +134,15 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   const take = (next: Camera): void => {
     if (!stepping) stopCentre();
     const rollMax = limits.rollMax;
-    const roll = clamp(wrapYaw(next.roll ?? state.roll ?? 0), -rollMax, rollMax);
-    const held = clampPan({ ...next, roll, zoom: clamp(next.zoom, limits.zoomMin, limits.zoomMax), tilt: clamp(next.tilt, -limits.tiltMax, limits.tiltMax) }, size(), controller.objectSize, controller.freePan);
+    // A number that is not one (NaN, or a property set to undefined) leaves that part of the view as it is.
+    const zoom = next.zoom === undefined || Number.isNaN(next.zoom) ? state.zoom : next.zoom;
+    const tilt = next.tilt === undefined || Number.isNaN(next.tilt) ? state.tilt : next.tilt;
+    const asked = Number.isFinite(next.roll) ? (next.roll as number) : (state.roll ?? 0);
+    const roll = clamp(wrapYaw(asked), -rollMax, rollMax);
+    const yaw = Number.isFinite(next.yaw) ? next.yaw : state.yaw;
+    const panX = Number.isFinite(next.panX) ? next.panX : state.panX;
+    const panY = Number.isFinite(next.panY) ? next.panY : state.panY;
+    const held = clampPan({ ...next, yaw, panX, panY, roll, zoom: clamp(zoom, limits.zoomMin, limits.zoomMax), tilt: clamp(tilt, -limits.tiltMax, limits.tiltMax) }, size(), controller.objectSize, controller.freePan);
     state.yaw = controller.turnable ? wrapYaw(held.yaw) : state.yaw;
     state.tilt = controller.turnable ? held.tilt : state.tilt;
     state.roll = controller.turnable ? roll : state.roll;

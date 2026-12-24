@@ -135,3 +135,10 @@ test("set, panBy and reset say 'api' and say nothing when nothing changed", () =
   assert.deepEqual(changes.map((c) => c.reason), ["api", "api", "api"]);
   assert.deepEqual(controller.view, { x: 0, y: 0, zoom: 1 });
 });
+
+test("a move that is not a number leaves the view where it is", () => {
+  const controller = createPanZoomController();
+  controller.panBy(Number.NaN, 1);
+  controller.zoomBy(2, { x: Number.NaN, y: 0 });
+  assert.deepEqual(controller.view, { x: 0, y: 0, zoom: 1 });
+});

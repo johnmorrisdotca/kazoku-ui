@@ -1173,3 +1173,14 @@ test("zooming none leaves a double press, the page's own zoom and Fit alone, and
   tap(2e9 + 100);
   assert.equal(view.state.zoom, 2);
 });
+
+test("a number that is not one leaves that part of the view as it was", () => {
+  const view = createViewController({ clock: fakeClock().clock, size: () => ({ width: 400, height: 300 }) });
+  view.set({ yaw: 30, tilt: 10, zoom: 2, panX: 5, panY: 6 });
+  const read = () => { const { yaw, tilt, roll, zoom, panX, panY } = view.state; return { yaw, tilt, roll, zoom, panX, panY }; };
+  const kept = read();
+  view.set({ yaw: Number.NaN, tilt: Number.NaN, roll: Number.NaN, zoom: undefined, panX: Number.NaN, panY: undefined });
+  view.zoomAt(Number.NaN, { x: 0, y: 0 });
+  view.zoomBy(Number.NaN);
+  assert.deepEqual(read(), kept);
+});

@@ -60,6 +60,7 @@ export function createPanZoomController(options: PanZoomOptions = {}): PanZoomCo
   let view: PanZoomView = { ...home };
 
   const apply = (next: PanZoomView, reason: PanZoomReason): void => {
+    if (!Number.isFinite(next.x) || !Number.isFinite(next.y)) return;
     if (next.x === view.x && next.y === view.y && next.zoom === view.zoom) return;
     view = next;
     options.onChange?.({ ...view }, reason);
