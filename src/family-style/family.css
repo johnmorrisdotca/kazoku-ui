@@ -84,7 +84,9 @@ header p { margin: 2px 0 0; color: var(--muted); }
 .intro { min-height: var(--intro-room); }
 @media (min-width: 700px) { .intro { min-height: var(--intro-room-wide); } }
 /* A line of Japanese is taller than a line of English unless the height is set, and the page moved when the language changed. */
-.intro p:not(.docs-brand) { line-height: 1.375; }
+.intro p:where(:not(.docs-brand)) { line-height: 1.375; }
+/* A 320px phone takes a sixth line for the longest family pitch; closer lines keep it in the room reserved. */
+@media (max-width: 359px) { .intro p:where(:not(.docs-brand)) { line-height: 1.15; } }
 /* On a wide page a long pitch takes more lines and the links stay at its right; it used to push them to a row of their own. */
 @media (min-width: 1000px) { header .intro { flex: 1 1 0; } }
 .name { margin: 2px 0 0; color: var(--muted); font-size: .85rem; }
