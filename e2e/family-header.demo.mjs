@@ -213,3 +213,13 @@ test("on a wide page a long pitch leaves the links at its right, at the top", as
   await page.locator("header [data-say=pitch]").evaluate((el) => { el.textContent = "A long line about the package. ".repeat(12); });
   expect(await tops()).toEqual([top, top]);
 });
+
+test("a line of the header is as tall in Japanese as in English", async ({ page }) => {
+  await open(page);
+  const heights = await page.evaluate(() => [...document.querySelectorAll("header .intro p")].map((line) => {
+    const measure = (text) => { line.textContent = text; return line.getBoundingClientRect().height; };
+    return [measure("A test page."), measure("テストのページです。")];
+  }));
+  expect(heights).toHaveLength(2);
+  for (const [english, japanese] of heights) expect(japanese).toBe(english);
+});
