@@ -17,7 +17,7 @@ function site(files: Record<string, string>) {
   const out = mkdtempSync(join(tmpdir(), "site-map-"));
   const put = (path: string, text: string) => {
     mkdirSync(dirname(join(out, path)), { recursive: true });
-    writeFileSync(join(out, path), text);
+    writeFileSync(join(out, path), text.replace("<body></body>", `<body>${path}</body>`));
   };
   for (const [path, text] of Object.entries(files)) put(path, text);
   const read = (path: string) => readFileSync(join(out, path), "utf8");
@@ -60,6 +60,21 @@ test("the map lists the pages a person should land on, once each, and gives them
     map.writeSitemap(options);
     assert.equal(read("sitemap.xml"), xml);
     assert.equal((read("index.html").match(/rel="canonical"/g) ?? []).length, 1);
+  } finally {
+    rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test("a page that is at two addresses is listed once, and both name the shorter address", () => {
+  const home = page().replace("<body>", "<body>Home");
+  const { out, read, options } = site({ "index.html": home, "demo/index.html": home, "other.html": page() });
+  try {
+    assert.equal(map.writeSitemap(options).addresses, 2);
+    assert.doesNotMatch(read("sitemap.xml"), /demo/);
+    assert.ok(read("demo/index.html").includes(`<link rel="canonical" href="${siteUrl}" />`));
+    assert.equal(read("index.html"), read("demo/index.html"));
+    assert.deepEqual(map.sitemapProblems(options), []);
+    assert.equal(map.writeSitemap(options).addresses, 2);
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
