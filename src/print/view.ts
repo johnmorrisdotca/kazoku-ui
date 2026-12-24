@@ -45,7 +45,8 @@ export function openPrintView(sheet: HTMLElement, doc: Document = document): Pri
     close() {
       root.remove();
       style.remove();
-      doc.documentElement.removeAttribute(ROOT_ATTRIBUTE);
+      // A view opened after this one still needs the attribute.
+      if (doc.querySelector(`.${ROOT_CLASS}`) === null) doc.documentElement.removeAttribute(ROOT_ATTRIBUTE);
     },
   };
 }

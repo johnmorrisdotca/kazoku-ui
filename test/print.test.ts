@@ -243,6 +243,10 @@ test("the QR picture is one SVG in modules with a quiet zone, and the sheet's fi
   assert.match(qrSvg("Hi", { quiet: 2, dark: "#123", light: "#fff" }), /viewBox="0 0 25 25".*fill="#fff".*fill="#123"/);
 });
 
+test("a colour cannot leave its attribute in the QR picture", () => {
+  assert.ok(!qrSvg("Hi", { dark: '"><script>', light: "<" }).includes("<script"));
+});
+
 test("fitToPage scales a picture to the printable area, keeping its shape, and centres it", () => {
   const tall = fitToPage({ page: "a4", widthMm: 100, heightMm: 200, orientation: "portrait" });
   const area = printableSize("a4");

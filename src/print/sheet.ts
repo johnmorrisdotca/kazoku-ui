@@ -90,13 +90,15 @@ function header(doc: Document, options: SheetOptions, words: PrintWords): HTMLEl
 }
 
 function infoBox(doc: Document, info: SheetInfo, words: PrintWords): HTMLElement | undefined {
+  const flag: [string, string | undefined] = [words.flag, undefined];
   const cells: [string, string | undefined][] = [
-    [words.region, info.region], [words.flag, undefined], [words.latitudeBand, info.latitudeBand], [words.season, info.season], [words.level, info.level], [words.language, info.language],
+    [words.region, info.region], flag, [words.latitudeBand, info.latitudeBand], [words.season, info.season], [words.level, info.level], [words.language, info.language],
     ...(info.more ?? []).map((one): [string, string] => [one.label, one.value]),
   ];
   const box = make(doc, "dl", "kazoku-info");
-  for (const [label, value] of cells) {
-    const isFlag = label === words.flag && !info.more?.some((one) => one.label === label);
+  for (const entry of cells) {
+    const [label, value] = entry;
+    const isFlag = entry === flag;
     if (isFlag ? !info.flagSrc : value === undefined || value === "") continue;
     const cell = make(doc, "div");
     cell.append(make(doc, "dt", undefined, label));

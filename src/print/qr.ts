@@ -1,6 +1,8 @@
 // A QR Code encoder (ISO/IEC 18004) written for this package: byte mode, error-correction level M, versions 1 to 20 (up to 666 bytes), the mask chosen by the standard's four penalty rules.
 // Pure: no DOM. `qrMatrix` gives the modules; `qrSvg` gives a picture of them for a printed sheet.
 
+import { escapeHtml } from "../page-frame/text.ts";
+
 /** For each version (1 to 20) at level M (exported for the tests): [error-correction codewords per block, blocks of the first size, data codewords in each, blocks of the second size, data codewords in each]. */
 export const BLOCKS: readonly (readonly [number, number, number, number, number])[] = [
   [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0], [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
@@ -262,5 +264,5 @@ export function qrSvg(text: string, options: QrSvgOptions = {}): string {
       x = end;
     }
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="${light}"/><path d="${d}" fill="${dark}"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="QR code"><rect width="${size}" height="${size}" fill="${escapeHtml(light)}"/><path d="${d}" fill="${escapeHtml(dark)}"/></svg>`;
 }
