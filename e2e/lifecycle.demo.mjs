@@ -197,3 +197,17 @@ test("a choice made before the first insertion does not override the page at a l
   });
   expect(seen).toEqual(["light", false, "light"]);
 });
+
+test("an embed panel keeps a size, and a tab its attribute names, set before it is in the page", async ({ page }) => {
+  const seen = await page.evaluate(async () => {
+    await import("/dist/embed-panel/define.js");
+    const sized = document.createElement("kazoku-embed-panel");
+    sized.size = 480;
+    const tabbed = document.createElement("kazoku-embed-panel");
+    tabbed.setAttribute("kinds", "html image");
+    tabbed.kind = "image";
+    document.body.append(sized, tabbed);
+    return [sized.size, tabbed.kind, tabbed.kinds.join(" ")];
+  });
+  expect(seen).toEqual([480, "image", "html image"]);
+});

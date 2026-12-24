@@ -95,7 +95,8 @@ export class EmbedPanelElement extends HTMLElement {
   }
 
   set size(size: number | string) {
-    if (this.#sizes.length > 0) this.#choose({ size: nearestSize(size, this.#sizes) }, "set");
+    // Before the panel is in the page and without a list of its own, the sizes are the usual ones.
+    this.#choose({ size: nearestSize(size, this.#sizes.length > 0 ? this.#sizes : parseSizes(null)) }, "set");
   }
 
   /** The tabs, in order. Setting a list (or a string such as `html react iframe`) redraws them. */
@@ -275,6 +276,8 @@ export class EmbedPanelElement extends HTMLElement {
     if (!this.#ready) {
       // Set while the panel is out of the page, the attribute is newer than an earlier choice.
       if (name === "kind" || name === "size") this.#picked[name] = false;
+      else if (name === "kinds") this.#kinds = parseKinds(value);
+      else if (name === "sizes") this.#sizes = parseSizes(value);
       return;
     }
     if (name === "kinds") this.#aimKinds(parseKinds(value));
