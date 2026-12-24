@@ -35,7 +35,7 @@ description: 各サブパスの内容と、サーバーで読み込めるかど�
 | `@johnmorrisdotca/kazoku-ui/speed-buttons` | 速さのボタンの段階、速さの表記、最も近い段階、アドレスのキーです。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/speed-buttons/element` | `SpeedButtonsElement` クラスです（ブラウザーが必要です）。 |
 | `@johnmorrisdotca/kazoku-ui/speed-buttons/define` | タグが空いているときだけ `<kazoku-speed-buttons>` を一度登録します。 |
-| `@johnmorrisdotca/kazoku-ui/embed-panel` | 7種類のコードとその内容（`embedSnippet`）、サイズ、選択欄の検索、埋め込みパネルのラベルです。サーバーでも読み込めます。 |
+| `@johnmorrisdotca/kazoku-ui/embed-panel` | 7種類のコードを作る関数（`embedSnippet`）、サイズ、選択欄の検索、埋め込みパネルのラベルです。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/embed-panel/element` | `EmbedPanelElement` クラスです（ブラウザーが必要です）。 |
 | `@johnmorrisdotca/kazoku-ui/embed-panel/define` | タグが空いているときだけ `<kazoku-embed-panel>` を一度登録します。 |
 | `@johnmorrisdotca/kazoku-ui/detail-view` | 全画面の詳細ビューのタブ、キー、対象の大きさ、ラベルです。サーバーでも読み込めます。 |
