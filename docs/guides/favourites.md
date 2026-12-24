@@ -2,10 +2,10 @@
 title: Favourites
 section: how-to
 order: 31
-description: A heart button for any item and a My favourites panel, stored on the device, with export, import and an optional sync to an account.
+description: A heart button for any item and a My favourites panel, stored on the device, with export, import and optional sync to an account.
 ---
 
-`<kazoku-favourite-button>` is the heart on an item, and `<kazoku-favourites>` is the "My favourites" panel. Both use the same store, so a new favourite appears in the panel immediately, also from another tab. The part does not send any data.
+`<kazoku-favourite-button>` is the heart button on an item, and `<kazoku-favourites>` is the "My favourites" panel. They share one store, so a new favourite appears in the panel immediately, including favourites added in another tab. The part sends no data anywhere.
 
 ```html
 <kazoku-favourite-button favourite-id="wakusei:body:mars" kind="body" title="Mars" title-ja="火星" href="/planets.html?body=mars"></kazoku-favourite-button>
@@ -23,39 +23,39 @@ description: A heart button for any item and a My favourites panel, stored on th
 
 ## Ids
 
-An id is stable and starts with the package, `package:kind:key`: `wakusei:body:mars`, `hoshi:star:HR2491`, `hoshi:constellation:Ori`, `chikyu:satellite:25544`. `favouriteId(pkg, kind, key)` builds one. The panel groups the favourites by `kind`, or by the middle part of the id if `kind` is not set.
+An id is stable and starts with the package name, as `package:kind:key`: `wakusei:body:mars`, `hoshi:star:HR2491`, `hoshi:constellation:Ori`, `chikyu:satellite:25544`. `favouriteId(pkg, kind, key)` builds one. The panel groups favourites by `kind`, or by the middle part of the id if `kind` is not set.
 
-## The heart
+## The heart button
 
 | Attribute | Effect |
 |---|---|
 | `favourite-id` | The id. Required |
-| `title`, `title-ja` | The name, in English and Japanese. The button's label for screen readers is "Add Mars to favourites" or "Remove Mars from favourites" |
-| `kind` | The group in the panel. By default from the id |
-| `href` | The link to the item. By default the page's own address. Only http, https and relative addresses become a link in the panel |
-| `store-key` | The localStorage key. `kazoku-favourites` by default; a package can have its own list |
-| `lang`, `theme` | As for the other parts: by default from the page |
+| `title`, `title-ja` | The name in English and Japanese. Screen readers hear "Add Mars to favourites" or "Remove Mars from favourites" |
+| `kind` | The group in the panel. Default: taken from the id |
+| `href` | A link to the item. Default: the current page's address. Only http, https and relative addresses become links in the panel |
+| `store-key` | The localStorage key, `kazoku-favourites` by default. A package can keep its own list |
+| `lang`, `theme` | As for other parts; default: the page's |
 
-The button is `aria-pressed`, at least 44 px square for touch and 36 px with a mouse, and sends `kazoku-favouritechange` (`{ id, saved, reason }`, bubbling and composed). `toggle()` and `saved` do the same from script.
+The button has `aria-pressed`, is at least 44 px square on touch screens and 36 px with a mouse, and sends `kazoku-favouritechange` (`{ id, saved, reason }`, bubbling and composed). From script, use `toggle()` and `saved`.
 
 ## The panel
 
-The panel lists the favourites in groups by kind, with the newest first in each group. The search covers titles in both languages, kinds and notes. Each favourite has its title as a link, the date it was added, a note and a remove button. Export downloads `kazoku-favourites.json`. Import adds the favourites of such a file, including any that were removed here. Remove all empties the list. After each action, screen readers read a short message. `kindLabels` sets the headings; a kind without a label is shown as it is.
+The panel lists favourites grouped by kind, newest first in each group. Search covers titles in both languages, kinds and notes. Each favourite has a linked title, the date it was added, a note and a remove button. Export downloads `kazoku-favourites.json`, and Import adds the favourites from such a file, including ones removed here. Remove all empties the list. Screen readers announce a short message after each action. `kindLabels` sets the headings; a kind without a label is shown as is.
 
 ## The store
 
-`favouritesFor(key)` returns the store that the elements share, and `createFavourites({ key, storage, now })` creates a separate one (a test can pass its own `storage`). The store saves the list as versioned JSON, `{ "version": 1, "items": [...] }`, in localStorage. If the browser cannot save it, the list still works until the page is closed.
+`favouritesFor(key)` returns the store shared by the elements, and `createFavourites({ key, storage, now })` creates a separate one (tests can pass their own `storage`). The store saves the list in localStorage as versioned JSON, `{ "version": 1, "items": [...] }`. If the browser cannot save it, the list still works until the page is closed.
 
-| Method | |
+| Method | What it does |
 |---|---|
 | `list()`, `get(id)`, `has(id)`, `filter(query)` | The saved favourites, newest first |
-| `add(input)`, `remove(id)`, `toggle(input)`, `setNote(id, note)`, `clear()` | Changes. Adding an existing favourite keeps its date and note |
-| `exportJson()`, `importJson(json, "merge" \| "replace")` | The file. `importJson` returns the number of favourites read, and 0 for text that is not a favourites file |
-| `subscribe(listener)` | Called on every change with `{ reason, id }` |
+| `add(input)`, `remove(id)`, `toggle(input)`, `setNote(id, note)`, `clear()` | Change the list. Adding an existing favourite keeps its date and note |
+| `exportJson()`, `importJson(json, "merge" \| "replace")` | Export and import. `importJson` returns the number of favourites read, or 0 if the text is not a favourites file |
+| `subscribe(listener)` | Called with `{ reason, id }` on every change |
 
 ## Syncing to an account
 
-The page can provide its own sync. Without one, the store does not sync:
+The page can supply its own sync. Without one, the store does not sync:
 
 ```ts
 import { type Favourite, favouritesFor } from "@johnmorrisdotca/kazoku-ui/favourites";
@@ -69,8 +69,8 @@ store.setSync({
 console.log(await store.sync());
 ```
 
-`sync()` pulls the list, merges it (the latest change of each id is used), saves the result and pushes it. A removed favourite is still in the pushed list, marked `removed`, so that another device does not add it again; `store.all()` returns that list. If `pull` or `push` fails, `sync()` rejects and the list does not change.
+`sync()` pulls the remote list, merges it (the latest change to each id wins), saves the result and pushes it. A removed favourite stays in the pushed list, marked `removed`, so that another device does not add it back; `store.all()` returns this list. If `pull` or `push` fails, `sync()` rejects and the local list is unchanged.
 
-Import `FavouriteButtonElement` and `FavouritesElement` from `favourites/element`, or use `defineFavourites` from `favourites/define`. The pure `favourites` entry exports the store, `favouriteId`, `parseFavourites`, `mergeFavourites`, `filterFavourites`, `groupByKind`, `safeLink`, `readFavourite`, `stringifyFavourites`, `visibleFavourites`, `titleIn`, `DEFAULT_STORE_KEY`, `FILE_VERSION`, `WORDS`, `TAG`, `BUTTON_TAG` and `EVENT`, and can be imported on a server.
+Import `FavouriteButtonElement` and `FavouritesElement` from `favourites/element`, or call `defineFavourites` from `favourites/define`. The pure `favourites` entry can be imported on a server and exports the store, `favouriteId`, `parseFavourites`, `mergeFavourites`, `filterFavourites`, `groupByKind`, `safeLink`, `readFavourite`, `stringifyFavourites`, `visibleFavourites`, `titleIn`, `DEFAULT_STORE_KEY`, `FILE_VERSION`, `WORDS`, `TAG`, `BUTTON_TAG` and `EVENT`.
 
 [Demo](https://johnmorrisdotca.github.io/kazoku-ui/favourites.html)

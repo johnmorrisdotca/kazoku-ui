@@ -2,10 +2,10 @@
 title: Collection picker
 section: how-to
 order: 28
-description: Search a list from the page, and add, remove and reorder the chosen items. Labels in English and Japanese.
+description: Search a list supplied by the page, and add, remove and reorder chosen items. English and Japanese labels.
 ---
 
-The page provides a list of items. The picker searches it, shows the chosen items, and reports their ids in order.
+The page provides a list of items. The picker searches it, shows the chosen items and reports their ids in order.
 
 ```html
 <script type="module">
@@ -21,15 +21,15 @@ The page provides a list of items. The picker searches it, shows the chosen item
 <kazoku-collection-picker lang="en"></kazoku-collection-picker>
 ```
 
-Each item is `{ kind, id, name, group, keywords }`. `name` is the displayed name, in the user's language. The search also uses `group` and `keywords`. `value` is the list of chosen ids, in order. Duplicates in `items` and `value` are ignored, and setting `value` reports `reason: "set"`. A press or the Enter key reports `reason: "user"`.
+Each item is `{ kind, id, name, group, keywords }`. `name` is the display name, in the user's language; search also matches `group` and `keywords`. `value` is the list of chosen ids, in order. Duplicates in `items` and `value` are ignored. Setting `value` reports `reason: "set"`, and a press or the Enter key reports `reason: "user"`.
 
-The search text is prepared when `items` is set, and each search scans it once, which is fast enough for about 17,000 items. An empty query shows no suggestions. A query shows at most 8 (`limit` changes that). Every word of the query must match, and case and accents are ignored.
+The search text is indexed when `items` is set, and each search scans it once, which is fast enough for about 17,000 items. An empty query shows no suggestions, and a query shows at most 8 (change this with `limit`). Every word of the query must match, ignoring case and accents.
 
-The chosen rows have Move up, Move down and Remove. Move up on the first row and Move down on the last do nothing.
+Each chosen item has Move up, Move down and Remove buttons. Move up on the first item and Move down on the last do nothing.
 
-`lang="ja"` selects the Japanese labels. By default the page's language is used, and any language other than Japanese is English.
+`lang="ja"` selects the Japanese labels. The default is the page's language, and any language other than Japanese gets English.
 
-`CollectionPickerElement` is the class. `defineCollectionPicker` registers the tag, if it is not already registered.
+`CollectionPickerElement` is the class. `defineCollectionPicker` registers the tag if it is not already registered.
 
 ```ts
 import { addId, indexItems, moveId, removeId, searchItems, SUGGEST_LIMIT } from "@johnmorrisdotca/kazoku-ui/collection-picker";

@@ -2,15 +2,15 @@
 title: Detail view
 section: how-to
 order: 23
-description: A full-screen view of one item, with its drawing as large as the screen allows and never scrolled away, the player under it, the name and tabs beside it on a wide screen or under it on a phone, and the keys for the next item, the tabs and closing.
+description: "A full-screen view of one item, with its drawing as large as the screen allows and always visible, a player under it, the name and tabs beside it on a wide screen or below it on a phone, and keys for the next item, the tabs and closing."
 ---
 
-`<kazoku-detail-view>` is a full-screen view of one item (a crest, a flag, a planet, a word). It is a view, not a pop-up: it covers the page, the rest of the page cannot be reached while it is open, and Close, or Esc, goes back to the list. The drawing comes first and is the largest thing, fully visible on a laptop (1280×800) and on a phone (390×844).
+`<kazoku-detail-view>` is a full-screen view of one item (a crest, a flag, a planet, a word). It is a view rather than a pop-up: it covers the page, which cannot be used while it is open, and Close or Esc returns to the list. The drawing comes first and is the largest element, fully visible on a laptop (1280×800) and on a phone (390×844).
 
-- **A wide screen (over 800 px): two panes.** On the left the drawing, as large as the height allows, with a slim player under it. On the right a bar (previous, next, Close), the header (the title, a line under it, small marks), the tabs and a panel that scrolls by itself. The drawing never scrolls away.
-- **A phone (800 px and under): one column.** The drawing the page's full width on top, then the player, the header and the tabs. When the page scrolls, the drawing shrinks into a small sticky header (72 px), with the tabs under it.
+- **Wide screens (over 800 px): two panes.** On the left is the drawing, as large as the height allows, with a slim player under it. On the right are a bar (previous, next, Close), a header (title, subtitle, small badges), the tabs and a panel that scrolls on its own. The drawing never scrolls out of view.
+- **Phones (800 px and under): one column.** The full-width drawing is at the top, followed by the player, header and tabs. As the page scrolls, the drawing shrinks into a small sticky header (72 px) with the tabs under it.
 
-The element handles the layout and the keys. It does not draw the item or change the address: a page that keeps `?open=<id>` there handles the events (see below).
+The element handles layout and keys. It does not draw the item or change the address: a page that stores `?open=<id>` in its address does so by handling the events (see below).
 
 ## Use it
 
@@ -31,55 +31,55 @@ The element handles the layout and the keys. It does not draw the item or change
 </script>
 ```
 
-The slotted children stay in your page: your ids, your CSS and your scripts keep working on them.
+The slotted children stay in your page, so your ids, CSS and scripts still apply to them.
 
 ## Sizing the drawing
 
-The element sets three custom properties on itself, in pixels, from the space the subject has (and again when the window changes, or on a phone when the page scrolls): `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size`, the largest square in that space. Size your drawing by them:
+The element sets three custom properties on itself, in pixels, based on the space available for the subject: `--kazoku-subject-width`, `--kazoku-subject-height` and `--kazoku-subject-size` (the largest square that fits). They are updated when the window changes size and, on a phone, when the page scrolls. Use them to size your drawing:
 
 ```css
 #drawing { width: var(--kazoku-subject-size); height: var(--kazoku-subject-size); }
 ```
 
-A drawing that is not square uses the width and the height. The colours come from `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, as in every part; set them from the page's own tokens. `--kazoku-detail-z` sets the layer (1000 by default).
+A drawing that is not square can use the width and height. Colours come from `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, as in every part; set them from your page's tokens. `--kazoku-detail-z` sets the stacking order (default 1000).
 
 ## The tabs
 
-Each child with `slot="tab"` is one section and one tab. `data-tab` is its id (its `id` is used if there is none), `data-label` its name and `data-label-ja` its Japanese name. `data-off` takes it out of the row (a Variants tab for an item with no variants). Only the chosen section shows; the others get `hidden`. The tabs are a tab list: ← and → move between them (wrapping), Home and End go to the first and last. With one tab, the row is not shown. Change a label, add a section or turn one off at any time: the element follows.
+Each child with `slot="tab"` is one section with its tab. `data-tab` is its id (or else its `id`), `data-label` its name and `data-label-ja` its Japanese name. `data-off` removes it from the row (for example, a Variants tab on an item without variants). Only the selected section is shown; the others are `hidden`. The tabs form a tab list: ← and → move between them (wrapping around), and Home and End go to the first and last. With only one tab, the row is hidden. The element follows changes to labels and added or disabled sections at any time.
 
-`tab="draw"` on the element, or `element.tab = "draw"`, chooses a tab.
+Set `tab="draw"` on the element, or `element.tab = "draw"`, to select a tab.
 
-## The keys
+## Keys
 
-| Key | |
+| Key | What it does |
 |---|---|
-| ← and → | The previous and the next item, when the page has one that way (`has-prev`, `has-next`; the buttons in the bar are then enabled). The element sends `kazoku-detailstep`; the page shows the other item. Not while a field, a slider or a tab has the focus. |
+| ← and → | Previous or next item, if there is one (`has-prev`, `has-next`, which also enable the buttons in the bar). The element sends `kazoku-detailstep`, and the page shows the other item. Ignored while a field, slider or tab has focus. |
 | Esc | Close. |
-| ← → Home End on the tabs | Move between the tabs. |
+| ← → Home End on the tabs | Move between tabs. |
 
 ## Attributes, properties and events
 
-| | |
+| Attribute | Meaning |
 |---|---|
-| `open` | Shown. The `open` property does the same. While it is open the rest of the page is inert and the page behind does not scroll; closing returns the focus to the element that had it. |
-| `tab` | The tab shown. |
-| `has-prev`, `has-next` | The page has an item before, or after, this one. |
-| `label` | The view's name for a screen reader when there is no title. |
-| `lang` | `en` or `ja`; otherwise the page's `lang`, and the labels change when it does. |
-| `theme` | `light` or `dark`; otherwise the page's colours. |
-| `words` (property) | Your own labels over the language's: `{ close, previous, next, tabs }`. |
+| `open` | Shows the view (also the `open` property). While open, the rest of the page is inert and does not scroll. Closing returns focus to the element that had it. |
+| `tab` | The selected tab. |
+| `has-prev`, `has-next` | There is an item before or after this one. |
+| `label` | The view's accessible name when there is no title. |
+| `lang` | `en` or `ja`. Default: the page's `lang`; the labels change with it. |
+| `theme` | `light` or `dark`. Default: the page's colours. |
+| `words` (property) | Your own labels in place of the built-in ones: `{ close, previous, next, tabs }`. |
 
 | Event | `detail` |
 |---|---|
-| `kazoku-detailclose` | `{ reason: "button" \| "key" }`. Cancelable: a page that wants to do something first (or go back in its history) calls `preventDefault()` and closes the view itself. |
+| `kazoku-detailclose` | `{ reason: "button" \| "key" }`. Cancelable: to do something first (such as going back in history), call `preventDefault()` and close the view yourself. |
 | `kazoku-detailstep` | `{ step: -1 \| 1, reason }`. Show the neighbouring item. |
 | `kazoku-detailtab` | `{ tab, reason: "user" \| "key" \| "set" }`. |
 | `kazoku-detailchange` | `{ open }`. |
 
 ## The address and Back
 
-Keep the open item in the address (`?open=<id>`) with `history.pushState` when an item is opened or the next one is shown, and handle `popstate` by showing that item, or closing the view when there is none. Then Back steps back through the items and ← → and the links inside the view work as the reader expects. [The demo](../../demo/detail.html) does it in about thirty lines.
+Store the open item in the address (`?open=<id>`) with `history.pushState` when an item is opened or the next one is shown. On `popstate`, show that item, or close the view if there is none. Back then steps back through the items, and ← → and links inside the view behave as users expect. [The demo](../../demo/detail.html) does this in about thirty lines.
 
-## Parts and pure functions
+## Subpaths and pure functions
 
-`@johnmorrisdotca/kazoku-ui/detail-view` imports on a server: `tabsOf`, `chooseTab`, `nextTab`, `stepOf`, `keepsKey`, `subjectSize`, `squareIn`, the event names (`EVENT_CLOSE`, `EVENT_STEP`, `EVENT_TAB`, `EVENT_CHANGE`), the three property names (`SUBJECT_PROPERTIES`), the phone's width (`PHONE_MAX_WIDTH_PX`, 800) and the small subject's size (`COLLAPSED_PX`, 72), and the labels. `/element` has the `DetailViewElement` class, `/define` registers the tag with `defineDetailView()` (only if it is free). Shadow parts for your own styling: `shell`, `bar`, `previous`, `next`, `close`, `stage`, `subject`, `player`, `head`, `badge`, `tabs`, `tab`, `panel`.
+`@johnmorrisdotca/kazoku-ui/detail-view` can be imported on a server. It exports `tabsOf`, `chooseTab`, `nextTab`, `stepOf`, `keepsKey`, `subjectSize`, `squareIn`, the event names (`EVENT_CLOSE`, `EVENT_STEP`, `EVENT_TAB`, `EVENT_CHANGE`), the three property names (`SUBJECT_PROPERTIES`), the phone breakpoint (`PHONE_MAX_WIDTH_PX`, 800), the collapsed subject size (`COLLAPSED_PX`, 72) and the labels. `/element` has the `DetailViewElement` class, and `/define` registers the tag with `defineDetailView()` (only if it is not already registered). The shadow parts for styling are `shell`, `bar`, `previous`, `next`, `close`, `stage`, `subject`, `player`, `head`, `badge`, `tabs`, `tab` and `panel`.

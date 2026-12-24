@@ -2,10 +2,10 @@
 title: Frameworks and CSP
 section: how-to
 order: 10
-description: Use the parts in plain HTML, React, Vue, Svelte and Angular, render on a server, register a tag yourself, and use a strict Content-Security-Policy.
+description: Use the parts in plain HTML, React, Vue, Svelte and Angular, render on a server, register a tag yourself and use a strict Content Security Policy.
 ---
 
-Every part is a standard custom element, so it works in any framework that can render a custom tag. Get a reference to the element and listen for one event; the element draws its own buttons. The pure modules beside the elements (`view-controls`, `theme-switch`, `language-picker`, `save-image` and `address-state`) do not use the DOM when they are imported, so they work on a server.
+Every part is a standard custom element, so it works in any framework that can render a custom tag. Get a reference to the element and listen for one event; the element draws its own buttons. The pure modules beside the elements (`view-controls`, `theme-switch`, `language-picker`, `save-image` and `address-state`) do not touch the DOM on import, so they work on a server.
 
 ## Plain HTML
 
@@ -21,7 +21,7 @@ Every part is a standard custom element, so it works in any framework that can r
 </script>
 ```
 
-Without a bundler, the browser needs an import map with the address of each subpath:
+Without a bundler, the browser needs an import map with the address of each subpath you import:
 
 ```html
 <script type="importmap">
@@ -34,7 +34,7 @@ Without a bundler, the browser needs an import map with the address of each subp
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
 
-Each `define` file imports the files it needs by relative path, so only the names in your own code need a mapping. With a bundler, no mapping is needed.
+Each `define` file imports its dependencies by relative path, so only the names used in your own code need a mapping. With a bundler, no mapping is needed.
 
 ## React
 
@@ -63,7 +63,7 @@ export function Viewer({ draw }) {
 
 ## Vue 3
 
-Tell the compiler the tags are custom elements (`isCustomElement` for `kazoku-`), then use a ref and one listener:
+Tell the compiler that `kazoku-` tags are custom elements (with `isCustomElement`), then use a ref and one listener:
 
 ```vue
 <script setup>
@@ -120,7 +120,7 @@ export class LanguageComponent implements AfterViewInit {
 
 ## On a server
 
-The elements extend `HTMLElement` when their module is evaluated, so a `define` or `element` import fails on a server with "HTMLElement is not defined". Import those only in the browser (in React, inside an effect or a dynamic import with server rendering off). The pure modules work anywhere:
+The element classes extend `HTMLElement` when their module is evaluated, so importing a `define` or `element` file on a server fails with "HTMLElement is not defined". Import those only in the browser (in React, inside an effect or with a dynamic import with server rendering off). The pure modules work anywhere:
 
 ```js
 import { applyTheme, themeOf } from "@johnmorrisdotca/kazoku-ui/theme-switch";
@@ -138,11 +138,11 @@ console.log(PARTS.length > 5);
 // true
 ```
 
-`PARTS` lists the subpaths of the parts in the order they were added. To render the right language and theme on the server, read the request's address and cookies with `startingLanguage` and `readTheme`, and set `lang` and `data-theme` on `<html>` in the markup.
+`PARTS` lists the parts' subpaths in the order they were added. To render the right language and theme on the server, pass the request's address and cookies to `startingLanguage` and `readTheme`, and set `lang` and `data-theme` on `<html>` in the markup.
 
 ## Registering a tag yourself
 
-`define` files register a tag once, if it is not already registered: they call `customElements.get` first. The function that the import runs is also exported: `defineViewControls`, `defineThemeSwitch`, `defineLanguagePicker`, `defineSaveImage`, `defineSpeedButtons` and `defineEmbedPanel`. To register a tag yourself, or with another name, import the class from the `element` path and register it:
+`define` files register their tag only if it is not already registered (they call `customElements.get` first). The function that the import runs is also exported: `defineViewControls`, `defineThemeSwitch`, `defineLanguagePicker`, `defineSaveImage`, `defineSpeedButtons` and `defineEmbedPanel`. To register a tag yourself, or under another name, import the class from the `element` path:
 
 ```html
 <script type="module">
@@ -154,11 +154,11 @@ console.log(PARTS.length > 5);
 <site-theme></site-theme>
 ```
 
-## Content-Security-Policy
+## Content Security Policy
 
-The package works on a page with a strict `style-src`: no `'unsafe-inline'`, no style hashes. The styles of each element are in its shadow root, as a constructable stylesheet in `adoptedStyleSheets`. `style-src` does not block these, because they are not inline markup. Chrome, Edge, Firefox and Safari 16.4 or later support them.
+The package works on pages with a strict `style-src`, without `'unsafe-inline'` or style hashes. Each element's styles are in its shadow root as a constructable stylesheet in `adoptedStyleSheets`, which `style-src` does not block because it is not inline markup. Chrome, Edge, Firefox and Safari 16.4 or later support this.
 
-In a browser without constructable stylesheets (older Safari), the element adds a `<style>` with the same styles to its shadow root. A strict `style-src` blocks that unless it has the page's nonce. The element copies its own `nonce` to the `<style>`, so give the element the nonce from your server.
+In a browser without constructable stylesheets (older Safari), the element adds a `<style>` with the same styles to its shadow root, which a strict `style-src` blocks unless it has the page's nonce. The element copies its own `nonce` to the `<style>`, so give the element the nonce from your server.
 
 ```html no-check
 <meta http-equiv="content-security-policy" content="style-src 'self' 'nonce-r4nd0m'">
@@ -167,17 +167,17 @@ In a browser without constructable stylesheets (older Safari), the element adds 
 <script type="module">import "@johnmorrisdotca/kazoku-ui/view-controls/define";</script>
 ```
 
-To set the nonce from a script, use `element.nonce = "r4nd0m"` before the element is connected.
+To set the nonce from a script, assign `element.nonce = "r4nd0m"` before the element is connected.
 
 | Directive | Value | Why |
 |---|---|---|
-| `script-src` | `'self'` (or where you serve the package from) | the package consists of modules and does not use `eval` or inline scripts |
-| `style-src` | `'self'`, and `'nonce-...'` only to support browsers without constructable stylesheets | the elements add no external stylesheet and no inline style of their own |
-| `img-src` | `data:`, only to save an SVG or an element as a PNG | the picture is drawn through an image with a `data:` URL; a canvas does not need this |
+| `script-src` | `'self'` (or wherever you serve the package from) | the package consists of modules and uses no `eval` or inline scripts |
+| `style-src` | `'self'`, plus `'nonce-...'` only for browsers without constructable stylesheets | the elements add no external stylesheet or inline styles |
+| `img-src` | `data:`, only to save an SVG or element as PNG | the picture is drawn through an image with a `data:` URL; a canvas does not need this |
 | `connect-src`, `font-src` | nothing | the package loads nothing from the network |
 
-No part sets a `style` attribute through markup. The controller sets `touch-action` on the view through the CSSOM, which a strict `style-src` allows. The demo's `csp.html` runs under `style-src 'self'` and `csp-nonce.html` under a nonce; add `?fallback` to either to test the `<style>` version. `pnpm test:demo` tests these demos in Chromium and WebKit. See also the repository's [CSP notes](../csp.md).
+No part sets a `style` attribute in markup. The controller sets `touch-action` on the view through the CSSOM, which a strict `style-src` allows. The demo's `csp.html` runs under `style-src 'self'` and `csp-nonce.html` with a nonce; add `?fallback` to either to test the `<style>` fallback. `pnpm test:demo` tests both in Chromium and WebKit. See also the repository's [CSP notes](../csp.md).
 
 ## Summary
 
-The styles are a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` needs no `'unsafe-inline'` and no hash. A browser without support for them gets a `<style>` with the element's `nonce`. The full policy is in [docs/csp.md](../csp.md), and the demo's `csp.html` runs under a strict policy.
+The styles are a constructable stylesheet (`adoptedStyleSheets`), so a page with `style-src 'self'` needs no `'unsafe-inline'` or hashes. A browser without support gets a `<style>` with the element's `nonce`. The full policy is in [docs/csp.md](../csp.md), and the demo's `csp.html` runs under a strict policy.
