@@ -168,8 +168,8 @@ test("an entry that loads parts later is measured by its own file, whichever par
     writeFileSync(join(root, "src", "picker.ts"), `export const load = () => Promise.all([${parts.map((i) => `import("./part${i}.ts")`).join(", ")}]);\n`);
     for (const i of parts) writeFileSync(join(root, "src", `part${i}.ts`), `export const rows = [${rows(i === 7 ? 400 : 50)}];\n`);
     const { entries } = await docs.measureBundles(root);
-    const picker = entries["./picker"]!;
-    assert.ok(picker.minified < 800, `the entry's own file is measured (${picker.minified} bytes)`);
+    const picker = entries["./picker"];
+    assert.ok(picker !== undefined && picker.minified < 800, `the entry's own file is measured (${picker?.minified} bytes)`);
     assert.equal(picker.chunks?.count, parts.length);
   } finally {
     rmSync(root, { recursive: true, force: true });
