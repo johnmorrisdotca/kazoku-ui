@@ -105,3 +105,8 @@ test("every label is in English and Japanese, and a tab says the family's word, 
   assert.equal(kindLabel("image", "en", { image: "Image address" }), "Image address");
   assert.equal(kindLabel("png", "en"), "png");
 });
+
+test("the Angular template keeps a value with a backtick, a ${ or a backslash as it was written", () => {
+  const code = embedSnippet("angular", { ...spec, attrs: [["value", "a`b ${c} \\d"]] });
+  assert.ok(code.includes('value="a\\`b \\${c} \\\\d"'), code);
+});
