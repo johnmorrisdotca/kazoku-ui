@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **A header line is as tall in Japanese as in English**, so a page no longer jumps by a few pixels when the language changes. A text that runs to one more line in one language still moves it. / 見出し部分の一行の高さが日本語と英語で同じになり、言語を切り替えたときにページが数ピクセル動かなくなりました。片方の言語で一行多くなる文章では、今も高さが変わります。
+- **The size tool measures an entry's own file.** For an entry that loads parts later, `kazoku-docs-site size` could give the size of one of those parts. Measure such a package again. / 後から部品を読み込むエントリーで、`kazoku-docs-site size` がその部品のサイズを出すことがありました。いまはエントリー自身のファイルを測ります。そのようなパッケージは測り直してください。
+- **Docs pages in Markdown have working links.** `api:` names with a hyphen and `entry:` links were left as written. A build into the folder that holds the guides now stops with an error instead of deleting them. / ドキュメントの Markdown 版で、ハイフンを含む `api:` と `entry:` のリンクが正しいアドレスになりました。ガイドが入っているフォルダーへの出力は、ガイドを消さずにエラーにします。
+- **A choice is not lost when the address cannot be written at once**, and a page key or choice named like a property of every object (`constructor`, `toString`) is read like any other. / アドレスの書き込みに一度失敗しても、選んだ内容が残るようになりました。`constructor` や `toString` のような名前も、ほかの名前と同じように読めます。
+- **A link with an impossible time no longer breaks the clock.** A `?time` past the range of a date is left out, and a time or speed that is not a number is ignored. / 日付の範囲を超える `?time` があっても、時計が止まらなくなりました。数でない時刻や速さは無視します。
+- **Parts keep what a page set on them.** A theme switch, language picker or Wide toggle still follows its target after it is moved, and a choice, an embed panel's kinds and sizes, or speed steps set before the element is in the page are kept. / テーマ切り替え、言語選択、ワイド切り替えは、移動した後も対象に従います。ページに追加する前に設定した値、埋め込みパネルの種類とサイズ、速さの段階も残ります。
+- **The control bar reads its `look` attribute**, and an object card keeps the keyboard focus when its values are refreshed. / 操作バーが `look` 属性を読むようになりました。情報カードは値を更新しても、キーボードの操作位置が変わりません。
+- **A number that is not one leaves a view as it was** in view controls and pan and zoom. / 表示の操作と移動・拡大で、数でない値を渡しても、表示はそのままになります。
+- **Printing.** A colour given to the QR picture cannot leave its attribute, closing one print view leaves another in place, and a name such as `constructor` is not taken as a paper size. / 印刷まわりを直しました。QR コードの色の値が属性の外に出ることはありません。印刷画面を一つ閉じても、ほかの画面はそのままです。`constructor` のような名前は用紙サイズとして扱いません。
+- **Smaller corrections.** A renderer removed while it loads draws nothing, a second save while one is running leaves the button busy, the Angular snippet keeps a backtick or backslash as written, and the builder's number buttons no longer read like 0.30000000000000004. / 読み込み中に取り除いた描画は何も描きません。保存中にもう一度押しても、処理中の表示が残ります。Angular のコードは、バッククォートやバックスラッシュをそのまま保ちます。作成画面の数値ボタンは 0.30000000000000004 のような表示になりません。
+
 ## [1.18.0] - 2026-12-24
 
 ### Added
