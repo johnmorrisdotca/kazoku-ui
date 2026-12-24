@@ -176,3 +176,24 @@ test("an information box keeps the flag when another item is also called Flag", 
   });
   expect(cells).toEqual([1, "FlagFlagnew"]);
 });
+
+test("a choice made before the first insertion does not override the page at a later one", async ({ page }) => {
+  const seen = await page.evaluate(async () => {
+    for (const part of ["theme-switch", "wide-layout"]) await import(`/dist/${part}/define.js`);
+    const target = document.body.appendChild(document.createElement("div"));
+    target.id = "later-target";
+    const theme = document.createElement("kazoku-theme-switch");
+    const wide = document.createElement("kazoku-wide-toggle");
+    for (const element of [theme, wide]) element.setAttribute("target", "#later-target");
+    theme.value = "dark";
+    wide.wide = true;
+    document.body.append(theme, wide);
+    theme.remove();
+    wide.remove();
+    target.setAttribute("data-theme", "light");
+    target.setAttribute("data-wide", "off");
+    document.body.append(theme, wide);
+    return [theme.value, wide.wide, target.getAttribute("data-theme")];
+  });
+  expect(seen).toEqual(["light", false, "light"]);
+});

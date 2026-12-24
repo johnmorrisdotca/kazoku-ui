@@ -44,6 +44,7 @@ export class ThemeSwitchElement extends HTMLElement {
   #root: ShadowRoot;
   #choice: Theme = "auto";
   #picked = false;
+  #connected = false;
   #target: Element | undefined;
   #words: Partial<ThemeWords> = {};
   #ready = false;
@@ -100,7 +101,7 @@ export class ThemeSwitchElement extends HTMLElement {
       ...(this.hasAttribute("address") ? { search: globalThis.location?.search ?? "", addressKey: this.#addressKey() } : {}),
       ...(this.hasAttribute("storage") ? { storage: localStore(), storageKey: this.#storageKey() } : {}),
     });
-    this.#choice = remembered ?? (this.#picked ? this.#choice : undefined) ?? parseTheme(this.getAttribute("value")) ?? (target !== undefined && target.hasAttribute("data-theme") ? themeOf(target) : "auto");
+    this.#choice = remembered ?? (this.#picked && !this.#connected ? this.#choice : undefined) ?? parseTheme(this.getAttribute("value")) ?? (target !== undefined && target.hasAttribute("data-theme") ? themeOf(target) : "auto");
     if (target !== undefined) applyTheme(target, this.#choice);
     this.#render();
     const media = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
@@ -110,6 +111,7 @@ export class ThemeSwitchElement extends HTMLElement {
     media?.addEventListener("change", onSystem);
     this.#stop.push(() => media?.removeEventListener("change", onSystem));
     this.#ready = true;
+    this.#connected = true;
     // Fired after the page has had a chance to add listeners; `value` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch("init");

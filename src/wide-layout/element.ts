@@ -42,6 +42,7 @@ export class WideToggleElement extends HTMLElement {
   #root: ShadowRoot;
   #wide = false;
   #picked = false;
+  #connected = false;
   #target: Element | undefined;
   #words: Partial<WideWords> = {};
   #ready = false;
@@ -101,7 +102,7 @@ export class WideToggleElement extends HTMLElement {
       ...(this.hasAttribute("address") ? { search: globalThis.location?.search ?? "", addressKey: this.#addressKey() } : {}),
       ...(this.hasAttribute("storage") ? { storage: localStore(), storageKey: this.#storageKey() } : {}),
     });
-    this.#wide = remembered ?? (this.#picked ? this.#wide : undefined) ?? parseWide(this.getAttribute("value")) ?? (target !== undefined ? wideOf(target) : false);
+    this.#wide = remembered ?? (this.#picked && !this.#connected ? this.#wide : undefined) ?? parseWide(this.getAttribute("value")) ?? (target !== undefined ? wideOf(target) : false);
     if (target !== undefined) applyWide(target, this.#wide);
     this.#render();
     const onKey = (event: KeyboardEvent): void => {
@@ -113,6 +114,7 @@ export class WideToggleElement extends HTMLElement {
     this.ownerDocument.addEventListener("keydown", onKey);
     this.#stop.push(() => this.ownerDocument.removeEventListener("keydown", onKey));
     this.#ready = true;
+    this.#connected = true;
     // Fired after the page has had a chance to add listeners; `wide` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch("init");
