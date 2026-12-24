@@ -345,10 +345,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     },
     centre(animate = true) {
       stopCentre();
-      const from = camera();
+      const from = shot();
       const to: Camera = { yaw: 0, tilt: 0, roll: 0, zoom: 1, panX: 0, panY: 0 };
       const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
-      const same = from.yaw === 0 && from.tilt === 0 && from.zoom === 1 && from.panX === 0 && from.panY === 0;
+      const same = from.yaw === 0 && from.tilt === 0 && (from.roll ?? 0) === 0 && from.zoom === 1 && from.panX === 0 && from.panY === 0;
       if (!animate || reduced || same || destroyed) {
         take(to);
         emit(true, "centre");

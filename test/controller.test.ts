@@ -710,6 +710,26 @@ test("centre puts the object back in the middle at Fit and the default angle, in
   assert.equal(clock.pending(), false, "and the loop is done");
 });
 
+test("centre moves over frames when only the roll was changed, and a view already at the start says so at once", () => {
+  const rolled = make();
+  rolled.view.set({ roll: 60 }, true);
+  rolled.seen.length = 0;
+  rolled.view.centre();
+  assert.equal(rolled.clock.pending(), true, "it moves over frames");
+  rolled.clock.step(0);
+  rolled.clock.step(100);
+  const roll = rolled.view.state.roll ?? 0;
+  assert.ok(roll > 0 && roll < 60, "on the way");
+  assert.ok(rolled.seen.length > 1 && rolled.seen.every((one) => !one.final), "the steps are not final");
+  rolled.clock.step(200);
+  assert.equal(rolled.view.state.roll, 0);
+  assert.equal(rolled.seen[rolled.seen.length - 1]?.final, true);
+  const still = make();
+  still.view.centre();
+  assert.equal(still.clock.pending(), false, "nothing to move");
+  assert.deepEqual(still.seen.map((one) => [one.reason, one.final]), [["centre", true]]);
+});
+
 test("centre with animate false, or for a reader who prefers reduced motion, goes at once; a hand on the view stops it where it is", () => {
   const instant = make();
   instant.view.set({ yaw: 120, zoom: 3, panX: 80 }, true);

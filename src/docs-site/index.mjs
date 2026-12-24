@@ -148,7 +148,7 @@ export const DOCS_WORDS = {
     install: "インストール", startHere: "最初に読む", homeTitle: "{name} ドキュメント", onThisPage: "このページの内容", previous: "前へ", next: "次へ",
     apiIndex: "すべてのエクスポートを1ページで", llms: "言語モデル向けのドキュメント", allExports: "エクスポート {n}個",
     englishOnly: "リファレンスの説明と例は英語です。見出しと目次は日本語です。", untranslated: "このガイドはまだ日本語に訳されていないため、英語で表示しています。",
-    foot: "パッケージ自身のソース、ドキュメントコメント、ガイドから作っています。", nameLink: "名前について（英語）", apiTitle: "{name} API：すべてのエクスポート",
+    foot: "パッケージ自身のソース、ドキュメントコメント、ガイドから作っています。", nameLink: "名前について", apiTitle: "{name} API：すべてのエクスポート",
     apiIntro: "すべてのエントリーポイントのすべてのエクスポートです。それぞれに専用のページがあります。このページは、以前の1ページ版リファレンスのURLをそのまま残しています。",
     notFoundHeading: "",
   },

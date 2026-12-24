@@ -238,9 +238,9 @@ loader.highlight("planets\u0000mars", { id: "mars", label: "火星" }, "planets"
 
 `close()`は候補を閉じ、`clear()`は欄を空にし、`focus()`はフォーカスします。色はファミリー共通の`--kazoku-ink`、`--kazoku-surface`、`--kazoku-line`、`--kazoku-accent`で決まり、ライトとダークに対応します。入力欄は、サイトのヘッダーに合わせられるよう、ボックスに設定する3つのカスタムプロパティも読みます。`--kazoku-search-height`(入力欄の高さ。既定は`36px`、指で使うときは`44px`です)、`--kazoku-search-focus-color`(フォーカスリングの色。既定は文字色)、`--kazoku-search-focus-width`(リングの太さ。既定は`2px`)です。未設定なら見た目はこれまでと同じです。リングはフォーカスを示す唯一の手がかりなので、2px以上で、ページの背景と見分けがつく色にしてください。候補はボックスの幅いっぱいに広がり、指で触れるときはタップできる部分はどれも44px以上です（「コンパクトな見た目」を参照）。動くものはないので、動きを止める設定は要りません。
 
-## ことば
+## ラベル
 
-ことばは英語、日本語、フランス語で、どのキーも3言語すべてにあります（`WORDS`、`wordsFor(language, overrides)`）。
+ラベルは英語、日本語、フランス語で、どのキーも3言語すべてにあります（`WORDS`、`wordsFor(language, overrides)`）。
 
 | キー | English | 日本語 |
 |---|---|---|
