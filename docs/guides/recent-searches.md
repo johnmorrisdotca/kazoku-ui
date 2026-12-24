@@ -2,10 +2,10 @@
 title: Recent searches
 section: how-to
 order: 30
-description: Add a local search history under an existing search input, with keyboard controls and English and Japanese labels.
+description: Add a local search history below a search input, with keyboard controls and English and Japanese labels.
 ---
 
-Place `<kazoku-recent-searches>` directly below the input. Give `for` the input's ID in the same document or shadow root. Use a site-specific `store-key` and reuse it on pages that share the same search history.
+Place `<kazoku-recent-searches>` directly below the input, and set `for` to the input's ID in the same document or shadow root. Choose a `store-key` specific to your site, and reuse it on pages that should share a history.
 
 ```html
 <form id="search">
@@ -32,7 +32,7 @@ Place `<kazoku-recent-searches>` directly below the input. Give `for` the input'
 </script>
 ```
 
-Typing filters the list. A plain Enter saves the query, and the form submits as usual. Call `remember(text)` when the user searches another way, such as clicking a submit button. Picking a past query fills the input and sends `kazoku-recentpick` with `{ text }`. Handle that event to run your search again.
+Typing filters the list. A plain Enter saves the query and submits the form as usual. If the user searches another way, such as by clicking a submit button, call `remember(text)`. Picking a past query fills the input and sends `kazoku-recentpick` with `{ text }`; handle that event to run the search again.
 
 | Key | Action |
 |---|---|
@@ -42,18 +42,18 @@ Typing filters the list. A plain Enter saves the query, and the form submits as 
 | Escape | Close the list |
 | Tab | Reach each search button, its remove button and Clear all |
 
-History is newest first. A repeated query moves back to the top. Matching and deduplication ignore case and character-width differences. `remove(text)` removes one query, and `clear()` removes all queries under the active key. Calling `remove()` without an argument removes the element itself. Each change sends `kazoku-recentchange` with `{ items, reason }`. The reason is `remember`, `remove` or `clear`. Both events bubble across shadow roots.
+The newest query is first, and a repeated query moves back to the top. Matching and deduplication ignore case and character width. `remove(text)` removes one query, and `clear()` removes every query under the current key. (Without an argument, `remove()` removes the element itself.) Each change sends `kazoku-recentchange` with `{ items, reason }`, where `reason` is `remember`, `remove` or `clear`. Both events bubble across shadow roots.
 
 | Attribute | Effect |
 |---|---|
 | `for` | ID of the search input |
-| `store-key` | Local storage key. Without a key or without storage, the history is in memory only |
-| `max` | Positive whole number of entries to keep. Defaults to 10 |
+| `store-key` | Local storage key. Without a key, or without storage, the history is kept in memory only |
+| `max` | Number of entries to keep, a positive whole number. The default is 10 |
 | `lang` | `en` or `ja`, inherited from the page when omitted |
 | `theme` | `light` or `dark`, inherited from the page or the device when omitted |
 
-The panel uses the tokens from [the family's stylesheet](family-look.md). The `panel`, `pick`, `remove` and `clear` shadow parts can be styled by the page.
+The panel uses the tokens from [the family's stylesheet](family-look.md). Your page can style the `panel`, `pick`, `remove` and `clear` shadow parts.
 
-Import `RecentSearchesElement` from `recent-searches/element` for the class, or use `defineRecentSearches` from `recent-searches/define` to register it in another registry. The pure `recent-searches` entry exports `parseHistory`, `parseMax`, `rememberSearch`, `removeSearch`, `filterSearches`, `DEFAULT_MAX` and the bilingual `WORDS`. It also exports `TAG`, `PICK_EVENT`, `CHANGE_EVENT` and the event types `RecentPickDetail` and `RecentChangeDetail`.
+The class is `RecentSearchesElement`, from `recent-searches/element`; `defineRecentSearches`, from `recent-searches/define`, registers it in another registry. The `recent-searches` entry has no DOM code. It exports `parseHistory`, `parseMax`, `rememberSearch`, `removeSearch`, `filterSearches`, `DEFAULT_MAX`, the bilingual `WORDS`, `TAG`, `PICK_EVENT`, `CHANGE_EVENT` and the event types `RecentPickDetail` and `RecentChangeDetail`.
 
 [Demo](https://johnmorrisdotca.github.io/kazoku-ui/recent-searches.html)

@@ -2,10 +2,10 @@
 title: Theme switch
 section: how-to
 order: 5
-description: Light, Dark and Auto as one row of buttons that sets data-theme on the page, stores the choice in the address and in localStorage, and sends one event.
+description: Light, Dark and Auto buttons in one row. The switch sets data-theme on the page, stores the choice in the address and localStorage, and sends an event.
 ---
 
-`<kazoku-theme-switch>` is a row of buttons for Light, Dark and Auto. It sets the choice as `data-theme` on a target (the page's `<html>` by default) and sends an event. It can store the choice in the address and in `localStorage`. The colours of the page come from your CSS, which reads `data-theme`.
+`<kazoku-theme-switch>` is a row of buttons for Light, Dark and Auto. It sets `data-theme` on a target (the page's `<html>` by default) and sends an event, and it can store the choice in the address and in `localStorage`. Your CSS reads `data-theme` and sets the colours.
 
 ![The demo's header: the language picker and the theme switch](../images/switches-light.webp)
 
@@ -18,7 +18,7 @@ description: Light, Dark and Auto as one row of buttons that sets data-theme on 
 </script>
 ```
 
-Write your colours like the rest of the family: without `data-theme` the device's setting applies, and `light` and `dark` override it. **Auto removes the attribute.** This CSS is enough:
+Follow the family's convention: without `data-theme`, the device's setting applies, and `light` and `dark` override it. **Auto removes the attribute.** This CSS is enough:
 
 ```css
 :root { color-scheme: light dark; --bg: #fff; }
@@ -28,17 +28,17 @@ Write your colours like the rest of the family: without `data-theme` the device'
 
 ## Attributes
 
-| Attribute | |
+| Attribute | Meaning |
 |---|---|
-| `value` | `light`, `dark` or `auto`: the choice. Setting it later applies it. |
-| `target` | A CSS selector for the element that gets `data-theme`. The page's `<html>` by default. Found in the switch's own tree first, so it works inside another element's shadow root. Or set `element.target = someElement`. |
-| `modes` | The buttons to show: `light dark` omits Auto. All three by default. |
+| `value` | The choice: `light`, `dark` or `auto`. Changing it applies it. |
+| `target` | A CSS selector for the element that gets `data-theme`: the page's `<html>` by default. The switch searches its own tree first, so it works inside another element's shadow root. You can also set `element.target = someElement`. |
+| `modes` | The buttons to show, all three by default. `light dark` leaves out Auto. |
 | `address` | Store the choice in the address (`?theme=dark`). Auto removes it. `address-key` renames the parameter. |
-| `storage` | Also store it in `localStorage`. Without a value, the key is `kazoku-theme`; `storage="my-key"` sets another key. If the browser cannot store it, the switch still works. |
+| `storage` | Also store it in `localStorage`, under `kazoku-theme`, or under your own key with `storage="my-key"`. If the browser cannot store it, the switch still works. |
 | `lang` | `en` or `ja`. By default the nearest `lang` above it, or English. |
 | `theme` | `light` or `dark` for this element only. By default the page's theme. |
 
-The switch uses the first of these: the address, the stored choice, `value`, the target's current `data-theme`, and Auto. `element.value` gets and sets the choice; `element.scheme` is the current theme (`light` or `dark`; with Auto, the device's). `element.words = { auto: "System" }` replaces labels. The colours are the custom properties `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`; the parts are `group` and `button`.
+The starting choice comes from the first of these: the address, the stored choice, `value`, the target's current `data-theme`, and Auto. `element.value` gets and sets the choice, and `element.scheme` is the theme in effect (`light` or `dark`; with Auto, the device's). `element.words = { auto: "System" }` replaces labels. Style it with `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent` and the parts `group` and `button`.
 
 ## The event
 
@@ -47,15 +47,15 @@ The switch uses the first of these: the address, the stored choice, `value`, the
 | Field | Meaning |
 |---|---|
 | `choice` | `light`, `dark` or `auto`. |
-| `scheme` | `light` or `dark`: the current theme. |
-| `reason` | `init` (a moment after it connects), `user` (a button), `set` (the `value` property or attribute), `system` (the device changed while on Auto) or `external` (other code changed the target's `data-theme`: a page's own button, another switch). |
+| `scheme` | The theme in effect: `light` or `dark`. |
+| `reason` | `init` (just after it connects), `user` (a button), `set` (the `value` property or attribute), `system` (the device's setting changed while on Auto) or `external` (other code, such as another switch or the page's own button, changed the target's `data-theme`). |
 | `target` | The element that has the choice. |
 
-If other code changes `data-theme` on the target, the switch changes too, so two switches on one page always match.
+The switch also follows other changes to `data-theme` on the target, so two switches on one page always agree.
 
 ## Other family parts
 
-If a part draws with the page's colours (a canvas, an SVG background), listen to the event and redraw it. The view controls follow the device's setting. To make them follow the choice of Light or Dark too, set their `theme`:
+If a part draws with the page's colours (such as a canvas or an SVG background), redraw it when you receive the event. The view controls follow the device's setting; to make them follow the user's Light or Dark choice too, set their `theme`:
 
 ```html
 <kazoku-theme-switch id="switch"></kazoku-theme-switch>
@@ -75,7 +75,7 @@ If a part draws with the page's colours (a canvas, an SVG background), listen to
 
 ## Without the element
 
-The functions of the element can be imported on a server. To avoid a flash of the wrong colours, read the stored choice and apply it early, from a script in the head:
+You can import the element's functions on a server. To avoid a flash of the wrong colours, read the stored choice and apply it early, from a script in the head:
 
 ```js
 import { THEMES, THEME_ADDRESS_KEY, THEME_ATTRIBUTE, THEME_STORAGE_KEY, applyTheme, parseModes, parseTheme, readTheme, resolveTheme, themeOf } from "@johnmorrisdotca/kazoku-ui/theme-switch";
@@ -98,19 +98,19 @@ console.log(JSON.stringify(target.attributes), themeOf(target));
 // {} auto
 ```
 
-`readTheme({ search, addressKey, storage, storageKey })` reads the address first, then the storage (if it throws, it is treated as empty). `applyTheme(target, choice)` sets or removes `data-theme`. `resolveTheme(choice, prefersDark)` returns `light` or `dark`. `themeOf(target)` returns the choice of a target. `parseModes(text)` and `parseTheme(text)` parse attributes. `TAG` and `EVENT` are the names of the tag and the event, and `WORDS` and `wordsFor` have the labels.
+`readTheme({ search, addressKey, storage, storageKey })` reads the address and then the storage (storage that throws is treated as empty). `applyTheme(target, choice)` sets or removes `data-theme`, and `themeOf(target)` returns a target's choice. `resolveTheme(choice, prefersDark)` returns `light` or `dark`. `parseModes(text)` and `parseTheme(text)` parse attribute values. `TAG` and `EVENT` are the names of the tag and event, and `WORDS` and `wordsFor` provide the labels.
 
 ## Strict policies
 
-The styles are a constructable stylesheet, so a page with `style-src 'self'` needs no other setting: see [Frameworks and CSP](frameworks-and-csp.md).
+The styles are a constructable stylesheet, so a page with `style-src 'self'` needs no other setting. See [Frameworks and CSP](frameworks-and-csp.md).
 
 ## At a glance
 
-`<kazoku-theme-switch>` is one row of buttons for Light, Dark and Auto. It sets `data-theme` on the page's `<html>` or another `target` (Auto removes it, so that the device's setting applies), stores the choice in the address (`address`) and optionally in `localStorage` (`storage`), and sends `kazoku-themechange`.
+`<kazoku-theme-switch>` is one row of Light, Dark and Auto buttons. It sets `data-theme` on the page's `<html>` or another `target` (Auto removes it, so that the device's setting applies), stores the choice in the address (`address`) and optionally in `localStorage` (`storage`), and sends `kazoku-themechange`.
 
 ```html
 <kazoku-theme-switch address storage></kazoku-theme-switch>
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
 
-The attributes, the event, the functions for a server or a script in the head, and the CSS are in [docs/theme-switch.md](../theme-switch.md). The demo has one in its header.
+[docs/theme-switch.md](../theme-switch.md) covers the attributes, the event, the functions for a server or a script in the head, and the CSS. The demo has a switch in its header.

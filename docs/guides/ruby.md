@@ -5,9 +5,9 @@ order: 32
 description: How to show kana readings above kanji names and labels.
 ---
 
-In English mode, add furigana to kanji names and labels that appear on the page. In Japanese mode, add it to names and uncommon readings, such as crest names, surnames and place names. Keep romaji on its own line wherever the page already shows it that way.
+In English mode, add furigana to kanji names and labels on the page. In Japanese mode, add it to names and unusual readings, such as crest names, surnames and place names. Where the page already shows romaji on its own line, keep it there.
 
-Use the reading for the exact spelling you display. When you know how the reading splits, supply each piece. Otherwise give the whole reading for the whole word. Leave ordinary Japanese prose and controls as plain text.
+Use the reading that matches the exact spelling on screen. If you know how the reading divides among the characters, give each part; otherwise give one reading for the whole word. Leave ordinary Japanese prose and controls as plain text.
 
 ## Element
 
@@ -18,9 +18,9 @@ Use the reading for the exact spelling you display. When you know how the readin
 </script>
 ```
 
-Set `text` to the written form and `reading` to the kana. Set the `parts` property of `RubyElement` after registration to supply the individual readings. When changing the pronunciation, update `parts` too or set it to `[]` to use the whole reading. Omit `reading` to display plain text. Set `lang="ja"` when the surrounding page uses another language.
+Set `text` to the written form and `reading` to the kana. To give a reading for each part, set the `parts` property of `RubyElement` after it is registered. When you change the reading, update `parts` too, or set it to `[]` to use the whole reading. Without `reading`, the text is shown plain. Set `lang="ja"` if the surrounding page is in another language.
 
-The `/ruby/define` subpath calls `defineRuby`, which registers the tag if it is not already registered. The `/ruby/element` subpath exports the class without registering it. Both the pure and element subpaths export `TAG`, the element's name.
+`/ruby/define` calls `defineRuby`, which registers the tag unless it is already registered. `/ruby/element` exports the class without registering it. Both the `/ruby` and `/ruby/element` subpaths export `TAG`, the element's name.
 
 ## HTML from code
 
@@ -36,6 +36,6 @@ const split = ruby("山の手", "やまのて", parts);
 const whole = ruby("大人", "おとな");
 ```
 
-`ruby(text, reading, parts)` returns escaped HTML for use between tags in the browser or in a server-rendered page. The parts must join to the written text. If any part has a missing reading, the function uses the whole reading. With a complete split, kana between kanji stay on the main line. Text without kanji or without a whole reading is returned as escaped text.
+`ruby(text, reading, parts)` returns escaped HTML to place between tags, in the browser or in a server-rendered page. The parts must join to form the written text. If any part lacks a reading, the whole reading is used instead. With a complete split, kana between kanji stay on the main line. Text with no kanji or no reading is returned as escaped text.
 
-The caller decides when to show readings. For native tooltips and options, use readable plain text, or place the ruby in a visible caption beside the control.
+Your code decides when to show readings. In native tooltips and options, use readable plain text, or put the ruby in a visible caption beside the control.
