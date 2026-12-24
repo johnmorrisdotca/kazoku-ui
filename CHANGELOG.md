@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-24
+
 ### Added
 
 - **Every package's site has a site map and canonical addresses.** `kazoku-docs-site build` writes `site/sitemap.xml` for the demo and the docs, and gives each listed page a canonical link if it has none. Embed pages, test pages, code samples in a folder under `examples/`, `noindex` pages and pages that forward are left out, and a page at two addresses is listed once. The docs' language links now include `x-default` and name a folder's page by the folder, the search page is `noindex`, and `check` checks the map of a built site. `writeSitemap` and `sitemapProblems` are exported for a site built another way.
