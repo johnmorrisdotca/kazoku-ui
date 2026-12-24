@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-24
+
 ### Added
 
 - **Every table on a docs site can be sorted.** A click on a column's heading sorts it up, a second one down, and a third puts the rows back in the order they were written. Numbers sort by value, with their units counted in (20 µs before 0.9 ms), and empty cells stay at the bottom. It works from the keyboard, and `aria-sort` says which column is sorted. A package's pages get it when their docs are built with this version.
