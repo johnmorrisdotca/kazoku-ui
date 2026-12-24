@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: options window</title>
-  <meta name="description" content="A small window of options that floats over a 3D view, can be dragged, snapped to an edge, folded and brought back, and stays out of the way on a phone." />
+  <meta name="description" content="A small options window that floats over a 3D view. Drag it, snap it to an edge, fold it away and reopen it; on a phone it stays out of the way." />
   <link rel="stylesheet" href="demo.css" />
   <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
   <style>
@@ -28,10 +28,10 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="options window" what-ja="オプションウィンドウ" description="A small window of options that floats over a 3D view, can be dragged, snapped to an edge, folded and brought back, and stays out of the way on a phone." description-ja="3D表示の上に浮かぶ小さなオプションウィンドウです。ドラッグして動かし、端に寄せ、たたみ、また開けます。スマホでは邪魔になりません。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="options window" what-ja="オプションウィンドウ" description="A small options window that floats over a 3D view. Drag it, snap it to an edge, fold it away and reopen it; on a phone it stays out of the way." description-ja="3D表示の上に浮かぶ小さなオプションウィンドウです。ドラッグして動かし、端に寄せ、たたみ、また開けます。スマホでは邪魔になりません。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html" data-say="back">The view controls</a></p>
-  <p class="intro" data-say="intro">A small window over the view. Drag the title, fold it to a chip, and snap it to a corner. The page fills it.</p>
+  <p class="intro" data-say="intro">A small window over the view. Drag the title, fold it to a chip, and snap it to a corner. Your page supplies the content.</p>
   <div class="stage" id="stage" data-testid="stage">
     <canvas id="globe" class="globe" data-testid="globe"></canvas>
     <kazoku-options-window id="win" title="Planet options" address data-testid="window">
@@ -56,9 +56,9 @@
         </span>
       </div>
       <ul slot="help" class="help-lines">
-        <li data-say="helpTurn">Turn speed chooses how fast it spins.</li>
+        <li data-say="helpTurn">Turn speed sets how fast it spins.</li>
         <li data-say="helpLabels">Labels show or hide the names.</li>
-        <li data-say="helpLook">Look chooses the drawing.</li>
+        <li data-say="helpLook">Look sets the drawing style.</li>
       </ul>
     </kazoku-options-window>
   </div>

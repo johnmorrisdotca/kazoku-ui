@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: choices in the address</title>
-  <meta name="description" content="Change a size, a name or a layout and the page address changes with it, so copying the link or reloading brings the same choices back." />
+  <meta name="description" content="Change a size, a name or a layout and the page address updates, so copying the link or reloading restores your choices." />
   <link rel="stylesheet" href="demo.css" />
 </head>
 <body>
@@ -16,10 +16,10 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="choices in the address" what-ja="アドレスに残す選択" description="Change a size, a name or a layout and the page address changes with it, so copying the link or reloading brings the same choices back." description-ja="大きさや名前、レイアウトを変えると、ページのアドレスも変わります。そのリンクを開いたり、再読み込みしたりすると、同じ選択に戻ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="choices in the address" what-ja="アドレスに残す選択" description="Change a size, a name or a layout and the page address updates, so copying the link or reloading restores your choices." description-ja="大きさや名前、レイアウトを変えると、ページのアドレスも変わります。そのリンクを開いたり、再読み込みしたりすると、同じ選択に戻ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html" data-say="back">The view controls</a> · <a href="save-image.html">Save as an image</a></p>
-  <p class="intro" data-say="intro">Change anything. The address changes with it and nothing is added to the history. Copy the address, reload or open it in another tab: the same choices come back.</p>
+  <p class="intro" data-say="intro">Change any setting and the address updates, without adding to your history. Copy the address, reload the page or open it in another tab to get the same choices back.</p>
   <section class="panel" aria-labelledby="choices">
     <div class="row"><label class="name" for="name" id="choices" data-say="name">Name</label><input class="text" id="name" type="text" maxlength="24" autocomplete="off" data-testid="name" /></div>
     <div class="row"><span class="name" data-say="size">Size</span>

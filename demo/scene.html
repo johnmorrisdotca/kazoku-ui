@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: shared scene</title>
-  <meta name="description" content="One scene, one camera and one clock for the layers of many packages, on one WebGL context: the Earth's size, the Moon's distance, a satellite and the stars, with the date and the speed." />
+  <meta name="description" content="One scene, one camera and one clock for the layers of many packages, on one WebGL context: an Earth-sized sphere, a Moon at its true distance, a satellite and the stars, with date and speed controls." />
   <link rel="stylesheet" href="demo.css" />
   <style>
     main { max-width: 1000px; }
@@ -28,7 +28,7 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="shared scene" what-ja="共有シーン" description="One scene, one camera and one clock for the layers of many packages, on one WebGL context: the Earth's size, the Moon's distance, a satellite and the stars, with the date and the speed." description-ja="多くのパッケージのレイヤーを、1つのWebGLコンテキストで、1つのシーン、1つのカメラ、1つの時計にまとめます。地球の大きさの球、月の距離にある球、人工衛星、星を、日時と速さを変えながら見られます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="shared scene" what-ja="共有シーン" description="One scene, one camera and one clock for the layers of many packages, on one WebGL context: an Earth-sized sphere, a Moon at its true distance, a satellite and the stars, with date and speed controls." description-ja="多くのパッケージのレイヤーを、1つのWebGLコンテキストで、1つのシーン、1つのカメラ、1つの時計にまとめます。地球の大きさの球、月の距離にある球、人工衛星、星を、日時と速さを変えながら見られます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="renderer.html">Shared 3D renderer</a> · <a href="replay.html">Replay bar</a> · <a href="index.html">The view controls</a></p>
   <p class="intro" data-say="intro">One scene, one camera and one clock from four layers.</p>

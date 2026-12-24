@@ -136,7 +136,7 @@ box.addEventListener("kazoku-search-pick", (event) => {
 for (const button of [slowButton, failButton]) button.addEventListener("click", () => button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true")));
 
 const SAY = {
-  en: { title: "search preview", back: "The search box", intro: "Type a name, such as mar, a or to. Down or the pointer highlights a result and its preview appears beside the list; on a narrow screen press Details on a result. Stars carry their preview; the rest are asked for only when highlighted.", slowpv: "Slow previews", failpv: "Previews fail", pickedLabel: "Picked", callsLabel: "Preview calls", abortLabel: "Stopped", lastLabel: "Last" },
+  en: { title: "search preview", back: "The search box", intro: "Type a name, such as mar, a or to. Highlight a result with Down or the pointer to show its preview beside the list; on a narrow screen press Details on a result. Stars include their preview; other previews are loaded only when the result is highlighted.", slowpv: "Slow previews", failpv: "Previews fail", pickedLabel: "Picked", callsLabel: "Preview calls", abortLabel: "Stopped", lastLabel: "Last" },
   ja: { title: "検索のプレビュー", back: "検索ボックス", intro: "mar、a、to のように名前を入力します。下キーで結果に移るか、結果にポインターを合わせると、リストの横にプレビューが表示されます。狭い画面では結果の「詳細」を押します。星は最初からプレビューを持ち、それ以外は選択したときにだけ取得します。", slowpv: "プレビューを遅くする", failpv: "プレビューを失敗させる", pickedLabel: "選んだもの", callsLabel: "プレビューの呼び出し", abortLabel: "中断", lastLabel: "直近" },
 };
 const show = () => {

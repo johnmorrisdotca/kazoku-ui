@@ -1,5 +1,5 @@
-// One globe with its name written on it, on the shared renderer: the four looks, once, twice or all round, at the equator or near a pole, and always facing the reader.
-// The globe is our own drawing (a made-up land and sea and a grid), so that its turning shows. The choices are kept in the address. It opens turning unless the reader
+// One globe with its name written on it, on the shared renderer: the in four styles, printed once, twice or all the way round, at the equator or near a pole, and always facing the reader.
+// The globe is our own drawing (a made-up land and sea and a grid), so that its turning shows. The choices are kept in the address. It starts turning unless the user
 // prefers reduced motion; nothing is drawn at rest.
 import * as THREE from "three";
 import "./dist/theme-switch/define.js";

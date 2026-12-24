@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: choice buttons</title>
-  <meta name="description" content="One group of buttons in place of a drop-down: every option on screen at once, a pictured 2D or 3D view choice kept in the address, and a select swapped for buttons." />
+  <meta name="description" content="One group of buttons in place of a drop-down: every option on screen at once, a 2D or 3D view choice with pictures, stored in the address, and a select replaced with buttons." />
   <link rel="stylesheet" href="demo.css" />
 </head>
 <body>
@@ -16,10 +16,10 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="choice buttons" what-ja="選択ボタン" description="One group of buttons in place of a drop-down: every option on screen at once, a pictured 2D or 3D view choice kept in the address, and a select swapped for buttons." description-ja="ドロップダウンの代わりに使うボタンの組です。選択肢がすべて画面に出ます。絵つきの2D・3D切り替えはアドレスに残り、selectをボタンに置き換えることもできます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="choice buttons" what-ja="選択ボタン" description="One group of buttons in place of a drop-down: every option on screen at once, a 2D or 3D view choice with pictures, stored in the address, and a select replaced with buttons." description-ja="ドロップダウンの代わりに使うボタンの組です。選択肢がすべて画面に出ます。絵つきの2D・3D切り替えはアドレスに残り、selectをボタンに置き換えることもできます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="speed.html" data-say="back">Speed buttons</a> · <a href="menu.html" data-say="menu">Settings menu</a></p>
-  <p class="intro" data-say="intro">A choice of two or three, such as a 2D or 3D view, is buttons, never a drop-down. Use the arrow keys, Home and End, or press one; it stays on and goes in the address.</p>
+  <p class="intro" data-say="intro">Use buttons, not a drop-down, for a choice of two or three, such as a 2D or 3D view. Press one, or use the arrow keys, Home and End; it stays selected and is stored in the address.</p>
   <div class="targets">
     <section class="target"><h2 data-say="view">A view: 2D or 3D, with pictures</h2>
       <kazoku-choice-buttons id="view" name="view" address layout="tiles" label="View" data-testid="view">
@@ -36,7 +36,7 @@
         <option value="pc" data-label-ja="パーセク">Parsecs</option>
       </kazoku-choice-buttons>
       <output id="units-out" data-testid="units-out"></output></section>
-    <section class="target"><h2 data-say="select">A select, swapped for buttons</h2>
+    <section class="target"><h2 data-say="select">A select, replaced with buttons</h2>
       <label for="when" id="when-label" data-say="whenLabel">Era</label>
       <select id="when" name="when" data-testid="when">
         <option value="" data-say="pick">Choose…</option>

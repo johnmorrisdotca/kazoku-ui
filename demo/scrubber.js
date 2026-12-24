@@ -6,7 +6,7 @@ import "./dist/time-scrubber/define.js";
 
 const $ = (id) => document.getElementById(id);
 const SAY = {
-  en: { title: "time scrubber", back: "The replay bar", speed: "Speed buttons", intro: "Drag, or use the arrow keys. Year, Month and Day change how far one step goes and how much of the track you drag over. The page decides what a date means.", at: "Showing", by: "by" },
+  en: { title: "time scrubber", back: "The replay bar", speed: "Speed buttons", intro: "Drag, or use the arrow keys. Year, Month and Day set the size of a step and the span of the track. The page decides what a date means.", at: "Showing", by: "by" },
   ja: { title: "時間スクラバー", back: "リプレイバー", speed: "速さのボタン", intro: "ドラッグするか、矢印キーで動かします。「年」「月」「日」のボタンで、1回の移動量と、トラックでドラッグする範囲が変わります。日付の意味を決めるのはページです。", at: "表示中", by: "刻み" },
 };
 const say = (key) => SAY[document.documentElement.lang === "ja" ? "ja" : "en"][key];

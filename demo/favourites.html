@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>Kazoku UI: favourites</title>
-  <meta name="description" content="A heart button for anything, and a My favourites panel: grouped by kind, searchable, with notes, kept on the device, exported and imported as JSON." />
+  <meta name="description" content="A heart button for any item, and a My favourites panel: grouped by kind, searchable, with notes, stored on the device, exported and imported as JSON." />
   <link rel="stylesheet" href="demo.css" />
   <link rel="stylesheet" href="favourites.css" />
 </head>
@@ -17,7 +17,7 @@
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
       <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
     </div>
-    <kazoku-page-header name="Kazoku UI" what="favourites" what-ja="お気に入り" description="A heart button for anything, and a My favourites panel: grouped by kind, searchable, with notes, kept on the device, exported and imported as JSON." description-ja="何にでも付けられるハートのボタンと、お気に入りの一覧です。種類ごとに分かれ、検索やメモができます。保存先は自分の端末で、JSONで書き出し・読み込みができます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+    <kazoku-page-header name="Kazoku UI" what="favourites" what-ja="お気に入り" description="A heart button for any item, and a My favourites panel: grouped by kind, searchable, with notes, stored on the device, exported and imported as JSON." description-ja="何にでも付けられるハートのボタンと、お気に入りの一覧です。種類ごとに分かれ、検索やメモができます。保存先は自分の端末で、JSONで書き出し・読み込みができます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro" data-say="intro">Press a heart to save an item. The list below shows the saved items: search it, add a note, remove one, or export them all.</p>
   <ul class="things" id="things" data-testid="things"></ul>

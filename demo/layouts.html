@@ -19,7 +19,7 @@
     <kazoku-page-header name="Kazoku UI" what="view controls layouts" what-ja="表示の操作のレイアウト" description="The view controls laid out horizontally, vertically and compactly, at three levels of detail, and what each does on a phone." description-ja="表示の操作を、横並び、縦並び、コンパクトの三つの配置と、三つの細かさで見比べます。スマホでの動きも確かめられます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
   <p class="intro nav"><a href="index.html">The view controls</a> · <a href="https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/layouts-and-zoom.md">The layouts guide</a></p>
-  <p class="intro">One element, four layouts, chosen by the <code>layout</code> attribute. Each one below is live: drag a Space Shuttle, press the buttons, slide the zoom. More shows the rest in every layout.</p>
+  <p class="intro">One element, four layouts, chosen by the <code>layout</code> attribute. Try each one: drag a Space Shuttle, press the buttons and move the zoom slider. In every layout, More shows the remaining controls.</p>
   <div class="row picks"><span class="name" id="pick-name">Layout</span>
     <div class="seg" role="group" aria-labelledby="pick-name" data-testid="picks">
       <button class="pill" type="button" data-pick="horizontal" aria-pressed="true">Horizontal</button>
@@ -42,7 +42,7 @@
   <div class="layouts" data-testid="layouts" data-show="horizontal">
     <section class="layout" data-layout="horizontal" aria-labelledby="h-horizontal">
       <h2 id="h-horizontal"><code>layout="horizontal"</code></h2>
-      <p class="say">A bar under the view: the turn on one row, the zoom slider on the next; one row when it is wide.</p>
+      <p class="say">A bar below the view, with the rotation controls on one row and the zoom slider on the next, or all on one row if there is room.</p>
       <div class="stage">
         <div class="scene small space" id="view-horizontal" tabindex="0" role="group" aria-label="Horizontal example"></div>
         <kazoku-view-controls for="view-horizontal" layout="horizontal" storage="kazoku-demo-horizontal" data-testid="controls-horizontal"></kazoku-view-controls>
@@ -52,7 +52,7 @@
 
     <section class="layout" data-layout="vertical" aria-labelledby="h-vertical">
       <h2 id="h-vertical"><code>layout="vertical"</code></h2>
-      <p class="say">A column beside the view. Auto-turn and More stay at the top; the turn, then the zoom.</p>
+      <p class="say">A column beside the view. Auto-turn and More stay at the top, followed by the angle and then the zoom.</p>
       <div class="stage beside">
         <div class="scene small space" id="view-vertical" tabindex="0" role="group" aria-label="Vertical example"></div>
         <kazoku-view-controls for="view-vertical" layout="vertical" storage="kazoku-demo-vertical" data-testid="controls-vertical"></kazoku-view-controls>
@@ -62,7 +62,7 @@
 
     <section class="layout" data-layout="compact" aria-labelledby="h-compact">
       <h2 id="h-compact"><code>layout="compact"</code></h2>
-      <p class="say">One short row for a card or a phone: Auto-turn, the zoom and More. More opens the slider, the angle and the rest.</p>
+      <p class="say">One short row for a card or a phone: Auto-turn, the zoom and More. More opens the slider, the angle and everything else.</p>
       <div class="stage">
         <div class="scene small space" id="view-compact" tabindex="0" role="group" aria-label="Compact example"></div>
         <kazoku-view-controls for="view-compact" layout="compact" storage="kazoku-demo-compact" data-testid="controls-compact"></kazoku-view-controls>
@@ -72,7 +72,7 @@
 
     <section class="layout" data-layout="classic" aria-labelledby="h-classic">
       <h2 id="h-classic"><code>layout="classic"</code> <span class="sub">(the default)</span></h2>
-      <p class="say">The bar of 0.10 and before, unchanged: a page that names no layout keeps it.</p>
+      <p class="say">The bar from version 0.10 and earlier. Pages that set no layout still get it.</p>
       <div class="stage">
         <div class="scene small space" id="view-classic" tabindex="0" role="group" aria-label="Classic example"></div>
         <kazoku-view-controls for="view-classic" storage="kazoku-demo-classic" data-testid="controls-classic"></kazoku-view-controls>

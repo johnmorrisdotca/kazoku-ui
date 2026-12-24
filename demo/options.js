@@ -6,11 +6,11 @@ import "./dist/options-window/define.js";
 
 const SAY = {
   en: {
-    title: "options window", back: "The view controls", intro: "A small window over the view. Drag the title, fold it to a chip, and snap it to a corner. The page fills it.",
+    title: "options window", back: "The view controls", intro: "A small window over the view. Drag the title, fold it to a chip, and snap it to a corner. Your page supplies the content.",
     planet: "Planet options", ship: "Ship options",
     turn: "Turn speed", still: "Still", slow: "Slow", faster: "Faster", real: "Real time", labels: "Labels", show: "Show", hide: "Hide", look: "Look", line: "Line", thick: "Thick", painted: "Painted",
     variant: "Variant", v3: "v3", parts: "The parts", together: "Together", apart: "Apart", engines: "Engines", lights: "Lights", off: "Off", lit: "Lit",
-    helpTurn: "Turn speed chooses how fast it spins.", helpLabels: "Labels show or hide the names.", helpLook: "Look chooses the drawing.",
+    helpTurn: "Turn speed sets how fast it spins.", helpLabels: "Labels show or hide the names.", helpLook: "Look sets the drawing style.",
   },
   ja: {
     title: "オプションの窓", back: "表示の操作", intro: "ビューの上に浮かぶ、小さな窓です。タイトルをドラッグすると、移動して角に吸い付きます。折りたたむとチップになります。中身はページが入れます。",
