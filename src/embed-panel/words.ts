@@ -99,7 +99,7 @@ export const WORDS: Record<Language, PanelWords> = {
     title: "Intégrez-le à votre page",
     size: "Taille",
     kinds: "Type de code",
-    pick: "Quoi intégrer",
+    pick: "Contenu à intégrer",
     search: "Rechercher",
     all: "Tous",
     none: "Aucun résultat",
