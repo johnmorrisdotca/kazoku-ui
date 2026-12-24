@@ -184,12 +184,6 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
   let taken: BrowserSlot | null = null;
   try {
     for (;;) {
-      const line = readQueue({ kind });
-      let place = line.findIndex((one) => one.token === ticket.token);
-      if (place === -1) {
-        joinQueue(ticket);
-        place = readQueue({ kind }).findIndex((one) => one.token === ticket.token);
-      }
       const slots = slotsOf(kind);
       const free: BrowserSlot[] = [];
       const held: BrowserLockHolder[] = [];
@@ -205,6 +199,12 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
         else free.push(slot);
       }
       if (cleared) continue;
+      // The slots come first and the queue second: a priority set just before a slot came free is then always seen.
+      let place = readQueue({ kind }).findIndex((one) => one.token === ticket.token);
+      if (place === -1) {
+        joinQueue(ticket);
+        place = readQueue({ kind }).findIndex((one) => one.token === ticket.token);
+      }
       // The configured number is the limit. A slot above it that a run still holds (the number was lowered) counts against it, so runs never exceed the limit.
       const limit = browserSlots()[kind];
       const usable = free.filter((slot) => slot.index < limit);
