@@ -47,6 +47,8 @@ export class EmbedPanelElement extends HTMLElement {
   #size = DEFAULT_SIZE;
   #startKind = "html";
   #startSize = DEFAULT_SIZE;
+  /** A tab or width that somebody chose, which is kept when the panel is inserted or moved. */
+  #picked = { kind: false, size: false };
   #value = "";
   #items: readonly PickItem[] = [];
   #query = "";
@@ -130,7 +132,7 @@ export class EmbedPanelElement extends HTMLElement {
 
   set items(items: readonly PickItem[]) {
     this.#items = items;
-    if (!items.some((item) => item.id === this.#value)) this.#value = items[0]?.id ?? "";
+    if (!items.some((item) => item.id === this.#value)) this.#value = (items.find((item) => item.id === this.getAttribute("value")) ?? items[0])?.id ?? "";
     this.#query = "";
     this.#group = "";
     this.#renderPicker(true);
@@ -228,14 +230,16 @@ export class EmbedPanelElement extends HTMLElement {
     }
     if (!this.#built) this.#build();
     this.#stop = watchScheme(this);
-    this.#kinds = parseKinds(this.getAttribute("kinds"));
-    this.#sizes = parseSizes(this.getAttribute("sizes"));
+    // Without the attribute, a list given to the property before now is kept.
+    if (this.hasAttribute("kinds")) this.#kinds = parseKinds(this.getAttribute("kinds"));
+    if (this.hasAttribute("sizes") || this.#sizes.length === 0) this.#sizes = parseSizes(this.getAttribute("sizes"));
     this.#startKind = this.#kinds.includes(this.getAttribute("kind") ?? "") ? (this.getAttribute("kind") as string) : (this.#kinds[0] ?? "html");
     this.#startSize = nearestSize(this.getAttribute("size"), this.#sizes);
     const keptKind = this.hasAttribute("address") ? readParam(this.#key("kind"), globalThis.location?.search ?? "") : null;
     const keptSize = this.hasAttribute("address") ? readParam(this.#key("size"), globalThis.location?.search ?? "") : null;
-    this.#kind = keptKind !== null && this.#kinds.includes(keptKind) ? keptKind : this.#startKind;
-    this.#size = keptSize !== null ? nearestSize(keptSize, this.#sizes) : this.#startSize;
+    const chosen = this.#picked.kind && this.#kinds.includes(this.#kind) ? this.#kind : this.#startKind;
+    this.#kind = keptKind !== null && this.#kinds.includes(keptKind) ? keptKind : chosen;
+    this.#size = keptSize !== null ? nearestSize(keptSize, this.#sizes) : this.#picked.size ? nearestSize(this.#size, this.#sizes) : this.#startSize;
     this.#upgrade();
     const wished = this.getAttribute("value");
     if (wished !== null && this.#items.some((item) => item.id === wished)) this.#value = wished;
@@ -267,7 +271,12 @@ export class EmbedPanelElement extends HTMLElement {
   }
 
   attributeChangedCallback(name: string, _old: string | null, value: string | null): void {
-    if (!this.#ready || this.#reflecting) return;
+    if (this.#reflecting) return;
+    if (!this.#ready) {
+      // Set while the panel is out of the page, the attribute is newer than an earlier choice.
+      if (name === "kind" || name === "size") this.#picked[name] = false;
+      return;
+    }
     if (name === "kinds") this.#aimKinds(parseKinds(value));
     else if (name === "sizes") this.#aimSizes(parseSizes(value));
     else if (name === "kind") {
@@ -330,6 +339,8 @@ export class EmbedPanelElement extends HTMLElement {
     const kind = next.kind ?? this.#kind;
     const size = next.size ?? this.#size;
     const value = next.value ?? this.#value;
+    if (next.kind !== undefined) this.#picked.kind = true;
+    if (next.size !== undefined) this.#picked.size = true;
     if (kind === this.#kind && size === this.#size && value === this.#value) return;
     this.#kind = kind;
     this.#size = size;
