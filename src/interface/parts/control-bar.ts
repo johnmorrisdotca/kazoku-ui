@@ -94,7 +94,8 @@ export class ControlBarElement extends InterfacePart {
 
   /** The current look. */
   get look(): Look {
-    return this.#look ?? parseLooks(this.getAttribute("looks"))[0] ?? "line";
+    const looks = parseLooks(this.getAttribute("looks"));
+    return looks.find((look) => look === this.getAttribute("look")) ?? this.#look ?? looks[0] ?? "line";
   }
 
   set look(next: Look) {
