@@ -146,7 +146,7 @@ controls.setFitScale(0.4); // the scale the scene is drawn at when it fits
 | `spinLocal(q, yaw, tilt, roll)` | `q`を自分の軸のまわりにその度数だけ回したもの。小さい動きなら極を通っても飛びません。 |
 | `upVector(q)` | `q`のあとのビューの上向きの軸。 |
 | `pendulumTilt(phase, amplitude)` | 自動回転で`amplitude`度の中を行き来するtilt。範囲のあるtiltがひっくり返りません。 |
-| `tumbleRates(seconds, speed, signs)` | 全軸の回転（`turn-axis="all"`）での各軸の1秒あたりの度数。軸ごとに別の波でゆれるので、同じ動きをくり返しません。 |
+| `tumbleRates(seconds, speed, signs)` | 全軸の回転（`axis="all"`）での各軸の1秒あたりの度数。軸ごとに別の波でゆれるので、同じ動きをくり返しません。 |
 | `rateSign(value)` | -1か1。速さの向き（0は1とみなします）。 |
 | `parseAxis(text)` | 属性から`angle`、`tilt`、`roll`、`all`のどれか。それ以外は`undefined`。 |
 
