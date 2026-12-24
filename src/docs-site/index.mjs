@@ -848,7 +848,7 @@ export async function runExamples(model, { log = () => undefined } = {}) {
   await Promise.all(workers);
   rmSync(work, { recursive: true, force: true });
   if (failures.length > 0) throw new Error(`${failures.length} example${failures.length === 1 ? "" : "s"} failed:\n\n${failures.join("\n\n")}`);
-  log(`ok   ${blocks.length - (blocks.length - outputs.size - typed.filter((block) => block.flags.includes("no-run")).length)} examples ran`);
+  log(`ok   ${outputs.size} examples ran`);
   return outputs;
 }
 
