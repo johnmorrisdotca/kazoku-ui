@@ -4,7 +4,7 @@
 
 ### Added
 
-- **A writing style guide** for the English of every package: [docs/writing-style.md](docs/writing-style.md), with a test for every sentence, a word list and nine sentence rules. The package standard links to it, and adds a rule: an editor who did not write the text reads new or changed English before a release.
+- **A writing style guide** for the English of every package: [docs/writing-style.md](docs/writing-style.md), with a test for every sentence, a word list and nine sentence rules. The package standard links to it, and adds a rule: an editor who did not write the text reads new or changed English before a release. For pages that state facts, measurements or methods, the guide has a list that someone else checks before each release; `templates/AGENTS.md` has the same step.
 - **A wording check, `kazoku-wording`.** It reads a package's README, guides, API pages, unreleased changelog, description and demo texts, and prints each listed word with its file, line and replacement. It prints warnings and exits with 0, unless `family.wording.error` is set in `package.json`. A package can allow a word there, with a reason.
 - **`templates/CODE-STYLE.md`**, the original of the `CODE-STYLE.md` in the packages, with its English edited.
 

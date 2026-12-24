@@ -49,6 +49,21 @@ New or changed English is read by an editor who did not write it, before a relea
 | Few dashes. Use a full stop, a comma or brackets. | "It is small — 4 KB — and fast." | It is small (4 KB) and fast. |
 | Canadian spelling: colour, centre, licence (noun). Names in code keep their own spelling. | "Set the center color." | Set the centre colour. |
 
+## Facts, measurements and methods
+
+This applies to every package whose pages state facts, measurements or methods. Before each release, and whenever a result or a method changes, one person who did not write the pages reads all of them as a scientist would. They check that:
+
+- each term is defined, and has the same meaning on every page;
+- each number matches the file it comes from;
+- no claim goes further than what was measured;
+- the method is described well enough for someone else to repeat it;
+- the limits and the uncertainty are stated;
+- each source exists, and says what it is cited for.
+
+Write the date and the findings in the release's ticket. The English stays plain: scientific means exact, not formal.
+
+Put what readers need most among the first things on the home page, in the README and in the docs. If the package is compared with others, that is the comparison. Do not put it only behind a tab or at the end of a long page.
+
 ## The check
 
 `kazoku-wording` finds the words and phrases that are almost always wrong. It reads the README, `docs/guides`, `docs/api*.md`, the unreleased part of the changelog, the `package.json` description and the English text of the demo. It skips code, links, quotations, block quotes and credits.

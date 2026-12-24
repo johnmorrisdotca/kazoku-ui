@@ -16,7 +16,7 @@ README は短い入口のページです。パッケージの紹介、画像、�
 
 ## The English
 
-Follow the [writing style guide](writing-style.md) in everything that a user reads: the README, the guides, API comments, error messages, the demo and the changelog. Before a release, new or changed English is read by an editor who did not write it.
+Follow the [writing style guide](writing-style.md) in everything that a user reads: the README, the guides, API comments, error messages, the demo and the changelog. Before a release, new or changed English is read by an editor who did not write it. If the pages state facts, measurements or methods, one person who did not write them also [checks them as a scientist would](writing-style.md#facts-measurements-and-methods).
 
 Run `kazoku-wording` to find the words that the style guide replaces. Add `"check:wording": "kazoku-wording"` to the package's scripts and run it in CI. It prints warnings until the package turns on errors ([settings](writing-style.md#the-check)).
 
