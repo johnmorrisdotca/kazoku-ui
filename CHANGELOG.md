@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.14.0] - 2026-12-24
+
 ### Added
 
 - **A writing style guide** for the English of every package: [docs/writing-style.md](docs/writing-style.md), with a test for every sentence, a word list and nine sentence rules. The package standard links to it, and adds a rule: an editor who did not write the text reads new or changed English before a release. For pages that state facts, measurements or methods, the guide has a list that someone else checks before each release; `templates/AGENTS.md` has the same step.
@@ -13,6 +15,7 @@
 - **The shared texts are in plainer English:** the README, the package standard, the UX guidelines, the templates, `AGENTS.md`, `CONTRIBUTING.md`, the guides and the notes in `docs/`. The rules and the documented behaviour are the same.
 - **The short descriptions in the family list** say what each package is: `hako-devices` is “computer, phone and console drawings”, and `kumimoji` is “a fast crossword tile game”. Run `kazoku-family-readme` to update the README block.
 - **Some labels have new English:** “No matches” (embed panel, collection picker), “No matching favourites.”, “{n} active” (filter bar), “Type of code” and “What to embed” (embed panel, with 「コードの種類」 in Japanese and « Type de code » and « Contenu à intégrer » in French), “Your location” and “Comparison and source” (interface parts), “Table colour” and a shorter Help tip (the Menu). The label keys are the same.
+- **Moji Editor's links go to its site,** https://johnmorrisdotca.github.io/moji-editor/, instead of GitHub.
 - **`check-standard.mjs` is version 2026-12-23b,** with clearer messages. The checks are the same. `data-door.ts` has new comments and the same code, so its recorded hash changed: update both files in a package together.
 
 ### Fixed

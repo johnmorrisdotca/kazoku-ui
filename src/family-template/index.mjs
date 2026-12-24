@@ -95,7 +95,7 @@ export const FAMILY = [
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
   { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
-  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター", repo: "https://github.com/johnmorrisdotca/moji-editor", site: "https://github.com/johnmorrisdotca/moji-editor" },
+  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
   { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
