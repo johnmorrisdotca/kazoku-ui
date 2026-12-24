@@ -9,14 +9,14 @@ export const FAMILY_BLOCK_END: string;
  */
 export function familyReadmeBlock(id: string): string;
 /**
- * The README with its family block refreshed, and, in a two-language README, the heading above it in both languages too.
+ * The README with an updated family block. In a two-language README, the heading above it is also written in both languages.
  * @param readme The README's text.
  * @param id The package's id.
  * @returns The new README text, or `null` when it has no markers.
  */
 export function withFamilyBlock(readme: string, id: string): string | null;
 /**
- * The block as a README holds it now, markers included.
+ * The README's current family block, including markers.
  * @param readme The README's text.
  * @returns The block, or `null` when there is none.
  */

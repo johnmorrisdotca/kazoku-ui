@@ -1,18 +1,18 @@
-// The family's gesture check: every interactive view answers every gesture of the view controls the same way, on every page (kazoku-ui docs/guides/view-controls.md, "Gestures").
-// A Playwright helper takes the page and the selector of the view the hands are bound to, does each gesture with a real mouse, keyboard or (for two fingers) pointer events,
-// and reads the view from the controls' own `kazoku-viewchange` events (or, with the `controller` option, from the page's own view controller): the turn, the roll, the zoom and the move must each change by what the gesture asks. It then photographs
-// the view and checks the picture moved by as many pixels as the controls say, so a page that ignores the move (the controls change, the picture does not) fails.
+// The family's gesture check: every interactive view must respond to each view-control gesture the same way on every page (kazoku-ui docs/guides/view-controls.md, "Gestures").
+// This Playwright helper takes the page and the selector of the view the gestures are bound to. It performs each gesture with a real mouse or keyboard (pointer events for two fingers),
+// and reads the view from the controls' own `kazoku-viewchange` events (or, with the `controller` option, from the page's view controller). The turn, roll, zoom and pan must each change as the gesture requires.
+// It then takes screenshots and checks that the picture moved as many pixels as the controls report, so a page where the controls change and the picture does not fails.
 //
 //   import { checkGestures } from "@johnmorrisdotca/kazoku-ui/testing";
 //   test("every gesture", async ({ page }) => { await open(page); await checkGestures(page, "#view"); });
 //
-// A view that has no turn or roll (a flat map) says so, with the reason, and nothing else is skipped:
+// For a view without turn or roll (a flat map), list them with a reason. Nothing else is skipped:
 //   await checkGestures(page, "#map", { lacks: { turn: "a flat map", roll: "a flat map", "key-turn": "a flat map" } });
 import { bestShift } from "./shift.ts";
 
 export { bestShift };
 
-/** Every gesture the check does, and what it asks of the view. */
+/** Each gesture the check performs, and what the view must do. */
 export const GESTURES = {
   turn: "a plain drag turns the view (yaw) at Fit and zoomed in, and does not roll or move it",
   roll: "Shift and a drag rolls it",
@@ -21,10 +21,10 @@ export const GESTURES = {
   "wheel-zoom": "Ctrl, Command or Alt with the wheel zooms about the pointer (up is in, down is out)",
   "pinch-zoom": "two fingers moving apart zoom in and moving together zoom out",
   "wheel-pan": "the wheel, and Shift and the wheel, move a zoomed view",
-  "ctrl-drag-pan": "Ctrl or Command and a left drag moves a zoomed view, and the browser's menu stays out of it",
+  "ctrl-drag-pan": "Ctrl or Command and a left drag moves a zoomed view, and does not open the browser's context menu",
   "space-drag-pan": "Space and a drag moves a zoomed view",
   "middle-drag-pan": "the middle button and a drag moves a zoomed view",
-  "right-drag-pan": "the right button and a drag moves a zoomed view, and the browser's menu stays out of it",
+  "right-drag-pan": "the right button and a drag moves a zoomed view, and does not open the browser's context menu",
   "touch-pan": "two fingers dragging together move a zoomed view",
   fit: "a double-click on a zoomed view, and Home, fit it",
 } as const;
@@ -37,14 +37,14 @@ export const GESTURE_NAMES = Object.keys(GESTURES) as GestureName[];
 /** The pan gestures: each also has its picture checked against the controls. */
 const PANS: readonly GestureName[] = ["wheel-pan", "ctrl-drag-pan", "space-drag-pan", "middle-drag-pan", "right-drag-pan", "touch-pan"];
 
-/** What the check needs of a Playwright locator. */
+/** The parts of a Playwright locator the check uses. */
 export interface GestureLocator {
   boundingBox(): Promise<{ x: number; y: number; width: number; height: number } | null>;
   screenshot(options?: { scale?: "css" | "device" }): Promise<Uint8Array>;
   focus(): Promise<void>;
 }
 
-/** What the check needs of a Playwright page: `Page` fits. */
+/** The parts of a Playwright page the check uses: `Page` fits. */
 export interface GesturePage {
   evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
   locator(selector: string): GestureLocator;
@@ -60,36 +60,36 @@ export interface GesturePage {
 }
 
 export interface GestureOptions {
-  /** The selector of the element whose `kazoku-viewchange` events and `controller` are read: a `<kazoku-view-controls>`, or a view that carries its own hands (`carryControls` gives its element both). `"kazoku-view-controls"` when the page has one, else the view. */
+  /** The selector of the element whose `kazoku-viewchange` events and `controller` are read: a `<kazoku-view-controls>`, or a view with its own controls (`carryControls` gives its element both). Defaults to `"kazoku-view-controls"` if the page has one, else the view. */
   controls?: string;
   /**
-   * For a view that binds its own controller (`createViewController(...).bind(view)`) and has no `<kazoku-view-controls>` and no `carryControls`: where the page keeps that controller, as a path from `window`
-   * (`"earth.controller"`, or `"spx.views.sky"`). It can name the controller itself or any object that has it as `controller`. The check reads the view from `controller.state` after each gesture and sets it with
-   * `controller.set`, so the page needs no `kazoku-viewchange` event. Without events there is no change reason to check, and every other check is the same. A page that hands out no controller cannot be checked this way: expose it, for a test, as a property of `window`.
-   * `controls` and `controller` together read the events from `controls` and the state from `controller`.
+   * For a view that binds its own controller (`createViewController(...).bind(view)`) and has no `<kazoku-view-controls>` and no `carryControls`: the path from `window` to that controller
+   * (`"earth.controller"`, or `"spx.views.sky"`). It can name the controller itself or an object whose `controller` property is the controller. The check reads the view from `controller.state` after each gesture and sets it with
+   * `controller.set`, so the page needs no `kazoku-viewchange` event. Without events there is no change reason to check; every other check is the same. To check a page that does not expose its controller, make it a property of `window` for the test.
+   * With both `controls` and `controller`, the events are read from `controls` and the state from `controller`.
    */
   controller?: string;
-  /** The selector of what is photographed (the view by default; the canvas or the picture itself when the view is bigger than it). */
+  /** The selector of what to screenshot (the view by default; the canvas or the picture itself if the view is bigger than it). */
   picture?: string;
   /**
    * The gestures this view intentionally does not have, each with the reason, for example `{ roll: "a flat map has no roll" }`. A gesture not named here is checked, and one named
-   * here is reported as skipped with its reason. `"picture"` stands for the picture check of the moves: a view whose picture cannot be photographed says why.
+   * here is reported as skipped with its reason. `"picture"` skips the screenshot check of the pans, for a view that cannot be screenshotted.
    */
   lacks?: Partial<Record<GestureName | "picture", string>>;
-  /** The part of the picture that is followed, as shares `[left, right, top, bottom]` (the middle 40%). Give the part that holds the object when it is small. */
+  /** The part of the picture to track, as fractions `[left, right, top, bottom]` (by default the middle 40%). If the object is small, give the part that contains it. */
   window?: [number, number, number, number];
-  /** The package's own signal that its draw is done, awaited before each picture. */
+  /** Resolves when the package has finished drawing. Awaited before each screenshot. */
   ready?: () => Promise<unknown>;
   /** The longest wait, in ms, for the view or its picture to come to rest (5000). */
   timeout?: number;
-  /** The zoom the moves are made at (3 times `startZoom`). */
+  /** The zoom the pans are made at (3 times `startZoom`). */
   zoom?: number;
   /**
-   * The zoom at which the view fits: what Fit and Home return it to, and where a plain gesture starts (1). Give it for a view whose Fit is not zoom 1, for example a view with `zoom-max` 0.8 and a start of 0.4.
-   * Every zoom the check puts the view at, and every distance it expects the zoom to travel, is a multiple of it, so the zoom needs room above `startZoom`: its top is at least `2.2 * startZoom`.
+   * The zoom at which the view fits: where Fit and Home return it, and where a plain gesture starts (1). Set it for a view whose Fit is not zoom 1, for example a view with `zoom-max` 0.8 and a start of 0.4.
+   * Every zoom the check sets, and every zoom distance it expects, is a multiple of it, so the view's maximum zoom must be at least `2.2 * startZoom`.
    */
   startZoom?: number;
-  /** The view is immersive: a plain wheel zooms about the pointer, and a finger drag tips as well as turns. Shift and the wheel still moves. A test then does not name `wheel-pan` as lacked. */
+  /** The view is immersive: a plain wheel zooms about the pointer, and a finger drag tips as well as turns. Shift and the wheel still moves. Do not list `wheel-pan` in `lacks` for this. */
   immersive?: boolean;
 }
 
@@ -122,7 +122,7 @@ interface Watch {
   off(): void;
 }
 
-/** Start reading the view from the controls' events, and note every context menu and whether the page held it back. */
+/** Starts reading the view from the controls' events, and records whether each context menu was prevented. */
 function watch(page: GesturePage, controls: string | undefined, path: string | undefined): Promise<void> {
   return page.evaluate(
     ({ controls, path, event }) => {
@@ -165,7 +165,7 @@ function watch(page: GesturePage, controls: string | undefined, path: string | u
 
 const unwatch = (page: GesturePage): Promise<void> => page.evaluate(() => (window as unknown as { __kazokuGestures?: Watch }).__kazokuGestures?.off(), undefined);
 
-/** The pause the page gets to draw: two frames. */
+/** Waits for the page to draw (two frames). */
 const frames = (page: GesturePage, count = 2): Promise<void> =>
   page.evaluate(
     (left) =>
@@ -209,21 +209,22 @@ async function grey(page: GesturePage, png: Uint8Array): Promise<{ w: number; h:
 }
 
 /**
- * Run the family's gesture check on one view. Each gesture is done with a real mouse and keyboard (two fingers with pointer events) and must change the view as the family's rule says;
- * every gesture that fails is named, all in one error. Resolves with what was checked and what the view says it lacks.
+ * Runs the family's gesture check on one view. Each gesture is performed with a real mouse and keyboard (pointer events for two fingers) and must change the view as the family's rules say.
+ * All the failures are reported together in one error. Resolves with the gestures checked and those the view lacks.
+ *
  * @param page Playwright's `page`, with the view's page already open and drawn.
- * @param view The selector of the element the hands are bound to (what `for` names, or the element that calls `carryControls`). Give it a `tabindex`: the keys need the focus.
+ * @param view The selector of the element the gestures are bound to (what `for` names, or the element that calls `carryControls`). Give it a `tabindex`: the keys need the focus.
  * @param options See `GestureOptions`.
  */
 export async function checkGestures(page: GesturePage, view: string, options: GestureOptions = {}): Promise<GestureReport[]> {
   const { controls: asked, controller: path, picture = view, lacks = {}, window, ready, timeout = 5000, startZoom = 1, immersive = false } = options;
   const zoom = options.zoom ?? 3 * startZoom;
-  if (!(startZoom > 0)) throw new Error("checkGestures: startZoom is a positive zoom");
+  if (!(startZoom > 0)) throw new Error("checkGestures: startZoom must be a positive zoom");
   for (const [name, reason] of Object.entries(lacks)) {
     if (name !== "picture" && !(name in GESTURES)) throw new Error(`checkGestures: "${name}" is not a gesture (${GESTURE_NAMES.join(", ")}, or "picture")`);
     if (typeof reason !== "string" || reason.trim() === "") throw new Error(`checkGestures: say why the view lacks "${name}"`);
   }
-  // With a controller path the controls are read only when named; else the page's bar, else the view's own element.
+  // With `controller`, events are read only if `controls` is given. Otherwise the page's bar is read, or else the view's own element.
   const controls = asked ?? (path !== undefined ? undefined : (await page.evaluate((selector) => document.querySelector(selector) !== null, "kazoku-view-controls")) ? "kazoku-view-controls" : view);
   const target = page.locator(view);
   const photo = page.locator(picture);
@@ -233,7 +234,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
   await page.evaluate((selector) => (document.querySelector(selector) as HTMLElement | null)?.scrollIntoView({ block: "center", inline: "center" }), view);
   await watch(page, controls, path);
 
-  /** The view as the controls' events last said it, checked against the controls' own state. */
+  /** The view from the last event, checked against the controls' own state. */
   const read = async (): Promise<Seen> => {
     const both = await page.evaluate(() => {
       const g = (globalThis as unknown as { __kazokuGestures: Watch }).__kazokuGestures; // not `window`: the check's own option of that name shadows it
@@ -242,7 +243,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
     }, undefined);
     if (!both.events) return both.state;
     if (both.last === null) throw new Error(`${controls} sent no ${EVENT} event`);
-    if (!sameView(both.last, both.state)) throw new Error(`the last ${EVENT} event (${JSON.stringify(both.last)}) is not the view the controls hold (${JSON.stringify(both.state)})`);
+    if (!sameView(both.last, both.state)) throw new Error(`the last ${EVENT} event (${JSON.stringify(both.last)}) does not match the controls' state (${JSON.stringify(both.state)})`);
     return both.last;
   };
   const put = async (next: Partial<Seen>): Promise<void> => {
@@ -250,7 +251,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
     await frames(page);
     await ready?.();
   };
-  /** Wait until `done` holds of the view (or the time is up) and return the view. */
+  /** Waits until `done` is true of the view, or the timeout passes, and returns the view. */
   const until = async (done: (s: Seen) => boolean): Promise<Seen> => {
     const end = Date.now() + timeout;
     let now = await read();
@@ -322,7 +323,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
   };
   const near = (a: number, b: number, share = 0.2, least = 6): boolean => Math.abs(a - b) <= Math.max(least, Math.abs(b) * share);
 
-  /** Do a move at `zoom`, check the controls say the view moved and did not turn, and (unless the view says it cannot be photographed) that the picture moved by the same pixels. */
+  /** Pans at `zoom` and checks that the controls report that the view moved without turning and, unless `picture` is lacked, that the picture moved the same number of pixels. */
   const moves = async (label: string, act: () => Promise<void>, expectReason?: string): Promise<void> => {
     await put({ zoom });
     const was = await read();
@@ -341,7 +342,7 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
     const [p, q] = [await grey(page, before), await grey(page, after)];
     const moved = bestShift(p.data, q.data, p.w, p.h, reach, window);
     const ok = near(moved.x, dx) && near(moved.y, dy);
-    if (!ok) throw new Error(`${label}: the controls say the view moved ${dx.toFixed(0)},${dy.toFixed(0)} pixels but the picture moved ${moved.x},${moved.y} (a page must draw the pan it is told: panX and panY are CSS pixels from the middle)`);
+    if (!ok) throw new Error(`${label}: the controls say the view moved ${dx.toFixed(0)},${dy.toFixed(0)} pixels but the picture moved ${moved.x},${moved.y} (the page must apply panX and panY, which are CSS pixels from the centre)`);
   };
 
   const checks: Record<GestureName, () => Promise<void>> = {
@@ -409,12 +410,12 @@ export async function checkGestures(page: GesturePage, view: string, options: Ge
         await held([key], () => page.mouse.wheel(0, -120));
         const closer = await until((s) => s.zoom > 2.05 * startZoom);
         if (closer.zoom <= 2.05 * startZoom) throw new Error(`${key} and the wheel up did not zoom in (zoom ${closer.zoom})`);
-        if (Math.abs(closer.yaw - seeded.yaw) > 1e-6 || Math.abs(closer.tilt - seeded.tilt) > 1e-6) throw new Error(`${key} and the wheel up turned the view as it zoomed (yaw ${seeded.yaw} to ${closer.yaw}, tilt ${seeded.tilt} to ${closer.tilt}): zooming leaves the angle alone`);
+        if (Math.abs(closer.yaw - seeded.yaw) > 1e-6 || Math.abs(closer.tilt - seeded.tilt) > 1e-6) throw new Error(`${key} and the wheel up turned the view as it zoomed (yaw ${seeded.yaw} to ${closer.yaw}, tilt ${seeded.tilt} to ${closer.tilt}): zooming must not change the angle`);
         await put({ zoom: 2 * startZoom, yaw: 30, tilt: 10 });
         await held([key], () => page.mouse.wheel(0, 120));
         const further = await until((s) => s.zoom < 1.95 * startZoom);
         if (further.zoom >= 1.95 * startZoom) throw new Error(`${key} and the wheel down did not zoom out (zoom ${further.zoom})`);
-        if (Math.abs(further.yaw - seeded.yaw) > 1e-6 || Math.abs(further.tilt - seeded.tilt) > 1e-6) throw new Error(`${key} and the wheel down turned the view as it zoomed (yaw ${seeded.yaw} to ${further.yaw}, tilt ${seeded.tilt} to ${further.tilt}): zooming leaves the angle alone`);
+        if (Math.abs(further.yaw - seeded.yaw) > 1e-6 || Math.abs(further.tilt - seeded.tilt) > 1e-6) throw new Error(`${key} and the wheel down turned the view as it zoomed (yaw ${seeded.yaw} to ${further.yaw}, tilt ${seeded.tilt} to ${further.tilt}): zooming must not change the angle`);
       }
       if (!immersive) return;
       await put({ zoom: 2 * startZoom });

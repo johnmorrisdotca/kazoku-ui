@@ -1,6 +1,6 @@
-// <kazoku-search-box>: one box that searches many kinds of thing at once. The page's `source` answers in groups; the box draws a few rows of each, a row of kind chips narrows to one,
-// and each row can carry up to three actions. It holds no data and never fetches: it asks the source, drops any answer but the newest, and reports what the reader picks. A row may carry a small icon
-// and a preview; the highlighted row's preview is drawn beside the list on a wide screen and in a sheet on a narrow one, asked for only when the row is highlighted.
+// <kazoku-search-box>: one box that searches many kinds of thing at once. The page's `source` returns results in groups. The box draws a few rows of each, has a row of chips to narrow to one kind,
+// and allows up to three actions on each row. It has no data of its own and never fetches: it calls the source, ignores all but the newest answer, and reports what the user picks. A row may have
+// an icon and a preview. The highlighted row's preview is shown beside the list on a wide screen or in a sheet on a narrow one, and is requested only when the row is highlighted.
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
@@ -21,12 +21,12 @@ export { EVENT, TAG };
 export type { SearchPickDetail };
 
 /**
- * A search box that answers in groups. The page sets `source` (an async function `(query, { signal, group }) => groups`), and hears `kazoku-search-pick` with `{ id, group, action }`.
- * `lang` picks the labels, `theme` is `light`, `dark` or left out, `debounce` is the quiet time in ms before the source is asked (120), `per-group` is how many rows each group shows (3),
- * `window` is how many rows a narrowed group draws at a time (20), and `shortcut` names keys that focus the box (`/`, `mod+k`; off when left out),
- * and `placeholder` replaces the box's hint (the word for Search when left out). An action with `disabled` (and a `title` saying why) does nothing when pressed. A toggle's change is spoken politely (`Favourite Mars, on`).
- * A row may carry an `icon` (drawn before its name) and a `preview`; `loadPreview` is the page's function for rows that carry none. When either is there the highlighted row's preview is drawn beside the list on a wide popup
- * (about 540 px and more, which the popup grows to when the page has room) and in a sheet on a narrow one, opened by a Details button. `preview="off"` turns it off. Nothing is asked for a row that is not highlighted.
+ * A search box that shows results in groups. The page sets `source` (an async function `(query, { signal, group }) => groups`) and listens for `kazoku-search-pick` with `{ id, group, action }`.
+ * `lang` picks the labels. `theme` is `light`, `dark` or omitted. `debounce` is the delay in ms after typing before the source is called (120). `per-group` is how many rows each group shows (3).
+ * `window` is how many rows a narrowed group draws at a time (20). `shortcut` names keys that focus the box (`/`, `mod+k`; off when omitted). `placeholder` replaces the box's hint (by default the word for Search).
+ * An action with `disabled` (and a `title` saying why) does nothing when pressed. A toggle's change is announced politely (`Favourite Mars, on`).
+ * A row may have an `icon` (drawn before its name) and a `preview`. `loadPreview` is the page's function for rows without a preview. With either, the highlighted row's preview is shown beside the list in a wide popup
+ * (about 540 px or more; the popup grows to this if the page has room), or in a narrow one in a sheet opened by a Details button. `preview="off"` turns previews off. Nothing is requested for a row that is not highlighted.
  *
  * @example
  * import "@johnmorrisdotca/kazoku-ui/search-box/define";
@@ -54,14 +54,14 @@ export class SearchBoxElement extends HTMLElement {
   #chipKey = "";
   #lines: PlanLine[] = [];
   #ro?: ResizeObserver;
-  /** The row (by its index) whose overflowed actions a press on "more" opened, or -1. */
+  /** The index of the row whose extra actions a press on "more" opened, or -1. */
   #moreOpen = -1;
   #listening = false;
   #uid = 0;
-  /** True while the box gives its own focus back to itself, so the focus handler does not reopen a popup that was just closed. */
+  /** True while the box refocuses its own input, so the focus handler does not reopen a popup that was just closed. */
   #refocus = false;
   #loadPreview: SearchPreviewSource | undefined;
-  /** The preview feature (the pane, the loader, the layout), made when the box first has a preview to show: its code is loaded then, not with the box. */
+  /** The preview feature (the pane, the loader, the layout). It is created, and its code loaded, only when the box first has a preview to show. */
   #pc: PreviewControl | undefined;
   #pcAsked = false;
   #hasIcons = false;
@@ -83,12 +83,12 @@ export class SearchBoxElement extends HTMLElement {
     });
   }
 
-  /** True when each row has the Details action: on a narrow layout, and for a finger. */
+  /** True when each row has the Details action: in a narrow layout, and with touch. */
   get #info(): boolean {
     return this.#pc?.info ?? false;
   }
 
-  /** Load the preview code, once, and draw again with it. A page without previews never gets here. If the code cannot be loaded the box stays as it is, without previews. */
+  /** Load the preview code once and redraw. A page without previews never gets here. If loading fails, the box works without previews. */
   #askPreview(): void {
     if (this.#pcAsked) return;
     this.#pcAsked = true;
@@ -101,7 +101,7 @@ export class SearchBoxElement extends HTMLElement {
     );
   }
 
-  /** What the preview module reads and moves of the box. */
+  /** The parts of the box the preview module reads and changes. */
   #previewHost(): PreviewHost {
     return {
       root: this.#root,
@@ -134,7 +134,7 @@ export class SearchBoxElement extends HTMLElement {
     };
   }
 
-  /** The page's search: `(query, { signal, group }) => groups`. The box calls it, and only it. */
+  /** The page's search function: `(query, { signal, group }) => groups`. The box gets results only from this. */
   get source(): SearchSource | undefined {
     return this.#source;
   }
@@ -144,9 +144,8 @@ export class SearchBoxElement extends HTMLElement {
   }
 
   /**
-   * The page's function for a row's preview, used for the rows that carry no `preview` of their own: `(row, { signal, group }) => preview`. It is called when a row is highlighted, after a short quiet time (`preview-delay`, 150 ms),
-   * only if that row is still the highlighted one; moving on aborts the call, an answer that comes late is dropped, and an answer is kept by row and language, so the same row again asks for nothing.
-   * Setting it forgets what was kept and ends a call that is out.
+   * The page's function for the previews of rows without a `preview`: `(row, { signal, group }) => preview`. It is called after a row has stayed highlighted for a short delay (`preview-delay`, 150 ms).
+   * Moving to another row aborts the call, and a late answer is ignored. Answers are cached by row and language, so highlighting the same row again makes no call. Setting this property clears the cache and cancels any pending call.
    *
    * @example
    * box.loadPreview = async (row, { signal, group }) => (await fetch(`/previews/${group}/${row.id}.json`, { signal })).json();
@@ -162,7 +161,7 @@ export class SearchBoxElement extends HTMLElement {
   }
 
   /**
-   * Forget every preview kept and end a call that is out, so the highlighted row is asked for again (the page's data changed).
+   * Clears the cached previews and cancels any pending call, then requests the highlighted row again. Use it when the page's data changes.
    *
    * @example
    * box.clearPreviews();
@@ -171,7 +170,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#pc?.clearAll();
   }
 
-  /** The hint shown in the empty box. Left out or empty, the word for Search in the box's language. Reads as the text shown; setting it writes the `placeholder` attribute. */
+  /** The hint in the empty box. If omitted or empty, it is the word for Search in the box's language. Reading returns the text shown; setting writes the `placeholder` attribute. */
   get placeholder(): string {
     return this.getAttribute("placeholder") || this.#words().search;
   }
@@ -180,7 +179,7 @@ export class SearchBoxElement extends HTMLElement {
     this.setAttribute("placeholder", text);
   }
 
-  /** What is in the box. Setting it asks the source, like typing. */
+  /** The text in the box. Setting it calls the source, as typing does. */
   get value(): string {
     return this.#input()?.value ?? "";
   }
@@ -193,7 +192,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#changed();
   }
 
-  /** How many times the box has drawn its results. A test aid: one answer is one draw, and moving the active row is none. */
+  /** The number of times the results have been drawn, for tests. Each answer draws once; moving the highlight does not draw. */
   get drawCount(): number {
     return this.#draws;
   }
@@ -268,7 +267,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#sync();
   }
 
-  /** Empty the box, close the popup, and forget the narrowing. */
+  /** Empty the box, close the popup, and remove the narrowing. */
   clear(): void {
     const input = this.#input();
     if (input) input.value = "";
@@ -276,7 +275,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#changed();
   }
 
-  /** Set a toggle action's state in the drawn rows without asking the source again. */
+  /** Set a toggle action's state in the drawn rows without calling the source again. */
   setPressed(group: string, id: string, action: string, pressed: boolean): void {
     this.#flips.set(`${group}\u0000${id}\u0000${action}`, pressed);
     for (const entry of this.#nav) {
@@ -316,12 +315,12 @@ export class SearchBoxElement extends HTMLElement {
     });
     input.addEventListener("keydown", (event) => this.#onKey(event));
     field.addEventListener("keydown", (event) => {
-      // Escape from a chip closes the popup and brings the reader back to the box
+      // Escape from a chip closes the popup and returns focus to the box
       if (event.key === "Escape" && event.target !== input) {
         event.preventDefault();
         // from the sheet's own buttons, Escape closes the sheet first
         if (this.#pc?.sheet) {
-          // the focus goes first: a button hidden while it has the focus would close the popup
+          // move focus first: hiding a focused button would close the popup
           this.#refocus = true;
           input.focus();
           this.#refocus = false;
@@ -340,18 +339,18 @@ export class SearchBoxElement extends HTMLElement {
       if (!this.#closed) this.close();
     });
     input.addEventListener("focus", () => {
-      // coming back to a box that still has an answer shows it again
+      // refocusing a box that still has results shows them again
       if (!this.#refocus && this.#closed && this.#mode === "answer" && this.value.trim() !== "" && this.#nav.length > 0) {
         this.#closed = false;
         this.#sync();
       }
     });
-    // a press on the popup must not take the focus from the box, or the keyboard would be left behind
+    // a press on the popup must not take focus from the box, or the keyboard would stop working
     chips.addEventListener("scroll", () => this.#fades(), { passive: true });
     panel.addEventListener("mousedown", (event) => event.preventDefault());
     panel.addEventListener("click", (event) => this.#onClick(event));
     panel.addEventListener("pointermove", (event) => this.#pc?.hover(event));
-    // a long answer keeps going as the reader scrolls: the next window is drawn under the last, before the end is reached
+    // as the user scrolls a long list, the next batch is drawn before the end is reached
     panel.addEventListener("scroll", () => this.#fill(), { passive: true });
   }
 
@@ -401,7 +400,7 @@ export class SearchBoxElement extends HTMLElement {
 
   #onShortcut = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.isComposing || event.repeat) return;
-    // never take a key from a field the reader is typing in, this one included
+    // ignore shortcuts typed in a text field, including this one
     if (editable(event.composedPath()[0])) return;
     if (!chordsOf(this.getAttribute("shortcut")).some((chord) => chordMatches(chord, event))) return;
     event.preventDefault();
@@ -410,7 +409,7 @@ export class SearchBoxElement extends HTMLElement {
     input?.select();
   };
 
-  /** The text changed: ask the source, or close when it is empty. */
+  /** The text changed: call the source, or close if it is empty. */
   #changed(): void {
     const query = this.value.trim();
     if (query === "") {
@@ -449,9 +448,9 @@ export class SearchBoxElement extends HTMLElement {
     this.#flips.clear();
     this.#windowCount = whole(this.getAttribute("window"), DEFAULT_WINDOW, 1);
     this.#mode = "answer";
-    // the rows are new, so the highlight is gone: the pane goes back to its hint and what it kept is let go
+    // the rows are new and nothing is highlighted, so the pane goes back to its hint
     this.#pc?.reset();
-    // an answer waits for a reader who has gone elsewhere, and leaves a popup the reader closed (Escape) closed until they type or press Down
+    // if the user has moved focus elsewhere, keep the popup closed. A popup closed with Escape stays closed until they type or press Down
     if (this.#root.activeElement === null) this.#closed = true;
     this.#active = -1;
     this.#col = 0;
@@ -469,7 +468,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#sync();
   }
 
-  /** The plan, drawn. The only place the rows are rebuilt: once for each answer, never for a keystroke or a move of the active row. */
+  /** Draws all the rows. Called for each new answer and each layout or option change, never for a keystroke or a move of the highlight. */
   #draw(): void {
     const doc = this.ownerDocument;
     const words = this.#words();
@@ -478,7 +477,7 @@ export class SearchBoxElement extends HTMLElement {
     const perGroup = whole(this.getAttribute("per-group"), DEFAULT_PER_GROUP, 1);
     this.#lines = planLines(this.#groups, this.#narrowed, perGroup, whole(this.getAttribute("window"), DEFAULT_WINDOW, 1), this.#windowCount);
     this.#hasIcons = this.#lines.some((line) => line.type === "row" && rowIconSpec(line.row.icon) !== undefined);
-    // the preview is in use when a drawn row carries one, or the page can make one; a narrow popup, or a finger, gets a Details action on each row
+    // previews are on if a drawn row has one or the page can load one. In a narrow popup, or with touch, each row then has a Details action
     const wanted = this.getAttribute("preview") !== "off" && (this.#loadPreview !== undefined || this.#lines.some((line) => line.type === "row" && line.row.preview !== undefined));
     if (wanted && this.#pc === undefined) this.#askPreview();
     this.#pc?.prepare(wanted);
@@ -519,7 +518,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#fill();
   }
 
-  /** The count line: how many rows of the narrowed group are drawn, of how many it has. Left out while all of them are drawn, so a short answer looks as it always did. */
+  /** Update the count line (rows drawn out of the group's total). It is hidden when all the rows are drawn. */
   #paintCount(): void {
     const el = this.#el<HTMLElement>(".count");
     const group = this.#narrowed === "" ? undefined : this.#groups.find((one) => one.id === this.#narrowed);
@@ -531,15 +530,15 @@ export class SearchBoxElement extends HTMLElement {
     el.textContent = this.#words().showing.replace("{n}", drawn.toLocaleString(where)).replace("{total}", total.toLocaleString(where));
   }
 
-  /** How many result rows are drawn (not counting a Show more line). */
+  /** The number of result rows drawn, not counting the Show more line. */
   #drawnRows(): number {
     const tail = this.#nav[this.#nav.length - 1];
     return this.#nav.length - (tail && tail.line.type !== "row" ? 1 : 0);
   }
 
   /**
-   * Draw the next window of a narrowed group under the rows already drawn, leaving everything above it where it is (the scroll position, the highlight, the previews). False when nothing is left. A row that brings
-   * an icon or a preview the rows above had none of makes the layout change, so then the list is drawn again from its start.
+   * Append the next batch of a narrowed group, keeping the scroll position, highlight and previews. Returns false if no rows are left. If a new row is the first with
+   * an icon or a preview, the layout changes, so the whole list is redrawn.
    */
   #reveal(): boolean {
     const tail = this.#nav[this.#nav.length - 1];
@@ -578,7 +577,7 @@ export class SearchBoxElement extends HTMLElement {
     return true;
   }
 
-  /** Draw more while the popup shows a narrowed list's end or is near it (a few windows at most at a time: each draw makes the list longer, so the end moves away). */
+  /** Draw more rows while the popup is at or near the end of a narrowed list, a few batches at most at a time (each one makes the list longer, so the end moves away). */
   #fill(): void {
     const panel = this.#root.querySelector<HTMLElement>(".panel");
     if (!panel || panel.hidden || panel.clientHeight === 0) return;
@@ -594,7 +593,7 @@ export class SearchBoxElement extends HTMLElement {
     el.id = `r${this.#uid}`;
     el.dataset.i = String(this.#nav.length);
     el.setAttribute("aria-selected", "false");
-    // a narrowed list that goes on past what is drawn says where each row stands in the whole (the rows are drawn from the first, so the place is the row's number)
+    // if the narrowed list is longer than what is drawn, give each row its position in the whole list (rows are drawn from the first, so this is the row number)
     if (line.type === "row" && this.#narrowed !== "") {
       const size = Math.max(line.group.total, line.group.rows.length);
       if (size > whole(this.getAttribute("window"), DEFAULT_WINDOW, 1)) {
@@ -632,7 +631,7 @@ export class SearchBoxElement extends HTMLElement {
       const own = line.row.actions !== undefined && line.row.actions.length > 0;
       if (this.#info) entry.actions.push({ id: PREVIEW_ACTION_ID, label: words.details, icon: "info" });
       entry.shown = entry.actions.length;
-      // a row with no actions of its own has the default one, which has no button (the row's text is it); a placeholder keeps the cells numbered like the actions
+      // the default action has no button (the row's text serves as it). A placeholder keeps the cell numbers aligned with the action numbers
       if (!own && this.#info) {
         entry.cells.push(doc.createElement("div"));
         entry.buttons.push(doc.createElement("button"));
@@ -653,7 +652,7 @@ export class SearchBoxElement extends HTMLElement {
     return el;
   }
 
-  /** One action's cell and button, added to the row's entry. `c` is the action's number in the row, which is its column for the arrow keys. */
+  /** Add the cell and button for one action. `c` is the action's index in the row, also its column for the arrow keys. */
   #drawAction(entry: NavEntry, line: Extract<NavLine, { type: "row" }>, action: SearchAction, c: number): HTMLElement {
     const doc = this.ownerDocument;
     const cell = doc.createElement("div");
@@ -670,7 +669,7 @@ export class SearchBoxElement extends HTMLElement {
     button.dataset.act = action.id;
     const paths = iconPaths(action.icon);
     if (paths) {
-      // an icon button: the picture, with the word kept for a tooltip, the menu of a narrow row, and the accessible name below
+      // an icon button: the label is kept for the tooltip, the "more" actions of a narrow row and the accessible name below
       button.className = "ic";
       button.title = action.label;
       const lab = doc.createElement("span");
@@ -683,7 +682,7 @@ export class SearchBoxElement extends HTMLElement {
     const pressed = flipped ?? action.pressed;
     if (pressed !== undefined) button.setAttribute("aria-pressed", String(pressed));
     if (!isActionEnabled(action)) {
-      // aria-disabled, not `disabled`: the button keeps its tooltip, and the reader who arrows onto it hears why through the hidden description
+      // use aria-disabled, not `disabled`, so the button keeps its tooltip and a screen reader user who arrows to it hears the reason
       button.setAttribute("aria-disabled", "true");
       cell.setAttribute("aria-disabled", "true");
       if (action.title) {
@@ -696,7 +695,7 @@ export class SearchBoxElement extends HTMLElement {
         cell.append(why);
         button.setAttribute("aria-describedby", why.id);
         cell.setAttribute("aria-describedby", why.id);
-        // the preview pane adds its own id to the description of the active cell; these are the ones it keeps
+        // the preview pane adds its id to the active cell's description and keeps this one
         cell.dataset.why = why.id;
         if (c === 0) {
           entry.main.setAttribute("aria-describedby", why.id);
@@ -714,7 +713,7 @@ export class SearchBoxElement extends HTMLElement {
   #paintChips(): void {
     const box = this.#el<HTMLElement>(".chips");
     const words = this.#words();
-    // the chips follow the answer; while narrowed, an answer that holds one group keeps the chips the reader chose from
+    // the chips follow the answer, but while narrowed, an answer with only one group keeps the previous chips
     const fresh = chipsOf(this.#groups);
     const chips = fresh.length > 1 || this.#narrowed === "" ? fresh : this.#chipsKept;
     if (fresh.length > 1) this.#chipsKept = fresh;
@@ -724,7 +723,7 @@ export class SearchBoxElement extends HTMLElement {
     if (key !== this.#chipKey) {
       this.#chipKey = key;
       const doc = this.ownerDocument;
-      // a chip that has the focus is drawn again with its replacement, so Tab and Enter on a chip do not drop the reader out of the box
+      // if a focused chip is redrawn, focus its replacement, so keyboard users stay in the box
       const focused = (this.#root.activeElement as HTMLElement | null)?.dataset?.chip;
       box.replaceChildren();
       const add = (id: string, label: string, total: number | null): void => {
@@ -762,13 +761,13 @@ export class SearchBoxElement extends HTMLElement {
     this.#mark(false);
   }
 
-  /** Read the popup's width: which actions each row can show, and whether the chips run past an edge. Nothing is read while the popup is hidden; its first showing is a change of size, which calls this again. */
+  /** Measure the popup to decide which actions fit on each row and whether the chips overflow. Does nothing while the popup is hidden; showing it changes its size, which calls this again. */
   #measure(): void {
     this.#fit(0);
     this.#fades();
   }
 
-  /** The chips scroll sideways rather than wrap; an edge with more beyond it fades. */
+  /** The chips scroll sideways instead of wrapping. Fade each edge that has more chips beyond it. */
   #fades(): void {
     const box = this.#root.querySelector<HTMLElement>(".chips");
     if (!box) return;
@@ -783,7 +782,7 @@ export class SearchBoxElement extends HTMLElement {
   /** On a row too narrow for its actions, the last ones go behind the "more" button. Every action stays in the grid, so the arrows still reach them; only their place on the row changes. */
   #fit(from: number): void {
     const panel = this.#root.querySelector<HTMLElement>(".panel");
-    // with the sheet open the rows are out of the page and have no width to measure; they are measured again when the list comes back
+    // with the sheet open the rows are hidden and have no width to measure; they are measured again when the list comes back
     if (!panel || panel.hidden || panel.clientWidth === 0 || panel.hasAttribute("data-sheet")) return;
     const view = this.ownerDocument.defaultView;
     for (const entry of this.#nav.slice(from)) {
@@ -810,7 +809,7 @@ export class SearchBoxElement extends HTMLElement {
     this.#mark();
   }
 
-  /** The one button for the actions that do not fit: a pointer's way to them, since the keyboard reaches every action with the arrows. Hidden from a screen reader, which has them in the grid. */
+  /** The "more" button for the actions that do not fit. It is for pointer users; the arrow keys reach every action. Hidden from screen readers, which have the actions in the grid. */
   #makeMore(entry: NavEntry): HTMLButtonElement {
     const doc = this.ownerDocument;
     const more = doc.createElement("button");
@@ -831,7 +830,7 @@ export class SearchBoxElement extends HTMLElement {
 
   #chipsKept: Array<{ id: string; label: string; total: number }> = [];
 
-  /** Show or hide the popup, the note and the combobox's state to match. */
+  /** Update the popup, the note and the combobox state. */
   #sync(): void {
     const words = this.#words();
     const input = this.#input();
@@ -850,7 +849,7 @@ export class SearchBoxElement extends HTMLElement {
     note.textContent = text;
     const open = query !== "" && !this.#closed && this.#mode !== "idle" && (hasRows || text !== "");
     panel.hidden = !open;
-    // a popup that closes lets go of the preview: the next time it opens the pane starts from its hint
+    // closing the popup resets the preview, so it opens with the hint next time
     if (!open && this.#wasOpen) this.#pc?.reset();
     this.#wasOpen = open;
     const expanded = open && hasRows;
@@ -863,7 +862,7 @@ export class SearchBoxElement extends HTMLElement {
   }
 
   #onKey(event: KeyboardEvent): void {
-    // a reader choosing a conversion (Japanese, Chinese, Korean) uses these keys for the input method, not for the list
+    // during IME composition (Japanese, Chinese, Korean) these keys belong to the input method, not the list
     if (event.isComposing || event.keyCode === 229) return;
     const input = event.currentTarget as HTMLInputElement;
     const expanded = input.getAttribute("aria-expanded") === "true";
@@ -898,12 +897,12 @@ export class SearchBoxElement extends HTMLElement {
       this.#reachEnd();
       this.#mark();
     } else if ((key === "PageDown" || key === "PageUp") && expanded && this.#nav.length > 0) {
-      // a page of rows at a time, as far as the drawn rows go, and on into the next window when they run out
+      // move a page of rows at a time, continuing into the next batch when the drawn rows run out
       event.preventDefault();
       const panel = this.#el<HTMLElement>(".panel");
       const rowHeight = this.#nav[0]?.el.getBoundingClientRect().height || 40;
       const page = Math.max(1, Math.floor(panel.clientHeight / rowHeight) - 1);
-      // a page that reaches the Show more line draws the next window first, and goes on into it
+      // if the page reaches the Show more line, draw the next batch first
       if (key === "PageDown" && this.#active + page >= this.#nav.length - 1) this.#reveal();
       const to = key === "PageDown" ? this.#active + page : this.#active - page;
       this.#active = Math.max(0, Math.min(this.#nav.length - 1, to));
@@ -912,7 +911,7 @@ export class SearchBoxElement extends HTMLElement {
       this.#reachEnd();
       this.#mark();
     } else if (key === "ArrowRight" || key === "ArrowLeft") {
-      // across the active row's actions; with no row active, or at the end of its actions, the arrows move the caret as they do in any field
+      // move across the active row's actions. With no active row, or past the last action, the arrows move the caret as in any field
       const entry = this.#nav[this.#active];
       if (!expanded || !entry) return;
       const next = this.#col + (key === "ArrowRight" ? 1 : -1);
@@ -934,22 +933,22 @@ export class SearchBoxElement extends HTMLElement {
         this.clear();
       }
     }
-    // Home and End are left to the box: they move the caret, never the list
+    // Home and End are not handled: they move the caret, not the highlight
   }
 
-  /** The highlight is on a row near the end of the drawn rows of a narrowed list: draw the next window, so the keyboard never runs into a wall. The Show more line itself is left to Enter, as it was. */
+  /** If the highlight is near the end of a narrowed list's drawn rows, draw the next batch so the keyboard can keep going. On the Show more line itself, Enter does that. */
   #reachEnd(): void {
     if (this.#active >= this.#nav.length - NEAR_ROWS && this.#active < this.#nav.length - 1) this.#reveal();
   }
 
-  /** Move the marks. Nothing is rebuilt: the box's `aria-activedescendant` names the row (or the action) and the rows' own attributes show it. */
+  /** Update the highlight without rebuilding: `aria-activedescendant` names the row (or the action), and the rows' attributes show it. */
   #mark(scroll = true): void {
     const input = this.#input();
     if (!input) return;
     // the box's `aria-activedescendant` always names a gridcell: the row's text cell for its first action, or the cell of the action the arrows reached
     this.#nav.forEach((entry, i) => {
       const on = i === this.#active;
-      // the actions behind "more" are shown under the row while the arrows stand on one of them, or after a press on the button
+      // the actions behind "more" are shown under the row while the highlight is on one of them, or after a press on the button
       const open = entry.shown < entry.actions.length && ((on && this.#col >= entry.shown) || this.#moreOpen === i);
       entry.el.toggleAttribute("data-more", open);
       entry.more?.setAttribute("aria-expanded", String(open));
@@ -963,7 +962,7 @@ export class SearchBoxElement extends HTMLElement {
       });
     });
     const entry = this.#nav[this.#active];
-    // with the sheet open the list is out of the page, so the box names nothing in it
+    // with the sheet open the list is hidden, so there is no active descendant
     if (!entry || this.#pc?.sheet) {
       input.removeAttribute("aria-activedescendant");
       this.#pc?.marked(undefined);
@@ -971,7 +970,7 @@ export class SearchBoxElement extends HTMLElement {
     }
     const target = this.#col > 0 ? (entry.cells[this.#col] ?? entry.main) : entry.main;
     input.setAttribute("aria-activedescendant", target.id);
-    // the preview is asked for, and described to a screen reader after the row, once it is the active row's
+    // request the preview; once it is for the active row, a screen reader hears it after the row
     this.#pc?.marked(target);
     if (scroll) target.scrollIntoView?.({ block: "nearest" });
   }
@@ -1032,11 +1031,11 @@ export class SearchBoxElement extends HTMLElement {
       const now = !(button?.getAttribute("aria-pressed") === "true");
       this.setPressed(line.group.id, line.row.id, action.id, now);
       detail.pressed = now;
-      // focus stays in the box and screen readers rarely say aria-pressed on an active descendant, so the change is spoken through the box's own live region
+      // focus stays in the input, and screen readers rarely announce aria-pressed on an active descendant, so announce the change in the box's live region
       this.#el("#status").textContent = toggleAnnouncement(this.#words(), action.label, line.row.label, now);
     }
     this.dispatchEvent(new CustomEvent<SearchPickDetail>(EVENT, { bubbles: true, composed: true, detail }));
-    // a plain action is the end of the search; a toggle keeps the list for the next one
+    // a plain action ends the search; after a toggle the list stays open
     if (action.pressed === undefined) this.close();
   }
 }

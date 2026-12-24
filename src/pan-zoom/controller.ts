@@ -1,11 +1,11 @@
-// A flat pan and zoom for a chart or a map: one finger or the mouse drags the content any way, two fingers pinch about their middle, the wheel zooms about the pointer, and the keys pan and zoom.
-// The controller holds a view ({ x, y, zoom }) and tells the page when it changes; the page maps it onto its own projection. It draws nothing.
+// A flat pan and zoom for a chart or a map: drag with one finger or the mouse to pan, pinch with two fingers to zoom about their midpoint, turn the wheel to zoom about the pointer, or use the keys.
+// The controller stores a view ({ x, y, zoom }) and reports changes to the page, which applies it to its own projection. It draws nothing.
 import { clampZoom, distance, panBy, wheelFactor, zoomAbout, type PanZoomView } from "./math.ts";
 
 /** Why the view changed: `"drag"`, `"pinch"`, `"wheel"`, `"key"`, or `"api"` (a call to `set`, `panBy`, `zoomBy` or `reset`). */
 export type PanZoomReason = "drag" | "pinch" | "wheel" | "key" | "api";
 
-/** What the plain wheel does: `"zoom"` zooms about the pointer, as a map page does; `"modifier"` zooms only with Ctrl or Command held (a trackpad's pinch always arrives so) and lets the page scroll otherwise, as the 3D parts do; `"none"` leaves the wheel alone. */
+/** What the wheel does without a modifier key. `"zoom"` zooms about the pointer, as on a map. `"modifier"` zooms only with Ctrl or Command held and otherwise lets the page scroll, as the 3D parts do (a trackpad pinch always arrives with Ctrl). `"none"` ignores the wheel. */
 export type PanZoomWheel = "zoom" | "modifier" | "none";
 
 export interface PanZoomOptions {
@@ -13,38 +13,38 @@ export interface PanZoomOptions {
   minZoom?: number;
   /** The largest zoom (default 50). A sky wants 0.6 to 60. */
   maxZoom?: number;
-  /** The view to start from and to go back to on `reset` (default `{ x: 0, y: 0, zoom: 1 }`). */
+  /** The starting view, restored by `reset` (default `{ x: 0, y: 0, zoom: 1 }`). */
   home?: Partial<PanZoomView>;
-  /** The plain wheel (default `"zoom"`). */
+  /** What the wheel does (default `"zoom"`). */
   wheel?: PanZoomWheel;
   /** Called after every change with the new view. */
   onChange?: (view: Readonly<PanZoomView>, reason: PanZoomReason) => void;
 }
 
 export interface PanZoomController {
-  /** The view now (a copy). */
+  /** A copy of the current view. */
   readonly view: Readonly<PanZoomView>;
   readonly minZoom: number;
   readonly maxZoom: number;
-  /** Change part of the view; the zoom is held inside the limits. */
+  /** Changes part of the view; the zoom is kept within the limits. */
   set(view: Partial<PanZoomView>): void;
-  /** Move the content by pixels. */
+  /** Moves the content by pixels. */
   panBy(dx: number, dy: number): void;
-  /** Multiply the zoom by `factor` about a point in CSS pixels from the middle of the element (the middle if left out). */
+  /** Multiplies the zoom by `factor` about a point, in CSS pixels from the middle of the element (default: the middle). */
   zoomBy(factor: number, about?: { x: number; y: number }): void;
-  /** Go back to the home view. */
+  /** Returns to the home view. */
   reset(): void;
-  /** Listen on `element`. It sets `touch-action: none` on it (put back by the returned function) so a finger pans instead of scrolling the page. Returns a function that takes the listeners off. */
+  /** Adds listeners to `element` and sets `touch-action: none` on it, so a finger pans instead of scrolling the page. Returns a function that removes the listeners and restores `touch-action`. */
   bind(element: HTMLElement): () => void;
 }
 
-/** Arrow keys move the content by this share of the element's smaller side. */
+/** Arrow keys move the content by this fraction of the element's smaller side. */
 const KEY_PAN = 0.1;
 /** A zoom key multiplies the zoom by this. */
 const KEY_ZOOM = 1.25;
 
 /**
- * Make a pan and zoom controller.
+ * Creates a pan and zoom controller.
  *
  * @example
  * ```ts no-check
@@ -91,7 +91,7 @@ export function createPanZoomController(options: PanZoomOptions = {}): PanZoomCo
       const before = element.style.touchAction;
       element.style.touchAction = "none";
 
-      /** A client point as CSS pixels from the element's middle. */
+      /** Converts a client point to CSS pixels from the element's middle. */
       const local = (clientX: number, clientY: number): { x: number; y: number } => {
         const box = element.getBoundingClientRect();
         return { x: clientX - (box.left + box.width / 2), y: clientY - (box.top + box.height / 2) };
@@ -127,7 +127,7 @@ export function createPanZoomController(options: PanZoomOptions = {}): PanZoomCo
         const endMiddle = middle();
         const endGap = gap();
         if (startMiddle === null || endMiddle === null) return;
-        // the content follows the fingers' middle, and the zoom follows how far apart they are, about that middle
+        // the content follows the midpoint between the fingers, and the zoom follows the distance between them, about that midpoint
         const moved = panBy(view, endMiddle.x - startMiddle.x, endMiddle.y - startMiddle.y);
         apply(startGap > 0 ? zoomAbout(moved, endGap / startGap, endMiddle.x, endMiddle.y, minZoom, maxZoom) : moved, "pinch");
       };
@@ -146,7 +146,7 @@ export function createPanZoomController(options: PanZoomOptions = {}): PanZoomCo
         const box = element.getBoundingClientRect();
         const step = Math.min(box.width, box.height) * KEY_PAN;
         let next: PanZoomView | null = null;
-        // an arrow moves the content the way the key points: ArrowLeft shows more to the left, so the content goes right
+        // an arrow key moves the view in its direction: ArrowLeft shows more to the left, so the content moves right
         if (event.key === "ArrowLeft") next = panBy(view, step, 0);
         else if (event.key === "ArrowRight") next = panBy(view, -step, 0);
         else if (event.key === "ArrowUp") next = panBy(view, 0, step);

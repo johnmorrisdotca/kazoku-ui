@@ -1,5 +1,5 @@
-// <kazoku-collection-picker>: search a list the page passes in, and keep a chosen list the reader can add to, remove from and reorder.
-// The page hears `kazoku-collectionchange`. The element does not know what the items are.
+// <kazoku-collection-picker>: search a list the page passes in, and build a chosen list the user can add to, remove from and reorder.
+// It fires `kazoku-collectionchange`. The element works with any kind of item.
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
@@ -12,16 +12,16 @@ export { EVENT, TAG };
 
 /** What `kazoku-collectionchange` carries in `detail`. */
 export interface CollectionDetail {
-  /** The chosen ids, in the reader's order. */
+  /** The chosen ids, in the user's order. */
   ids: string[];
-  /** `user` is a press or a key. `set` is the `value` property. */
+  /** `user` for a press or a key, `set` for the `value` property. */
   reason: "user" | "set";
 }
 
 /**
- * No attributes decide the items: a page sets `items` and reads `value` (the chosen ids, in order).
+ * Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order).
  * `lang` picks the labels. `theme` is `light`, `dark` or left out.
- * `limit` is how many suggestions to show (8 when left out).
+ * `limit` is the number of suggestions to show (default 8).
  */
 export class CollectionPickerElement extends HTMLElement {
   static observedAttributes = ["lang", "theme", "limit"];
@@ -93,7 +93,7 @@ export class CollectionPickerElement extends HTMLElement {
   }
 
   #mount(): void {
-    // built once: a picker moved to another place on the page keeps its field and its list, not a second copy of them
+    // built once, so a picker moved elsewhere on the page does not get a second field and list
     if (this.#root.querySelector(".field")) return;
     const doc = this.ownerDocument;
     const field = doc.createElement("div");
@@ -162,7 +162,7 @@ export class CollectionPickerElement extends HTMLElement {
     }
   }
 
-  /** The rows were drawn again: keep a keyboard where it was. A moved item keeps its button (or the other way, at an end); a removed one gives way to the row now in its place, or the field. */
+  /** Restores keyboard focus after the rows are redrawn. A moved item keeps focus on its button (or the opposite one at an end of the list). After a removal, focus goes to the row now in that position, or to the field. */
   #refocus(act: string, id: string, at: number): void {
     const row = (one: string, which: string): HTMLButtonElement | null => this.#root.querySelector<HTMLButtonElement>(`.rows button[data-id="${CSS.escape(one)}"][data-act="${which}"]`);
     let next: HTMLButtonElement | null = null;
@@ -242,7 +242,7 @@ export class CollectionPickerElement extends HTMLElement {
     }
     found.forEach((item, i) => {
       const row = doc.createElement("li");
-      // the options belong to the listbox: the row is only a holder
+      // the options belong to the listbox; the row is only a container
       row.setAttribute("role", "presentation");
       const button = doc.createElement("button");
       button.type = "button";
@@ -287,7 +287,7 @@ export class CollectionPickerElement extends HTMLElement {
     });
   }
 
-  /** A row's button: its word on it, and for a screen reader the word and the item (`Remove Mars`), so a list of rows is not a run of the same three words. */
+  /** A row's button. It shows one word, and a screen reader gets the word and the item (`Remove Mars`), so the rows do not all sound the same. */
   #act(act: string, id: string, word: string, item: string, off: boolean): HTMLButtonElement {
     const button = this.ownerDocument.createElement("button");
     button.type = "button";

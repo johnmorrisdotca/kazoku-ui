@@ -1,5 +1,5 @@
 // <kazoku-view-controls>: the view controls as a framework-free custom element. It never draws the scene. It binds the pointer, pinch, wheel and keys
-// to the element named by `for`, and tells the page what the view is now with a `kazoku-viewchange` event; the page applies it to its canvas, WebGL, SVG or CSS 3D.
+// to the element named by `for`, and reports the view with a `kazoku-viewchange` event; the page applies it to its canvas, WebGL, SVG or CSS 3D.
 import { createAddressWriter } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -23,7 +23,7 @@ import { SNAP_PX, zoomAtPosition, type ZoomMark, zoomMarks, zoomPosition, zoomSn
 
 export { EVENT, TAG };
 
-/** What the `kazoku-viewchange` event carries in `detail`. */
+/** The `detail` of the `kazoku-viewchange` event. */
 export interface ViewChangeDetail extends ViewState {
   final: boolean;
   reason: string;
@@ -34,14 +34,14 @@ const SLIDER_SPAN = 1000;
 const THUMB = 28;
 
 /**
- * Attributes: `for` (the id of the view to bind), `lang` (en or ja; else the page's), `yaw`, `tilt` (the starting view), `zoom` (`fit`, the default, or a scale where 1
- * is the scene's natural size), `fit-scale` (the page's scale at Fit: what zoom 1 means), `ignore` (a selector for what inside the view a pointer press leaves alone;
- * buttons, links and form controls by default), `autoplay` (turn by itself from the start, unless the reader prefers reduced motion), `autoplay-for` (stop a turn by itself after this many seconds of turning: the one `autoplay` starts, and one the Play button, a reader's press of a way, a pace or an axis, or `play()` starts), `speed` (degrees a second at a pace of 1; a negative one starts the turn to the left), `direction` (`left` or `right`: which way Auto-turn goes; the reader's choice, from the Left and Right buttons or from the address, is written here and kept in the address as `direction`, and the angle goes on from where it was at the same speed), `pace` (the auto-turn speed as a multiple of `speed`, 1 by default; the reader's choice, from the buttons or from the address the page opened with, is written here and kept in the address as `pace`), `paces` (the speeds the buttons stand for, `0.5 1 2` by default),
- * `anchor` (`x,y`: the point the zoom buttons and keys zoom about, in pixels from the view's middle at Fit), `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips; the wheel itself moves),
- * `controls` (`basic`, the default, or `advanced`: which controls are shown, the zoom readout in both, and the speed in both while the view turns; the reader's own choice with the More button is remembered in localStorage, under `kazoku-view-controls` or the key `storage` names, and wins),
- * `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`: where the controls sit; the horizontal, vertical and compact layouts have the zoom slider),
- * `stop-turn` (a press, the wheel or a key on the view stops the automatic turn), `double-press` (`off` leaves a double-click or a double tap alone; otherwise the view fires a cancelable `kazoku-doublepress` and then zooms to 2× and back), `immersive` (a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling), `zooming` (`always`, the default, `focus` (the wheel zooms only once the view has the focus), `buttons` (no wheel or pinch) or `none` (no zoom by hand, and no zoom controls shown)), `tilt-step` (round a drag's tilt to a multiple of this many degrees), `object-size` (`w,h`: the object's size at Fit in pixels when it is smaller than the view, so a pan keeps a quarter of it in view), `free-pan` (the view moves at any zoom, zoomed out too, by up to this share of its size either way; bare is 0.5, for a 3D space whose zoom is far below 1), `grab-radius` (exact grab: the on-screen radius of the piece in pixels, or `fit`; a drag then keeps the touched point under the pointer), `flat` (the view cannot turn), `tilt-max`, `zoom-min`, `zoom-max`, `address` (keep the choices in the page's address), `address-keys` (`yaw:a,tilt:b`), `theme` (light
- * or dark), `overlay` (sit over the bottom of a positioned parent), `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving; it is not the angle, and a still view asks for no frame).
+ * Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1
+ * is the scene's natural size). `fit-scale` (the page's drawing scale at Fit, zoom 1). `ignore` (a selector for what a pointer press ignores inside the view;
+ * buttons, links and form controls by default). `autoplay` (turn by itself from the start, unless the user prefers reduced motion). `autoplay-for` (stop the turn after this many seconds, whether `autoplay`, the Play button, a direction, pace or axis button, or `play()` started it). `speed` (degrees a second at a pace of 1; a negative value turns left). `direction` (`left` or `right`, the Auto-turn direction. The user's choice, from the Left and Right buttons or the address, is written here and stored in the address as `direction`. The turn continues from the current angle at the same speed). `pace` (the auto-turn speed as a multiple of `speed`, 1 by default. The user's choice, from the buttons or the opening address, is written here and stored in the address as `pace`). `paces` (the speeds on the buttons, `0.125 0.25 0.5 1` by default).
+ * `anchor` (`x,y`, the point the zoom buttons and keys zoom about, in pixels from the view's centre at Fit). `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips).
+ * `controls` (`basic`, the default, or `advanced`, which controls are shown. Both show the zoom readout, and the speed while the view turns. The user's choice with the More button is stored in localStorage, under `kazoku-view-controls` or the key `storage` names, and takes precedence).
+ * `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`, where the controls sit. All but classic have the zoom slider).
+ * `stop-turn` (a press, the wheel or a key on the view stops the automatic turn). `double-press` (`off` disables the double-click and double-tap zoom; otherwise the view fires a cancelable `kazoku-doublepress` and then zooms to 2× and back). `immersive` (a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling). `zooming` (`always`, the default, `focus` (the wheel zooms only once the view has focus), `buttons` (no wheel or pinch) or `none` (no user zoom, and no zoom controls)). `tilt-step` (round a drag's tilt to a multiple of this many degrees). `object-size` (`w,h`, the object's size at Fit in pixels if it is smaller than the view, so a pan keeps a quarter of it in view). `free-pan` (the view moves at any zoom, including zoomed out, by up to this fraction of its size either way; a bare attribute means 0.5; for a 3D space whose zoom is far below 1). `grab-radius` (exact grab: the on-screen radius of the object in pixels, or `fit`; a drag then keeps the touched point under the pointer). `flat` (the view cannot turn). `tilt-max`, `zoom-min`, `zoom-max`. `address` (store the choices in the page's address). `address-keys` (`yaw:a,tilt:b`). `theme` (light
+ * or dark). `overlay` (sit over the bottom of a positioned parent). `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving. It does not change the angle, and a still view requests no frames).
  */
 export class ViewControlsElement extends HTMLElement {
   static observedAttributes = ["for", "lang", "yaw", "tilt", "roll", "zoom", "fit-scale", "ignore", "anchor", "key-tilt", "stop-turn", "upright", "double-press", "immersive", "zooming", "tilt-step", "grab-radius", "object-size", "free-pan", "sway", "speed", "direction", "tilt-direction", "roll-direction", "axis", "pace", "paces", "controls", "layout", "flat", "tilt-max", "roll-max", "zoom-min", "zoom-max", "address-keys"];
@@ -50,9 +50,9 @@ export class ViewControlsElement extends HTMLElement {
   #controller: ViewController | undefined;
   #view: HTMLElement | undefined;
   #unbind: (() => void) | undefined;
-  /** The limits of a view that carries its own controls, which this bar's attributes win over; the defaults otherwise. */
+  /** Limits from a view with its own controls, or the defaults. This bar's attributes override them. */
   #carried: Limits = DEFAULT_LIMITS;
-  /** The bound element's own `immersive`, from `CARRY_EVENT`. The bar's attribute still counts on its own. */
+  /** The bound element's own `immersive`, from `CARRY_EVENT`. The bar's attribute also turns immersive on. */
   #carriedImmersive = false;
   /** The bound element's own `zooming`, from `CARRY_EVENT`; the bar's attribute wins when it has one. */
   #carriedZooming: Zooming | undefined;
@@ -71,16 +71,16 @@ export class ViewControlsElement extends HTMLElement {
   /** The zoom the slider shows now; NaN until it has shown one, and again when the marks are redrawn for new limits. */
   #zoomShown = Number.NaN;
   #pace = 1;
-  /** Which way the turn goes now, and the way the page itself starts it (its `direction`, else the sign of its `speed`): the address keeps a way only when it is not the start. */
+  /** The current turn direction, and the page's starting direction (its `direction`, else the sign of its `speed`). The address stores a direction only if it differs from the start. */
   #direction: Direction = "right";
   #start: Direction | undefined;
-  /** The `direction` attribute as the page itself last set it (`null`: none), read before the controls write a reader's choice there; `undefined` until first read. */
+  /** The `direction` attribute as the page last set it (`null` for none), read before the controls write the user's choice to it. `undefined` until first read. */
   #pageDirection: Direction | null | undefined;
   #axis: TurnAxis = "angle";
   #tiltWay: Direction = "right";
   #rollWay: Direction = "right";
   #writing = false;
-  /** The pace the page starts at: its `pace` attribute as the page last set it, unsnapped (a button press writes the attribute too, and is not a start). */
+  /** The page's starting pace: its `pace` attribute as the page last set it, not snapped to a button value. A button press also writes the attribute but does not change this. */
   #startPace: number | undefined;
   #labels: ViewWords = wordsFor("en");
   #language: Language = "en";
@@ -92,12 +92,12 @@ export class ViewControlsElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The controller behind the element: the same methods and state a page that wants no element would use. */
+  /** The element's controller, with the same methods and state a page without the element would use. */
   get controller(): ViewController {
     return this.#ensure();
   }
 
-  /** The view now (a copy). */
+  /** A copy of the current view state. */
   get state(): ViewState {
     return { ...this.#ensure().state };
   }
@@ -106,18 +106,18 @@ export class ViewControlsElement extends HTMLElement {
     return this.#view;
   }
 
-  /** The element the hands bind to, in place of `for`. */
+  /** The element to bind the gestures to, instead of the one `for` names. */
   set view(element: HTMLElement | undefined) {
     this.#bindTo(element);
   }
 
-  /** Your own labels over the language's, for example `{ front: "Home" }`. */
+  /** Overrides labels for the current language, for example `{ front: "Home" }`. */
   set words(words: Partial<ViewWords>) {
     this.#words = words;
     this.#label();
   }
 
-  /** Turn by itself. With `seconds`, stop after that many seconds of turning; else the `autoplay-for` attribute's, if there is one. */
+  /** Start the automatic turn. It stops after `seconds` of turning, or after the `autoplay-for` time if `seconds` is omitted. */
   play(seconds?: number): void {
     this.#ensure().play(seconds ?? this.#playLimit());
   }
@@ -130,7 +130,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#ensure().front();
   }
 
-  /** Put the object back in the middle at Fit and the default angle, with a brief move (at once for a reader who prefers reduced motion, or with `false`). */
+  /** Centre the object at Fit and the default angle with a short move. It is immediate if the user prefers reduced motion or `animate` is false. */
   centre(animate = true): void {
     this.#ensure().centre(animate);
   }
@@ -142,7 +142,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#ensure().set(next);
   }
 
-  /** The share of the view's size it may move at any zoom, zoomed out too (see the `free-pan` attribute); `undefined` for none. */
+  /** The fraction of the view's size it may move at any zoom, including zoomed out (see the `free-pan` attribute). `undefined` turns this off. */
   get freePan(): number | undefined {
     return this.#ensure().freePan;
   }
@@ -152,7 +152,7 @@ export class ViewControlsElement extends HTMLElement {
     if (this.#ready) this.#show();
   }
 
-  /** The point the zoom buttons and keys zoom about: `{ x, y }` in CSS pixels from the view's middle when it is at Fit, moving with the picture. `undefined` zooms about the view's middle. The `anchor` attribute (`"x,y"`) sets the same. */
+  /** The point the zoom buttons and keys zoom about: `{ x, y }` in CSS pixels from the view's centre when it is at Fit, moving with the picture. When `undefined`, they zoom about the view's centre. The `anchor` attribute (`"x,y"`) sets the same value. */
   get anchor(): Point | undefined {
     return this.#ensure().anchor;
   }
@@ -161,7 +161,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#ensure().anchor = point ?? undefined;
   }
 
-  /** What zoom 1 means to the page: the scene is drawn at `state.zoom * fitScale`. */
+  /** The page's drawing scale at zoom 1. The scene is drawn at `state.zoom * fitScale`. */
   get fitScale(): number {
     return this.#ensure().fitScale;
   }
@@ -200,15 +200,15 @@ export class ViewControlsElement extends HTMLElement {
     this.#level = parseLevel(this.#remembered()) ?? parseLevel(this.getAttribute("controls")) ?? "basic";
     this.#startPace ??= speedValue(this.getAttribute("pace")) ?? 1;
     this.#pace = this.#nearestPace(pace ?? parseSpeed(this.getAttribute("pace"), this.#paces()) ?? 1);
-    // A pace from the address is the reader's choice, as a press is: the attribute says it too (a page reads the choice there), and the page's start stays as it was.
+    // A pace from the address is the user's choice, like a button press. Write it to the attribute, where a page reads it, and leave the page's starting pace unchanged.
     if (pace !== undefined) this.#writePace(this.#pace);
-    // Read once: put back on a page after a move, the element is still started by the page and not by the way the reader has since chosen (which is in the attribute now).
+    // Read the start only once. When the element is moved and reconnected, the attribute holds the user's choice, not the page's starting direction.
     const first = this.#start === undefined;
     // the page's own direction, read before a choice from the address is written over it
     if (this.#pageDirection === undefined) this.#pageDirection = parseDirection(this.getAttribute("direction")) ?? null;
     this.#start ??= this.#startDirection();
     this.#direction = direction ?? (first ? this.#start : this.#direction);
-    // The other choices from the address are the reader's too, and are written to their attributes the same way (after the page's start is read, so it stays the page's).
+    // The other choices from the address are also the user's, so write them to their attributes too, after the page's starting values have been read.
     if (direction !== undefined) this.#writeAttribute("direction", direction);
     if (tiltDirection !== undefined) this.#writeAttribute("tilt-direction", tiltDirection);
     if (rollDirection !== undefined) this.#writeAttribute("roll-direction", rollDirection);
@@ -228,9 +228,9 @@ export class ViewControlsElement extends HTMLElement {
     this.#ready = true;
     this.#show();
     this.#watch();
-    // Said once the page has had its turn to listen; a page can also read `state` at any time.
+    // Dispatch after the page has had a chance to add listeners. A page can also read `state` at any time.
     queueMicrotask(() => {
-      // Taken off the page already, perhaps put back: then this controller is gone and a newer microtask speaks for the new one.
+      // If the element was removed (and perhaps added again), this controller is gone and a newer microtask reports the new one.
       if (this.#controller !== c) return;
       this.#dispatch(c.state, { final: true, reason: "init" });
       if (this.hasAttribute("autoplay") && !globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) c.play(this.#playLimit());
@@ -238,7 +238,7 @@ export class ViewControlsElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
-    // a choice still waiting for the address is written now, while its state is here (a layout that moves the element would otherwise drop it)
+    // write any pending address change now, while the state still exists (otherwise moving the element would lose it)
     this.#writer.flush();
     this.#unwatch?.();
     this.#unwatch = undefined;
@@ -276,7 +276,7 @@ export class ViewControlsElement extends HTMLElement {
       if (this.#ready) this.#show();
     }
     else if (name === "speed") {
-      // The page's own start follows its speed's sign, unless the reader has chosen the other way.
+      // The starting direction follows the sign of `speed`, unless the user has chosen the other way.
       const start = this.#startDirection();
       if (this.#direction === (this.#start ?? start)) this.#direction = start;
       this.#start = start;
@@ -299,7 +299,7 @@ export class ViewControlsElement extends HTMLElement {
     }
     else if (name === "pace" || name === "paces") {
       this.#pace = this.#nearestPace(parseSpeed(this.getAttribute("pace"), this.#paces()) ?? this.#pace);
-      // The page set its pace (or took it away: back to 1): that is the start now. A button press sets the attribute while writing, and is the reader's choice.
+      // A pace the page sets (or 1, if it removes it) is the new starting pace. A button press also sets the attribute, but with `#writing` set, so it does not count.
       if (name === "pace" && !this.#writing) this.#startPace = value === null ? 1 : (speedValue(value) ?? this.#startPace);
       this.#speed();
       this.#show();
@@ -317,7 +317,7 @@ export class ViewControlsElement extends HTMLElement {
     } else if (name === "address-keys") this.#keys = parseKeys(value);
     else {
       this.#limits();
-      // A limit that moved past the view takes the view with it, and the readout and the buttons say so.
+      // Clamp the view to the new limits, which also updates the readout and the buttons.
       c.set({});
     }
   }
@@ -339,7 +339,7 @@ export class ViewControlsElement extends HTMLElement {
       const [w, h] = (value ?? "").trim().split(/[\s,x]+/).map(Number);
       c.objectSize = w !== undefined && w > 0 && Number.isFinite(w) ? { width: w, height: h !== undefined && h > 0 && Number.isFinite(h) ? h : w } : undefined;
     } else if (name === "free-pan") {
-      // a share of the view's size from above 0 to 4; bare, or anything else, is 0.5 (the middle may go to the edge). Left out, no free pan.
+      // a fraction of the view's size, above 0 and up to 4. A bare or invalid attribute means 0.5 (the centre can reach the edge). Without the attribute there is no free pan.
       const share = Number(value);
       c.freePan = value === null ? undefined : share > 0 && share <= 4 ? share : 0.5;
     } else if (name === "grab-radius") c.grabRadius = value?.trim() === "fit" ? "fit" : Number(value) > 0 && Number.isFinite(Number(value)) ? Number(value) : 0;
@@ -355,12 +355,12 @@ export class ViewControlsElement extends HTMLElement {
     if (this.#controller === undefined) {
       const made: ViewController = createViewController({
         onChange: (state, info) => {
-          // A page may hold on to an old `controller` after a move; only the one in use speaks for the element.
+          // A page may keep a reference to an old controller after a move. Only the current one updates the element.
           if (this.#controller === made) this.#changed(state, info);
         },
       });
       this.#controller = made;
-      // Nothing can see an element that is on no page: it asks for no frame until it is put on one.
+      // A disconnected element cannot be seen, so request no frames until it is connected.
       if (!this.isConnected) {
         made.suspendTurn();
         this.#offPage = true;
@@ -373,11 +373,11 @@ export class ViewControlsElement extends HTMLElement {
     this.#root.innerHTML = HTML;
     adoptStyles(this.#root, STYLES, this.nonce);
     const q = <T extends Element>(selector: string): T => this.#root.querySelector(selector) as T;
-    // The controller in use when a control is pressed: the element keeps these controls when it is moved, and gets a new controller.
+    // Look up the controller on each press: moving the element keeps these controls but creates a new controller.
     const c = (): ViewController => this.#ensure();
     const slider = (id: "yaw" | "tilt" | "roll"): void => {
       const input = q<HTMLInputElement>(`#${id}`);
-      // A hand on a turn slider holds the automatic turn still while it is down; the turn then goes on from where the hand left it.
+      // Pause the automatic turn while a slider is held down, then continue from the new angle.
       const hold = (): void => {
         this.#sliderHeld += 1;
         if (this.#sliderHeld === 1) c().holdTurn();
@@ -416,15 +416,15 @@ export class ViewControlsElement extends HTMLElement {
       remember(this.#storageKey(), this.#level);
       this.#show();
     });
-    // The speed buttons are the family's own element; its choice is the pace, kept in the attribute and the address.
+    // The speed buttons are the family's own element. Its value is the pace, stored in the attribute and the address.
     const speeds = q<SpeedButtonsElement>("kazoku-speed-buttons");
     speeds.addEventListener(SPEED_EVENT, (event) => {
-      // The element's own, not one for the page to hear: the page hears `kazoku-viewchange`.
+      // Internal event: stop it here. The page listens for `kazoku-viewchange`.
       event.stopPropagation();
       const { value, reason } = (event as CustomEvent<SpeedChangeDetail>).detail;
       if (reason === "user") this.#choosePace(value);
     });
-    // A press on the pace already chosen changes nothing, so the buttons say nothing: the press itself starts the turn.
+    // Pressing the selected pace fires no change event, so start the turn on any click.
     speeds.addEventListener("click", (event) => {
       if (event.composedPath()[0] instanceof HTMLButtonElement) this.play();
     });
@@ -440,7 +440,7 @@ export class ViewControlsElement extends HTMLElement {
     on("down", () => c().panBy(0, 1));
   }
 
-  /** The zoom slider: logarithmic, so a press of + or - moves it the same way anywhere; a drag that ends near a mark goes to it, and the keys step, jump between marks and go to the ends. */
+  /** Wires up the zoom slider. It is logarithmic, so + or - moves it the same distance anywhere. A drag that ends near a mark snaps to it. The keys step, jump between marks and go to the ends. */
   #zoomSlider(input: HTMLInputElement, c: () => ViewController): void {
     const go = (final: boolean): void => {
       const { zoomMin: min, zoomMax: max } = c().limits;
@@ -466,13 +466,13 @@ export class ViewControlsElement extends HTMLElement {
     });
   }
 
-  /** The layout from the attribute, on the host as `data-layout` for the styles. */
+  /** Copy the `layout` attribute to `data-layout` on the host, for the styles. */
   #arrange(): void {
     this.#layout = parseLayout(this.getAttribute("layout"));
     if (this.dataset.layout !== this.#layout) this.dataset.layout = this.#layout;
   }
 
-  /** The slider's marks for the limits now: ticks on the track and their labels under it, made again only when the limits change. */
+  /** Draw the slider's ticks and labels for the current limits. Redrawn only when the limits change. */
   #drawMarks(): void {
     const { zoomMin: min, zoomMax: max } = this.#ensure().limits;
     const key = `${min} ${max}`;
@@ -487,7 +487,7 @@ export class ViewControlsElement extends HTMLElement {
     labels.replaceChildren();
     const doc = this.ownerDocument;
     for (const mark of this.#marks) {
-      // Placed through the CSSOM, which a strict style-src allows, not a style attribute in markup.
+      // Set the position through the CSSOM, which a strict style-src allows (a style attribute in markup is not).
       const tick = doc.createElement("span");
       tick.className = "ztick";
       tick.style.setProperty("--at", String(mark.at));
@@ -515,7 +515,7 @@ export class ViewControlsElement extends HTMLElement {
     }
   }
 
-  /** The speeds the buttons stand for: the `paces` attribute, `0.125 0.25 0.5 1` by default. */
+  /** The speeds on the buttons: the `paces` attribute, `0.125 0.25 0.5 1` by default. */
   #paces(): number[] {
     return parseSteps(this.getAttribute("paces"), TURN_PACES);
   }
@@ -524,7 +524,7 @@ export class ViewControlsElement extends HTMLElement {
     return nearestStep(value, this.#paces()) ?? 1;
   }
 
-  /** A button was pressed: the pace is the number on it. It is written to the `pace` attribute and the address. */
+  /** Apply the pace on the pressed button and write it to the `pace` attribute and the address. */
   #choosePace(pace: number): void {
     this.#pace = pace;
     this.#speed();
@@ -533,12 +533,12 @@ export class ViewControlsElement extends HTMLElement {
     if (this.hasAttribute("address")) this.#save();
   }
 
-  /** Writes the reader's pace to the `pace` attribute, marked as written here so it is not taken for the page's new start. */
+  /** Write the user's pace to the `pace` attribute without making it the page's starting pace. */
   #writePace(pace: number): void {
     this.#writeAttribute("pace", String(pace));
   }
 
-  /** Writes a reader's choice to its attribute (`null` takes it off), marked as written here so it is not taken for a change the page made. */
+  /** Write the user's choice to an attribute (`null` removes it), flagged so it is not treated as a change by the page. */
   #writeAttribute(name: string, value: string | null): void {
     if (this.getAttribute(name) === value) return;
     this.#writing = true;
@@ -547,7 +547,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#writing = false;
   }
 
-  /** How long one turn of the view takes at `pace`, as a button shows it ("30 s", "2 min") and as a screen reader says it, in the bar's language. The spoken name holds the shown text as a word of its own ("30 s" is not found inside "30 seconds"); in Japanese the spoken text already holds it ("30秒" in "30秒で1周します"). */
+  /** The time for one turn at `pace`, in the bar's language: the button text ("30 s", "2 min") and its accessible name. The accessible name includes the button text as a separate word, because "30 s" does not appear in "30 seconds". In Japanese the sentence already contains it ("30秒" in "30秒で1周します"). */
   #turnTime(pace: number): { text: string; label: string } {
     const words = this.#labels;
     const seconds = turnSeconds(Number(this.getAttribute("speed")) || TURN_SPEED, pace);
@@ -561,21 +561,21 @@ export class ViewControlsElement extends HTMLElement {
   }
 
   /**
-   * The way the page itself starts the turn: its own `direction`, else left for a negative `speed` and right for the rest. Never the attribute as it is now, which also holds the reader's choice (a press,
-   * or the address), so a change of `speed` cannot make the reader's choice the page's start.
+   * The page's starting direction: its own `direction`, else left for a negative `speed` and right otherwise. It does not read the current attribute, which may hold the user's choice (from a press
+   * or the address), so a change of `speed` cannot make that choice the page's start.
    */
   #startDirection(): Direction {
     const own = this.#pageDirection === undefined ? parseDirection(this.getAttribute("direction")) : this.#pageDirection;
     return own ?? (Number(this.getAttribute("speed")) < 0 ? "left" : "right");
   }
 
-  /** The seconds `autoplay-for` limits a turn to, or `undefined` for none. */
+  /** The `autoplay-for` time limit in seconds, or `undefined` for none. */
   #playLimit(): number | undefined {
     const seconds = Number(this.getAttribute("autoplay-for"));
     return seconds > 0 && Number.isFinite(seconds) ? seconds : undefined;
   }
 
-  /** A way was pressed. It sets the active axis's direction (all three when All is on). The angle goes on from where it was. */
+  /** Handle a direction button. It sets the active axis's direction (all three for All) and turns on from the current angle. */
   #chooseDirection(direction: Direction): void {
     const axes: TurnAxis[] = this.#axis === "all" ? ["angle", "tilt", "roll"] : [this.#axis];
     for (const axis of axes) this.#putWay(axis, direction);
@@ -597,7 +597,7 @@ export class ViewControlsElement extends HTMLElement {
     }
   }
 
-  /** Which axis Auto-turn drives, and which slider a reader last named. Angle is the start, so it leaves the attribute. */
+  /** Choose the axis for Auto-turn and the slider. Angle is the default, so it removes the attribute. */
   #chooseAxis(axis: TurnAxis): void {
     this.#axis = axis;
     const written = axis === "angle" ? null : axis;
@@ -613,21 +613,21 @@ export class ViewControlsElement extends HTMLElement {
     this.play();
   }
 
-  /** The slider shows this axis. All is a tumble, so the slider stays on the angle. */
+  /** The axis the slider shows. All is a tumble, so it shows the angle. */
   #hand(): "yaw" | "tilt" | "roll" {
     if (this.#axis === "tilt") return "tilt";
     if (this.#axis === "roll") return "roll";
     return "yaw";
   }
 
-  /** The way Left and Right show for the axis that is on. All shows the angle's way. */
+  /** The direction the Left and Right buttons show for the selected axis. All shows the angle's. */
   #activeWay(): Direction {
     if (this.#axis === "tilt") return this.#tiltWay;
     if (this.#axis === "roll") return this.#rollWay;
     return this.#direction;
   }
 
-  /** The turn's degrees a second: the size of the `speed` attribute (`TURN_SPEED`, 12) times the pace, going left when the active axis says so. */
+  /** Set the turn speed in degrees a second: the size of the `speed` attribute (default `TURN_SPEED`, 12) times the pace, negative when the active axis turns left. */
   #speed(): void {
     const c = this.#ensure();
     const size = Math.abs(Number(this.getAttribute("speed")) || TURN_SPEED) * this.#pace;
@@ -635,17 +635,17 @@ export class ViewControlsElement extends HTMLElement {
     c.tiltSign = this.#tiltWay === "left" ? -1 : 1;
     c.rollSign = this.#rollWay === "left" ? -1 : 1;
     c.speed = size * (this.#activeWay() === "left" ? -1 : 1);
-    // the buttons show how long a turn takes, which the page's speed decides: they say it again
+    // the buttons show the time per turn, which depends on `speed`, so redraw their labels
     const speeds = this.#root.querySelector<SpeedButtonsElement>("kazoku-speed-buttons");
     if (speeds?.format) speeds.format = (step) => this.#turnTime(step);
   }
 
-  /** Immersive when this bar says so, or when the element it is bound to says so. */
+  /** Immersive if either the bar or the bound element sets it. */
   #applyImmersive(): void {
     this.#ensure().immersive = this.hasAttribute("immersive") || this.#carriedImmersive;
   }
 
-  /** The way of zooming this bar says, or else the one the element it is bound to says, and the zoom controls follow it. */
+  /** Use the bar's `zooming` attribute, or else the bound element's, and update the zoom controls. */
   #applyZooming(): void {
     const own = this.getAttribute("zooming");
     this.#ensure().zooming = own !== null ? parseZooming(own) : (this.#carriedZooming ?? "always");
@@ -681,9 +681,9 @@ export class ViewControlsElement extends HTMLElement {
     this.#unbind?.();
     this.#unbind = undefined;
     this.#view = element;
-    // A view takes the keys only if it can be focused: a page that wants arrows and plus and minus on it gives it a tabindex.
+    // A view receives keys only if it can be focused, so a page that wants the arrows, + and - on it must give it a tabindex.
     if (element !== undefined) {
-      // A package element that carries the controls itself stands down while this bar is bound to it.
+      // A package element with its own controls turns them off while this bar is bound.
       const carried = (event: Event): void => {
         const detail = (event as CustomEvent<{ limits: Limits; immersive?: boolean; zooming?: Zooming }>).detail;
         this.#carried = detail.limits;
@@ -722,7 +722,7 @@ export class ViewControlsElement extends HTMLElement {
     this.#watch();
   }
 
-  /** The controller holds its turn while the view it is bound to cannot be seen; with no view yet, this element stands in for it. */
+  /** The turn is suspended while the view cannot be seen. A bound view is watched by `bind`; until there is one, watch this element. */
   #watch(): void {
     this.#unwatch?.();
     this.#unwatch = undefined;
@@ -766,7 +766,7 @@ export class ViewControlsElement extends HTMLElement {
     const roll = q<HTMLInputElement>("#roll");
     tilt.value = String(Math.round(s.tilt));
     roll.value = String(Math.round(s.roll ?? 0));
-    // The one slider shows the axis the chips have chosen. All keeps the angle, which is where a tumble is read from.
+    // The main slider shows the axis chosen with the axis buttons. For All it shows the angle.
     const hand = this.#hand();
     const span = hand === "tilt" ? c.limits.tiltMax : hand === "roll" ? c.limits.rollMax : 180;
     const value = hand === "tilt" ? s.tilt : hand === "roll" ? (s.roll ?? 0) : s.yaw;
@@ -787,13 +787,13 @@ export class ViewControlsElement extends HTMLElement {
       q<HTMLButtonElement>(`[data-b="axis-${axis}"]`).setAttribute("aria-pressed", String(this.#axis === axis));
     }
     q<HTMLButtonElement>('[data-b="play"]').setAttribute("aria-pressed", String(s.turning));
-    // Centre comes in once the view has been zoomed or moved, which is when the object can be lost; it puts it back in the middle at Fit and the default angle.
+    // Show Centre once the view is zoomed or moved, when the object can go out of sight. It returns the object to the centre at Fit and the default angle.
     q<HTMLElement>(".centre").hidden = s.zoom === 1 && s.panX === 0 && s.panY === 0;
     q<HTMLButtonElement>('[data-b="out"]').disabled = s.zoom <= c.limits.zoomMin + 1e-6;
     q<HTMLButtonElement>('[data-b="in"]').disabled = s.zoom >= c.limits.zoomMax - 1e-6;
     const advanced = this.#level === "advanced";
     const zoom = zoomText(s.zoom);
-    // A frame of the automatic turn comes through here: what has not changed is not written.
+    // This runs on every frame of the automatic turn, so write only what changed.
     const write = (node: Element, text: string): void => {
       if (node.textContent !== text) node.textContent = text;
     };
@@ -801,7 +801,7 @@ export class ViewControlsElement extends HTMLElement {
       if (node.getAttribute("aria-label") !== label) node.setAttribute("aria-label", label);
     };
     write(q('[data-o="zoom"]'), zoom);
-    // The slider always shows the true zoom, wherever it came from. A frame of the automatic turn leaves the zoom alone, so it costs one comparison here.
+    // The slider always shows the actual zoom. A turn frame does not change it, so this costs one comparison.
     if (s.zoom !== this.#zoomShown) {
       this.#zoomShown = s.zoom;
       const slider = q<HTMLInputElement>("#zoom");
@@ -835,13 +835,13 @@ export class ViewControlsElement extends HTMLElement {
     const flat = !c.turnable;
     for (const selector of [".angle", ".tilt", ".roll", ".play", '[data-g="axes"]']) q<HTMLElement>(selector).hidden = flat;
     for (const selector of [".front", '[data-g="pacing"]']) q<HTMLElement>(selector).hidden = flat || !advanced;
-    // The speed is always in sight while the view turns: one small button in basic, which steps through the three; advanced always has the three.
+    // The speed is always visible while the view turns: basic has one small button that steps through the paces, and advanced shows them all.
     q<HTMLElement>(".pace-now").hidden = flat || advanced || !s.turning;
     this.toggleAttribute("data-turning", s.turning);
     if (this.hasAttribute("data-flat") !== flat) this.toggleAttribute("data-flat", flat);
   }
 
-  /** Tells a screen reader the zoom once it has settled for a moment (a pinch or a wheel makes many steps). */
+  /** Announce the zoom to screen readers after it stops changing (a pinch or a wheel makes many steps). */
   #sayZoom(text: string): void {
     if (text === this.#said) return;
     const first = this.#said === "";
@@ -865,7 +865,7 @@ export class ViewControlsElement extends HTMLElement {
     this.dispatchEvent(new CustomEvent<ViewChangeDetail>(EVENT, { detail: { ...state, ...info }, bubbles: true, composed: true }));
   }
 
-  /** The address is written at most four times a second: Safari stops a page that changes its address more than a hundred times in thirty seconds. */
+  /** The address is written at most four times a second: Safari blocks a page that changes its address more than a hundred times in thirty seconds. */
   #save(): void {
     this.#writer.write((search) => {
       const s = this.#ensure().state;

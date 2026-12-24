@@ -1,4 +1,4 @@
-// <kazoku-icon-button>: part 1. A real <button>, 44 by 44 px, an 18 px icon (20 on a phone) stroked 1.75 with round caps, clear at rest, filled `line` on hover and when on, always with an accessible name.
+// <kazoku-icon-button>: part 1. A real <button>, 44 by 44 px, with an 18 px icon (20 px on a phone) stroked 1.75 with round caps. It is transparent at rest, filled `line` on hover and when on, and always has an accessible name.
 import { flag, h, iconElement, setAttr } from "../dom.ts";
 import { InterfacePart } from "../part.ts";
 import { isIconName, type IconName } from "../icons.ts";
@@ -19,11 +19,11 @@ ${PHONE} { svg, ::slotted(svg) { width: ${SIZES.iconPhone}px; height: ${SIZES.ic
 `;
 
 /**
- * An icon you press. It is a real `<button>` with an accessible name, 44 by 44 px.
+ * An icon-only button. It is a real `<button>` with an accessible name, 44 by 44 px.
  *
  * Attributes: `icon` (a built-in name: slower, play, pause, faster, now, place, layers, look, flight, close, search, menu; or put your own `<svg>` inside the tag),
- * `label` (the accessible name; a built-in icon has one in English and Japanese when you give none), `pressed` (`true` or `false`: a toggle, read as `aria-pressed`),
- * `expanded` (`true` or `false`: opens something, read as `aria-expanded`), `on` (shown as on without saying so to a screen reader; for a button whose name changes, such as Play and Pause),
+ * `label` (the accessible name; a built-in icon has a default in English and Japanese), `pressed` (`true` or `false`: a toggle, read as `aria-pressed`),
+ * `expanded` (`true` or `false`: opens something, read as `aria-expanded`), `on` (looks on, but screen readers are not told; for a button whose name changes, such as Play and Pause),
  * `disabled`, `lang`. Parts: `button`. Pressing it, by pointer, touch, Enter or Space, fires a native `click` that bubbles out of the tag.
  *
  * @example
@@ -38,7 +38,7 @@ export class IconButtonElement extends InterfacePart {
 
   constructor() {
     super();
-    // A disabled button inside never fires; this stops a `click()` on the tag itself, too.
+    // The inner button does not fire when disabled; this also blocks a `click()` on the tag itself.
     this.addEventListener("click", (event) => this.hasAttribute("disabled") && event.stopImmediatePropagation(), true);
   }
 

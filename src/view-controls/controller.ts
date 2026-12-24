@@ -1,6 +1,5 @@
-// The controller: the view's state (angle, tilt, zoom, pan, whether it turns by itself, what a drag does) and the hands that change it:
-// buttons and sliders through its methods, a pointer, two fingers, the wheel and the keys through `bind`. It never draws anything: it
-// calls `onChange` with the new state and the page applies it to a canvas, WebGL, SVG or CSS 3D scene.
+// The controller has the view's state (angle, tilt, zoom, pan, whether it turns by itself) and changes it: through its methods (for buttons and sliders) or through `bind` (a pointer,
+// two fingers, the wheel and keys). It draws nothing. It calls `onChange` with the new state, and the page applies that to a canvas, WebGL, SVG or CSS 3D scene.
 import { turnOnlyInSight } from "./sight.ts";
 import { TURN_SPEED } from "./levels.ts";
 import { between, clamp, clampPan, type Camera, DEFAULT_LIMITS, dragRoll, dragTurn, eulerFromQuat, type Limits, PAN_STEP, pendulumTilt, type PinchStart, pinchTo, type Point, quatFromEuler, quatIdentity, type Size, spinLocal, tumbleRates, WHEEL_GESTURE_MS, wheelMove, wheelZoomFactor, wrapYaw, ZOOMED, zoomAbout } from "./math.ts";
@@ -10,12 +9,12 @@ import type { ChangeInfo, Clock, KeyTilt, ViewController, ViewControllerOptions,
 
 export type { ChangeInfo, Clock, KeyTilt, Sway, ViewController, ViewControllerOptions, ViewState };
 
-/** What `bind` leaves alone by default: the page's own controls inside the view. */
+/** The default `ignore` selector: the page's own controls inside the view. */
 export const DEFAULT_IGNORE = "button, a, input, select, textarea, label, [data-kazoku-ignore]";
 
-/** How long a move to the middle takes. */
+/** How long `centre` takes to move the view. */
 const CENTRE_MS = 250;
-/** The most an upright view tips by itself, 10 degrees short of the pole. */
+/** The largest tilt an upright view reaches by itself, 10 degrees short of the pole. */
 const UPRIGHT_TILT = 80;
 
 const HANDLED_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "_", "0", "Home"];
@@ -25,7 +24,7 @@ const positive = (value: unknown): number | undefined => (typeof value === "numb
 const browserClock = (): Clock => ({ request: (callback) => globalThis.requestAnimationFrame(callback), cancel: (id) => globalThis.cancelAnimationFrame(id) });
 
 /**
- * Fired on the view before a double press zooms. Cancel it to keep the zoom and do your own.
+ * Fired on the view before a double press zooms. Cancel it to keep the current zoom and zoom your own way.
  *
  * @example
  * scene.addEventListener("kazoku-doublepress", (event) => {
@@ -68,18 +67,18 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     return { width: r.width, height: r.height };
   };
 
-  /** The view may move at any zoom (`freePan` a share above 0). */
+  /** True if the view may move at any zoom (`freePan` above 0). */
   const isFree = (): boolean => {
     const share = controller.freePan;
     return share !== undefined && share > 0 && Number.isFinite(share);
   };
-  /** A zoomed view, one that may move at any zoom, or an immersive one, takes every touch; at Fit the page may scroll. */
+  /** A zoomed, free-pan or immersive view takes every touch; otherwise the page may scroll. */
   const touchAction = (): string => (controller.immersive || state.zoom > ZOOMED || isFree() ? "none" : "pan-y");
 
   let swayGain = 0;
   let swayAt = 0;
   const nowOf = options.now ?? ((): number => (typeof performance !== "undefined" ? performance.now() : 0));
-  /** The picture to draw. A drift is added only on a frame the view is already drawing, and never written into `state`. A settled frame is the state itself, so a still picture sits on the angle the reader chose. */
+  /** The state to draw. Drift is added only to frames of a moving view and never written into `state`. A final frame is the state itself, so a still picture shows the angle the user chose. */
   const drawn = (final: boolean, reason: string): ViewState => {
     const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
     const moving = reason === "auto" || reason === "centre" || reason === "drag" || reason === "pinch" || reason === "slider";
@@ -121,7 +120,6 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   const camera = (): Camera => ({ yaw: state.yaw, tilt: state.tilt, zoom: state.zoom, panX: state.panX, panY: state.panY });
   const shot = (): Camera => ({ ...camera(), roll: state.roll ?? 0 });
 
-  /** Take a camera in, held to the limits and, once the view's size is known, to the room the zoom gives. */
   const pose = (): void => {
     state.orientation = quatFromEuler(state.yaw, state.tilt, state.roll ?? 0);
   };
@@ -129,9 +127,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   let freePan = options.freePan;
   let immersiveOn = options.immersive ?? false;
 
-  /** How far Tilt swings by itself: the limit, or with an upright view at most 80 degrees, so it eases back before the pole. */
+  /** How far Tilt swings by itself: the limit, but at most 80 degrees for an upright view. */
   const tiltReach = (): number => (controller.upright ? Math.min(limits.tiltMax, UPRIGHT_TILT) : limits.tiltMax);
 
+  /** Apply a camera, clamped to the limits and, once the view's size is known, to the pan the zoom allows. */
   const take = (next: Camera): void => {
     if (!stepping) stopCentre();
     const rollMax = limits.rollMax;
@@ -153,7 +152,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     const r = bound.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   };
-  /** Client pixels to pixels from the view's middle; with none, the anchor's place on screen now, else the middle. */
+  /** Converts client pixels to pixels from the view's centre. With no point, returns the anchor's current position on screen, or the centre. */
   const fromMiddle = (at: Point | undefined): Point => {
     if (at === undefined) {
       const a = controller.anchor;
@@ -171,7 +170,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       return;
     }
     const gap = last === 0 ? 0 : (now - last) / 1000;
-    // The picture moves at most a tenth of a second in one frame, so a late frame does not jump. The limit counts the time that really passed, up to a second, so a turn that stops itself does so when that time has passed.
+    // One frame advances the picture by at most a tenth of a second, so a late frame does not jump. The `play(seconds)` limit counts real time, up to a second a frame, so the turn stops on time.
     const dt = Math.min(0.1, gap);
     last = now;
     if (gap === 0) return;
@@ -188,7 +187,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     if (limit > 0 && turned >= limit) controller.pause();
   };
 
-  /** Tilt within the limit swings back. At 90 degrees or more it rolls over on the quaternion, so the up axis never flips. */
+  /** Tilt swings back and forth within the limit. With a limit of 90 degrees or more (and not upright) it rolls over the pole using the quaternion, so the up axis never flips. */
   const stepTilt = (dt: number, rate: number): void => {
     if (limits.tiltMax >= 90 && !controller.upright) {
       state.orientation = spinLocal(state.orientation, 0, rate * dt, 0);
@@ -470,7 +469,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       space = false;
       showHand();
     };
-    /** A button, link or text field inside the view, and not the view. Space belongs to it. The walk stops at the view, so a link or button wrapped around the view does not take Space. */
+    /** The button, link or text field inside the view that should receive Space, if any. The search stops at the view, so a link or button around the view does not take Space. */
     const handedTo = (target: EventTarget | null): Element | null => {
       const control = (start: Element | null): Element | null => {
         if (start === null || start === view || !view.contains(start)) return null;
@@ -493,7 +492,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         dropSpace();
         return;
       }
-      // A pointer already over the view when it was bound sent its pointerenter before anyone listened: ask the page where it is now.
+      // If the pointer was already over the view when it was bound, no pointerenter was seen, so check `:hover`.
       if (!over) over = view.matches(":hover");
       if (typing(e.target) || handedTo(e.target) !== null || (!over && gesture?.kind !== "pan")) return;
       space = true;
@@ -505,7 +504,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     };
     const onBlur = (): void => dropSpace();
 
-    /** A pinch or a double press may zoom: not under `buttons` or `none`. */
+    /** Whether a pinch or a double press may zoom (not with `buttons` or `none`). */
     const zoomsByHand = (): boolean => controller.zooming === "always" || controller.zooming === "focus";
     const onDown = (e: PointerEvent): void => {
       if (e.pointerType === "mouse" && e.button > 2) return;
@@ -517,10 +516,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       try {
         view.setPointerCapture(e.pointerId);
       } catch {
-        /* a pointer already gone */
+        /* the pointer is already gone */
       }
       if (pointers.size === 2 && !zoomsByHand()) {
-        // A second finger where the page does not let the reader zoom: no pinch, and the drag of the first finger stops.
+        // A second finger where the user may not zoom: no pinch, and the first finger's drag stops.
         gesture = undefined;
         release();
       } else if (pointers.size === 2) {
@@ -528,7 +527,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         gesture = { kind: "pinch", start: { distance: Math.hypot(a.x - b.x, a.y - b.y) || 1, middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, angle: Math.atan2(b.y - a.y, b.x - a.x), camera: shot() } };
         release();
       } else if (pointers.size === 1) {
-        // A plain left press and drag (and one finger) turns the piece at every zoom, so the hand never changes under the pointer. Shift and a left drag rolls. Ctrl or Command and a left drag, the middle or the right button, and Space, move the view. A flat view cannot turn, so a drag moves it. Reduced motion leaves these hands as they are.
+        // A plain left drag (or one finger) turns the view at every zoom, so what a drag does never changes. Shift and a left drag rolls. Ctrl or Command and a left drag, a middle or right drag, and Space with a drag move the view. A flat view cannot turn, so a drag moves it. Reduced motion does not change these.
         const grabbed = (e.ctrlKey || e.metaKey) && e.button === 0 && e.pointerType !== "touch";
         const rolling = e.shiftKey && e.button === 0 && !space && !grabbed;
         const pan = !rolling && (space || grabbed || e.button === 1 || e.button === 2 || !canTurn());
@@ -540,7 +539,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       view.dataset.grab = "1";
     };
 
-    /** A middle-button press inside the view starts no autoscroll: it moves the view. */
+    /** Stop the browser's autoscroll on a middle-button press, which moves the view instead. */
     const onMouseDown = (e: MouseEvent): void => {
       if (e.button === 1 && !ignored(e)) e.preventDefault();
     };
@@ -589,7 +588,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       if (menuOff && moved) menuUntil = e.timeStamp + 400;
       menuOff = false;
       if (pointers.size === 1 && wasPinch) {
-        // One finger left of a pinch carries on as a drag from where it is.
+        // When a pinch loses one finger, the other continues as a drag from where it is.
         const [rest] = [...pointers.values()] as [Point];
         gesture = { kind: "pan", x: rest.x, y: rest.y, camera: camera(), moved: true };
         emit(true, "pinch");
@@ -599,8 +598,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
         delete view.dataset.grab;
         showHand();
         emit(true, "drag");
-        // A double press (two quick taps or clicks, hardly moved): in to 2x where it was pressed, and again back to 1x.
-        // Off, or a page that cancels kazoku-doublepress, leaves the zoom alone so the page can step its own stops.
+        // A double press (two quick taps or clicks, hardly moved) zooms to 2x at that point, or back to 1x.
+        // If `doublePress` is off or the page cancels `kazoku-doublepress`, the zoom does not change, so the page can use its own zoom steps.
         if (!wasPinch && !moved && e.type === "pointerup") {
           if (e.timeStamp - lastTap < 350 && Math.hypot(e.clientX - lastTapAt.x, e.clientY - lastTapAt.y) < 24) {
             lastTap = 0;
@@ -617,20 +616,20 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       }
     };
 
-    // The plain wheel moves the view, and Shift and the wheel moves it sideways. Ctrl, Command or Alt and the wheel, and a pinch, zoom about the pointer.
-    // At Fit there is nothing to move, so the plain wheel scrolls the page. Once zoomed in, the wheel moves the view, and a new turn that starts already at the edge of that move scrolls the page again.
-    // A turn that reaches the edge part-way through stays with the view, so the page does not jump. Only the PLAIN wheel may pass to the page: a trackpad's pinch arrives as Ctrl and the wheel,
-    // and the browser turns one the view leaves alone into a zoom of the whole page, so Ctrl or Command and the wheel is always the view's, at every zoom and at both ends of the range.
+    // A plain wheel moves the view, and Shift with the wheel moves it sideways. Ctrl, Command or Alt with the wheel, and a pinch, zoom about the pointer.
+    // At Fit there is nothing to move, so a plain wheel scrolls the page. When zoomed in it moves the view, but a new wheel gesture that starts at the edge scrolls the page.
+    // A gesture that reaches the edge part-way stays with the view, so the page does not jump. Only a PLAIN wheel may pass to the page: a trackpad's pinch arrives as Ctrl and the wheel,
+    // and if the view ignored it the browser would zoom the whole page, so the view always takes Ctrl or Command with the wheel, at every zoom and at both ends of the range.
     let wheelTaken = Number.NEGATIVE_INFINITY;
     const onWheel = (e: WheelEvent): void => {
-      // The wheel is the page's: always under `buttons` and `none`, and under `focus` until the view has the focus.
+      // Leave the wheel to the page under `buttons` and `none`, and under `focus` until the view has focus.
       if (!zoomsByHand() || (controller.zooming === "focus" && !view.matches(":focus-within"))) return;
       const pinch = e.ctrlKey || e.metaKey;
       if (pinch) e.preventDefault();
       const now = Number.isFinite(e.timeStamp) ? e.timeStamp : 0;
       const continuing = now - wheelTaken < WHEEL_GESTURE_MS && now >= wheelTaken;
       const asked = wheelMove(e, view.getBoundingClientRect().height || 800);
-      // A sideways-only wheel has no deltaY. It is not a zoom: immersive used to call zoomAt with a factor of 1.
+      // A sideways-only wheel has no deltaY, so it is not a zoom. Without this check, immersive mode would call zoomAt with a factor of 1.
       if (!asked.zoom && controller.immersive && !e.shiftKey && e.deltaY === 0) return;
       // Immersive: the plain wheel zooms about the pointer. Shift still moves sideways, and Ctrl, Command and Alt still zoom.
       const zooming = asked.zoom || (controller.immersive && !e.shiftKey);
@@ -658,7 +657,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     };
 
     // Safari's trackpad pinch is not a Ctrl and wheel event but gesturestart, gesturechange and gestureend, and Safari zooms the whole page unless each is prevented. `scale` is the pinch's size since it started, so the view zooms to
-    // the zoom it had at the start times the scale, about the fingers' middle. A finger pinch on a touch screen also makes these events (iOS) beside its pointer events, which already zoom the view, so then they are only prevented.
+    // the zoom it had at the start times the scale, about the fingers' midpoint. A finger pinch on a touch screen also fires these events (iOS) as well as its pointer events, which already zoom the view, so then they are only prevented.
     let gestureZoom = 1;
     let gestureStarted = false;
     const onGesture = (e: Event): void => {
@@ -698,7 +697,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       e.preventDefault();
     };
 
-    // The browser's menu stays out of a pan made with Ctrl (a Ctrl-click opens it on macOS) or the right button: while the press is down, and for a moment after a moved one (Windows and Linux open it on release). A click that moves nothing leaves the menu alone.
+    // Suppress the context menu during a pan made with Ctrl (a Ctrl-click opens it on macOS) or the right button, while the button is down and briefly after a drag (Windows and Linux open it on release).
     const onMenu = (e: Event): void => {
       if (menuOff || e.timeStamp < menuUntil) e.preventDefault();
     };

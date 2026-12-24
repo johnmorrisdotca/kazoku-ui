@@ -1,4 +1,4 @@
-// The preview pane's styles, adopted by the box only when it first draws a preview, so a page that uses the box without previews does not carry them.
+// The preview pane's styles, adopted by the box only when it first draws a preview, so a page that uses the box without previews does not load them.
 export const PREVIEW_STYLES = `
 .panel[data-pv][data-layout="side"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(13rem, 17rem); column-gap: 8px; align-items: start; }
 .panel[data-sheet] .list { display: none; }

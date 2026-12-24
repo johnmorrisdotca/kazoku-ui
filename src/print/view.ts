@@ -1,19 +1,19 @@
-// The "Print / save PDF" helper: a print-only copy of the sheet, then the browser's own print dialog (which saves a PDF too). No PDF library.
+// The "Print / save PDF" helper: makes a print-only copy of the sheet, then opens the browser's print dialog (which can also save a PDF). No PDF library.
 import { layoutOf, type Layout } from "./pages.ts";
 import { printCss, ROOT_ATTRIBUTE, ROOT_CLASS } from "./css.ts";
 import { LAYOUT_ATTRIBUTES } from "./sheet.ts";
 import type { Language } from "./words.ts";
 
 export interface PrintView {
-  /** The print-only copy, a child of `<body>`: hidden on screen, the only thing on paper. */
+  /** The print-only copy, a child of `<body>`: hidden on screen, and the only thing printed. */
   root: HTMLElement;
-  /** Removes the copy, the style and the mark on `<html>`. */
+  /** Removes the copy, the style and the attribute on `<html>`. */
   close(): void;
 }
 
 const STYLE_ID = "kazoku-print-style";
 
-/** The layout a sheet was built with, read back from its data attributes. */
+/** Reads a sheet's layout from its data attributes. */
 export function layoutFromSheet(sheet: Element): Layout {
   const get = (name: string): string | null => sheet.getAttribute(name);
   return layoutOf({
@@ -25,7 +25,7 @@ export function layoutFromSheet(sheet: Element): Layout {
   });
 }
 
-/** Makes the print-only view of a sheet (a copy of it) and the page rules for its paper. Call `close` when done; a view already open is closed first. */
+/** Creates a print-only copy of a sheet and the page rules for its paper. Call `close` when done. Any open view is closed first. */
 export function openPrintView(sheet: HTMLElement, doc: Document = document): PrintView {
   doc.querySelector(`.${ROOT_CLASS}`)?.remove();
   doc.getElementById(STYLE_ID)?.remove();
@@ -51,7 +51,7 @@ export function openPrintView(sheet: HTMLElement, doc: Document = document): Pri
 }
 
 export interface PrintOptions {
-  /** What to call instead of `window.print`, for tests. */
+  /** Called instead of `window.print`, for tests. */
   print?: () => void;
 }
 

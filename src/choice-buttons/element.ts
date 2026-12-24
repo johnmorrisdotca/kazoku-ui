@@ -1,6 +1,6 @@
-// <kazoku-choice-buttons>: one group of buttons that takes the place of a drop-down, every option on screen at once. It is a radio group (one tab stop, the arrow keys, Home and End
-// move the choice) of at least 48 px buttons that span the width and wrap on a phone, each with a label in English or Japanese and, if the page gives one, a small picture. The choice is
-// the `value` (an attribute, a property and, if asked, the address) and the page hears every change as a `kazoku-choicechange` event. It moves nothing itself: the page applies the choice.
+// <kazoku-choice-buttons>: a group of buttons that replaces a drop-down, with every option visible at once. It is a radio group (one tab stop, the arrow keys, Home and End
+// move the choice). The buttons are at least 48 px, span the width and wrap on a phone, each with a label in English or Japanese and, if the page gives one, a small picture. The choice is
+// the `value` (an attribute, a property and optionally the address), and every change fires a `kazoku-choicechange` event. The page applies the choice itself.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, languageFor } from "../shared/language.ts";
@@ -13,15 +13,15 @@ export { EVENT, TAG };
 
 /** What the `kazoku-choicechange` event carries in `detail`. */
 export interface ChoiceChangeDetail {
-  /** The value now: one of the options'. */
+  /** The current value: one of the options' values. */
   value: string;
-  /** `init` (once, when it comes up), `user` (a button or a key) or `set` (the `value` property or attribute, or options that no longer hold the choice). */
+  /** `init` (once, at startup), `user` (a button or a key) or `set` (the `value` property or attribute, or new options that do not include the choice). */
   reason: "init" | "user" | "set";
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-/** The picture for some SVG markup, built from a parsed fragment (never innerHTML), with scripts, `foreignObject`, event handlers and `javascript:` links taken out. `null` when the text is not an SVG. */
+/** Builds an SVG picture from markup by parsing a fragment (never innerHTML). Scripts, `foreignObject`, event handlers and `javascript:` links are removed. Returns `null` if the text is not SVG. */
 function pictureFrom(doc: Document, markup: string): SVGElement | null {
   const text = /\bxmlns\s*=/.test(markup) ? markup : markup.replace(/^\s*<svg\b/i, `<svg xmlns="${SVG_NS}"`);
   const parsed = new DOMParser().parseFromString(text, "image/svg+xml");
@@ -40,9 +40,9 @@ function pictureFrom(doc: Document, markup: string): SVGElement | null {
 }
 
 /**
- * Attributes: `value` (the one that is on; the start, and it follows the reader's choice; the first option's if left out), `label` (the group's name, shown above the buttons and read by a screen
- * reader; "Choice" or 選択 by default), `no-label` (hide the name from the eye), `layout` (`row`, the default, puts a picture beside its label; `tiles` stacks it over), `address` (keep the choice in
- * the address under `address-key`, else `name`, else `choice`; the start is left off it), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
+ * Attributes: `value` (the selected value; sets the starting choice and follows the user's choice; defaults to the first option), `label` (the group's name, shown above the buttons and read by a screen
+ * reader; "Choice" or 選択 by default), `no-label` (hides the name visually), `layout` (`row`, the default, puts a picture beside its label; `tiles` stacks it over), `address` (keep the choice in
+ * the address under `address-key`, else `name`, else `choice`; the starting value is left out of the address), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
  * Options come from child `<option value="2d" data-label-ja="2次元">2D</option>` elements (the text is the English label), or from the `options` property, which wins.
  */
 export class ChoiceButtonsElement extends HTMLElement {
@@ -68,7 +68,7 @@ export class ChoiceButtonsElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The value of the button that is on. Setting it to a value that is not an option does nothing. */
+  /** The value of the button that is on. Setting a value that is not an option does nothing. */
   get value(): string {
     return this.#value;
   }
@@ -81,7 +81,7 @@ export class ChoiceButtonsElement extends HTMLElement {
     }
   }
 
-  /** The options, as `{ value, label, labelJa?, icon? }`. Setting a list replaces the child `<option>` elements; setting `null` brings them back. The choice stays if it is still an option, else it is the first. */
+  /** The options, as `{ value, label, labelJa?, icon? }`. Setting a list replaces the child `<option>` elements; setting `null` brings them back. The choice stays if it is still an option; otherwise the first option is selected. */
   get options(): readonly ChoiceOption[] {
     return this.#options;
   }
@@ -93,7 +93,7 @@ export class ChoiceButtonsElement extends HTMLElement {
 
   /**
    * Pictures by value, as SVG markup: `{ "2d": "<svg viewBox=...>...</svg>" }`. The markup is parsed as an SVG fragment and its nodes are imported (never `innerHTML`); scripts, `foreignObject`, event
-   * handlers and `javascript:` links are dropped. The page owns the markup: give only SVG it wrote itself. An `icon` on an option wins over this.
+   * handlers and `javascript:` links are dropped. The page is responsible for the markup: pass only SVG it wrote itself. An option's `icon` takes priority over this.
    */
   get icons(): Readonly<Record<string, string>> {
     return this.#icons;
@@ -104,7 +104,7 @@ export class ChoiceButtonsElement extends HTMLElement {
     this.#render();
   }
 
-  /** Your own label over the language's, for example `{ group: "View" }`. */
+  /** Overrides the built-in labels, for example `{ group: "View" }`. */
   set words(words: Partial<ChoiceWords>) {
     this.#words = words;
     this.#render();
@@ -127,10 +127,10 @@ export class ChoiceButtonsElement extends HTMLElement {
     this.#value = kept ?? this.#start;
     this.#render();
     this.#ready = true;
-    // The page's own children may be added after this element comes up (a framework, a parser still reading): the options follow them.
+    // Child elements may be added after this element connects (by a framework, or while the page is still parsing), so the options are updated when they are.
     this.#watching = new MutationObserver(() => this.#refresh());
     this.#watching.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["value", "data-label-ja"] });
-    // Said once the page has had its turn to listen; `value` can be read at any time.
+    // Fired after the page has had a chance to add listeners; `value` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch("init");
     });
@@ -157,13 +157,13 @@ export class ChoiceButtonsElement extends HTMLElement {
     return this.getAttribute("address-key") || this.getAttribute("name") || CHOICE_ADDRESS_KEY;
   }
 
-  /** The options now: the property's, else the child `<option>` elements'. */
+  /** The current options: from the property, else from the child `<option>` elements. */
   #gather(): ChoiceOption[] {
     if (this.#own !== null) return this.#own;
     return parseOptions([...this.querySelectorAll(":scope > option")].map((child) => ({ value: child.getAttribute("value") ?? child.textContent?.trim(), label: child.textContent, labelJa: child.getAttribute("data-label-ja") })));
   }
 
-  /** Reads the options again. A choice that is no longer one falls to the start, or the first. */
+  /** Reads the options again. If the choice is no longer an option, falls back to the starting value, or the first. */
   #refresh(): void {
     if (!this.#ready) return;
     const options = this.#gather();
@@ -193,7 +193,7 @@ export class ChoiceButtonsElement extends HTMLElement {
     this.#dispatch(reason);
   }
 
-  /** The `value` attribute follows the reader's choice, so the page and a framework that watches attributes see it. */
+  /** Keeps the `value` attribute in step with the choice, so the page and frameworks that watch attributes see it. */
   #reflect(): void {
     if (this.getAttribute("value") === this.#value) return;
     this.#reflecting = true;
@@ -261,7 +261,7 @@ export class ChoiceButtonsElement extends HTMLElement {
     }
   }
 
-  /** Puts the picture for `markup` in `pic`, or empties it; a picture already drawn from the same text is left alone. */
+  /** Puts the picture for `markup` in `pic`, or empties it. A picture already drawn from the same markup is not redrawn. */
   #draw(pic: HTMLElement, markup: string): void {
     if (this.#pictures.get(pic) === markup) return;
     this.#pictures.set(pic, markup);

@@ -1,6 +1,6 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface ScrubberWords {
-  /** The name of the whole control, said by a screen reader. */
+  /** The whole control's name for screen readers. */
   group: string;
   /** The slider's name. */
   slider: string;
@@ -14,7 +14,7 @@ export interface ScrubberWords {
   day: string;
   hour: string;
   minute: string;
-  /** What the field says when the text is not a date. */
+  /** The field's message when the text is not a date. */
   invalid: string;
 }
 

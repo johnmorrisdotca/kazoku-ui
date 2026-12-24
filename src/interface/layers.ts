@@ -1,4 +1,4 @@
-// What the layers panel lists, with no DOM: a view's own layers, and the data sources the data door tells of.
+// What the layers panel lists, with no DOM: a view's own layers, and the data sources reported by the data door.
 import { type DoorCredit, type DoorSourceInfo, licenceText } from "../shared/door.ts";
 import type { Bilingual } from "../shared/door.ts";
 
@@ -18,8 +18,8 @@ export interface LayerSource {
 }
 
 /**
- * The outside sources among a view's credits, ready for the panel; the package's own data is left out, since it is not for switching off. `enabled` says which are on (all, by default).
- * Keep the list in the page: a source that is switched off draws nothing and leaves `credits()`, but it must stay here to be switched back on.
+ * The outside sources among a view's credits, ready for the panel; the package's own data is left out, because it cannot be switched off. `enabled` returns whether a source is on (by default, all are).
+ * Store this list in the page. A source that is switched off draws nothing and drops out of `credits()`, but it must stay in the list so it can be switched on again.
  * @example
  * sourcesFromCredits(view.credits(), (id) => !off.has(id));
  */

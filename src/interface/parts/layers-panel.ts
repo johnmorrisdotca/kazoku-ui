@@ -1,5 +1,5 @@
-// <kazoku-layers-panel>: part 5. A 320 px panel above the control bar on the right: the label "Layers", then real checkboxes with labels in two columns, checked in `sun`. It replaces each demo's own Show and Hide
-// toggles. It also lists the outside data sources the data door tells of, each with its credit and licence, so one can be switched off.
+// <kazoku-layers-panel>: part 5. A 320 px panel above the control bar on the right: the heading "Layers", then real checkboxes with labels in two columns, `sun` when checked. It replaces each demo's own Show and Hide
+// toggles. It also lists the outside data sources reported by the data door, each with its credit and licence, so users can switch them off.
 import { h, setAttr, setText } from "../dom.ts";
 import { say } from "../card.ts";
 import { type LayerItem, type LayerSource, licenceText } from "../layers.ts";
@@ -36,8 +36,8 @@ ${PHONE} { :host { right: 12px; left: 12px; bottom: ${SIZES.controlBarPhone + 8}
 `;
 
 /**
- * Give it `layers` (each `{ id, label, checked }`) and, when the data door has outside sources, `sources` (from `sourcesFromCredits`). Each is a real `<input type="checkbox">` with a `<label>`.
- * The page hears `kazoku-layerchange` with `{ kind, id, checked }` and applies it; the panel changes nothing itself. Attributes: `label` (the heading; "Layers" by default), `placement`, `lang`.
+ * Set `layers` (each `{ id, label, checked }`) and, when the data door has outside sources, `sources` (from `sourcesFromCredits`). Each is a real `<input type="checkbox">` with a `<label>`.
+ * It fires `kazoku-layerchange` with `{ kind, id, checked }`. The page must apply the change; the panel does not. Attributes: `label` (the heading; "Layers" by default), `placement`, `lang`.
  * Parts: `box`, `heading`, `layers`, `sources`.
  *
  * @example

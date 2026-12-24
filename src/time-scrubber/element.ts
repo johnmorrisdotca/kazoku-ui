@@ -1,6 +1,6 @@
-// <kazoku-time-scrubber>: a date slider that goes from years down to days, and a date field. It moves nothing itself; the page hears `kazoku-timechange` and applies it.
-// The slider's track shows the whole range at the Year scale, the current year at the Month scale and the current month at the Day scale, so a finger can reach a day.
-// Arrow keys step one of the scale, Page Up and Page Down one of the next coarser, Home and End go to the ends. A pointer, a finger or a pen drags; nothing needs hover.
+// <kazoku-time-scrubber>: a date slider that goes from years down to days, and a date field. The page listens for `kazoku-timechange` and applies the time itself.
+// The slider's track shows the whole range at the Year scale, the current year at the Month scale and the current month at the Day scale, so a finger can select a single day.
+// Arrow keys step by one unit of the scale, Page Up and Page Down by one unit of the next larger scale, and Home and End go to the ends. Drag with a mouse, finger or pen; nothing requires hover.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -21,7 +21,7 @@ export interface TimeChangeDetail {
   /** The moment as ISO 8601 in UTC, `2026-11-17T09:30:00Z` (midnight of the day for a day-only range). */
   instant: string;
   scale: Scale;
-  /** `init` (once, when it comes up), `user` (the slider, a key, a scale button or the field) or `set` (a property or attribute). */
+  /** `init` (once, at startup), `user` (the slider, a key, a scale button or the field) or `set` (a property or attribute). */
   reason: "init" | "user" | "set";
 }
 
@@ -29,7 +29,7 @@ export interface TimeChangeDetail {
  * Attributes: `from` and `to` (the range, `YYYY-MM-DD`; 1900-01-01 to 2100-12-31 by default), `value` (the day), `scale` (`year`, `month` or `day`),
  * `instant` (an instant range: also on when `from` or `to` has a time, `2026-11-17T09:30:00Z`; `value` may then have one too, the scales add `hour` and `minute`, and the field shows the UTC time of day),
  * `no-field` (the slider alone), `address` and `address-key` (`date` by default; the scale is kept under `<key>-scale`), `label`, `lang`, `theme`.
- * Properties: `value` (milliseconds), `scale`, `words`. The part draws nothing of the page's scene.
+ * Properties: `value` (milliseconds), `scale`, `words`. The part does not draw the page's scene.
  */
 export class TimeScrubberElement extends HTMLElement {
   static observedAttributes = ["from", "to", "value", "scale", "no-field", "instant", "lang", "label"];
@@ -68,12 +68,12 @@ export class TimeScrubberElement extends HTMLElement {
     return Math.max(this.#read(this.getAttribute("to")) ?? parseDate(DEFAULT_TO)!, this.#from);
   }
 
-  /** Whether the time of day shows: always in the hour and minute scales, and in every scale when the range is under three days. */
+  /** Whether the time of day is shown: always in the hour and minute scales, and in every scale when the range is under three days. */
   get #timed(): boolean {
     return this.#instant && (this.#scale === "hour" || this.#scale === "minute" || this.#to - this.#from < SHORT_RANGE_MS);
   }
 
-  /** The day, in milliseconds since 1970 (UTC). Setting it keeps it inside the range and reports `set`. */
+  /** The day, in milliseconds since 1970 (UTC). Setting it limits it to the range and reports `set`. */
   get value(): number {
     return this.#value;
   }
@@ -91,7 +91,7 @@ export class TimeScrubberElement extends HTMLElement {
     this.#move(this.#value, scaleOf(next), "set");
   }
 
-  /** Your own labels over the language's. */
+  /** Overrides the built-in labels. */
   set words(words: Partial<ScrubberWords>) {
     this.#words = words;
     this.#paint();
@@ -146,7 +146,7 @@ export class TimeScrubberElement extends HTMLElement {
     return { date: key, scale: `${key}-scale` };
   }
 
-  /** Moves to a day and a scale, keeps both inside what is allowed, and reports a change. */
+  /** Moves to a day and scale, limits both to allowed values and reports a change. */
   #move(next: number, scale: Scale, reason: "user" | "set"): void {
     const value = clamp(Number.isFinite(next) ? next : this.#value, this.#from, this.#to);
     const changed = value !== this.#value || scale !== this.#scale;
@@ -265,7 +265,7 @@ export class TimeScrubberElement extends HTMLElement {
     try {
       track.setPointerCapture?.(event.pointerId);
     } catch {
-      // A pointer the browser no longer tracks cannot be captured; the drag still follows the events it gets.
+      // A pointer the browser no longer tracks cannot be captured; the drag still follows the events it receives.
     }
     track.setAttribute("data-drag", "");
     track.focus({ preventScroll: true });
@@ -288,7 +288,7 @@ export class TimeScrubberElement extends HTMLElement {
     }
   }
 
-  /** Draws the state. `resetField` is false while a bad entry is being shown, so the reader's text stays to be fixed. */
+  /** Draws the state. `resetField` is false while an invalid entry is shown, so the user's text remains for correction. */
   #paint(resetField = true): void {
     const language = this.#language();
     const words = wordsFor(language, this.#words);

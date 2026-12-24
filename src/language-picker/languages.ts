@@ -1,6 +1,6 @@
-// The language choice without the element: the list of codes a page gives, each language's own name, which one to start in, and how one is applied.
+// The language choice without the element: the list of codes a page gives, each language's own name, the starting language and how a choice is applied.
 
-/** The codes when a page gives none. */
+/** The default codes. */
 export const DEFAULT_LANGUAGES: readonly string[] = ["en", "ja"];
 /** The attribute the choice is written to on the target. */
 export const LANGUAGE_ATTRIBUTE = "lang";
@@ -9,7 +9,7 @@ export const LANGUAGE_ADDRESS_KEY = "lang";
 /** The localStorage key, with a bare `storage`. */
 export const LANGUAGE_STORAGE_KEY = "kazoku-lang";
 
-/** Each language's own name, for the codes the family uses. Any other code gets its name from `Intl.DisplayNames`, else the code itself. */
+/** Each language's name in that language, for the family's codes. Other codes get their name from `Intl.DisplayNames`, else the code itself. */
 export const OWN_NAMES: Readonly<Record<string, string>> = {
   en: "English",
   ja: "日本語",
@@ -31,13 +31,13 @@ export const OWN_NAMES: Readonly<Record<string, string>> = {
 
 const CODE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
 
-/** A code as the page may write it ("EN", "ja_JP", " fr ") in the form this part compares: lower case, dashes. `undefined` if it is not a language code. */
+/** Normalizes a code such as "EN", "ja_JP" or " fr " to lower case with dashes. Returns `undefined` if it is not a language code. */
 export function normaliseCode(value: string | null | undefined): string | undefined {
   const code = (value ?? "").trim().toLowerCase().replace(/_/g, "-");
   return CODE.test(code) ? code : undefined;
 }
 
-/** The codes of `languages="en ja fr"`: valid ones, once each, in the order given. Nothing usable gives `en` and `ja`. */
+/** The codes of `languages="en ja fr"`: valid codes, without duplicates, in the order given. Defaults to `en` and `ja` if none are valid. */
 export function parseLanguages(value: string | null | undefined): string[] {
   const codes: string[] = [];
   for (const word of (value ?? "").split(/[\s,]+/)) {
@@ -47,7 +47,7 @@ export function parseLanguages(value: string | null | undefined): string[] {
   return codes.length > 0 ? codes : [...DEFAULT_LANGUAGES];
 }
 
-/** The entry of `list` that a language tag means: the tag itself, else its main language ("ja-JP" is "ja"). `undefined` if the list has neither. */
+/** The entry of `list` matching a language tag: the tag itself, else its primary language ("ja-JP" is "ja"). `undefined` if the list has neither. */
 export function matchLanguage(tag: string | null | undefined, list: readonly string[]): string | undefined {
   const code = normaliseCode(tag);
   if (code === undefined) return undefined;
@@ -56,7 +56,7 @@ export function matchLanguage(tag: string | null | undefined, list: readonly str
   return list.find((entry) => entry === main) ?? list.find((entry) => entry.split("-")[0] === main);
 }
 
-/** A language's own name: yours (`names`), the family's table, `Intl.DisplayNames` in that language, else the code. */
+/** A language's name in that language, from the first of: `names`, the family's table, `Intl.DisplayNames`, else the code. */
 export function languageName(code: string, names: Readonly<Record<string, string>> = {}): string {
   const own = names[code] ?? OWN_NAMES[code];
   if (own !== undefined) return own;
@@ -64,29 +64,29 @@ export function languageName(code: string, names: Readonly<Record<string, string
     const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
     if (name !== undefined && name !== code) return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
   } catch {
-    /* a browser that does not know the code */
+    /* the browser does not know the code */
   }
   return code;
 }
 
-/** What may say which language to start in, strongest first. Each is a language tag or `undefined`. */
+/** The sources of the starting language, highest priority first. */
 export interface StartingLanguage {
   list: readonly string[];
   /** The address' search string such as `?lang=ja`, read with `addressKey`. */
   search?: string;
   addressKey?: string;
-  /** A localStorage-like object and the key in it. A store that throws is the same as an empty one. */
+  /** A localStorage-like object. A store that throws is treated as empty. */
   storage?: Pick<Storage, "getItem">;
   storageKey?: string;
-  /** The page's own start (the `value` attribute). */
+  /** The page's starting value (the `value` attribute). */
   value?: string | null;
-  /** The reader's languages, most wanted first (`navigator.languages`). */
+  /** The user's languages, most preferred first (`navigator.languages`). */
   preferred?: readonly string[];
-  /** What the target holds now. */
+  /** The target's current value. */
   current?: string | null;
 }
 
-/** The language to start in: the address, the store, `value`, the reader's languages, what the page holds now, then the first of the list. */
+/** The starting language, from the first of: the address, the store, `value`, the user's languages, the target's current value, then the first code. */
 export function startingLanguage(from: StartingLanguage): string {
   const { list } = from;
   if (from.search !== undefined) {
@@ -98,7 +98,7 @@ export function startingLanguage(from: StartingLanguage): string {
       const kept = matchLanguage(from.storage.getItem(from.storageKey ?? LANGUAGE_STORAGE_KEY), list);
       if (kept !== undefined) return kept;
     } catch {
-      /* a browser that keeps nothing */
+      /* storage is not available */
     }
   }
   const own = matchLanguage(from.value, list);

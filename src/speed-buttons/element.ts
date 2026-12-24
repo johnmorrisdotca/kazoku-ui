@@ -1,6 +1,6 @@
-// <kazoku-speed-buttons>: one button for each speed (0.5×, 1×, 2× by default), no menu. It is the one speed control of the family: the view controls use it for Auto-turn,
-// and a solar system, a replay bar or a race takes it with the steps it needs. The choice is the `value` (an attribute, a property and, if asked, the address) and the
-// page hears every change as a `kazoku-speedchange` event. It moves nothing itself: the page applies the number.
+// <kazoku-speed-buttons>: one button for each speed (0.5×, 1×, 2× by default), with no menu. It is the family's only speed control: the view controls use it for Auto-turn,
+// and a solar system, replay bar or race sets its own steps. The choice is the `value` (an attribute, a property and optionally the address), and
+// every change fires a `kazoku-speedchange` event. The page applies the number itself.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -14,19 +14,19 @@ export { EVENT, TAG };
 
 /** What the `kazoku-speedchange` event carries in `detail`. */
 export interface SpeedChangeDetail {
-  /** The speed now: one of `steps`. */
+  /** The current speed: one of `steps`. */
   value: number;
   steps: readonly number[];
-  /** `init` (once, when it comes up), `user` (a button or `step()`) or `set` (the `value` property or attribute). */
+  /** `init` (once, at startup), `user` (a button or `step()`) or `set` (the `value` property or attribute). */
   reason: "init" | "user" | "set";
 }
 
 /**
- * Attributes: `steps` (the speeds, `0.5 1 2` by default; any numbers, `1 10 100`, `0 1 3600 86400 -3600`), `value` (the one that is on; the start, and it follows the reader's choice),
+ * Attributes: `steps` (the speeds, `0.5 1 2` by default; any numbers, such as `1 10 100` or `0 1 3600 86400 -3600`), `value` (the selected speed; sets the start and follows the user's choice),
  * `unit` (the word after each number, `×` by default), `label` (the group's name, shown before the buttons and read by a screen reader; "Speed" or 速さ by default), `no-label`
- * (hide the name from the eye), `address` (keep the choice in the address under `address-key`, `speed` by default; the start is left off it), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
+ * (hides the name visually), `address` (keep the choice in the address under `address-key`, `speed` by default; the starting value is left out of the address), `lang` (`en` or `ja`), `theme` (`light` or `dark`).
  */
-/** A step's own words: what its button shows, and what a screen reader says if that differs. */
+/** A step's text: what its button shows, and what a screen reader says if different. */
 export type StepFormat = (value: number, language: Language) => { text: string; label?: string };
 
 export class SpeedButtonsElement extends HTMLElement {
@@ -49,7 +49,7 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The speed now. Setting it to a speed that is not a step takes the nearest step. */
+  /** The current speed. Setting a speed that is not a step selects the nearest step. */
   get value(): number {
     return this.#value;
   }
@@ -59,7 +59,7 @@ export class SpeedButtonsElement extends HTMLElement {
     if (Number.isFinite(value)) this.#choose(nearestStep(value, this.#steps) ?? this.#value, "set");
   }
 
-  /** The speeds the buttons stand for. Setting a list (or a text such as `1 10 100`) draws them again, keeping the nearest to the speed now. */
+  /** The speeds on the buttons. Setting a list (or text such as `1 10 100`) redraws them and selects the step nearest the current speed. */
   get steps(): readonly number[] {
     return this.#steps;
   }
@@ -68,15 +68,15 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#aim(typeof list === "string" ? parseSteps(list) : parseSteps(list.join(" ")));
   }
 
-  /** Your own label over the language's, for example `{ group: "Time" }`. */
+  /** Overrides the built-in labels, for example `{ group: "Time" }`. */
   set words(words: Partial<SpeedWords>) {
     this.#words = words;
     this.#render();
   }
 
   /**
-   * Your own words for each step in place of the number and its unit, in the reader's language: `text` is shown on the button and `label`, if given, is what a screen reader
-   * says. The view controls use it to show how long one turn takes ("30 s") instead of a bare `1×`. `null` brings the numbers back.
+   * Custom text for each step in place of the number and unit, in the user's language: `text` is shown on the button and `label`, if set, is what a screen reader
+   * reads. The view controls use it to show the time for one turn ("30 s") instead of `1×`. `null` restores the numbers.
    */
   get format(): StepFormat | null {
     return this.#format;
@@ -87,14 +87,14 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#render();
   }
 
-  /** One press of a single button that cycles: the next speed (`direction` 1) or the one before (-1), going round at the ends. */
+  /** Moves to the next speed (`direction` 1) or the previous one (-1), wrapping around, for a single cycling button. */
   step(direction: 1 | -1 = 1): void {
     this.#choose(stepFrom(this.#value, this.#steps, direction), "user");
   }
 
   connectedCallback(): void {
     if (!this.#styled) {
-      // Inside another part's shadow root (the view controls) it carries no nonce of its own: the part it sits in has the page's.
+      // Inside another part's shadow root (the view controls) it has no nonce of its own; the containing part has the page's.
       const outer = this.getRootNode();
       adoptStyles(this.#root, STYLES, this.nonce || (outer instanceof ShadowRoot ? (outer.host as HTMLElement).nonce : "") || "");
       this.#styled = true;
@@ -111,7 +111,7 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#value = kept ?? this.#start;
     this.#render();
     this.#ready = true;
-    // Said once the page has had its turn to listen; `value` can be read at any time.
+    // Fired after the page has had a chance to add listeners; `value` can be read at any time.
     queueMicrotask(() => {
       if (this.isConnected) this.#dispatch("init");
     });
@@ -158,7 +158,7 @@ export class SpeedButtonsElement extends HTMLElement {
     this.#dispatch(reason);
   }
 
-  /** The `value` attribute follows the reader's choice, so the page and a framework that watches attributes see it. */
+  /** Keeps the `value` attribute in step with the choice, so the page and frameworks that watch attributes see it. */
   #reflect(): void {
     if (this.getAttribute("value") === String(this.#value)) return;
     this.#reflecting = true;

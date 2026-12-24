@@ -1,4 +1,4 @@
-// The styles every interface part starts from. The tokens are read as custom properties with the design's own values as the fallback (see tokens.ts), dark always.
+// The base styles of every interface part. They read the tokens as custom properties, with the design's values as fallbacks (see tokens.ts). The design is always dark.
 import { kui, RADII, SIZES, TOKEN_PROPERTIES } from "./tokens.ts";
 
 export const PHONE = "@media (max-width: 640px)";
@@ -6,7 +6,7 @@ export const PHONE = "@media (max-width: 640px)";
 const SANS = `var(--kui-font, ${TOKEN_PROPERTIES["--kui-font"]})`;
 export const MONO = `var(--kui-font-mono, ${TOKEN_PROPERTIES["--kui-font-mono"]})`;
 
-/** The ground of the parts: colours, the type, the focus ring, hidden text, the touch target and a forced-colours fallback. */
+/** The parts' common styles: colours, type, the focus ring, hidden text, the touch target and a forced-colours fallback. */
 export const UI_BASE = `
 :host { box-sizing: border-box; color: ${kui("text")}; font: 400 14px/1.4 ${SANS}; color-scheme: dark; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 :host([hidden]) { display: none !important; }
@@ -28,7 +28,7 @@ a:hover { color: ${kui("sky-hover")}; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 `;
 
-/** Where a floating part sits: `placement` is `fixed` (to the screen; the default), `absolute` (to the nearest positioned ancestor) or `static` (in the flow). */
+/** The position of a floating part: `placement` is `fixed` (to the screen; the default), `absolute` (to the nearest positioned ancestor) or `static` (in the flow). */
 export const PLACEMENT = `
 :host([placement="absolute"]) { position: absolute; }
 :host([placement="static"]) { position: relative; inset: auto; transform: none; }

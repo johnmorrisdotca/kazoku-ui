@@ -1,9 +1,9 @@
-// The small pictures the box builds: an action's icon and a row's. Each is made node by node from checked data (never from a string of markup), so nothing a page passes can add an element, an attribute or a script.
+// Builds the action and row icons. Each is built node by node from validated data, never from a markup string, so nothing a page passes can add an element, an attribute or a script.
 import type { RowIconSpec } from "./icons.ts";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-/** A 24 by 24 picture of path data. Hidden from a screen reader: the button or the row it is in carries the name. */
+/** A 24 by 24 SVG of path data, hidden from screen readers. The button or row that contains it has the name. */
 export function drawPaths(doc: Document, paths: readonly string[]): SVGSVGElement {
   const svg = doc.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -18,7 +18,7 @@ export function drawPaths(doc: Document, paths: readonly string[]): SVGSVGElemen
 }
 
 /**
- * A row's icon as a box of fixed size (so the names line up and nothing moves when a picture loads): a shape in the row's text colour or the icon's own, a few characters, or a picture. The colour is set through the style object, never as markup.
+ * Draws a row's icon in a box of fixed size, so names line up and nothing moves when a picture loads. The icon is a shape (in the row's text colour or its own), a few characters or a picture. The colour is set through the style object, never in markup.
  *
  * @example
  * const el = drawRowIcon(document, { type: "text", text: "JP" }); // <span class="ico" aria-hidden="true">JP</span>

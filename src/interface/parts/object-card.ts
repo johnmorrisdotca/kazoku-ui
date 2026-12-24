@@ -1,5 +1,5 @@
 // <kazoku-object-card>: part 4. One layout for every kind of object. A label line with the kind, the name with its Japanese name beside it, a close button, a grid of numbers (a label over a mono value,
-// each value a link to its source), the line that says so, then the filled button and the outlined one. On a desk a 320 px panel at the top right; on a phone a sheet that rises from above the control bar.
+// each value a link to its source), a note that says so, then the filled button and the outlined one. It is a 320 px panel at the top right on a desktop, and a sheet that rises from above the control bar on a phone.
 import { type ObjectCardData, formatValue, say } from "../card.ts";
 import { h, setAttr, valueNodes } from "../dom.ts";
 import { InterfacePart } from "../part.ts";
@@ -49,8 +49,8 @@ ${PHONE} {
 `;
 
 /**
- * Give it its data in the `data` property (an `ObjectCardData`: the kind, the name in English and Japanese, the numbers each with a source link, and the two buttons). Setting `data` shows the card.
- * A number that is computed live is never blank; `cardProblems(data)` says what is wrong with a card before it is shown. Closing it hides it and fires `kazoku-cardclose`.
+ * Set the `data` property (an `ObjectCardData`: the kind, the name in English and Japanese, the numbers each with a source link, and the two buttons). Setting `data` shows the card.
+ * A number that is computed live must never be blank. Use `cardProblems(data)` to check a card before showing it. Closing the card hides it and fires `kazoku-cardclose`.
  * Attributes: `placement` (`fixed` by default, `absolute` or `static`), `sources-href` (makes the word "source" in the note a link to the page of sources), `lang`. Parts: `card`, `kind`, `name`, `stats`, `stat`, `value`, `source-note`, `actions`.
  *
  * @example
@@ -62,7 +62,7 @@ export class ObjectCardElement extends InterfacePart {
   #data: ObjectCardData | undefined;
   #card!: HTMLElement;
 
-  /** What the card shows. */
+  /** The card's content. */
   get data(): ObjectCardData | undefined {
     return this.#data;
   }
@@ -73,7 +73,7 @@ export class ObjectCardElement extends InterfacePart {
     if (this.ready) this.paint();
   }
 
-  /** Redraws the numbers that are computed for the time shown: call it after the clock moves, with the same `data` object changed in place. */
+  /** Redraws the computed numbers. Change the `data` object in place, then call this after the clock moves. */
   refreshValues(): void {
     if (this.ready) this.paint();
   }
@@ -107,7 +107,7 @@ export class ObjectCardElement extends InterfacePart {
       this.hidden = true;
       this.emit(CARD_CLOSE_EVENT, {});
     });
-    // Names appear side by side, English first and Japanese beside it, whichever language the page is in.
+    // Both names are always shown, English then Japanese, whatever the page's language.
     const head = h(doc, "div", { class: "head" }, [
       h(doc, "div", {}, [
         h(doc, "p", { class: "label", part: "kind" }, [say(data.kind, language)]),

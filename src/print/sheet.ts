@@ -1,4 +1,4 @@
-// Builds a printable sheet as DOM: pages of exactly the paper's size, each with a header (brand, package, title, a Name underline), an info box (first page), a body and a footer
+// Builds a printable sheet as DOM elements: pages exactly the size of the paper, each with a header (brand, package, title, a Name underline), an info box (first page), a body and a footer
 // (credits, version, date, the address as a QR code and as text, the page number); or a poster cut into pages with cut marks. Nothing here touches the DOM until a function is called.
 import { layoutOf, pageSize, type Layout } from "./pages.ts";
 import { qrSvg } from "./qr.ts";
@@ -14,12 +14,12 @@ export interface SheetInfo {
   season?: string;
   level?: string;
   language?: string;
-  /** More boxes after those, each a label and a value. */
+  /** Additional boxes after those, each a label and a value. */
   more?: { label: string; value: string }[];
 }
 
 export interface Poster {
-  /** What is printed: any node (an SVG is best; a canvas does not survive being copied). Copied once for each page. */
+  /** The content to print: any node, copied once for each page (SVG is best; a canvas loses its picture when copied). */
   content: Node;
   widthMm: number;
   heightMm: number;
@@ -34,33 +34,33 @@ export type TileFooter = "none" | "ends" | "all";
 export type PageNumber = "always" | "many" | "never";
 
 export interface SheetOptions extends Partial<Layout> {
-  /** The header's first line, such as the family's name; passed in, never built in. */
+  /** The header's first line, such as the family's name. There is no default. */
   brand?: string;
   packageName?: string;
   title: string;
-  /** The "Name: ____" label and underline in the header (on by default; the name is `nameBox` for history, it is a line, not a box). */
+  /** The "Name: ____" label and underline in the header (on by default). The option is called `nameBox` for historical reasons; it is a line, not a box. */
   nameBox?: boolean;
   /** The info box under the header of the first page. */
   info?: SheetInfo;
   credits?: string;
   version?: string;
-  /** A Date is written as YYYY-MM-DD; a string is written as it is. */
+  /** A Date is formatted as YYYY-MM-DD; a string is printed as is. */
   date?: Date | string;
-  /** The address to print: as a QR code and as text. Too long for a QR code, it is printed as text only. */
+  /** The address to print: as a QR code and as text. An address too long for a QR code is printed as text only. */
   address?: string;
-  /** What each page holds, one node for each page. */
+  /** The content of each page, one node per page. */
   pages?: Node[];
   /** A poster to tile over pages instead. */
   poster?: Poster;
   /** On a poster, the address as text and a small QR code in the bottom margin of the tile pages: all of them, or the first and the last. Needs `address`. Off by default. */
   tileFooter?: TileFooter;
-  /** Whether the page number is printed (on sheet pages and tile pages alike). `"many"` leaves it off a one-page sheet, such as a certificate. */
+  /** When the page number is printed (on sheet pages and tile pages alike). `"many"` leaves it off a one-page sheet, such as a certificate. */
   pageNumber?: PageNumber;
-  /** Words to use instead of the built-in ones, for one or more keys. */
+  /** Overrides for any of the built-in labels. */
   words?: Partial<PrintWords>;
 }
 
-/** The attributes that record the layout on a sheet, so `printSheet` can read it back. */
+/** The data attributes that record the layout on a sheet, so `printSheet` can read it. */
 export const LAYOUT_ATTRIBUTES = { page: "data-page", orientation: "data-orientation", marginMm: "data-margin-mm", type: "data-type", language: "data-language" } as const;
 
 export const isoDate = (date: Date): string => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -222,7 +222,7 @@ function tilePage(doc: Document, options: SheetOptions, layout: Layout, words: P
   return page;
 }
 
-/** The sheet: one `.kazoku-sheet` holding a `.kazoku-page` for each page (or each tile of a poster). It carries its layout in data attributes. Add `printCss(layout)` once to the page and the sheet looks the same on screen and on paper. */
+/** Builds the sheet: a `.kazoku-sheet` containing a `.kazoku-page` for each page (or each poster tile), with its layout in data attributes. Add `printCss(layout)` to the page once, and the sheet looks the same on screen and on paper. */
 export function buildSheet(options: SheetOptions, doc: Document = document): HTMLElement {
   const layout = layoutOf(options);
   const words = wordsFor(layout.language, options.words);

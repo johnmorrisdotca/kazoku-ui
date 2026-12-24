@@ -3,7 +3,7 @@ import { COLLAPSED_PX, PHONE_MAX_WIDTH_PX } from "./detail.ts";
 
 // A full-screen view. On a wide screen, two panes: the subject as large as the height allows with the player under it, and on the right the header, the tabs and a scrolling panel.
 // On a phone, one column: the subject on top, full width, then the player, the header and the tabs; scrolling takes the subject up into a small sticky header (the element sets
-// --_visible as the page scrolls) so it is never lost. The bar (previous, next, close) is always in sight.
+// --_visible as the page scrolls) so it stays visible. The bar (previous, next, close) is always visible.
 export const STYLES = `${BASE_STYLES}
 :host { display: none; position: fixed; inset: 0; z-index: var(--kazoku-detail-z, 1000); background: var(--_surface); font-weight: 400; --_small: ${COLLAPSED_PX}px; --_bar: 56px; --_gap: 16px; }
 :host([open]) { display: block; }

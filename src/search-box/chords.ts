@@ -1,4 +1,4 @@
-// The keys that focus the box: the chords a `shortcut` attribute names, whether a key press is one, and whether the press came from a field that is being typed in. Moved out of element.ts as it was.
+// Keyboard shortcuts that focus the box: parsing the `shortcut` attribute, matching key presses, and detecting presses that come from a text field.
 
 export const editable = (target: EventTarget | undefined): boolean => {
   if (!(target instanceof HTMLElement)) return false;
@@ -13,7 +13,7 @@ export interface Chord {
   alt: boolean;
 }
 
-/** The chords a `shortcut` attribute names: `/`, `mod+k`, `ctrl+k`, `meta+k`, `alt+s`, several separated by spaces. `mod` is Control or Command. */
+/** Parses a `shortcut` attribute: `/`, `mod+k`, `ctrl+k`, `meta+k`, `alt+s`. Separate several with spaces. `mod` is Control or Command. */
 export function chordsOf(text: string | null): Chord[] {
   return (text ?? "")
     .split(/\s+/)

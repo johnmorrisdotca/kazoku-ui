@@ -45,7 +45,7 @@ export const STYLES = `${CONTROL_VARS}
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px; box-sizing: border-box; }
 .bar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .field { display: flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; }
-/* One slider stands for the axis the chips name. The other two stay in the tree for the address and the tests that read them, and take no room. The chips take their own row, so the speed button can come in beside Auto-turn without moving it. */
+/* One slider shows the axis chosen with the axis buttons. The other two stay in the DOM for the address and the tests that read them, but take no space. The axis buttons have their own row, so the speed button can appear beside Auto-turn without moving it. */
 .field.tilt, .field.roll { display: none; }
 .axes { order: 8; justify-self: start; }
 ${CLASSIC} .bar::after { content: ""; order: 7; flex: 1 0 100%; height: 0; }

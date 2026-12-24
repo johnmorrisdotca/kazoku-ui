@@ -6,8 +6,8 @@ import process from "node:process";
 import { lockDir } from "./queue.ts";
 
 /**
- * What a browser run asks for. A `native` run uses the machine's own browser (timing tests need the machine to themselves, so there is one native slot unless the
- * machine says more). An `image` run is a container of Microsoft's Playwright image with its CPUs and memory fenced, so several can run at once without slowing each
+ * The kind of slot a browser run takes. A `native` run uses the machine's own browser (timing tests need the machine to themselves, so there is one native slot unless the
+ * machine says more). An `image` run is a container of Microsoft's Playwright image with limited CPUs and memory, so several can run at once without slowing each
  * other; the machine's `browser-slots.json` says how many.
  */
 export type BrowserSlotKind = "native" | "image";
@@ -16,7 +16,7 @@ export type BrowserSlotKind = "native" | "image";
 export interface BrowserSlots {
   /** Browser runs on the machine itself at once. At least 1; the default is 1. */
   native: number;
-  /** Runs in the CI image at once. The default is 0: a machine that has not been set up runs none, and nothing about it changes. */
+  /** Runs in the CI image at once. The default is 0, so a machine that has not been set up runs none and behaves as before. */
   image: number;
 }
 
@@ -28,10 +28,10 @@ export interface BrowserSlot {
   file: string;
 }
 
-/** The most slots of one kind that are looked at. A typo like 4000 must not make the status write a thousand lines. */
+/** The maximum number of slots of one kind, so a typo such as 4000 does not make the status print thousands of lines. */
 const MOST_SLOTS = 64;
 
-/** Where the machine says how many slots it has: `KAZOKU_BROWSER_SLOTS_FILE`, else `~/.config/kazoku-ui/browser-slots.json`. */
+/** The config file that sets the slot counts: `KAZOKU_BROWSER_SLOTS_FILE`, else `~/.config/kazoku-ui/browser-slots.json`. */
 export const slotsFile = (): string => process.env.KAZOKU_BROWSER_SLOTS_FILE || join(homedir(), ".config", "kazoku-ui", "browser-slots.json");
 
 const count = (value: unknown, fallback: number, least: number): number => (typeof value === "number" && Number.isFinite(value) ? Math.min(MOST_SLOTS, Math.max(least, Math.floor(value))) : fallback);
@@ -53,14 +53,14 @@ export function browserSlots(): BrowserSlots {
   }
 }
 
-/** The lock file of one slot. The first native slot is `browser.lock`, as it always was, so a run on older code still shares it. */
+/** The lock file of one slot. The first native slot is `browser.lock`, as it always was, so runs of older versions still share it. */
 export function slotFile(kind: BrowserSlotKind, index: number): string {
   if (kind === "native" && index === 0) return join(lockDir(), "browser.lock");
   return join(lockDir(), `browser.${kind}-${index + 1}.lock`);
 }
 
 /**
- * Every slot to look at for one kind: the machine's own count, and any further slot file still on disk (a slot a holder keeps after the count was lowered).
+ * The slots to check for one kind: the configured number, plus any higher slot still on disk (held since before the number was lowered).
  */
 export function slotsOf(kind: BrowserSlotKind, slots: BrowserSlots = browserSlots()): BrowserSlot[] {
   let most = slots[kind];

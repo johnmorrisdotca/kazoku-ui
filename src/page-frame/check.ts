@@ -1,9 +1,9 @@
-// A check a package runs over the HTML its build wrote (site/*.html), or over its page sources: does the page say what it is, and carry the header and the credit line?
-// It reads text and needs no DOM, so it runs in the unit tests.
+// A check that a package runs on its built HTML (site/*.html) or its page sources: does each page say what it is, and have the header and the credit line?
+// It works on text and needs no DOM, so it can run in unit tests.
 
-/** What a page must have. An embed page (made for someone else's site) needs the credit line only. */
+/** What a page must have. An embed page (made for someone else's site) needs only the credit line. */
 export interface PageCheckOptions {
-  /** True for a page that sits inside another site: the credit line, in its small form, and no header. */
+  /** True for a page embedded in another site. It needs the small credit line and no header. */
   embed?: boolean;
 }
 
@@ -11,8 +11,8 @@ const attributeOf = (tag: string, name: string): string | undefined => new RegEx
 const tagOf = (html: string, name: string): string | undefined => new RegExp(`<${name}(?:\\s[^>]*)?>`).exec(html)?.[0];
 
 /**
- * What is wrong with one page's HTML, as lines of text; an empty list means the page is fine. A page needs a real `<title>` and description in the HTML itself, a
- * `<kazoku-page-header>` saying what it is (a `what`), and a `<kazoku-page-credits>` with a line of credits or a link to them. An embed page needs the credit line, marked `embed`.
+ * Lists the problems with one page's HTML, as strings; an empty list means there are none. A page needs a `<title>` and description in the HTML itself, a
+ * `<kazoku-page-header>` with a `what` attribute, and a `<kazoku-page-credits>` with a line of credits or a link to them. An embed page needs the credit line, marked `embed`.
  *
  * @example
  * pageProblems(readFileSync("site/gallery.html", "utf8")); // []

@@ -1,5 +1,5 @@
-// <kazoku-replay-bar>: play, pause, back to the start, repeat, and the family's speed buttons, in one row. It moves nothing itself.
-// The page hears `kazoku-replay` and applies it, and hears `kazoku-speedchange` from the speed buttons. Reduced motion holds back what starts by itself; the reader's own press on Play always works.
+// <kazoku-replay-bar>: play, pause, back to the start, repeat, and the family's speed buttons, in one row. It does not move anything itself.
+// The page listens for `kazoku-replay` and applies it, and for `kazoku-speedchange` from the speed buttons. Reduced motion blocks automatic playback; pressing Play always works.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -16,20 +16,20 @@ export { EVENT, TAG };
 
 /** What the `kazoku-replay` event carries in `detail`. */
 export interface ReplayDetail {
-  /** What was pressed. `play` and `pause` are the one button. */
+  /** What was pressed. `play` and `pause` share one button. */
   action: "play" | "pause" | "start" | "repeat";
   playing: boolean;
   repeat: boolean;
-  /** `init` (once, when it comes up), `user` (a button) or `set` (a property or attribute). */
+  /** `init` (once, at startup), `user` (a button) or `set` (a property or attribute). */
   reason: "init" | "user" | "set";
 }
 
 /**
- * Attributes: `playing` (present, or `on`, while it plays), `repeat` (the loop), `no-repeat` (no Repeat button, and a repeat is never reported), `back-label` (the back-to-the-start button's own words), `steps` and `speed` (handed to the speed buttons),
- * `scrub` (a date slider and field under the buttons: `range-from` and `range-to` are the range, `date` and `date-scale` the day and its scale, handed to `<kazoku-time-scrubber>`, whose `kazoku-timechange` the page hears; moving it never plays or pauses),
+ * Attributes: `playing` (present, or `on`, while playing), `repeat` (the loop), `no-repeat` (no Repeat button, and a repeat is never reported), `back-label` (the text of the back-to-start button), `steps` and `speed` (passed to the speed buttons),
+ * `scrub` (a date slider and field under the buttons: `range-from` and `range-to` are the range, `date` and `date-scale` the day and its scale, passed to `<kazoku-time-scrubber>`; the page listens for its `kazoku-timechange`; moving it never plays or pauses),
  * `address` (keep play, repeat and the speed in the address), `address-keys` (`play:p,repeat:r`), `speed-key` (the speed's own key, `replay-speed` by default),
- * `user-play` (kept for older pages: it changes nothing now, because a reader who asked for reduced motion always gets a Play button that is ready and works), `lang`, `theme`.
- * Reduced motion gives a still view with Play ready: `playing`, an address that says `play=on` and a property never start it, and only the reader's own press does.
+ * `user-play` (kept for older pages; it has no effect, because Play always works with reduced motion), `lang`, `theme`.
+ * With reduced motion the view starts still with Play ready: `playing`, `play=on` in the address and the property do not start it. Only a press on Play does.
  */
 export class ReplayBarElement extends HTMLElement {
   static observedAttributes = ["playing", "repeat", "no-repeat", "back-label", "steps", "speed", "lang", "label", "user-play", "scrub", "range-from", "range-to", "date", "date-scale"];
@@ -50,7 +50,7 @@ export class ReplayBarElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** Whether playback is going. Reduced motion keeps this false until the reader presses Play. */
+  /** Whether it is playing. With reduced motion this stays false until the user presses Play. */
   get playing(): boolean {
     return this.#playing;
   }
@@ -59,7 +59,7 @@ export class ReplayBarElement extends HTMLElement {
     this.#play(next, "set");
   }
 
-  /** Whether the page should loop when it reaches the end. */
+  /** Whether the page should loop at the end. */
   get repeat(): boolean {
     return this.#repeat;
   }
@@ -68,7 +68,7 @@ export class ReplayBarElement extends HTMLElement {
     this.#loop(next, "set");
   }
 
-  /** Your own labels over the language's. */
+  /** Overrides the built-in labels. */
   set words(words: Partial<ReplayWords>) {
     this.#words = words;
     this.#paint();
@@ -115,7 +115,7 @@ export class ReplayBarElement extends HTMLElement {
     if (name === "playing") this.#play(value !== "off" && value !== null, "set");
     else if (name === "repeat") this.#loop(value !== "off" && value !== null, "set");
     else if (name === "no-repeat") {
-      // A loop that was already on is dropped quietly, so a repeat is never reported once the button is gone.
+      // If repeat was on, turn it off without an event, so a repeat is never reported once the button is gone.
       if (this.hasAttribute("no-repeat") && this.#repeat) {
         this.#repeat = false;
         this.#reflect("repeat", false);
@@ -138,7 +138,7 @@ export class ReplayBarElement extends HTMLElement {
     else this.#paint();
   };
 
-  /** Reduced motion stops anything that starts by itself; the reader's own press on Play is always honoured (`user-play` is kept for older pages and changes nothing). */
+  /** Reduced motion blocks automatic playback; a press on Play always works (`user-play` is kept for older pages and has no effect). */
   #mayPlay(reason: "user" | "set"): boolean {
     return !this.#reduced() || reason === "user";
   }
@@ -189,7 +189,7 @@ export class ReplayBarElement extends HTMLElement {
     if (speed) speeds.setAttribute("value", speed);
   }
 
-  /** Hands the bar's range and day to the date slider, when there is one. */
+  /** Passes the bar's range and day to the date slider, if there is one. */
   #scrubber(scrub: Element | null = this.#root.querySelector("kazoku-time-scrubber")): void {
     if (!scrub) return;
     for (const [from, to] of [["range-from", "from"], ["range-to", "to"], ["date", "value"], ["date-scale", "scale"]] as const) {

@@ -1,35 +1,35 @@
-// The clock a view follows. A view (a package's element) has a clock of its own until a page hands it another: while it follows an outside clock it reads the moment from that clock, and
-// when it lets go it keeps going from the moment it had. Pure, no DOM, so every package's element does it the same way.
+// The clock a view follows. A view (a package's element) uses its own clock until a page gives it another. While it follows an outside clock it reads the time from that clock.
+// When detached, it continues from the same time. Pure, no DOM, so every package's element works the same way.
 import { createFamilyClock, type ClockChange, type FamilyClock, type FamilyClockOptions } from "./clock.ts";
 
 /** What `createClockSlot` returns. */
 export interface ClockSlot {
-  /** The clock to read the moment from: the outside clock while one is attached, else the view's own. */
+  /** The clock to read the time from: the outside clock if one is attached, else the view's own. */
   readonly clock: FamilyClock;
   /** True while an outside clock is attached. */
   readonly attached: boolean;
-  /** Follow an outside clock. The view's own clock is let go; its listeners now hear the outside one. */
+  /** Follows an outside clock. The view's own clock is dropped, and listeners now receive the outside clock's changes. */
   attach(outside: FamilyClock): void;
-  /** Let go of the outside clock and make an own clock that starts from the moment, the speed and the pause the outside one had. Returns it. Nothing happens when none is attached. */
+  /** Detaches the outside clock and returns a new clock of the view's own with the same time, speed and pause state. Does nothing if no clock is attached. */
   detach(): FamilyClock;
-  /** Hear changes of whichever clock is in use, one subscription for the life of the slot. Returns the way to stop. */
+  /** Listens for changes of whichever clock is in use; one subscription lasts for the life of the slot. Returns a function that stops listening. */
   onChange(listener: (change: ClockChange) => void): () => void;
-  /** Stop hearing the clock in use. */
+  /** Stops listening to the clock in use. */
   dispose(): void;
 }
 
 /**
- * The holder of a view's clock. A view asks `slot.clock` at each draw, asks to be drawn again when `onChange` fires, and a page that wants one clock for many views calls `attach` on each.
- * While a clock is attached the view ignores its own `time` and `speed` attributes: a write to either goes to the shared clock (`slot.clock.set`, `slot.clock.setSpeed`).
+ * Holds a view's clock. A view reads `slot.clock` at each draw and requests a redraw when `onChange` fires. To share one clock between views, a page calls `attach` on each.
+ * While a clock is attached the view ignores its own `time` and `speed` attributes: writes to them go to the shared clock (`slot.clock.set`, `slot.clock.setSpeed`).
  *
- * @param options - What the view's own clock starts from; the same as `createFamilyClock`.
+ * @param options - The options for the view's own clock, as for `createFamilyClock`.
  * @returns The slot.
  * @example
  * const slot = createClockSlot({ start: Date.UTC(2026, 0, 1), speed: 60 });
  * const stop = slot.onChange(() => requestDraw());
- * slot.attach(sharedClock);      // the moment now comes from sharedClock
- * slot.clock.time;               // sharedClock's moment
- * slot.detach();                 // an own clock, from that moment, at that speed
+ * slot.attach(sharedClock);      // the time now comes from sharedClock
+ * slot.clock.time;               // sharedClock's time
+ * slot.detach();                 // its own clock again, with the same time and speed
  * stop();
  */
 export function createClockSlot(options: FamilyClockOptions = {}): ClockSlot {

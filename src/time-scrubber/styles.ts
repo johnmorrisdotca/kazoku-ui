@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// A slider track as tall as a button (44 px for a finger) with a round thumb, ticks under it, then the scale buttons and the date field. A narrow page wraps; it never scrolls sideways.
+// A slider track as tall as a button (44 px for touch) with a round thumb, ticks under it, then the scale buttons and the date field. On a narrow page it wraps and never scrolls sideways.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: block; max-width: 100%; }
@@ -16,7 +16,7 @@ export const STYLES = `${BASE_STYLES}
 .ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .ticks { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .field { box-sizing: border-box; min-width: 0; width: 11.5em; max-width: 100%; min-height: var(--_h); padding: 0 14px; border: 1px solid var(--_btn-line); border-radius: var(--_r); background: var(--_btn); color: var(--_ink); font: inherit; font-variant-numeric: tabular-nums; }
-/* It sits in a replay bar's row of controls too, and stays a field there. */
+/* The text stays selectable inside a replay bar's row of controls too. */
 .field { -webkit-user-select: text; user-select: text; }
 .field[data-instant] { width: 15em; }
 .field:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }

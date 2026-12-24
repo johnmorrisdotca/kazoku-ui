@@ -1,15 +1,15 @@
-// The two type presets of a printed sheet. `kid` is for children in elementary and junior high school: large rounded type (names at 28 pt) and lines 1.2 mm thick (a child's page is not dominated by heavy black lines). `normal` is for everyone else.
+// The two type presets of a printed sheet. `kid` is for children in elementary and junior high school: large rounded type (names at 28 pt) and lines 1.2 mm thick (so heavy black lines do not dominate a child's page). `normal` is for everyone else.
 import type { TypeName } from "./pages.ts";
 
 export interface TypePreset {
   /** The sheet's title. */
   titlePt: number;
-  /** The names a sheet prints (a planet, a country), in `.kazoku-name`. Never under 24 pt for `kid`. */
+  /** Names printed on the sheet (a planet, a country), in `.kazoku-name`. Never under 24 pt for `kid`. */
   namePt: number;
   bodyPt: number;
   /** Credits, version, address: the fine print. */
   smallPt: number;
-  /** How thick the sheet's own lines are (the header's rule, the info box, the Name underline). `kid` is 1.2 mm: clearly drawn for a child's eye, and light enough that the page is not dominated by black; `normal` is 0.4 mm. */
+  /** The thickness of the sheet's lines (the header's rule, the info box, the Name underline). `kid` is 1.2 mm, clear for a child without making the page look mostly black; `normal` is 0.4 mm. */
   lineMm: number;
   fontFamily: string;
 }

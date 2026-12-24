@@ -1,4 +1,4 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface DetailViewWords {
   /** The close button: it returns to the list. */
   close: string;
@@ -6,7 +6,7 @@ export interface DetailViewWords {
   previous: string;
   /** The button and key for the item after this one. */
   next: string;
-  /** The tab row's name for a screen reader. */
+  /** The tab row's name for screen readers. */
   tabs: string;
 }
 

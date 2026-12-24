@@ -1,9 +1,9 @@
-// The words of a page, in one table, and what is made from them: the title, the line at the top and the description are the same words, so they cannot disagree.
+// A page's text in one table. The title, the header line and the description all come from it, so they always agree.
 import { type Language } from "./words.ts";
 
-/** One language's words for one page. */
+/** A page's text in one language. */
 export interface PageText {
-  /** The package's name as that language writes it: "Hoshi Stars". */
+  /** The package's name as written in that language: "Hoshi Stars". */
   name: string;
   /** What this page shows, in plain words for a person who has never heard of the package: "Every one of the 88 constellations, pictured". */
   what: string;
@@ -11,14 +11,14 @@ export interface PageText {
   description: string;
 }
 
-/** A page's words in each language. English is required, and stands in for a language that is left out. */
+/** A page's text in each language. English is required and is the fallback for missing languages. */
 export interface PageTexts {
   en: PageText;
   ja?: PageText;
   fr?: PageText;
 }
 
-/** The words for `language`: its own table, else English. */
+/** The text for `language`, or English if there is none. */
 export const pickText = (texts: PageTexts, language: Language): PageText => texts[language] ?? texts.en;
 
 /**
@@ -32,5 +32,5 @@ export function pageTitle(text: Pick<PageText, "name" | "what">, language: Langu
   return `${text.name}${language === "ja" ? "：" : language === "fr" ? "\u00a0: " : ": "}${text.what}`;
 }
 
-/** Text as it is written into HTML, between tags or inside a double-quoted attribute. */
+/** Escapes text for use in HTML, between tags or inside a double-quoted attribute. */
 export const escapeHtml = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

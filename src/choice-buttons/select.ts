@@ -1,24 +1,24 @@
-// choiceFromSelect: puts the choice buttons where a <select> is. The select stays in the page, hidden, so a form still sends it and the page's own code still reads it; the two are kept the same.
+// choiceFromSelect: puts choice buttons in place of a <select>. The hidden select stays in the page, so forms still submit it and the page's code can still read it. The two are kept in sync.
 import { type ChoiceOption, EVENT, type Layout, TAG } from "./choices.ts";
 
 export interface ChoiceFromSelectOptions {
-  /** SVG markup by option value. The page owns the markup; see the guide. */
+  /** SVG markup by option value. The page is responsible for the markup; see the guide. */
   icons?: Record<string, string>;
   /** `row` (the default) or `tiles`. */
   layout?: Layout;
-  /** Keep the choice in the address: `true` for the select's `name` (or `choice`), or the key to use. */
+  /** Keeps the choice in the address: `true` uses the select's `name` (or `choice`) as the key, or pass a key. */
   address?: boolean | string;
-  /** The group's name. By default the select's `aria-label`, else the text of its <label>, else "Choice" or 選択. */
+  /** The group's name. Defaults to the select's `aria-label`, else the text of its <label>, else "Choice" or 選択. */
   label?: string;
-  /** `en` or `ja` for these buttons; by default they follow the page. */
+  /** `en` or `ja` for these buttons. By default they follow the page. */
   lang?: string;
 }
 
 /**
  * Replaces a <select> with `<kazoku-choice-buttons>` and returns the element. Each `<option>` becomes a button (the text is the English label and `data-label-ja` the Japanese one); an option with
- * no value, such as a "Choose..." placeholder, or a disabled or hidden one, is left out. The select is hidden and its value follows the buttons (it gets `input` and `change` events when the reader
- * chooses, so existing listeners keep working); setting `select.value` in script does not move the buttons: set `element.value` instead, or dispatch a `change` event on the select. The tag must be
- * defined first (`import "@johnmorrisdotca/kazoku-ui/choice-buttons/define"`); it throws if it is not.
+ * no value (such as a "Choose..." placeholder), or a disabled or hidden one, is left out. The select is hidden and its value follows the buttons (it gets `input` and `change` events when the user
+ * chooses, so existing listeners keep working); setting `select.value` in script does not move the buttons: set `element.value` instead, or dispatch a `change` event on the select. Throws if the tag is not
+ * defined (`import "@johnmorrisdotca/kazoku-ui/choice-buttons/define"` first).
  */
 export function choiceFromSelect(select: HTMLSelectElement, options: ChoiceFromSelectOptions = {}): HTMLElement {
   if (select.ownerDocument.defaultView?.customElements.get(TAG) === undefined) {

@@ -1,5 +1,5 @@
-// Where a body's name sits on its globe: the band of latitude it is written in and each copy's place along it, in degrees. Pure, no DOM and no three.js, so it is tested
-// on its own and imports on a server. Longitude is the body's own, east positive, 0 where a map's middle is (three's SphereGeometry: +x, then towards -z going east).
+// Where a body's name sits on its globe: its band of latitude and each copy's position along the band, in degrees. Pure, with no DOM or three.js, so it is tested
+// on its own and imports on a server. Longitude is the body's own, east positive, 0 at the middle of a map (three's SphereGeometry: +x, then towards -z going east).
 
 /** How many times the name is written: once, twice on opposite sides, or as many times as fit all round. */
 export type BodyLabelRepeat = "once" | "both" | "around";
@@ -8,19 +8,19 @@ export type BodyLabelSize = "small" | "medium" | "large";
 
 /** The letters' height in degrees of latitude for each size. */
 export const BODY_LABEL_HEIGHTS: Readonly<Record<BodyLabelSize, number>> = { small: 9, medium: 14, large: 20 };
-/** The farthest from the equator a name is written, in degrees: beyond it the letters would be stretched too far along a short circle. */
+/** The highest latitude a name is written at, north or south, in degrees. Beyond it the letters would be stretched too much on the small circle. */
 export const BODY_LABEL_MAX_LATITUDE = 70;
 /**
- * The most of the equator one copy of a name may cover, in degrees. Wider than this, the ends cross the limb and the body hides them (a planet shows the first letters, a letter sticks out of a small moon).
- * The word is made smaller until it stays on the facing side.
+ * The most of the equator one copy of a name may cover, in degrees. A wider name runs past the edge of the visible side, so the body hides its ends (a planet shows only some letters, and a letter sticks out of a small moon).
+ * A wider name is shrunk until it fits on the facing side.
  */
 export const BODY_LABEL_FACE_WIDTH = 64;
 
-/** What the layout needs: the text's width in ems (from the page's font), and the settings. */
+/** The input to the layout: the text's width in ems (measured with the page's font) and the settings. */
 export interface BodyLabelLayoutInput {
-  /** The text's width over its font size, as the font draws it (`measureText(text).width / fontPx`). */
+  /** The text's width divided by its font size, as measured in the font (`measureText(text).width / fontPx`). */
   widthEm: number;
-  /** The middle of the band, degrees; 0 is the equator. Kept within ±70. */
+  /** The latitude of the middle of the band, in degrees; 0 is the equator. Limited to ±70. */
   latitude?: number;
   /** Where the (first) name is centred, degrees east. */
   longitude?: number;
@@ -30,19 +30,19 @@ export interface BodyLabelLayoutInput {
 
 /** One copy of the name on the globe. */
 export interface BodyLabelSpan {
-  /** Its middle, degrees east, within [0, 360). */
+  /** The longitude of its middle, in degrees east, within [0, 360). */
   centre: number;
-  /** How far it runs along the band, degrees of longitude. */
+  /** Its width along the band, in degrees of longitude. */
   width: number;
 }
 
-/** The band and the copies in it. */
+/** The band and the copies of the name in it. */
 export interface BodyLabelLayout {
-  /** The band's middle, degrees. */
+  /** The latitude of the middle of the band, in degrees. */
   latitude: number;
   /** The letters' height, degrees of latitude (an em: the font size). */
   height: number;
-  /** How much wider than on the equator a degree of text is drawn here, so the letters keep their shape on the shorter circle: 1 / cos(latitude). */
+  /** The horizontal stretch at this latitude compared with the equator, 1 / cos(latitude). It keeps the letters' shape on the smaller circle. */
   stretch: number;
   spans: BodyLabelSpan[];
 }
@@ -52,7 +52,7 @@ const wrap360 = (degrees: number): number => ((degrees % 360) + 360) % 360;
 const GAP_EM = 1.5;
 
 /**
- * Lay the name out on the globe. A name too long for its share of the circle, or wider than `BODY_LABEL_FACE_WIDTH`, is made smaller until the whole word stays on the facing side, so two copies never meet and the limb does not hide the ends.
+ * Lays the name out on the globe. A name too long for its share of the circle, or wider than `BODY_LABEL_FACE_WIDTH`, is shrunk to fit. Copies therefore never touch, and the edge of the globe does not hide the ends.
  *
  * @example
  * ```ts
@@ -83,8 +83,8 @@ export function bodyLabelLayout(input: BodyLabelLayoutInput): BodyLabelLayout {
 }
 
 /**
- * For a name that keeps facing the reader: the turn about the body's axis, in radians, that brings the name's middle (`longitude`) round to the camera, given the camera's
- * place in the globe's own frame (x and z; y is the axis). Turning the label by this about +y puts its middle on the camera's side.
+ * For a name that keeps facing the user: returns the rotation about the body's axis, in radians, that brings the name's middle (`longitude`) round to the camera. It takes the camera's
+ * position in the globe's own frame (x and z; y is the axis). Rotating the label by this angle about +y puts its middle on the camera's side.
  *
  * @example
  * ```ts

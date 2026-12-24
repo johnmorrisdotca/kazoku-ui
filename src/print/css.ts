@@ -1,9 +1,9 @@
-// The print CSS of a sheet. Pure: a string. Every page is a box exactly the size of the paper, with the margin as padding, so the sheet looks the same in the preview and on paper;
+// Builds the print CSS for a sheet, as a string. Every page is a box exactly the size of the paper, with the margin as padding, so the sheet looks the same in the preview and on paper;
 // `@page` has no margin of its own, and the margin is never under 8 mm, so a home printer does not clip the edge.
 import { layoutOf, pageSize, type Layout } from "./pages.ts";
 import { TYPE_PRESETS } from "./type.ts";
 
-/** A page box is this much shorter than the paper, so rounding never pushes a blank page out. */
+/** A page box is this much shorter than the paper, so rounding never adds a blank page. */
 const SLACK_MM = 0.5;
 
 /** The `.kazoku-print-root` class of the print-only copy, and the attribute on `<html>` while it is open. */

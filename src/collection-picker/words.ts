@@ -1,4 +1,4 @@
-// The collection picker's labels, in English, Japanese and French. Item names are not here: the page passes those in.
+// The collection picker's labels, in English, Japanese and French. The page passes in the item names.
 export interface CollectionWords {
   search: string;
   suggestions: string;

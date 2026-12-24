@@ -1,5 +1,5 @@
-// The icons the parts draw: each is a few path strings on a 24 by 24 grid, stroked (never filled) at 1.75 with round caps and joins, so one stroke width and one look serve every part.
-// A page can hand an icon button its own `<svg>` as the button's content instead; these are the ones the control bar and the top bar need.
+// The parts' icons. Each is a few path strings on a 24 by 24 grid, stroked (never filled) at 1.75 with round caps and joins, so all parts look consistent.
+// A page can put its own `<svg>` inside an icon button instead. The built-in set covers what the control bar and the top bar need.
 
 /** The names of the built-in icons. */
 export const ICON_NAMES = ["slower", "play", "pause", "faster", "now", "place", "layers", "look", "flight", "close", "search", "menu"] as const;
@@ -24,7 +24,7 @@ export const ICONS: Readonly<Record<IconName, readonly string[]>> = {
   menu: ["M4 7h16", "M4 12h16", "M4 17h16"],
 };
 
-/** An icon as SVG markup, for a page written as plain HTML: `iconSvg("play")`. It is hidden from a screen reader; the button carries the name. */
+/** An icon as SVG markup, for a page written as plain HTML: `iconSvg("play")`. It is hidden from a screen reader; the button has the accessible name. */
 export function iconSvg(name: IconName): string {
   const paths = ICONS[name].map((d) => `<path d="${d}"/>`).join("");
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="${ICON_STROKE}" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;

@@ -1,10 +1,10 @@
-// Is a link to the page it is on? The header marks Home as the current page on the home page, so it is not a link that goes nowhere.
+// Checks whether a link points to the current page. The header uses it to mark Home as the current page on the home page.
 
-/** `index.html` and a trailing slash are the same page; the search and the hash are not part of it. */
+/** `index.html` and a trailing slash are the same page; the query string and hash are ignored. */
 const pageOf = (url: URL): string => url.pathname.replace(/index\.html$/, "");
 
 /**
- * True when `href` (relative to `base`) is the page at `base`: `index.html`, `./` and `/demo/` are one page, and a search or hash does not make another.
+ * True when `href` (relative to `base`) is the page at `base`: `index.html`, `./` and `/demo/` are one page, and the query string and hash are ignored.
  *
  * @example
  * samePage("index.html", "https://example.org/demo/?lang=ja"); // true

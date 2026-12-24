@@ -1,6 +1,6 @@
-// <kazoku-page-footer>: the page frame's third part (the first two are the header and the credit line). On a view it is one quiet line at the bottom left, "Positions computed for the time shown · Data and credits".
+// <kazoku-page-footer>: the third part of the page frame (the others are the header and the credit line). On a view it is one unobtrusive line at the bottom left, "Positions computed for the time shown · Data and credits".
 // On a reading page it is the footer: "Drawn with <package>", "Sources for every number on this page: data and credits", "How to cite", "Sheets to print", and a link home.
-// It reads from a package's `credits()` (the data door's shape), so the line names the sources the page really drew from. It draws nothing of the page.
+// It takes a package's `credits()` (the data door's shape), so it names the sources the view actually used.
 import { adoptStyles } from "../shared/adopt.ts";
 import { safeHref } from "../shared/credit-parts.ts";
 import { creditsText, type DoorCredit } from "../shared/door.ts";
@@ -27,13 +27,13 @@ const STYLES = `${UI_BASE}
 ${PHONE} { :host([variant="view"]), :host(:not([variant])) { bottom: ${SIZES.controlBarPhone + 8}px; } :host([placement="static"]) { bottom: auto; } .foot ul { flex-direction: column; } }
 `;
 
-/** The attribute for a language: `what-ja` for Japanese when it is there, else `what`. */
+/** The attribute for a language: `what-ja` for Japanese if present, else `what`. */
 const attributeIn = (element: HTMLElement, name: string, language: string): string => (language === "ja" ? element.getAttribute(`${name}-ja`) : null) ?? element.getAttribute(name) ?? "";
 
 /**
- * Attributes: `variant` (`view`, the default: the quiet line of a view; or `page`: the reading page's footer), `note` and `note-ja` (the view line's first words, "Positions computed for the time shown" by default),
- * `href` (the page of data and credits), `package` (the name for "Drawn with …"), `package-href`, `cite-href` (how to cite), `sheets-href` (sheets to print), `home` (a link home; `index.html` by default), `home-label` (what it says; "Home" by default), `placement` (`fixed` at the
- * bottom left for a view, `absolute` or `static`), `lang`. The `sources` property takes a view's `credits()`; the footer shows what each source credits, with its licence, and "non-commercial" or "share-alike" when it says so.
+ * Attributes: `variant` (`view`, the default: the one-line form for a view; or `page`: the reading page's footer), `note` and `note-ja` (the start of the view's line, "Positions computed for the time shown" by default),
+ * `href` (the page of data and credits), `package` (the name for "Drawn with …"), `package-href`, `cite-href` (how to cite), `sheets-href` (sheets to print), `home` (a link home; `index.html` by default), `home-label` (its text; "Home" by default), `placement` (`fixed` at the
+ * bottom left for a view, `absolute` or `static`), `lang`. The `sources` property takes a view's `credits()`. The footer shows each source's credit and licence, plus "non-commercial" or "share-alike" where they apply.
  * Parts: `line`, `footer`, `credits`.
  *
  * @example
@@ -54,13 +54,13 @@ export class PageFooterElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** Your own words over the family's, for example `{ cite: "Cite this page" }`. */
+  /** Overrides for the built-in words, for example `{ cite: "Cite this page" }`. */
   set words(words: Partial<PageFrameWords>) {
     this.#words = words;
     if (this.#ready) this.#render();
   }
 
-  /** What the view drew from: its `credits()`. */
+  /** The sources the view used: its `credits()`. */
   get sources(): readonly DoorCredit[] {
     return this.#sources;
   }
@@ -154,7 +154,7 @@ export class PageFooterElement extends HTMLElement {
     this.#show(foot);
   }
 
-  /** Puts `node` in the shadow root as its only content, leaving the `<style>` an old browser's fallback wrote. */
+  /** Replaces the shadow root's content with `node`, keeping the fallback `<style>` added for old browsers. */
   #show(node: Node): void {
     for (const child of [...this.#root.children]) if (child.localName !== "style") child.remove();
     this.#root.append(node);

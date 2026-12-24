@@ -1,6 +1,6 @@
 // family-readme: writes the README's "The family" block from the list in family-template, so that every package's README
-// has the same text. It lives in kazoku-ui
-// (@johnmorrisdotca/kazoku-ui/family-readme); a package never keeps a copy.
+// has the same text. It is part of kazoku-ui
+// (@johnmorrisdotca/kazoku-ui/family-readme); packages do not keep copies.
 //
 //   kazoku-family-readme           rewrite the block in README.md
 //   kazoku-family-readme --check   exit 1 with a message when README.md's block is out of date
@@ -16,7 +16,7 @@ const OWNER = "johnmorrisdotca";
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
 export const FAMILY_BLOCK_END = "<!-- family:end -->";
 
-// A few words about each package for the README block. Keep them short: the block is in every README, and a README has a size limit.
+// A few words about each package for the README block. Keep them short: every README has the block, and READMEs have a size limit.
 // FAMILY_PITCH has a longer line about each package, for the footer's tooltips.
 const TAGLINES = {
   korokoro: ["dice and their odds", "ダイスと出目の確率"],
@@ -114,10 +114,10 @@ export function familyReadmeBlock(id) {
   ].join("\n");
 }
 
-// A README whose other headings are already "English / 日本語". An English-only README keeps its "The family" heading, which its README lint asks for.
+// Matches a README whose other headings are already "English / 日本語". An English-only README keeps its "The family" heading, which its README lint requires.
 const TWO_LANGUAGE_HEADING = /^#{2,3} (?!The family\b)[^\n]+ \/ [^\n]*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/mu;
 
-/** The README with its family block refreshed, and, in a two-language README, the heading above it in both languages too. */
+/** The README with an updated family block. In a two-language README, the heading above it is also written in both languages. */
 export function withFamilyBlock(readme, id) {
   const start = readme.indexOf("<!-- family:start");
   const end = readme.indexOf(FAMILY_BLOCK_END);
@@ -127,7 +127,7 @@ export function withFamilyBlock(readme, id) {
   return before + familyReadmeBlock(id) + readme.slice(end + FAMILY_BLOCK_END.length);
 }
 
-/** The block as a README holds it now, markers included, or `null`. */
+/** The README's current family block, including markers, or `null`. */
 export function familyBlockOf(readme) {
   const start = readme.indexOf("<!-- family:start");
   const end = readme.indexOf(FAMILY_BLOCK_END);

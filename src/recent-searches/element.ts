@@ -8,7 +8,7 @@ import { STYLES } from "./styles.ts";
 
 export { CHANGE_EVENT, PICK_EVENT, TAG, type RecentChangeDetail, type RecentPickDetail };
 
-/** History for the search input named by `for`. Put the element directly under the input. */
+/** Search history for the input whose id is in `for`. Put the element directly below the input. */
 export class RecentSearchesElement extends HTMLElement {
   static observedAttributes = ["for", "store-key", "max", "lang"];
 
@@ -52,7 +52,7 @@ export class RecentSearchesElement extends HTMLElement {
         try {
           this.#items = parseHistory(localStore()?.getItem(value.trim()) ?? null, this.#max);
         } catch {
-          // The history still works in memory when site storage is blocked.
+          // If site storage is blocked, the history is kept in memory.
         }
       }
     } else if (name === "max") {
@@ -63,18 +63,18 @@ export class RecentSearchesElement extends HTMLElement {
     if (this.#panel) this.#render();
   }
 
-  /** Save a query at the point the page searches for it. */
+  /** Saves a query. Call it when the page runs the search. */
   remember(text: string): void {
     this.#change(rememberSearch(this.#items, text, this.#max), "remember");
   }
 
-  /** Remove a query from the history. With no argument, remove this element from the page. */
+  /** Removes a query from the history. With no argument, removes this element from the page. */
   override remove(text?: string): void {
     if (text === undefined) super.remove();
     else this.#change(removeSearch(this.#items, text), "remove");
   }
 
-  /** Remove all queries, including any hidden by the current filter. */
+  /** Removes all queries, including those hidden by the current filter. */
   clear(): void {
     this.#change([], "clear");
   }
@@ -115,7 +115,7 @@ export class RecentSearchesElement extends HTMLElement {
       this.#input?.focus();
       this.clear();
     });
-    // A pointer press must leave the list in place until the button's click.
+    // Keeps the list open on pointer down, until the button's click fires.
     this.#panel.addEventListener("mousedown", (event) => {
       if (event.target instanceof HTMLButtonElement) event.preventDefault();
     });

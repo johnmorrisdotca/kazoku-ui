@@ -1,4 +1,4 @@
-// The view's arithmetic: pure functions, no DOM, no clock. The controller and the tests both use them.
+// The view's math: pure functions with no DOM or clock, used by the controller and the tests.
 
 export interface Point {
   x: number;
@@ -10,11 +10,11 @@ export interface Size {
   height: number;
 }
 
-/** What a gesture or a control changes. `panX` and `panY` are CSS pixels from the middle of the view. */
+/** The values a gesture or a control changes. `panX` and `panY` are CSS pixels from the centre of the view. */
 export interface Camera {
   yaw: number;
   tilt: number;
-  /** Degrees about the view's forward axis. Left out, it is 0. */
+  /** Degrees about the view's forward axis. 0 when omitted. */
   roll?: number;
   zoom: number;
   panX: number;
@@ -23,18 +23,18 @@ export interface Camera {
 
 export interface Limits {
   tiltMax: number;
-  /** How far a hand may roll, in degrees. 180 (the default) is a full turn. */
+  /** The largest roll, in degrees either way. 180 (the default) allows a full turn. */
   rollMax: number;
   zoomMin: number;
   zoomMax: number;
 }
 
-/** Zoom draws no more pixels (the canvas is a fixed size), so the default range is wide: from a tenth of Fit to 50 times it. A package passes its own `zoomMax` where its detail runs out. */
+/** The default limits. Zooming does not draw more pixels (the canvas size is fixed), so the zoom range is wide: 0.1 to 50 times Fit. A package passes its own `zoomMax` where its detail runs out. */
 export const DEFAULT_LIMITS: Limits = { tiltMax: 30, rollMax: 180, zoomMin: 0.1, zoomMax: 50 };
 
 /**
- * The limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, and from `base` for any attribute that is missing or not a positive number. `zoom-min` is at most 1 and `zoom-max` at
- * least `zoom-min`, so Fit is always inside the range.
+ * Reads the limits from an element's attributes `tilt-max`, `roll-max`, `zoom-min` and `zoom-max`, falling back to `base` for any that is missing or not a positive number. `zoomMin` is at most 1,
+ * and `zoomMax` is at least `zoomMin`.
  */
 export function readLimits(get: (name: string) => string | null | undefined, base: Limits = DEFAULT_LIMITS): Limits {
   const read = (name: string, fallback: number): number => {
@@ -45,22 +45,22 @@ export function readLimits(get: (name: string) => string | null | undefined, bas
   return { tiltMax: read("tilt-max", base.tiltMax), rollMax: read("roll-max", base.rollMax), zoomMin, zoomMax: Math.max(zoomMin, read("zoom-max", base.zoomMax)) };
 }
 
-/** Degrees of turn across the view's whole width (a half turn), and of tilt across its whole height. */
+/** Degrees of turn for a drag across the view's whole width (half a turn), and of tilt across its whole height. */
 export const TURN_ACROSS = 180;
 export const TILT_ACROSS = 60;
 /** The arrow pad moves the view by this fraction of the view's size. */
 export const PAN_STEP = 0.25;
 /** A zoom button multiplies the zoom by this. */
 export const ZOOM_STEP = 1.4;
-/** At or below this zoom the view counts as not zoomed (a drag turns it, the pan pad is hidden). */
+/** At or below this zoom the view counts as not zoomed (the pan pad is hidden and the page may scroll). */
 export const ZOOMED = 1.05;
 
 export const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
-/** An angle brought into [-180, 180). */
+/** Wraps an angle to [-180, 180). */
 export const wrapYaw = (angle: number): number => ((((angle + 180) % 360) + 360) % 360) - 180;
 
-/** Zoom to `next` (held between the limits) keeping the point `at` (pixels from the view's middle) where it is. At Fit or below the view goes back to the middle, unless it may move at any zoom (`free`). */
+/** Zooms to `next` (clamped to the limits), keeping the point `at` (pixels from the view's centre) fixed. At Fit or below the view is centred again, unless it may move at any zoom (`free`). */
 export function zoomAbout(camera: Camera, next: number, at: Point, limits: Limits = DEFAULT_LIMITS, free = false): Camera {
   const zoom = clamp(next, limits.zoomMin, limits.zoomMax);
   const k = zoom / camera.zoom;
@@ -69,10 +69,10 @@ export function zoomAbout(camera: Camera, next: number, at: Point, limits: Limit
 }
 
 /**
- * Hold the pan so the object cannot be lost. By default the object is the picture, which fills the view at Fit: at zoom z it may move (z - 1) / 2 of the view's size either way, so the picture still covers the view.
- * A page whose object is smaller than the view gives its `object` (its size at Fit, in CSS pixels): it may then move until a quarter of it is still in view, in a view of any size, so it can never be dragged out.
- * A page that may be moved at any zoom (a 3D space whose zoom is far below 1) gives `free`, a share of the view's size: the view may then move that share of its width and height either way at
- * every zoom, zoomed out too, and never less than the room above.
+ * Limits the pan so the object cannot be dragged out of sight.
+ * By default the object is the picture, which fills the view at Fit. At zoom z it may move (z - 1) / 2 of the view's size either way, so it still covers the view.
+ * If the object is smaller than the view, pass `object` (its size at Fit in CSS pixels). Once zoomed in, it may move until only a quarter of it is still in view, whatever the view's size.
+ * To allow movement at any zoom (for a 3D space whose zoom is far below 1), pass `free`, a fraction of the view's size. The view may then move that fraction of its width and height either way at every zoom, and never less than the limits above.
  */
 export function clampPan(camera: Camera, size: Size | undefined, object?: Size, free?: number): Camera {
   const loose = free !== undefined && free > 0 && Number.isFinite(free);
@@ -84,16 +84,16 @@ export function clampPan(camera: Camera, size: Size | undefined, object?: Size, 
   return { ...camera, panX: clamp(camera.panX, -roomX, roomX), panY: clamp(camera.panY, -roomY, roomY) };
 }
 
-/** What a pinch starts from: the distance between two fingers, their middle, the camera at that moment, and the fingers' angle when a twist should roll. */
+/** The state at the start of a pinch: the distance between the fingers, their midpoint, the camera, and the fingers' angle if a twist should roll. */
 export interface PinchStart {
   distance: number;
   middle: Point;
   camera: Camera;
-  /** `atan2` of the fingers, in radians. Left out, a twist does not roll. */
+  /** The angle between the fingers (`atan2`), in radians. When omitted, a twist does not roll. */
   angle?: number;
 }
 
-/** The camera for two fingers now at `a` and `b`: zoom by the change of distance about where the pinch began, the middle of the fingers drags the view, and a twist rolls about the view axis. `centre` is the view's middle in client pixels. `free`: the view may move at any zoom, so the fingers drag it zoomed out too. */
+/** The camera for two fingers now at `a` and `b`. The change in their distance zooms about where the pinch began, their midpoint drags the view, and a twist rolls it about the view axis. `centre` is the view's centre in client pixels. With `free`, the view may move at any zoom, so dragging works when zoomed out too. */
 export function pinchTo(start: PinchStart, a: Point, b: Point, centre: Point, limits: Limits = DEFAULT_LIMITS, free = false): Camera {
   const distance = Math.hypot(a.x - b.x, a.y - b.y) || 1;
   const middle = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -106,12 +106,12 @@ export function pinchTo(start: PinchStart, a: Point, b: Point, centre: Point, li
   return { ...placed, roll: wrapYaw((start.camera.roll ?? 0) + (turned * 180) / Math.PI) };
 }
 
-/** Degrees of turn for one pixel of drag when the piece's on-screen radius is `radius` pixels: the pixel that a point at the middle of a sphere's face moves by, so the touched point stays under the pointer. */
+/** Degrees of turn per pixel of drag for an object with an on-screen radius of `radius` pixels. A point at the centre of a sphere's face then moves one pixel, so it stays under the pointer. */
 export const degreesPerPixel = (radius: number): number => (180 / Math.PI) / radius;
 
 /**
- * A one-pointer drag that turns: `dx` and `dy` pixels from where it began, in a view of `size`. A finger does not tilt (the page's own scroll keeps the vertical drag). A `step` above 0 rounds the tilt to a multiple of it.
- * A `grabRadius` above 0 is the on-screen radius, in pixels, of a globe or any turnable piece: both axes then turn by the angle that carries a point at the middle of its face by the pixels dragged (`degreesPerPixel`), instead of a fixed angle across the view.
+ * The camera after a one-pointer turning drag of `dx` and `dy` pixels in a view of `size`. The tilt changes only if `tips` is true (a finger drag normally leaves vertical movement to page scrolling). A `step` above 0 rounds the tilt to a multiple of it.
+ * A `grabRadius` above 0 is the on-screen radius, in pixels, of a globe or other turnable object. Both axes then turn so that a point at the centre of its face follows the drag (`degreesPerPixel`), instead of turning a fixed angle across the view.
  */
 export function dragTurn(start: Camera, dx: number, dy: number, size: Size, tips: boolean, limits: Limits = DEFAULT_LIMITS, step = 0, grabRadius = 0): Pick<Camera, "yaw" | "tilt"> {
   const exact = grabRadius > 0 && Number.isFinite(grabRadius) ? degreesPerPixel(grabRadius) : 0;
@@ -131,7 +131,7 @@ export function dragRoll(start: Camera, dx: number, size: Size, grabRadius = 0):
   return wrapYaw((start.roll ?? 0) + turned);
 }
 
-/** The camera `fraction` of the way (0 to 1) from `from` to `to`, eased out: quick at first, slow at the end. */
+/** The camera `fraction` of the way (0 to 1) from `from` to `to`, eased out: fast at first, slow at the end. */
 export function between(from: Camera, to: Camera, fraction: number): Camera {
   const t = 1 - (1 - clamp(fraction, 0, 1)) ** 3;
   const mix = (a: number, b: number): number => a + (b - a) * t;
@@ -139,8 +139,8 @@ export function between(from: Camera, to: Camera, fraction: number): Camera {
 }
 
 /**
- * The factor a wheel turn zooms by: up (a negative `deltaY`) zooms in. `deltaMode` 1 is lines and 2 is pages. `kind` `"pinch"` (the default) is a
- * trackpad's pinch, which arrives as Ctrl and the wheel in small steps; `"wheel"` is Alt and a mouse wheel, whose steps are larger
+ * The zoom factor for a wheel event. Scrolling up (a negative `deltaY`) zooms in. `deltaMode` 1 is lines and 2 is pages. `kind` `"pinch"` (the default) is a
+ * trackpad's pinch, which arrives as Ctrl and the wheel in small steps. `"wheel"` is Alt and a mouse wheel, whose steps are larger
  * (about 100 pixels a notch), so one notch zooms about 1.2 times, close to the + key, and one such event never zooms more than 2 times either way.
  */
 export const wheelZoomFactor = (deltaY: number, deltaMode: number, kind: "pinch" | "wheel" = "pinch"): number => {
@@ -151,13 +151,13 @@ export const wheelZoomFactor = (deltaY: number, deltaMode: number, kind: "pinch"
 /** Wheel steps closer together than this, in milliseconds, belong to one turn of the wheel or one swipe (with its glide). */
 export const WHEEL_GESTURE_MS = 300;
 
-/** Pixels one axis of a wheel or a swipe moves the view. A line is 16 pixels and a page is `page` pixels. The sign is the event's own. */
+/** The distance in pixels for one axis of a wheel or a swipe. A line is 16 pixels and a page is `page` pixels. The sign is the same as the event's. */
 export const wheelPanPixels = (delta: number, deltaMode: number, page = 800): number =>
   deltaMode === 1 ? delta * 16 : deltaMode === 2 ? delta * page : delta;
 
 /**
- * What one wheel event asks of the view. Ctrl, Command or Alt zoom about the pointer (a trackpad pinch arrives as Ctrl and small steps).
- * A plain wheel moves the view, and Shift and the wheel moves it sideways. A positive delta moves the picture up or to the left, the way a page scrolls.
+ * What one wheel event should do. With Ctrl, Command or Alt it zooms about the pointer (a trackpad pinch arrives as Ctrl and small steps).
+ * A plain wheel moves the view, and Shift with the wheel moves it sideways. A positive delta moves the picture up or to the left, the way a page scrolls.
  */
 export function wheelMove(
   event: { deltaX: number; deltaY: number; deltaMode: number; shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean },
@@ -187,7 +187,7 @@ const DEG = Math.PI / 180;
 
 export const quatIdentity = (): Quat => ({ x: 0, y: 0, z: 0, w: 1 });
 
-/** Which way a signed rate points: -1 or 1. Zero and anything that is not a number count as 1. */
+/** The sign of a rate, -1 or 1. Zero and anything that is not a number give 1. */
 export const rateSign = (value: number): number => (value < 0 ? -1 : 1);
 
 const finite = (value: number): number => (Number.isFinite(value) ? value : 0);
@@ -211,7 +211,7 @@ const mulQuat = (a: Quat, b: Quat): Quat => ({
 });
 
 /**
- * Yaw about Y, then tilt about X, then roll about Z, in degrees. Past a right angle the numbers fold, so a tumble that rolls over keeps its quaternion and only shows these for the sliders.
+ * The quaternion for yaw about Y, then tilt about X, then roll about Z, in degrees. Past a right angle the angles jump, so a tumble that rolls over keeps its quaternion and uses the angles only for the sliders.
  */
 export function quatFromEuler(yaw: number, tilt: number, roll: number): Quat {
   const qy = axisQuat(0, 1, 0, finite(yaw) * DEG);
@@ -220,7 +220,7 @@ export function quatFromEuler(yaw: number, tilt: number, roll: number): Quat {
   return normalizeQuat(mulQuat(mulQuat(qy, qx), qz));
 }
 
-/** The yaw, tilt and roll a quaternion shows on the sliders. Tilt stays within a right angle; the quaternion itself does not flip. */
+/** The slider values (yaw, tilt and roll) for a quaternion. Tilt stays within a right angle, but the quaternion itself does not flip. */
 export function eulerFromQuat(q: Quat): { yaw: number; tilt: number; roll: number } {
   const { x, y, z, w } = normalizeQuat(q);
   const tilt = Math.asin(clamp(2 * (w * x - y * z), -1, 1)) / DEG;
@@ -248,7 +248,7 @@ export function upVector(q: Quat): Vec3 {
 }
 
 /**
- * Tilt swinging inside `amplitude` degrees. `phase` is radians of the swing. At the ends it comes back, so a limited tilt never rolls over.
+ * A tilt that swings between plus and minus `amplitude` degrees. `phase` is the position in the swing, in radians. It reverses at each end, so a limited tilt never rolls over.
  */
 export const pendulumTilt = (phase: number, amplitude: number): number => finite(amplitude) * Math.sin(finite(phase));
 

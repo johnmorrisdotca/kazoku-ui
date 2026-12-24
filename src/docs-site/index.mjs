@@ -1,13 +1,13 @@
 // docs-site: the documentation site every johnmorrisdotca package publishes beside its demo, at
-// https://johnmorrisdotca.github.io/<package>/docs/. It lives in kazoku-ui (@johnmorrisdotca/kazoku-ui/docs-site, and the
-// `kazoku-docs-site` command); a package never keeps a copy. DOCS_SITE_VERSION is the day this text was last changed.
-// The package's own words are its docs/site.json and its guides; there is nothing else to pass it.
+// https://johnmorrisdotca.github.io/<package>/docs/. It is part of kazoku-ui (@johnmorrisdotca/kazoku-ui/docs-site, and the
+// `kazoku-docs-site` command); packages do not keep copies. DOCS_SITE_VERSION is the day this file was last changed.
+// Its only input from a package is docs/site.json and the guides.
 //
-// A package writes words, never HTML:
+// A package writes only text, never HTML:
 //
 //   - its doc comments (TSDoc) on every public export: a summary, `@param` for each parameter, `@returns` (saying what
 //     null or undefined means, when the function can return one), and at least one `@example` holding a fenced block
-//     that imports the package by its name, as a reader would;
+//     that imports the package by name, as a user would;
 //   - its guides, as Markdown under docs/guides/ (English) and docs/guides/ja/ (Japanese, the same file names), each
 //     opening with front matter:
 //
@@ -18,7 +18,7 @@
 //       description: One sentence for the contents, the search results and llms.txt.
 //       ---
 //
-//     The front matter is read as YAML is, strictly (`pnpm docs:check` fails with the file and the line, as GitHub's "Error in user YAML" does):
+//     The front matter is parsed strictly, as YAML (`pnpm docs:check` fails with the file and the line, as GitHub's "Error in user YAML" does):
 //     one `key: value` to a line from the left edge, and a value in "double quotes" when it holds a colon and a space or " #", or starts with one
 //     of `[ ] { } & * ! | > % @` or a backtick; no tab, no indented continuation, no key twice.
 //
@@ -38,15 +38,15 @@
 //       <Flag code="JP" />
 //       ```
 //
-//     The name is in double quotes and is shown as written (a framework's name, the same in both languages). A set names
+//     The tab name is in double quotes and is shown as written (a framework's name, the same in both languages). A set names
 //     each tab once, and a tabbed block never stands alone (`pnpm docs:check` says so). Without JavaScript every block is
-//     shown under its name. With it, one block shows at a time under a tab list (a click, or the arrow keys, Home and End),
-//     every set on the page turns to the same name, and the page remembers the last pick in localStorage where it may;
+//     shown under its name. With JavaScript, one block shows at a time under a tab list (a click, or the arrow keys, Home and End),
+//     every set on the page switches to the same name, and the last pick is saved in localStorage when possible;
 //   - docs/site.json: { "job": "Japanese text tools for JavaScript", "icon": "<data: URI>", "pitch": { "en", "ja" },
 //     "name": { "en", "ja" }, "home": "overview", "entries": { "./wareki": { "en": "Era years", "ja": "和暦" } } }. "home" names a guide that is
-//     shown whole on the home page, in place of its pitch and install line. Only "job" is required: the
-//     plain English words for what the package does, which every title a search engine reads carries beside the Japanese
-//     name, "<Name> <kanji> — <job>" (the docs' <title> and og:title, llms.txt; and, by the README standard, the npm
+//     shown in full on the home page, in place of its pitch and install line. Only "job" is required: the
+//     plain English description of what the package does. Every title that search engines read includes it with the Japanese
+//     name, as "<Name> <kanji> — <job>" (the docs' <title> and og:title, llms.txt; and, by the README standard, the npm
 //     description, the GitHub description, the README's title and the social preview). The rest is the header's lines
 //     and the entry points' titles.
 //
@@ -65,7 +65,7 @@
 //   site/llms.txt, site/llms-full.txt        the site for language models (llmstxt.org)
 //
 // A page of a family member loads the demo's site/kazoku-parts.js (the family's header parts) when the demo built one:
-// the file is looked for in site/ when the pages are written, so a package without kazoku-ui asks for no missing file.
+// the file is checked for in site/ when the pages are written, so a package without it never requests a missing file.
 //
 //   kazoku-docs-site build            run the examples, write the pages, index them for search (after `pnpm build`)
 //   kazoku-docs-site check            the same checks and the examples, writing nothing
@@ -94,17 +94,17 @@ const ts = tsModule.default?.createProgram ? tsModule.default : tsModule.createP
 import { familyCssPath } from "../family-style/index.mjs";
 import { FAMILY, FAMILY_PITCH, FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, familyHead, familyHeader, familyUnreviewed } from "../family-template/index.mjs";
 
-/** The day this file was last changed, in every repository at once. A test records the file's hash beside it. */
+/** The day this file was last changed. */
 export const DOCS_SITE_VERSION = "2026-12-09-kazoku-part";
 
 const OWNER = "johnmorrisdotca";
-/** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). `learn` teaches the subject itself, and a package may do without it. */
+/** The kinds of guide, in the order the contents list them (Diátaxis, with troubleshooting and upgrading of their own). `learn` teaches the subject itself and is optional. */
 export const GUIDE_SECTIONS = ["tutorial", "how-to", "explanation", "learn", "troubleshooting", "upgrading"];
 const LANGS = ["en", "ja"];
 const CODE_LANGUAGES = new Set(["ts", "tsx", "js", "jsx", "mjs", "html", "sh", "json", "css", "vue", "svelte", "yaml", "diff", "text", "md"]);
 const RUNNABLE = new Set(["ts", "js", "mjs"]);
 
-/** The words the docs say themselves, in both languages. `{name}` and the other braces are filled in. */
+/** The docs' built-in text, in both languages. `{name}` and other placeholders in braces are filled in. */
 export const DOCS_WORDS = {
   en: {
     skip: "Skip to the content", demo: "Demo", docsPill: "Docs", home: "Overview", menu: "Contents", sideLabel: "Documentation", siteLabel: "Site",
@@ -179,7 +179,7 @@ const sizeText = (bytes) => `${(bytes / 1000).toFixed(1)} kB`;
 // ---------------------------------------------------------------------------------------------------------------------
 // 2. The package: package.json, the family's lines on it, and docs/site.json.
 
-/** What the site knows about the package in `root`. */
+/** The site's information about the package in `root`. */
 export function packageOf(root) {
   const pkg = JSON.parse(read(join(root, "package.json")));
   const id = pkg.name.replace(/^@[^/]+\//, "");
@@ -215,7 +215,7 @@ export function packageOf(root) {
 //
 // 3. The reference, read from the source with the TypeScript compiler the package is built with.
 
-/** The file an export names, also when `import` and `require` each have their own `types` and `default`. */
+/** The file an export points to, including when `import` and `require` each have their own `types` and `default`. */
 const exportTarget = (entry) => (entry && typeof entry === "object" ? exportTarget(entry.default ?? entry.import ?? entry.types) : entry);
 
 /** The entry points in package.json's exports that are built from a source file: [{ key, importPath, slug, file }]. */
@@ -237,7 +237,7 @@ function entryPointsOf(site) {
     });
 }
 
-/** The comment at the top of a file, when it is about the file rather than the first thing in it. */
+/** The comment at the top of a file, if it describes the file and not the first declaration. */
 function moduleDocOf(sourceFile) {
   const text = sourceFile.getFullText();
   const ranges = ts.getLeadingCommentRanges(text, 0) ?? [];
@@ -302,8 +302,8 @@ function membersOf(checker, type, declaration, { skipPrivate = false } = {}) {
 }
 
 /**
- * The reference: every entry point and every export, each export once, filed under the first entry point that exports
- * it other than the package's own (`main`), which lists everything it exports and links to the export's page.
+ * The reference: every entry point and every export, each export once, listed under the first entry point that exports
+ * it, not counting the main one (`main`). The main entry point lists everything it exports and links to each export's page.
  */
 export function referenceOf(site) {
   const { root } = site;
@@ -334,7 +334,7 @@ export function referenceOf(site) {
     }
     entry.names.sort((a, b) => a.name.localeCompare(b.name, "en"));
   }
-  // Two exports whose page names differ only in case would be one file on a case-insensitive disk.
+  // Two exports whose page names differ only in case would collide on a case-insensitive file system.
   for (const entry of entries) {
     const taken = new Set();
     for (const item of [...items.values()].filter((one) => one.entry === entry.key)) {
@@ -412,7 +412,7 @@ function describe(checker, symbol, target, declaration, entry, site) {
   return item;
 }
 
-/** A signature's parameters, each with its type and its @param words; a destructured one takes the name its @param gives. */
+/** A signature's parameters, each with its type and @param text; a destructured parameter takes its name from its @param. */
 function paramsOf(checker, call, item) {
   return call.getParameters().map((parameter, index) => {
     const node = parameter.valueDeclaration;
@@ -435,7 +435,7 @@ function paramsOf(checker, call, item) {
 // 4. The guides.
 
 const YAML_ESCAPES = { "0": "\0", a: "\x07", b: "\b", t: "\t", "\t": "\t", n: "\n", v: "\v", f: "\f", r: "\r", e: "\x1b", " ": " ", '"': '"', "/": "/", "\\": "\\", N: "\x85", _: "\xa0", L: " ", P: " " };
-/** What YAML would make of one front matter value: its text, or a plain sentence saying what is wrong with it. */
+/** Parses one front matter value as YAML would: returns its text, or a sentence describing the problem. */
 const yamlValue = (key, raw) => {
   const value = raw.replace(/\s+$/, "");
   if (value === "") return { text: "" };
@@ -460,9 +460,9 @@ const yamlValue = (key, raw) => {
 };
 
 /**
- * A guide's front matter read the way YAML reads it, and strictly: one `key: value` to a line, a value in quotes when it holds a colon and a space, " #" or
- * starts with a character YAML uses as syntax, no tab, no indented continuation line, no key twice. Returns { data, body, problems }, where `data` is null with
- * no front matter and each problem is { line, text } (the line of the file, 1 for its first).
+ * Parses a guide's front matter strictly, as YAML would: one `key: value` per line, quotes around a value that contains a colon and a space or " #", or that
+ * starts with a YAML syntax character, no tabs, no indented continuation lines, no duplicate keys. Returns { data, body, problems }, where `data` is null with
+ * there is no front matter, and each problem is { line, text } (the line number starts at 1).
  */
 export const parseFrontMatter = (text) => {
   const match = /^---\n([\s\S]*?)\n---\n?/.exec(text);
@@ -504,7 +504,7 @@ export function guidesOf(site) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 5. Markdown, rendered with its links resolved: guides, doc comments and the changelog all go through here.
 
-/** A small highlighter for the languages the examples are in: comments, strings, numbers and keywords. */
+/** A small syntax highlighter for the example languages: comments, strings, numbers and keywords. */
 const KEYWORDS = new Set("import export from const let var function return if else for of in while do new await async class extends type interface as typeof keyof readonly true false null undefined void this throw try catch finally switch case break continue default yield satisfies".split(" "));
 export function highlight(code, lang) {
   if (!["ts", "tsx", "js", "jsx", "mjs", "json", "vue", "svelte"].includes(lang)) return escapeHtml(code);
@@ -525,9 +525,9 @@ export function highlight(code, lang) {
 }
 
 /**
- * Markdown as HTML. `resolve(href)` answers a link's address or null when it leads nowhere (which `problems` collects);
- * `code(name)` answers the page an export's name in backticks links to, or null. Raw HTML is shown as text: a package
- * writes words, never markup. Headings get ids; `headingOffset` moves them down (a doc comment's ## under a page's ##).
+ * Renders Markdown as HTML. `resolve(href)` returns a link's URL, or null if the link is broken (which `problems` records);
+ * `code(name)` returns the page for an export name in backticks, or null. Raw HTML is shown as text: a package
+ * writes text, never markup. Headings get ids; `headingOffset` moves them down (a doc comment's ## under a page's ##).
  */
 export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href, image: imageSrc = (href) => href, code: codeLink = () => null, headingOffset = 0, ids = new Map(), headings = [], outputs = new Map() } = {}) {
   const idFor = (text) => {
@@ -584,10 +584,10 @@ export function renderMarkdown(markdown, { resolve: resolveHref = (href) => href
   return marked.parser(tokens);
 }
 
-/** A fenced block's tab name, from `tab="React"` in its info string, or null. */
+/** A fenced block's tab name from `tab="React"` in its info string, or null. */
 const tabOf = (info) => /(?:^|\s)tab="([^"]*)"/.exec(info ?? "")?.[1].trim() || null;
 
-/** The runs of tabbed blocks among Markdown's top-level tokens: fenced blocks with a tab name, one after another with only blank lines between. */
+/** Finds runs of tabbed blocks among the top-level Markdown tokens: consecutive fenced blocks with tab names, separated only by blank lines. */
 function tabRuns(tokens) {
   const runs = [];
   let run = [];
@@ -599,7 +599,7 @@ function tabRuns(tokens) {
   }
   return runs;
 }
-/** marked's own table, wrapped so that a wide table scrolls inside its box and never the page. */
+/** marked's default table in a wrapper, so a wide table scrolls within it instead of scrolling the page. */
 function defaultTable(token) {
   let header = "";
   for (const cell of token.header) header += `<th${cell.align ? ` style="text-align:${cell.align}"` : ""}>${this.parser.parseInline(cell.tokens)}</th>`;
@@ -608,7 +608,7 @@ function defaultTable(token) {
   return `<table>\n<thead><tr>${header}</tr></thead>\n<tbody>${body}</tbody></table>`;
 }
 
-/** The fenced blocks of a Markdown text, in order: [{ info, lang, flags, code, line }]. */
+/** The fenced code blocks in a Markdown text, in order: [{ info, lang, flags, code, line }]. */
 export function fencesOf(markdown) {
   const out = [];
   let open = null;
@@ -630,7 +630,7 @@ export function fencesOf(markdown) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 6. The model: every page, with its address, its language, its words and the links it may use.
 
-/** Everything the pages are made of, and the links between them. */
+/** The data the pages are built from, and the links between them. */
 export function modelOf(root) {
   const site = packageOf(root);
   const reference = referenceOf(site);
@@ -641,7 +641,7 @@ export function modelOf(root) {
   return { site, reference, guides, english, byName };
 }
 
-/** The page an `api:` or `entry:` link, or an export's name in backticks, leads to, relative to the docs folder; null if none. */
+/** The page an `api:` or `entry:` link, or an export's name in backticks, points to, relative to the docs folder; null if none. */
 function referenceTarget(model, href) {
   if (href.startsWith("entry:")) {
     const slug = href.slice(6);
@@ -660,7 +660,7 @@ function referenceTarget(model, href) {
   return found.length === 1 ? found[0].page : null;
 }
 
-/** A guide's link, resolved: an address relative to the page `from`, or null with a problem recorded. */
+/** Resolves a guide's link to a URL relative to the page `from`, or records a problem and returns null. */
 function guideLink(model, guide, href, from, problems, anchorsOf) {
   const where = `${guide.file}: the link to "${href}"`;
   if (/^(https?:|mailto:)/.test(href)) return href;
@@ -691,7 +691,7 @@ function guideLink(model, guide, href, from, problems, anchorsOf) {
   return null;
 }
 
-/** A guide's picture, resolved: a picture under docs/images/ is copied to site/docs/images/ and shown from there; any other file of the repository is shown from GitHub. */
+/** Resolves a guide's image: a picture under docs/images/ is copied to site/docs/images/ and shown from there; any other file of the repository is shown from GitHub. */
 function guideImage(model, guide, href, from, problems) {
   if (/^(https?:|data:)/.test(href)) return href;
   const absolute = posix.normalize(posix.join(posix.dirname(guide.file), href.split(/[#?]/)[0]));
@@ -703,13 +703,13 @@ function guideImage(model, guide, href, from, problems) {
   return `${model.site.repoUrl}/raw/main/${absolute}`;
 }
 
-/** An address relative to the docs folder, in a language: "guides/x.html" in Japanese is "ja/guides/x.html". */
+/** A path relative to the docs folder for a language: "guides/x.html" in Japanese is "ja/guides/x.html". */
 const pagePath = (lang, path) => (lang === "en" ? path : `${lang}/${path}`);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // 7. The checks: errors in `pnpm check` (through src/docs-site.test.js) and in the build.
 
-/** Everything wrong with a package's docs, as sentences naming the file and what to do; empty when nothing is. */
+/** Lists every problem in a package's docs, as sentences that name the file and the fix; empty if there are none. */
 export function docsProblems(root, model = modelOf(root)) {
   const problems = [];
   const { site, reference, guides } = model;
@@ -737,7 +737,7 @@ export function docsProblems(root, model = modelOf(root)) {
   if (site.job === null) problems.push(`docs/site.json has no "job": the plain English words for what ${site.name} does, which every title carries beside the Japanese name ("${site.name}${site.kana ? ` ${site.kana}` : ""} — <job>").`);
   else if (!site.pkg.description?.includes(site.job)) problems.push(`package.json's description does not carry the job, "${site.job}": npm and GitHub show it, so it reads "${site.headline}…".`);
   const sections = new Set(guides.filter((guide) => guide.lang === "en").map((guide) => guide.section));
-  for (const section of GUIDE_SECTIONS) if (section !== "learn" && !sections.has(section)) problems.push(`docs/guides/ has no guide whose section is ${section}: the site has a place for one (see docs/ROLLOUT.md).`);
+  for (const section of GUIDE_SECTIONS) if (section !== "learn" && !sections.has(section)) problems.push(`docs/guides/ has no guide whose section is ${section}: add one.`);
   for (const guide of guides) {
     if (!guide.frontMatter) { problems.push(`${guide.file} has no front matter (---, title, section, description, ---).`); continue; }
     for (const problem of guide.frontMatterProblems) problems.push(`${guide.file}:${problem.line} front matter ${problem.text}`);
@@ -764,7 +764,7 @@ export function docsProblems(root, model = modelOf(root)) {
       if (twice !== undefined) problems.push(`${guide.file}: one set of tabs names "${twice}" twice; give each tab its own name.`);
     }
   }
-  // Every link of every guide, and every link of every doc comment, rendered once to find the ones that lead nowhere.
+  // Render every guide and doc comment once to find broken links.
   const anchors = new Map();
   const anchorsOf = (guide) => {
     if (!anchors.has(guide.file)) {
@@ -801,7 +801,7 @@ function examplesOf(model) {
   return blocks.filter((block) => RUNNABLE.has(block.lang) && !block.flags.includes("no-check"));
 }
 
-/** Run the examples. Resolves to Map(key → what it printed); rejects naming every block that failed. */
+/** Run the examples. Resolves to Map(key → output); rejects with a list of the blocks that failed. */
 export async function runExamples(model, { log = () => undefined } = {}) {
   const { root } = model.site;
   if (!existsSync(join(root, "dist"))) throw new Error("dist/ is not built: run `pnpm build` first (`pnpm docs:site` does)");
@@ -845,11 +845,11 @@ export async function runExamples(model, { log = () => undefined } = {}) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// 9. The bundle sizes: each entry point bundled and minified with esbuild, then gzipped, as a reader's bundler would.
+// 9. The bundle sizes: each entry point bundled and minified with esbuild, then gzipped, as a user's bundler would.
 
 /**
- * { measured, entries: { ".": { minified, gzip, chunks? }, … } } for the package in `root`. Each entry is bundled with splitting, so `minified` and `gzip` are the entry file alone, what a page pays
- * to load it; a file it loads on demand (`import()`) is a chunk, counted in `chunks`: `{ count, minified, gzip, largestGzip }`, present only when there are some.
+ * { measured, entries: { ".": { minified, gzip, chunks? }, … } } for the package in `root`. Each entry is bundled with splitting, so `minified` and `gzip` are the entry file alone, which is what a page downloads
+ * to load it; files loaded on demand (`import()`) are chunks, counted in `chunks`: `{ count, minified, gzip, largestGzip }`, present only when there are some.
  */
 export async function measureBundles(root) {
   const site = packageOf(root);
@@ -867,7 +867,7 @@ export async function measureBundles(root) {
   return { measured: `esbuild ${esbuild.version}, bundled with splitting, minified, ES2020, gzip level 9`, entries };
 }
 
-/** The README badge for the package's whole size, as the standard writes it. */
+/** The README badge for the package's total size, in the standard format. */
 export function sizeBadge(site, gzip) {
   const text = sizeText(gzip);
   return `<a href="${site.docsUrl}api/main/index.html"><img alt="${text} minified and gzipped" src="https://img.shields.io/badge/min%2Bgzip-${encodeURIComponent(text)}-2f5d4a"></a>`;
@@ -876,7 +876,7 @@ export function sizeBadge(site, gzip) {
 // ---------------------------------------------------------------------------------------------------------------------
 // 10. The pages.
 
-/** The stylesheet of the docs, written beside the pages as docs.css. It uses the family's variables. */
+/** The stylesheet of the docs, written next to the pages as docs.css. It uses the family's variables. */
 export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-site, over the family's family.css. */
 .docs-page { max-width: 1240px; margin: 0 auto; padding: 20px 16px 40px; }
 .docs-page > * { min-width: 0; max-width: 100%; }
@@ -1000,10 +1000,10 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 :root[data-theme="dark"] .tk-n { color: #c2a8ff; }
 `;
 
-/** The script every page carries: the language links remember the choice, the menu folds on a phone, a set of tabs shows one block at a time, and / focuses search. */
+/** The script on every page: it saves the language choice, collapses the menu on phones, shows one block of a tab set at a time, and focuses search on /. */
 const docsScript = (id) => `(function docsPage() {
   document.querySelectorAll("header .lang a[data-lang]").forEach(function (link) {
-    link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not remembered; still followed. */ } });
+    link.addEventListener("click", function () { try { localStorage.setItem(${JSON.stringify(`${id}.page.lang`)}, link.dataset.lang); } catch (error) { /* Not saved; still followed. */ } });
   });
   var menu = document.querySelector(".docs-menu");
   if (menu !== null && !matchMedia("(min-width: 960px)").matches) menu.open = false;
@@ -1054,7 +1054,7 @@ const docsScript = (id) => `(function docsPage() {
       var top = tab.getBoundingClientRect().top;
       pick(tab.textContent);
       window.scrollBy(0, tab.getBoundingClientRect().top - top);
-      try { localStorage.setItem(tabKey, tab.textContent); } catch (error) { /* Not remembered; still shown. */ }
+      try { localStorage.setItem(tabKey, tab.textContent); } catch (error) { /* Not saved; still shown. */ }
     };
     list.addEventListener("click", function (event) {
       var tab = event.target.closest("[role=tab]");
@@ -1071,7 +1071,7 @@ const docsScript = (id) => `(function docsPage() {
     });
   });
   if (sets.length > 0) {
-    try { var kept = localStorage.getItem(tabKey); if (kept) pick(kept); } catch (error) { /* No storage: the first tab shows. */ }
+    try { var kept = localStorage.getItem(tabKey); if (kept) pick(kept); } catch (error) { /* No storage: the first tab is shown. */ }
   }
   // The language list opens under its button, as kazoku-language-picker's does. On a phone docs.css makes it a sheet from the bottom.
   var languages = document.getElementById("docs-lang");
@@ -1101,7 +1101,7 @@ const docsScript = (id) => `(function docsPage() {
   });
 })();`;
 
-/** The search page's own script: Pagefind's index, loaded on first use, results drawn as a list. */
+/** The search page's own script: Pagefind's index, loaded on first use, with results shown as a list. */
 const searchScript = (words) => `(function docsSearch() {
   var root = new URL("./", location.href);
   var form = document.getElementById("docs-search-form");
@@ -1137,7 +1137,7 @@ const searchScript = (words) => `(function docsSearch() {
         link.textContent = page.meta.title || page.url;
         item.appendChild(link);
         var excerpt = document.createElement("p");
-        // Pagefind's excerpt is the page's own text, escaped, with <mark> around what matched.
+        // Pagefind's excerpt is the page's own text, escaped, with <mark> around the matches.
         excerpt.innerHTML = page.excerpt;
         item.appendChild(excerpt);
         return item;
@@ -1155,7 +1155,7 @@ const searchScript = (words) => `(function docsSearch() {
 
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
 const languageTitle = (lang) => (lang === "en" ? "Language" : "Language / 言語");
-/** A globe button with the page's language code, and the list it opens. `frame` turns each button into a link to the page in that language. */
+/** A globe button with the page's language code, and the list it opens. `frame` turns each button in the list into a link to the page in that language. */
 const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><p>${languageTitle(lang)}</p><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button><button type="button" class="lang-close" popovertarget="docs-lang" popovertargetaction="hide">${lang === "ja" ? "閉じる" : "Close"}</button></div></div>`;
 
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
@@ -1214,7 +1214,6 @@ function frame(model, page, words, content) {
 
 const familyHeadFor = (site, { title, description, ogTitle = title }) => (site.inFamily ? familyHead({ id: site.id, title, description, ogTitle }) : [`<meta charset="utf-8" />`, `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />`, `<title>${escapeHtml(title)}</title>`, `<meta name="description" content="${escapeHtml(description)}" />`, `<meta name="theme-color" content="#2f5d4a" />`, `<meta property="og:title" content="${escapeHtml(ogTitle)}" />`, `<meta property="og:description" content="${escapeHtml(description)}" />`].join("\n    "));
 
-/** The contents: the overview, the reference by entry point, then the guides by kind, then the changelog. */
 /** Keep large sibling resource catalogues on the entry index, with the current resource open beside core entries. */
 export function navigationEntries(entries, currentPath) {
   const parentOf = (entry) => entry.key.slice(0, entry.key.lastIndexOf("/"));
@@ -1234,7 +1233,7 @@ function pathLabel(key) {
     .join(" ");
 }
 
-/** A sidebar name fits on one line: a few words for spaced text, or 18 characters when the title has no spaces. */
+/** Whether a sidebar name fits on one line: up to six words and 36 characters for text with spaces, else up to 18 characters. */
 function labelFits(head, wordsMax = 6) {
   if (!head) return false;
   if (/\s/.test(head)) return head.split(/\s+/).filter(Boolean).length <= wordsMax && [...head].length <= 36;
@@ -1242,8 +1241,8 @@ function labelFits(head, wordsMax = 6) {
 }
 
 /**
- * The sidebar name (MODULES-1718). A short clause, before a colon, a parenthesis or a comma, is kept.
- * A sentence that is still long becomes the export's path name. The full title stays on the entry page and in the list.
+ * The sidebar name. A short clause before a colon, parenthesis or comma is used.
+ * If it is still too long, a name made from the path is used. The entry page and list show the full title.
  */
 export function shortLabel(title, key = "") {
   const raw = String(title ?? "").trim();
@@ -1260,6 +1259,7 @@ function byShortLabel(a, b) {
   return shortLabel(a.title?.en ?? "", a.key).localeCompare(shortLabel(b.title?.en ?? "", b.key), "en", { sensitivity: "base" });
 }
 
+/** The contents: the overview, the reference by entry point, then the guides by kind, then the changelog. */
 function sidebar(model, page, words) {
   const lang = page.lang;
   const from = pagePath(lang, page.path);
@@ -1296,7 +1296,7 @@ function sidebar(model, page, words) {
       </nav>`.replace(/<li><h3 class="fam-sr">[^<]*<\/h3>/g, "<li>");
 }
 
-/** Renders a doc comment's Markdown on an API page: links to exports go to their pages, from this page. */
+/** Renders a doc comment's Markdown on an API page, with export links relative to this page. */
 function docMarkdown(model, page, text, options = {}) {
   const from = pagePath(page.lang, page.path);
   return renderMarkdown(text, {
@@ -1315,13 +1315,13 @@ function docMarkdown(model, page, text, options = {}) {
 
 const kindBadge = (words, kind) => `<span class="fam-badge docs-kind" data-pagefind-ignore>${escapeHtml(words[`kind_${kind}`] ?? kind)}</span>`;
 
-/** One export's page. */
 /** A valid TypeScript import for named, type-only and default public exports. */
 export function importLineOf(item) {
   const binding = item.name === "default" ? "value" : `{ ${item.name} }`;
   return `import ${item.kind === "type" ? "type " : ""}${binding} from "${item.importPath}";`;
 }
 
+/** One export's page. */
 function itemPage(model, item, lang, outputs) {
   const words = DOCS_WORDS[lang];
   const page = { lang, path: item.page, title: item.name, description: firstSentence(item.summary).replace(/`/g, ""), section: words.reference };
@@ -1378,7 +1378,7 @@ function itemMarkdown(model, item, outputs) {
   return lines.join("\n").replace(/\(api:([\w.]+)\)/g, (whole, name) => { const target = referenceTarget(model, `api:${name}`); return target ? `(${model.site.docsUrl}${target.replace(/\.html$/, ".md")})` : whole; });
 }
 
-/** An entry point's page: what it holds, its size, and every export with its first sentence. */
+/** An entry point's page: its contents, its size, and each export with the first sentence of its description. */
 function entryPage(model, entry, lang) {
   const words = DOCS_WORDS[lang];
   const page = { lang, path: `api/${entry.slug}/index.html`, title: `${entry.title[lang]}${entry.key === "." ? "" : ` (${entry.importPath.replace(model.site.pkg.name, "")})`}`, description: firstSentence(entry.doc), section: words.reference };
@@ -1401,10 +1401,10 @@ function entryPage(model, entry, lang) {
   return { ...page, html: frame(model, page, words, parts.filter(Boolean).join("\n          ")), markdown };
 }
 
-/** The order the guides are read in, for the Previous and Next links. */
+/** The reading order of the guides, for the Previous and Next links. */
 const readingOrder = (model) => model.english.map((guide) => `guides/${guide.slug}.html`).concat(["changelog.html"]);
 
-/** A guide's Markdown as the HTML of the page at `from`. */
+/** Renders a guide's Markdown as HTML for the page at `from`. */
 function guideBody(model, guide, lang, from, outputs, options) {
   const fences = fencesOf(guide.body);
   const blockOutputs = new Map(fences.map((fence, index) => [index, outputs.get(`guide:${guide.file}:${index}`)]).filter(([, output]) => output));
@@ -1505,7 +1505,7 @@ function homePage(model, lang, outputs) {
   return { ...page, html: frame(model, page, words, parts.filter(Boolean).join("\n          ")), markdown };
 }
 
-/** api.html, the old one-page reference: every old anchor (`<entry>-<name>`) is still there, each leading to its page. */
+/** api.html, the old one-page reference: every old anchor (`<entry>-<name>`) still exists and links to its new page. */
 function apiIndexPage(model) {
   const { site } = model;
   const words = DOCS_WORDS.en;
@@ -1537,7 +1537,7 @@ function apiIndexPage(model) {
 `;
 }
 
-/** llms.txt and llms-full.txt (llmstxt.org): the site's map, and every page as Markdown in one file. */
+/** llms.txt and llms-full.txt (llmstxt.org): a site map, and every page as Markdown in one file. */
 function llmsFiles(model, pages) {
   const { site } = model;
   const md = (path) => `${site.docsUrl}${path.replace(/\.html$/, ".md")}`;
@@ -1609,8 +1609,8 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
 
 /**
  * Run one command of `kazoku-docs-site` for the package in `root`: `build`, `check`, or `size` with `--write`.
- * Throws with the reason when the docs have a problem or a command is unknown.
- * @param {string[]} argv The words after the command's name.
+ * Throws, with the reason, if the docs have a problem or the command is unknown.
+ * @param {string[]} argv The arguments after the command name.
  * @param {string} root The package's folder.
  * @returns {Promise<void>}
  */

@@ -9,7 +9,7 @@ export function parseSway(value: string | null): Sway {
   return name === "gentle" || name === "more" ? name : "off";
 }
 
-/** How long the drift takes to fade out while the reader has the view, and to fade back in after. */
+/** How long the drift takes to fade out while the user is dragging the view, and to fade in again afterwards. */
 export const SWAY_FADE_MS = 450;
 
 /** Move `gain` (0 to 1) toward 0 while `held`, and toward 1 otherwise. `elapsedMs` is the time since the last step. */
@@ -23,8 +23,8 @@ export function nextSwayGain(gain: number, elapsedMs: number, held: boolean): nu
 const GENTLE = { yaw: 0.4, tilt: 0.22, roll: 0.16, pan: 2 };
 
 /**
- * The drift at `nowMs`, in degrees and CSS pixels. A few slow waves whose lengths do not line up, so the motion does not visibly repeat.
- * `more` is 2.2 times `gentle`. `off` is nothing.
+ * The drift at `nowMs`, in degrees and CSS pixels. A few slow waves with unrelated periods, so the motion does not visibly repeat.
+ * `more` is 2.2 times `gentle`. `off` returns zeros.
  */
 export function swayOffset(nowMs: number, sway: Sway): { yaw: number; tilt: number; roll: number; panX: number; panY: number } {
   if (sway === "off") return { yaw: 0, tilt: 0, roll: 0, panX: 0, panY: 0 };

@@ -13,7 +13,7 @@ const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 /** Who holds the browser lock. */
 export interface BrowserLockHolder {
-  /** Handed to child processes in `KAZOKU_BROWSER_LOCK`, so they may run under the lock without waiting for it. */
+  /** Passed to child processes in `KAZOKU_BROWSER_LOCK`, so they may run under the lock without waiting for it. */
   token: string;
   pid: number;
   /** The package name from the holder's `package.json`, else the folder name. */
@@ -22,7 +22,7 @@ export interface BrowserLockHolder {
   command: string;
   /** The npm script that started the run (`test:demo`), when there is one. A holder from an older kazoku-ui has none. */
   script?: string;
-  /** Which kind of slot it holds. A holder from an older kazoku-ui has none: a native slot. */
+  /** The kind of slot held. Absent from older kazoku-ui versions, which means native. */
   kind?: BrowserSlotKind;
   /** Which slot of its kind, 0 for the first. */
   slot?: number;
@@ -31,13 +31,13 @@ export interface BrowserLockHolder {
 }
 
 export interface BrowserLockOptions {
-  /** How often to look again while waiting. 500 ms. */
+  /** How often to check again while waiting. Defaults to 500 ms. */
   pollMs?: number;
-  /** How often to say who is holding it and how far back in line the run is, while waiting. 60 000 ms. */
+  /** How often to log the holder and the run's place in line while waiting. Defaults to 60 000 ms. */
   reportMs?: number;
-  /** A lock older than this is taken over even if its pid is alive. Three hours. */
+  /** A lock older than this is taken over even if its pid is alive. Defaults to three hours. */
   maxAgeMs?: number;
-  /** Where the waiting line goes. Standard error. */
+  /** Receives the waiting messages. Defaults to standard error. */
   log?: (line: string) => void;
   /**
    * Which kind of slot to take. `"native"` (the default) is the machine's own browser, one at a time unless the machine says more. `"image"` is a run in the CI image
@@ -46,9 +46,9 @@ export interface BrowserLockOptions {
   kind?: BrowserSlotKind;
 }
 
-/** A taken lock. */
+/** An acquired lock. */
 export interface BrowserLock {
-  /** Let go of the lock. Safe to call twice. */
+  /** Releases the lock. Safe to call twice. */
   release(): void;
 }
 
@@ -93,7 +93,7 @@ const repoName = (cwd: string): string => {
   return basename(cwd);
 };
 
-/** Remove a slot's lock file if it is stale (or `force`), one cleaner at a time so a fresh lock is never removed by mistake. */
+/** Removes a slot's lock file if it is stale (or `force`). Only one cleaner runs at a time, so a new lock is never removed by mistake. */
 function clean(file: string, maxAgeMs: number, force = false): boolean {
   const mutex = `${file}.cleaning`;
   try {
@@ -119,19 +119,17 @@ function clean(file: string, maxAgeMs: number, force = false): boolean {
 const minutesSince = (iso: string, now = Date.now()): number => Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
 
 /**
- * Take a browser slot, waiting while the machine's slots of that kind are all held. Only one headless browser should run natively at a time on a machine: with software
- * GL, two at once make heavy tests time out. The lock is a file in the user's cache folder (`~/Library/Caches/kazoku-ui` on a Mac, else `$XDG_CACHE_HOME` or `~/.cache`;
- * `KAZOKU_BROWSER_LOCK_DIR` names another folder), made atomically, and a lock whose pid is gone or that is over three hours old is taken over.
+ * Takes a browser slot, waiting while all of the machine's slots of that kind are held. Only one headless browser should run natively at a time on a machine: with software GL, two at once make heavy tests time out.
+ * The lock is a file in the user's cache folder (`~/Library/Caches/kazoku-ui` on a Mac, else `$XDG_CACHE_HOME` or `~/.cache`; `KAZOKU_BROWSER_LOCK_DIR` names another folder), created atomically. A lock whose pid is gone, or that is
+ * over three hours old, is taken over.
  *
- * A machine also has slots for runs in the CI image (a container with its CPUs and memory fenced, so several can run at once): `kind: "image"` takes one. How many of each
- * is in `~/.config/kazoku-ui/browser-slots.json` (`{ "native": 1, "image": 4 }`); without the file a machine has one native slot and no image slots, so nothing changes
- * until it is set up. The native run and the image runs never wait for each other. See `browserSlots`.
+ * A machine can also have slots for runs in the CI image (a container with limited CPUs and memory, so several can run at once): `kind: "image"` takes one. The number of each kind
+ * is set in `~/.config/kazoku-ui/browser-slots.json` (`{ "native": 1, "image": 4 }`). Without the file a machine has one native slot and no image slots. Native and image runs never wait for each other. See `browserSlots`.
  *
- * Waiting runs are served in the order they arrived, each kind in its own line. Each writes a ticket in the `queue` folder next to the lock, and only the oldest live tickets,
- * as many as there are free slots, may take them; a ticket whose pid is gone is cleared. One waiter can be put first with `setBrowserPriority`. While it waits a run says, once a
- * minute, how far back it is and who holds the lock. The lock is let go on exit, on an error and on SIGINT, SIGTERM and SIGHUP, and a child process that inherits
- * `KAZOKU_BROWSER_LOCK` runs under it without waiting. With `CI` set it does nothing. A run on the older lock code, with no queue, still works alongside: it takes the
- * native slot whenever it is free.
+ * Waiting runs are served in order of arrival, in a separate line for each kind. Each writes a ticket in the `queue` folder next to the lock (`queue-image` for image runs). Only the oldest live tickets,
+ * one for each free slot, may take a slot, and tickets whose pid is gone are removed. `setBrowserPriority` can put one waiter first. While it waits, a run logs once a minute how far back it is and who holds the lock.
+ * The lock is released on exit, on an error and on SIGINT, SIGTERM and SIGHUP. A child process that inherits `KAZOKU_BROWSER_LOCK` runs under it without waiting. With `CI` set this does nothing.
+ * A run on older lock code, which has no queue, still works alongside: it takes the native slot whenever it is free.
  *
  * @example
  * const lock = await acquireBrowserLock();
@@ -207,12 +205,12 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
         else free.push(slot);
       }
       if (cleared) continue;
-      // The machine's count is the limit. A slot above it that a run still holds (the count was lowered under it) counts as held, so the runs never exceed the limit.
+      // The configured number is the limit. A slot above it that a run still holds (the number was lowered) counts against it, so runs never exceed the limit.
       const limit = browserSlots()[kind];
       const usable = free.filter((slot) => slot.index < limit);
       const room = Math.min(usable.length, Math.max(0, limit - held.length));
       if (room > 0 && place <= room - 1) {
-        // One of the oldest live tickets, and a slot is free for it: take one. Only a run on the older lock code, which does not queue, can have taken the native one in between.
+        // This is one of the oldest live tickets and a slot is free for it, so take one. Only a run on older lock code, which does not queue, could have taken the native slot in between.
         for (const slot of usable) {
           const draft = `${slot.file}.${holder.pid}.${holder.token}`;
           writeFileSync(draft, JSON.stringify({ ...holder, slot: slot.index, startedAt: new Date().toISOString() }, null, 2));
@@ -222,7 +220,7 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
             break;
           } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-            clean(slot.file, maxAgeMs); // a file nobody can read is cleared; a lock someone else just took is left alone
+            clean(slot.file, maxAgeMs); // clears an unreadable file; a lock another run just took is left alone
           } finally {
             rmSync(draft, { force: true });
           }
@@ -271,7 +269,7 @@ export async function acquireBrowserLock(options: BrowserLockOptions = {}): Prom
 }
 
 /**
- * Run `fn` under the browser lock and let go of it afterwards, whether `fn` returns or throws. For a script that launches Chromium itself.
+ * Run `fn` under the browser lock and release it afterwards, whether `fn` returns or throws. For a script that launches Chromium itself.
  *
  * @example
  * await withBrowserLock(async () => {
@@ -293,7 +291,7 @@ export async function withBrowserLock<T>(fn: () => Promise<T> | T, options?: Bro
 }
 
 /**
- * Who holds the first native browser lock now, if anyone, and whether it is stale. For every slot, native and image, see `browserSlotStatuses`.
+ * The holder of the first native lock, if any, and whether it is stale. For every slot, native and image, see `browserSlotStatuses`.
  *
  * @example
  * const { holder, stale } = browserLockStatus();
@@ -315,7 +313,7 @@ export interface BrowserSlotStatus extends BrowserLockStatus {
 }
 
 /**
- * Every slot the machine has, native first and then image, with who holds it. It only looks.
+ * Every slot the machine has, native first and then image, with who holds it. It changes nothing.
  *
  * @example
  * for (const { kind, index, holder } of browserSlotStatuses()) console.log(kind, index + 1, holder ? holder.repo : "free");
@@ -329,8 +327,7 @@ export function browserSlotStatuses(options: Pick<BrowserLockOptions, "maxAgeMs"
 }
 
 /**
- * Remove a stale browser lock by hand. A lock whose holder is still running stays unless `force` is true. Returns true when a lock file was removed. Every slot is looked at,
- * native and image.
+ * Removes stale locks by hand, in every slot, native and image. A lock whose holder is still running stays unless `force` is true. Returns true if a lock file was removed.
  *
  * @example
  * if (clearBrowserLock()) console.log("cleared a stale lock");
@@ -360,7 +357,7 @@ export interface BrowserQueueEntry {
 export interface BrowserQueueStatus extends BrowserLockStatus {
   /** Whole minutes the holder of the first native slot has had it, or null when it is free. */
   heldMinutes: number | null;
-  /** Every slot, native and then image, with its holder. `holder`, `stale` and `file` above are the first native one. */
+  /** Every slot, native and then image, with its holder. `holder`, `stale` and `file` above describe the first native one. */
   slots: BrowserSlotStatus[];
   /** How many slots of each kind the machine has (from its `browser-slots.json`). */
   configured: BrowserSlots;
@@ -370,13 +367,13 @@ export interface BrowserQueueStatus extends BrowserLockStatus {
   priority: string | null;
   /** The folder the image priority file names, or null. */
   imagePriority: string | null;
-  /** Lines to show a person: a holder over `LONG_HOLD_MINUTES`, a stale lock. */
+  /** Warnings to show: a holder over `LONG_HOLD_MINUTES`, or a stale lock. */
   warnings: string[];
 }
 
 /**
- * The whole picture: every slot and who holds it and for how long, the waiters in the order they will be served, the priorities if any is set, and a warning when a holder has
- * had a slot for more than 45 minutes. It only looks: it clears nothing, so it is safe to run while others are testing.
+ * The status of every slot: who holds it and for how long, the waiters in the order they will be served, any priorities, and a warning when a holder has
+ * had a slot for more than 45 minutes. It changes nothing, so it is safe to call while others are testing.
  *
  * @example
  * const { slots, queue, warnings } = browserQueueStatus();
@@ -403,7 +400,7 @@ export function browserQueueStatus(options: Pick<BrowserLockOptions, "maxAgeMs">
     const name = slot.kind === "native" && slots.filter((one) => one.kind === "native").length === 1 ? "the lock" : `${slot.kind} slot ${slot.index + 1}`;
     if (slot.stale) warnings.push(`${name} is stale (its pid is gone or it is over three hours old): the next run takes it over`);
     else if (slot.heldMinutes !== null && slot.heldMinutes > LONG_HOLD_MINUTES)
-      warnings.push(`${describeRun(slot.holder)} has held ${slot.kind === "native" ? "the browser" : name} for ${slot.heldMinutes} min (over ${LONG_HOLD_MINUTES}); look at it, nothing here stops it`);
+      warnings.push(`${describeRun(slot.holder)} has held ${slot.kind === "native" ? "the browser" : name} for ${slot.heldMinutes} min (over ${LONG_HOLD_MINUTES}); check it, as it will not be stopped automatically`);
   }
   return { ...base, heldMinutes, slots, configured: browserSlots(), queue, priority, imagePriority, warnings };
 }

@@ -1,5 +1,5 @@
-// The page frame without the elements: the words of a page, the title and description a build writes, the HTML of the header, the credit line and the footer, and a check of a built page.
-// Nothing here touches the DOM until a function is given a document, so it imports on a server and in a build script.
+// The page frame without the elements: a page's text, its title and description for a build, the HTML of the header, credit line and footer, and a check for built pages.
+// Nothing here touches the DOM until a function is given a document, so you can import it on a server or in a build script.
 export const TAG = "kazoku-page-header";
 export const CREDITS_TAG = "kazoku-page-credits";
 export const FOOTER_TAG = "kazoku-page-footer";

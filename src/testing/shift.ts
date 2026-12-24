@@ -1,6 +1,6 @@
-// How far a picture moved: the shift that best matches one grey image to the next. Pure arithmetic on numbers, kept apart from the Playwright steps. Moved out of gestures.ts as it was; gestures.ts re-exports it.
+// Finds how far a picture moved: the shift that best matches one greyscale image to the next. Pure arithmetic, separate from the Playwright steps; gestures.ts re-exports it.
 
-/** The best shift of `after` against `before` (grey values, row by row, `w` by `h`): slide a window of `before` over `after` up to `reach` pixels each way. `zero` is how different they are with no shift. */
+/** The best shift of `after` against `before` (grey values, row by row, `w` by `h`). It slides a window of `before` over `after`, up to `reach` pixels each way. `zero` is the difference with no shift. */
 export function bestShift(before: ArrayLike<number>, after: ArrayLike<number>, w: number, h: number, reach: number, window: [number, number, number, number] = [0.3, 0.7, 0.3, 0.7]): { x: number; y: number; error: number; zero: number } {
   const x0 = Math.round(w * window[0]);
   const x1 = Math.round(w * window[1]);

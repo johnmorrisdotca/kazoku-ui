@@ -1,7 +1,7 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// Every option on screen at once, side by side across the width of the box, wrapping to more rows when it is narrow. Each button is at least 36 px tall, 44 px for a finger; the one that is on is
-// tinted with a line round it. `layout="tiles"` stacks the picture over the label. The name sits above the buttons and is hidden from the eye (not from a screen reader) by `no-label`.
+// All options are visible at once, side by side across the box, wrapping to more rows when it is narrow. Each button is at least 36 px tall, 44 px for a finger; the selected one is
+// tinted and outlined. `layout="tiles"` stacks the picture over the label. The name sits above the buttons and is hidden visually (but not from screen readers) with `no-label`.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: block; width: 100%; max-width: 100%; }

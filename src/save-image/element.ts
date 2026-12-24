@@ -1,5 +1,5 @@
-// <kazoku-save-image>: Save PNG and Save SVG buttons for a canvas, an SVG or an element on the page. It never draws the scene: it saves what the target shows, hands the picture to the
-// browser as a download, and tells the page with a `kazoku-save` event (or `kazoku-saveerror`).
+// <kazoku-save-image>: Save PNG and Save SVG buttons for a canvas, an SVG or an element on the page. It does not draw the scene: it saves what the target shows, passes the picture to the
+// browser as a download, and fires a `kazoku-save` event (or `kazoku-saveerror`).
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
@@ -13,7 +13,7 @@ export { EVENT, ERROR_EVENT, TAG };
 
 /** What the `kazoku-save` event carries in `detail`. */
 export interface SaveDetail extends Picture {
-  /** The file name offered to the browser, with the extension. */
+  /** The suggested file name, with the extension. */
   filename: string;
   /** `user` (a button) or `api` (`save()` called by the page). */
   reason: "user" | "api";
@@ -29,10 +29,10 @@ export interface SaveErrorDetail {
 const icon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16.1l-5.7-5.8 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg>`;
 
 /**
- * Attributes: `for` (the id of the canvas, SVG or element to save; or set `element.target`), `formats` (`png svg`, the buttons, in order; one the target cannot give is left out),
+ * Attributes: `for` (the id of the canvas, SVG or element to save; or set `element.target`), `formats` (`png svg`, the buttons, in order; formats the target does not support are left out),
  * `name` (the file name without its extension; `image` by default), `scale` (PNG pixels for each CSS pixel of an SVG or element; 2 by default; a canvas is saved at its own size),
  * `background` (a CSS colour behind a PNG; transparent without it), `manual` (make the picture and send the event, but do not download), `no-inline-styles` (leave the computed styles out of what is saved),
- * `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own look, otherwise the page's).
+ * `lang` (`en` or `ja`), `theme` (`light` or `dark`: its own appearance; otherwise the page's).
  */
 export class SaveImageElement extends HTMLElement {
   static observedAttributes = ["for", "formats", "lang"];
@@ -51,7 +51,7 @@ export class SaveImageElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** The element that is saved: the one `for` names, or the one you set. */
+  /** The element to save: the one with the `for` id, or the one you set. */
   get target(): Element | undefined {
     return this.#target;
   }
@@ -61,13 +61,13 @@ export class SaveImageElement extends HTMLElement {
     this.#render();
   }
 
-  /** Your own labels over the language's, for example `{ png: "Download PNG" }`. */
+  /** Overrides the built-in labels, for example `{ png: "Download PNG" }`. */
   set words(words: Partial<SaveWords>) {
     this.#words = words;
     this.#render();
   }
 
-  /** Saves the target in a format (the first button's by default) and resolves with the picture; rejects with the error the event reports. */
+  /** Saves the target in a format (default: the first button's) and resolves to the picture. Rejects with the same error as the `kazoku-saveerror` event. */
   async save(format: Format = this.#formats()[0] ?? "png"): Promise<SaveDetail> {
     return this.#save(format, "api");
   }
@@ -108,7 +108,7 @@ export class SaveImageElement extends HTMLElement {
     }
   }
 
-  /** The formats the buttons offer: those asked for that the target can give (all of them while there is no target yet). */
+  /** The formats the buttons offer: the requested ones that the target supports (all requested ones while there is no target). */
   #formats(): Format[] {
     const asked = parseFormats(this.getAttribute("formats"));
     if (this.#target === undefined) return asked;
@@ -163,8 +163,8 @@ export class SaveImageElement extends HTMLElement {
     };
     try {
       if (this.#target === undefined) this.#resolveTarget();
-      if (this.#target === undefined) throw new Error("there is nothing to save: `for` names no element");
-      if (this.#busy) throw new Error("a picture is already being made");
+      if (this.#target === undefined) throw new Error("there is nothing to save: `for` does not match any element");
+      if (this.#busy) throw new Error("a save is already in progress");
       this.#busy = true;
       this.#busyButtons(true);
       const scale = Number(this.getAttribute("scale"));

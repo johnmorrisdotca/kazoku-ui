@@ -1,5 +1,5 @@
 // <kazoku-segmented-switch>: part 6. A group of segments, one chosen, in a panel-coloured box with a 1 px border; the chosen one is filled `line` and `aria-pressed`.
-// It is the language switch (EN, 日本語) and the sky culture switch (Western, Japanese, Chinese), and takes any other choices a page gives.
+// It is the language switch (EN, 日本語) and the sky culture switch (Western, Japanese, Chinese), and also works with any other choices a page provides.
 import { applyLanguage } from "../../language-picker/languages.ts";
 import { h, setAttr, setText } from "../dom.ts";
 import { InterfacePart } from "../part.ts";
@@ -12,9 +12,9 @@ export const SEGMENT_EVENT = "kazoku-segmentchange";
 
 /** What `kazoku-segmentchange` carries in `detail`. */
 export interface SegmentChangeDetail {
-  /** The value now chosen. */
+  /** The new value. */
   value: string;
-  /** The one before; `undefined` the first time. */
+  /** The previous value; `undefined` the first time. */
   previous: string | undefined;
   /** `user` (a press) or `set` (the `value` property or attribute). */
   reason: "user" | "set";
@@ -31,9 +31,9 @@ ${PHONE} { button { height: 44px; padding: 0 10px; } }
 `;
 
 /**
- * Attributes: `kind` (`language`: EN and 日本語, which also writes the choice as `lang` on the page's <html> unless `no-apply` is there; `culture`: Western, Japanese, Chinese; or leave it off and give
- * `options`), `options` (`western:Western|japanese:Japanese`; the `options` property takes `{ value, label }` objects), `value` (the one chosen; the language switch takes the page's `lang` instead), `label` (the group's name for a screen reader), `lang`, `no-apply`.
- * Each segment is a `<button>` with `aria-pressed`. 40 px tall on a desk, 44 on a phone. The page hears `kazoku-segmentchange` with `{ value, previous, reason }`.
+ * Attributes: `kind` (`language`: EN and 日本語, which also sets the page's <html lang> to the choice unless `no-apply` is present; `culture`: Western, Japanese, Chinese; or leave it off and give
+ * `options`), `options` (`western:Western|japanese:Japanese`; the `options` property takes `{ value, label }` objects), `value` (the selected segment; the language switch uses the page's `lang` instead), `label` (the group's name for screen readers), `lang`, `no-apply`.
+ * Each segment is a `<button>` with `aria-pressed`. 40 px tall on a desktop, 44 px on a phone. It fires `kazoku-segmentchange` with `{ value, previous, reason }`.
  * Parts: `group`, `segment`.
  *
  * @example
@@ -47,7 +47,7 @@ export class SegmentedSwitchElement extends InterfacePart {
   #value: string | undefined;
   #shown = "";
 
-  /** The value chosen now; for the language switch, it follows the page's own `lang`. */
+  /** The selected value. The language switch follows the page's `lang`. */
   get value(): string {
     return this.#value ?? this.#segments()[0]?.value ?? "";
   }
@@ -56,7 +56,7 @@ export class SegmentedSwitchElement extends InterfacePart {
     this.#choose(next, "set");
   }
 
-  /** The segments, when the page gives them as objects over the `options` attribute. */
+  /** The segments as objects. When set, they override the `options` attribute. */
   get options(): readonly Segment[] {
     return this.#segments();
   }
@@ -92,7 +92,7 @@ export class SegmentedSwitchElement extends InterfacePart {
     const previous = this.#value;
     this.#value = next;
     if (this.getAttribute("value") !== next) {
-      // The attribute follows the choice, as the family's other parts do.
+      // Reflect the choice in the attribute, as the family's other parts do.
       this.setAttribute("value", next);
     }
     if (this.getAttribute("kind") === "language" && !this.hasAttribute("no-apply") && reason === "user") applyLanguage(this.ownerDocument.documentElement, next);
@@ -103,7 +103,7 @@ export class SegmentedSwitchElement extends InterfacePart {
   protected paint(): void {
     const kind = this.getAttribute("kind");
     const segments = this.#segments();
-    // The language switch shows the page's own language; the others take `value`, else the first segment.
+    // The language switch shows the page's language; the others use `value`, else the first segment.
     if (kind === "language" && !this.hasAttribute("no-apply")) this.#value = segments.find((segment) => segment.value === this.language)?.value ?? this.#value;
     else {
       const asked = this.getAttribute("value");

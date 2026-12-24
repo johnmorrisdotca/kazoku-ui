@@ -1,4 +1,4 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface FavouritesWords {
   /** The panel's title. */
   title: string;
@@ -11,7 +11,7 @@ export interface FavouritesWords {
   importFile: string;
   clearAll: string;
   importBad: string;
-  /** The button's name for a favourite called `title`, saved or not. */
+  /** The button's name for the item called `title`. */
   save: (title: string) => string;
   unsave: (title: string) => string;
   remove: (title: string) => string;

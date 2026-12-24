@@ -1,6 +1,6 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface ChoiceWords {
-  /** The name of the group of buttons, said by a screen reader and shown above them, when the page gives none. */
+  /** The default name of the button group, shown above it and read by a screen reader. */
   group: string;
 }
 

@@ -1,6 +1,6 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that all three have every key.
 export interface PanelWords {
-  /** The panel's heading, when it shows one (`heading` attribute). */
+  /** The panel's heading, shown with the `heading` attribute. */
   title: string;
   /** The name of the group of size buttons. */
   size: string;
@@ -10,7 +10,7 @@ export interface PanelWords {
   pick: string;
   search: string;
   all: string;
-  /** Said under the picker when the search finds nothing. */
+  /** Shown below the picker when the search finds nothing. */
   none: string;
   /** The name of the picture beside the code. */
   preview: string;
@@ -130,7 +130,7 @@ export const languageOf = (lang: string | null | undefined): Language => (/^fr\b
 
 export const wordsFor = (language: Language, overrides: Partial<PanelWords> = {}): PanelWords => ({ ...WORDS[language], ...overrides });
 
-/** What a tab says: the family's word for the id, else the page's own `labels`, else the id itself. */
+/** A tab's label: the built-in word for the id, else the page's `labels`, else the id. */
 export function kindLabel(id: string, language: Language, labels: Readonly<Record<string, string>> = {}, overrides: Partial<PanelWords> = {}): string {
   const mine = labels[id];
   if (mine !== undefined && mine !== "") return mine;

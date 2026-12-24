@@ -1,4 +1,4 @@
-// <kazoku-reading-page>: part 10. An object's own page, one layout for every kind. At most 1,120 px wide. In order: the picture beside the kind, the name, one sentence and the buttons; "Right now" as a row of
+// <kazoku-reading-page>: part 10. A page about one object, with one layout for every kind of object. At most 1,120 px wide. In order: the picture beside the kind, the name, one sentence and the buttons; "Right now" as a row of
 // three tiles; "The numbers" as a table (measure, value, a comparison with its source); related objects as link tiles; and the footer, which the page puts in the `footer` slot. On a phone it is one column and the table keeps two.
 import { formatValue, say, type SourceLink } from "../card.ts";
 import { h, setAttr, valueNodes } from "../dom.ts";
@@ -75,7 +75,7 @@ ${PHONE} {
 `;
 
 /**
- * Give it its data in the `data` property (a `ReadingPageData`) and put the page footer in the `footer` slot. `readingProblems(data)` says what is wrong with a page before it is shown.
+ * Set the `data` property (a `ReadingPageData`) and put the page footer in the `footer` slot. Use `readingProblems(data)` to check the data before showing it.
  * Attributes: `lang`. Parts: `hero`, `breadcrumb`, `picture`, `name`, `summary`, `actions`, `now`, `numbers`, `related`.
  *
  * @example
@@ -87,7 +87,7 @@ export class ReadingPageElement extends InterfacePart {
   #data: ReadingPageData | undefined;
   #wrap!: HTMLElement;
 
-  /** What the page shows. */
+  /** The page's content. */
   get data(): ReadingPageData | undefined {
     return this.#data;
   }

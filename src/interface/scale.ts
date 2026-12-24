@@ -1,4 +1,4 @@
-// The scale switch's steps, with no DOM. There are five, always in this order; a view that cannot show one leaves it out and the order of the rest does not change.
+// The scale switch's steps, with no DOM. There are five, always in this order. A view that cannot show a step leaves it out.
 import type { InterfaceWords } from "./words.ts";
 
 /** The five steps of scale, from the nearest to the farthest. */
@@ -19,5 +19,5 @@ export function parseScaleSteps(text: string | null | undefined): ScaleStep[] {
   return found.length > 0 ? found : [...SCALE_STEPS];
 }
 
-/** What a step is called, in the words' language. */
+/** A step's name, taken from `words`. */
 export const scaleName = (step: ScaleStep, words: Pick<InterfaceWords, ScaleStep>): string => words[step];

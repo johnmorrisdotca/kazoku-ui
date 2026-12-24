@@ -1,7 +1,7 @@
-// Asks the page's source one question at a time and keeps only the newest answer. Nothing here touches the DOM, so it runs on a server, and a test turns its clock by hand.
+// Calls the page's source and keeps only the newest answer. Nothing here touches the DOM, so it runs on a server, and a test can control its timers.
 import type { SearchGroup, SearchSource } from "./model.ts";
 
-/** A timer the runner can be given, for a test that turns time by hand. */
+/** Timer functions for the runner, so a test can control time. */
 export interface SearchTimers {
   set(run: () => void, ms: number): unknown;
   clear(handle: unknown): void;
@@ -10,7 +10,7 @@ export interface SearchTimers {
 export interface SearchRunnerOptions {
   /** The page's source, read at each call so a page can replace it. */
   source: () => SearchSource | undefined;
-  /** Quiet time after the last keystroke before the source is asked, in ms. 0 asks at once. */
+  /** Delay in ms after the last keystroke before the source is called. 0 calls it at once. */
   debounceMs: number;
   /** Called when a call to the source starts. */
   onStart?: (query: string, group: string) => void;
@@ -20,15 +20,15 @@ export interface SearchRunnerOptions {
   onFail?: (error: unknown, query: string, group: string) => void;
   /** Called when the newest call has ended, answered or failed. */
   onIdle?: () => void;
-  /** Left out, `setTimeout` and `clearTimeout`. */
+  /** Defaults to `setTimeout` and `clearTimeout`. */
   timers?: SearchTimers;
 }
 
 /** What `createSearchRunner` returns. */
 export interface SearchRunner {
-  /** Ask for `query` after the quiet time, replacing a request that is still waiting. `immediate` skips the wait. */
+  /** Request `query` after the delay, replacing a request that is still waiting. `immediate` skips the delay. */
   request(query: string, group?: string, immediate?: boolean): void;
-  /** Drop the waiting request and abort the one in flight. Neither answers. */
+  /** Cancel the waiting request and abort the one in flight. Neither is answered. */
   cancel(): void;
   /** True while a request waits or a call is in flight. */
   readonly busy: boolean;
@@ -37,8 +37,8 @@ export interface SearchRunner {
 const realTimers: SearchTimers = { set: (run, ms) => setTimeout(run, ms), clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>) };
 
 /**
- * The stale guard. Each call to the source gets its own `AbortController`; a new request aborts the one before it, and an answer that arrives after a newer call has started is
- * dropped whether or not the source heard the abort. The source is never called by itself: only `request` calls it, and an empty query is the caller's to skip.
+ * Creates a runner that ignores stale answers. Each call to the source has its own `AbortController`. A new request aborts the previous one, and a late answer is
+ * ignored even if the source ignored the abort. Only `request` calls the source, and the caller must skip empty queries.
  *
  * @example
  * const runner = createSearchRunner({ source: () => mySource, debounceMs: 120, onAnswer: (groups) => draw(groups) });

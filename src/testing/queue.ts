@@ -5,9 +5,9 @@ import { basename, join, resolve, sep } from "node:path";
 import process from "node:process";
 import type { BrowserSlotKind } from "./slots.ts";
 
-/** A waiting run's place in the line: one small file in the queue folder, next to the lock. */
+/** A waiting run's ticket: a small file in the queue folder, next to the lock. */
 export interface BrowserQueueTicket {
-  /** Tells this ticket from every other, and from the lock's own token. */
+  /** A unique id for this ticket. The lock has the same token once this run takes it. */
   token: string;
   pid: number;
   /** The package name from the waiter's `package.json`, else the folder name. */
@@ -18,14 +18,14 @@ export interface BrowserQueueTicket {
   script?: string;
   /** Which kind of slot the run waits for. A ticket from an older kazoku-ui has none, and waits for a native slot. */
   kind?: BrowserSlotKind;
-  /** ISO time the run joined the line. The oldest live ticket goes next. */
+  /** ISO time the run joined the line. The oldest live ticket is served next. */
   queuedAt: string;
 }
 
 /** The kind of slot a ticket waits for. */
 export const ticketKind = (ticket: { kind?: BrowserSlotKind }): BrowserSlotKind => (ticket.kind === "image" ? "image" : "native");
 
-/** A ticket nobody has touched for this long belongs to a stuck or recycled pid: it is cleared. A waiting run touches its ticket every ten seconds. */
+/** A ticket not touched for this long is taken to belong to a stuck or reused pid, and is removed. A waiting run touches its ticket every ten seconds. */
 export const TICKET_MAX_SILENCE_MS = 120_000;
 
 /** Where the lock, the queue and the priority file live: `KAZOKU_BROWSER_LOCK_DIR`, else `kazoku-ui` in the user's cache folder. */
@@ -33,8 +33,8 @@ export const lockDir = (): string =>
   process.env.KAZOKU_BROWSER_LOCK_DIR || join(process.platform === "darwin" ? join(homedir(), "Library", "Caches") : process.env.XDG_CACHE_HOME || join(homedir(), ".cache"), "kazoku-ui");
 
 /**
- * The folder a kind's tickets are in: `queue` for native runs, as it always was, and `queue-image` for runs in the CI image. They are apart so that a run on an older kazoku-ui,
- * which reads every ticket in `queue` and knows nothing of kinds, never waits behind an image run.
+ * The folder for a kind's tickets: `queue` for native runs, as it always was, and `queue-image` for runs in the CI image. They are separate because older versions of kazoku-ui
+ * read every ticket in `queue` and do not know about kinds, so they would otherwise wait behind image runs.
  */
 export const queueDir = (kind: BrowserSlotKind = "native"): string => join(lockDir(), kind === "image" ? "queue-image" : "queue");
 
@@ -50,7 +50,7 @@ export function alive(pid: number): boolean {
   }
 }
 
-/** A folder's real path (a symlink such as macOS's /var is followed), else its absolute path when it is gone. */
+/** A folder's real path, following symlinks such as macOS's /var, or its absolute path if it no longer exists. */
 const real = (dir: string): string => {
   try {
     return realpathSync(dir);
@@ -59,7 +59,7 @@ const real = (dir: string): string => {
   }
 };
 
-/** True when a ticket's folder is `first` or lies inside it. */
+/** True when a ticket's folder is `first` or is inside it. */
 const underFolder = (cwd: string, first: string): boolean => {
   const a = real(cwd);
   const b = real(first);
@@ -67,8 +67,8 @@ const underFolder = (cwd: string, first: string): boolean => {
 };
 
 /**
- * The order a line is served in: oldest ticket first, and the first ticket whose folder is the `priority` folder (or inside it) moved to the front. Pure: it reads
- * nothing and clears nothing.
+ * Sorts tickets into the order they are served: oldest first, except that the oldest ticket from the `priority` folder (or inside it) goes to the front. It is pure: it reads
+ * and removes no files.
  *
  * @example
  * const line = orderBrowserQueue(
@@ -91,7 +91,7 @@ export function orderBrowserQueue(tickets: readonly BrowserQueueTicket[], priori
 
 const ticketName = (ticket: BrowserQueueTicket): string => `${String(Date.parse(ticket.queuedAt)).padStart(15, "0")}-${ticket.pid}-${ticket.token}.json`;
 
-/** Put a ticket in the queue folder, complete or not at all. Rejoining with the same `queuedAt` keeps the place. */
+/** Writes a ticket to the queue folder atomically. Rejoining with the same `queuedAt` keeps the place. */
 export function joinQueue(ticket: BrowserQueueTicket): string {
   const dir = queueDir(ticketKind(ticket));
   mkdirSync(dir, { recursive: true });
@@ -106,28 +106,28 @@ export function leaveQueue(ticket: BrowserQueueTicket): void {
   rmSync(join(queueDir(ticketKind(ticket)), ticketName(ticket)), { force: true });
 }
 
-/** Let the queue know this waiter is still there. */
+/** Updates the ticket's modification time to show that the waiter is still running. */
 export function touchTicket(ticket: BrowserQueueTicket): void {
   const now = new Date();
   try {
     utimesSync(join(queueDir(ticketKind(ticket)), ticketName(ticket)), now, now);
   } catch {
-    // cleared by someone; the waiter notices and rejoins
+    // removed by someone; the waiter notices and rejoins
   }
 }
 
 export interface ReadQueueOptions {
-  /** Whether a pid is running. The real check. A test hands in a fake. */
+  /** Checks whether a pid is running. Tests pass a fake. */
   alive?: (pid: number) => boolean;
-  /** Clear a ticket of a dead pid, and one silent for too long. True for a waiter, false for a command that only looks. */
+  /** Remove the tickets of dead pids, and silent ones. True for a waiter, false for a command that only reads. */
   clean?: boolean;
-  /** Only this kind's line, in its own order. Without it: the native line, then the image line. */
+  /** Only this kind's line, in its own order. Without it, the native line and then the image line. */
   kind?: BrowserSlotKind;
   now?: number;
   maxSilenceMs?: number;
 }
 
-/** Who has the first say: the folder in the priority file of a kind (native unless told), or null. */
+/** The folder in a kind's priority file (native by default), or null. */
 export function readPriority(kind: BrowserSlotKind = "native"): string | null {
   try {
     return readFileSync(priorityFile(kind), "utf8").trim() || null;
@@ -136,7 +136,7 @@ export function readPriority(kind: BrowserSlotKind = "native"): string | null {
   }
 }
 
-/** The live tickets in the order they are served, each kind's line on its own (a native run never waits behind an image run, nor the other way round). A ticket whose pid is gone, or that has been silent too long, is not live, and with `clean` its file is removed. */
+/** The live tickets in the order they are served. Each kind has its own line, so native and image runs never wait for each other. A ticket whose pid is gone, or that has been silent too long, is not live, and with `clean` its file is removed. */
 export function readQueue(options: ReadQueueOptions = {}): BrowserQueueTicket[] {
   const { alive: running = alive, clean = true, kind, now = Date.now(), maxSilenceMs = TICKET_MAX_SILENCE_MS } = options;
   const live: BrowserQueueTicket[] = [];
@@ -168,8 +168,8 @@ export function readQueue(options: ReadQueueOptions = {}): BrowserQueueTicket[] 
 }
 
 /**
- * Put one waiting run first: the oldest waiter whose folder is `cwd` (or inside it) is served before the rest. It does not take the lock from the run that holds it,
- * and the priority is spent when that waiter takes the lock. Pass null to remove it. A priority is for one kind of slot: the native line unless `kind` is `"image"`.
+ * Puts one waiting run first: the oldest waiter whose folder is `cwd` (or inside it) is served before the rest. The run that holds the lock keeps it,
+ * and the priority is cleared when that waiter takes the lock. Pass null to remove it. A priority is for one kind of slot: the native line unless `kind` is `"image"`.
  *
  * @example
  * setBrowserPriority("/path/to/hoshi-stars");
@@ -181,7 +181,7 @@ export function setBrowserPriority(cwd: string | null, kind: BrowserSlotKind = "
   else writeFileSync(priorityFile(kind), `${real(cwd)}\n`);
 }
 
-/** Spend the priority of a kind when the waiter it named has a slot. */
+/** Clears a kind's priority once the waiter it names has a slot. */
 export function spendPriority(cwd: string, kind: BrowserSlotKind = "native"): void {
   const first = readPriority(kind);
   if (first && underFolder(cwd, first)) rmSync(priorityFile(kind), { force: true });
@@ -193,13 +193,13 @@ const ordinal = (n: number): string => {
   return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 };
 
-/** "2nd", "21st": for the waiting line. */
+/** Ordinals for the waiting line: "2nd", "21st". */
 export const placeWord = ordinal;
 
 /** Minutes a run may hold the browser before `kazoku-browser-queue status` warns. The run is never stopped for it. */
 export const LONG_HOLD_MINUTES = 45;
 
-/** How a run is named in a waiting line: the package and the npm script, else the program and its first words (no paths, no flags). */
+/** A run's name in the waiting line: the package and the npm script, or else the program and its first words (no paths, no flags). */
 export function describeRun(run: { repo: string; command: string; script?: string }): string {
   const [first = "", ...rest] = run.command.split(" ");
   const program = first.includes("@playwright/test/cli") ? "playwright" : basename(first);

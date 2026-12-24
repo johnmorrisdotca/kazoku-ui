@@ -1,21 +1,21 @@
-// Turns a target into a picture: a canvas, an SVG or any element, as a PNG, and an SVG as an SVG. Nothing here touches the DOM until a function is called.
+// Converts a canvas, SVG or element to a PNG, or an SVG to an SVG file. Nothing here touches the DOM until a function is called.
 //
-// A canvas is saved at its own pixel size. An SVG is serialised with the styles it is drawn in written into it, so it looks the same on its own. Any other element is drawn
-// through an SVG `foreignObject` with every computed style written in: that carries layout, colours, borders, text and inline SVG, and draws a canvas inside it as a picture.
-// What cannot come with it: web fonts (a picture made this way has only the system's fonts), `::before` and `::after`, and images that are not `data:` URLs (an <img> whose
-// pixels this page may read is converted; a cross-origin one is left out).
+// A canvas is saved at its own pixel size. An SVG is serialized with its computed styles inlined, so it looks the same on its own. Any other element is drawn
+// through an SVG `foreignObject` with every computed style inlined. This keeps layout, colours, borders, text and inline SVG, and draws canvases inside it as images.
+// Not included: web fonts (only system fonts are used), `::before` and `::after`, and images that are not `data:` URLs (an <img> whose
+// pixels the page can read is converted; a cross-origin one is left out).
 import { filenameFor, MIME, pixelSize, type Format, type TargetKind } from "./format.ts";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const XHTML_NS = "http://www.w3.org/1999/xhtml";
 
-/** What a target is. */
+/** The kind of target. */
 export function kindOf(target: Element): TargetKind {
   if (target.localName === "canvas") return "canvas";
   return target.localName === "svg" && target.namespaceURI === SVG_NS ? "svg" : "element";
 }
 
-/** The target's size in CSS pixels: a canvas' own, else what is drawn on the page, else an SVG's `viewBox`. */
+/** The target's size in CSS pixels: a canvas's own size, else its size on the page, else an SVG's `viewBox`. */
 export function sizeOf(target: Element): { width: number; height: number } {
   if (target.localName === "canvas") return { width: (target as HTMLCanvasElement).width, height: (target as HTMLCanvasElement).height };
   const box = target.getBoundingClientRect();
@@ -25,7 +25,7 @@ export function sizeOf(target: Element): { width: number; height: number } {
   return { width: Math.ceil(Number(target.getAttribute("width")) || 300), height: Math.ceil(Number(target.getAttribute("height")) || 150) };
 }
 
-/** The properties of an SVG element that its stylesheet can decide, and so must travel with it. */
+/** SVG properties that a stylesheet can set, so they must be copied with the element. */
 const SVG_PROPERTIES = [
   "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stroke-dasharray", "stroke-dashoffset",
   "opacity", "color", "font-family", "font-size", "font-weight", "font-style", "letter-spacing", "text-anchor", "dominant-baseline", "visibility", "display", "paint-order", "stop-color", "stop-opacity", "clip-rule", "mix-blend-mode",
@@ -34,7 +34,7 @@ const SVG_PROPERTIES = [
 function inline(source: Element, copy: Element, properties: readonly string[] | undefined): void {
   const style = (source.ownerDocument.defaultView ?? globalThis).getComputedStyle(source);
   const target = (copy as HTMLElement).style;
-  // `corner-*-shape` is left out: it is a default, and a browser that writes it back as the `corner` shorthand loses the radius that the other properties carry.
+  // `corner-*-shape` is left out: it is a default, and a browser that serializes it as the `corner` shorthand loses the radius set by the other properties.
   for (const name of properties ?? Array.from(style).filter((one) => !one.startsWith("corner-"))) target.setProperty(name, style.getPropertyValue(name));
 }
 
@@ -47,18 +47,18 @@ function walk(source: Element, copy: Element, visit: (source: Element, copy: Ele
 }
 
 export interface RenderOptions {
-  /** Write the computed styles into what is saved, so it looks the same away from the page's stylesheets. On by default. */
+  /** Inlines computed styles, so the saved file looks the same without the page's stylesheets. On by default. */
   inlineStyles?: boolean;
 }
 
-/** An SVG as text that stands alone: the namespaces, a size, a `viewBox`, and (unless `inlineStyles` is false) the styles it is drawn in. */
+/** Serializes an SVG as a standalone file, with namespaces, a size, a `viewBox` and (unless `inlineStyles` is false) its styles. */
 export function serializeSvg(svg: Element, options: RenderOptions = {}): { text: string; width: number; height: number } {
   const { width, height } = sizeOf(svg);
   const copy = svg.cloneNode(true) as Element;
   if (options.inlineStyles !== false) walk(svg, copy, (from, to) => inline(from, to, SVG_PROPERTIES));
   copy.setAttribute("xmlns", SVG_NS);
   if (!copy.hasAttribute("xmlns:xlink") && /xlink:/.test(svg.outerHTML)) copy.setAttribute("xmlns:xlink", "http://www.w3.org/1999/xlink");
-  // The size written is the size it is drawn at. Without a viewBox the size it was authored at becomes the viewBox, so a scaled drawing is not cropped.
+  // The file gets the size the SVG is displayed at. Without a viewBox, the authored size becomes the viewBox, so a scaled drawing is not cropped.
   if (!copy.hasAttribute("viewBox")) {
     const own = (name: string): number | undefined => (/^\s*[\d.]+(px)?\s*$/.test(svg.getAttribute(name) ?? "") ? parseFloat(svg.getAttribute(name) as string) : undefined);
     copy.setAttribute("viewBox", `0 0 ${own("width") ?? width} ${own("height") ?? height}`);
@@ -68,7 +68,7 @@ export function serializeSvg(svg: Element, options: RenderOptions = {}): { text:
   return { text: new globalThis.XMLSerializer().serializeToString(copy), width, height };
 }
 
-/** Any element as an SVG that draws it (a `foreignObject`), the styles written in. */
+/** Serializes an element as an SVG that draws it in a `foreignObject`, with styles inlined. */
 export function serializeElement(element: Element, options: RenderOptions = {}): { text: string; width: number; height: number } {
   const { width, height } = sizeOf(element);
   const copy = element.cloneNode(true) as HTMLElement;
@@ -79,7 +79,7 @@ export function serializeElement(element: Element, options: RenderOptions = {}):
       try {
         picture.setAttribute("src", (from as HTMLCanvasElement).toDataURL("image/png"));
       } catch {
-        /* a canvas that may not be read: left empty */
+        /* the canvas cannot be read, so it is left empty */
       }
       picture.style.width = (to as HTMLElement).style.width;
       picture.style.height = (to as HTMLElement).style.height;
@@ -100,7 +100,7 @@ export function serializeElement(element: Element, options: RenderOptions = {}):
   return { text, width, height };
 }
 
-/** An <img>'s pixels as a `data:` URL, when this page may read them (a `data:` source already is). */
+/** An <img>'s pixels as a `data:` URL, if the page can read them (a `data:` source already is). */
 function imageData(image: HTMLImageElement): string | undefined {
   if (image.src.startsWith("data:")) return image.src;
   if (!image.complete || image.naturalWidth === 0) return undefined;
@@ -132,7 +132,7 @@ function paint(width: number, height: number, background: string | undefined): {
   return { canvas, context };
 }
 
-/** SVG text as a PNG `scale` times its size. A browser that will not draw it (or whose canvas would be tainted) rejects. */
+/** Renders SVG text as a PNG at `scale` times its size. Rejects if the browser cannot draw it or the canvas would be tainted. */
 export async function svgToPng(text: string, width: number, height: number, scale: number, background?: string): Promise<{ blob: Blob; width: number; height: number }> {
   const pixels = pixelSize(width, height, scale);
   const image = new globalThis.Image();
@@ -151,11 +151,11 @@ export interface RenderImageOptions extends RenderOptions {
   format: Format;
   /** PNG pixels for each CSS pixel of an SVG or element. 2 by default. A canvas is saved at its own size. */
   scale?: number;
-  /** A CSS colour painted behind a PNG; the PNG is transparent without it. */
+  /** A CSS background colour for a PNG; transparent if omitted. */
   background?: string;
 }
 
-/** What a render makes. */
+/** The result of a render. */
 export interface Picture {
   blob: Blob;
   format: Format;
@@ -164,7 +164,7 @@ export interface Picture {
   height: number;
 }
 
-/** The target as a picture. Rejects for a format the target cannot give (an SVG of a canvas) and when the browser cannot draw it. */
+/** Renders the target as a picture. Rejects if the target does not support the format (SVG from a canvas) or the browser cannot draw it. */
 export async function renderImage(target: Element, options: RenderImageOptions): Promise<Picture> {
   const kind = kindOf(target);
   const { format } = options;
@@ -185,7 +185,7 @@ export async function renderImage(target: Element, options: RenderImageOptions):
   return { blob: png.blob, format, width: png.width, height: png.height };
 }
 
-/** Hands the blob to the browser as a download of that name. */
+/** Downloads the blob with that file name. */
 export function downloadBlob(blob: Blob, filename: string): void {
   const link = document.createElement("a");
   const url = URL.createObjectURL(blob);

@@ -1,15 +1,15 @@
-// The replay bar's own choices, with no DOM, so a server can read an address the same way the element does.
+// The replay bar's settings, with no DOM, so a server can read an address the same way the element does.
 
-/** The address key for playing, unless `address-keys` names another. */
+/** The address key for playback, unless `address-keys` names another. */
 export const PLAY_KEY = "play";
 /** The address key for the repeat loop, unless `address-keys` names another. */
 export const REPEAT_KEY = "repeat";
 /** The address key the bar's speed buttons use, so they do not share a view's `pace`. */
 export const SPEED_KEY = "replay-speed";
-/** A replay's usual speeds. A page sets its own with `steps`. */
+/** The default replay speeds. A page can set its own with `steps`. */
 export const DEFAULT_STEPS = "0.25 0.5 1 2 4";
 
-/** Whether an address or attribute value means on. Anything else, including nothing, is off. */
+/** Whether an address or attribute value means on. Anything else, including a missing value, is off. */
 export function flagOn(value: string | null | undefined): boolean {
   return value === "on" || value === "true" || value === "1";
 }

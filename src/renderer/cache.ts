@@ -1,6 +1,6 @@
-// Shared assets with reference counts: a geometry, a material, a texture or a loaded model is made once for everyone who asks for its key, and disposed when
-// the last one lets go (after a short linger, so a view that lets go just before the next takes the same thing does not rebuild it). Nothing here knows about
-// three.js; the `dispose` you pass says how to free a thing. A model that loads asynchronously is cached as its promise.
+// Reference-counted shared assets. A geometry, material, texture or loaded model is created once per key and disposed when
+// its last user releases it. Disposal waits briefly, so switching between views that use the same asset does not rebuild it. Nothing here depends on
+// three.js; the `dispose` you pass frees the asset. A model that loads asynchronously is cached as its promise.
 
 export interface Timers {
   set(callback: () => void, ms: number): unknown;
@@ -8,36 +8,36 @@ export interface Timers {
 }
 
 export interface AssetCacheOptions {
-  /** Milliseconds an asset with no users is kept before it is disposed (1000). 0 disposes at once. */
+  /** Milliseconds an unused asset is kept before disposal (1000). 0 disposes immediately. */
   lingerMs?: number;
   timers?: Timers;
 }
 
 export interface AssetCacheStats {
-  /** Assets held, with or without users. */
+  /** Cached assets, used or not. */
   entries: number;
-  /** Users of assets, in all. */
+  /** Total references to assets. */
   refs: number;
-  /** Asks answered from the cache. */
+  /** Requests served from the cache. */
   hits: number;
-  /** Asks that made the asset. */
+  /** Requests that created the asset. */
   misses: number;
   /** Assets disposed. */
   disposed: number;
 }
 
-/** What one view takes: it asks for assets through its scope and lets all of them go with one `release()`. */
+/** One view's assets: it acquires them through its scope and releases them all with one `release()`. */
 export interface AssetScope {
   acquire<T>(key: string, make: () => T, dispose?: (value: T) => void): T;
   release(): void;
 }
 
 export interface AssetCache {
-  /** The asset for `key`, made by `make` the first time. Every `acquire` needs a `release` of the same key (a scope does that for you). `dispose` is kept from the first ask. */
+  /** The asset for `key`, created by `make` the first time. Each `acquire` needs a `release` of the same key (a scope does this for you). The `dispose` from the first call is used. */
   acquire<T>(key: string, make: () => T, dispose?: (value: T) => void): T;
   release(key: string): void;
   scope(): AssetScope;
-  /** Dispose every asset now, used or not (the page is done with the renderer). */
+  /** Disposes every asset immediately, used or not (when the page has finished with the renderer). */
   clear(): void;
   stats(): AssetCacheStats;
 }
@@ -117,7 +117,7 @@ export function createAssetCache(options: AssetCacheOptions = {}): AssetCache {
   return cache;
 }
 
-/** Free what a loaded model holds (its geometries, materials and the textures of those), for a `dispose` that frees a whole scene. Duck-typed, so it needs no three.js import. */
+/** Frees a loaded model's geometries, materials and textures, for use in a `dispose` that frees a whole scene. It is duck-typed, so it does not import three.js. */
 export function disposeDeep(root: unknown): void {
   const seen = new Set<unknown>();
   const free = (thing: unknown): void => {
@@ -125,7 +125,7 @@ export function disposeDeep(root: unknown): void {
     seen.add(thing);
     const object = thing as { dispose?: () => void; [key: string]: unknown };
     for (const value of Object.values(object)) {
-      // A texture sits in a material's own property (map, normalMap, ...); an object's own children are walked by `traverse` below.
+      // Textures are material properties (map, normalMap, ...); `traverse` below visits the child objects.
       if (typeof value === "object" && value !== null && (value as { isTexture?: boolean }).isTexture === true) free(value);
     }
     object.dispose?.();

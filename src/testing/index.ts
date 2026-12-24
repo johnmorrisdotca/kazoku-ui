@@ -1,6 +1,6 @@
-// A test kit for a package's freeze checks, so every 3D package asserts the same things: how many WebGL contexts, how many GPU objects stay alive, how many
-// draws and animation frames a page at rest costs, and how big its biggest canvas is. It names no test framework: hand it Playwright's `page` (or anything with
-// `addInitScript` and `evaluate`). Nothing here touches the DOM until the script runs in a page, so it imports on a server.
+// A test kit for a package's freeze checks, so every 3D package asserts the same things: the number of WebGL contexts, the GPU objects alive, the
+// draws and animation frames of a page at rest, and the size of its biggest canvas. It depends on no test framework: pass it Playwright's `page` (or anything with
+// `addInitScript` and `evaluate`). Nothing here touches the DOM until the script runs in a page, so it can be imported on a server.
 //
 //   await page.addInitScript(COUNT_SCRIPT);              // before page.goto
 //   await page.goto(url);
@@ -12,10 +12,10 @@
 //   expect(gpuObjects(after)).toBe(gpuObjects(before));   // nothing leaked
 
 /**
- * The launch arguments that make headless Chromium draw in software, never on the machine's graphics card: WebGL on ANGLE and SwiftShader, and the page's own
- * pictures (SVG, text, a map) on the CPU. Every package's Playwright config gives them to its Chromium projects: `use: { launchOptions: { args: [...SOFTWARE_GL_ARGS] } }`.
+ * Launch arguments that make headless Chromium draw in software, never on the machine's graphics card: WebGL on ANGLE and SwiftShader, and the page's own pictures (SVG, text, a map) on the CPU.
+ * Every package's Playwright config gives them to its Chromium projects: `use: { launchOptions: { args: [...SOFTWARE_GL_ARGS] } }`.
  * A test run on a Mac's own GPU once panicked its graphics driver. Without `--disable-gpu-rasterization`, Chromium also rasterizes a page's own pictures on the emulated
- * GPU, where one world-map SVG kept it busy for 5 to 10 seconds, in which the page drew no frame and answered no click; WebGL is drawn in software either way.
+ * GPU, where one world-map SVG kept it busy for 5 to 10 seconds, during which the page drew no frame and answered no click. WebGL is drawn in software either way.
  */
 export const SOFTWARE_GL_ARGS: readonly string[] = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--disable-gpu-rasterization"];
 
@@ -24,7 +24,7 @@ export const GPU_KINDS = ["Buffer", "Texture", "VertexArray", "Program", "Frameb
 export type GpuKind = (typeof GPU_KINDS)[number];
 
 export interface GlCounts {
-  /** WebGL contexts made. */
+  /** WebGL contexts created. */
   contexts: number;
   /** Draw calls (drawArrays, drawElements and their instanced forms). */
   draws: number;
@@ -35,7 +35,7 @@ export interface GlCounts {
   deleted: Record<GpuKind, number>;
 }
 
-/** Install the counters in a page, before its own scripts run. A string, so `page.addInitScript(COUNT_SCRIPT)` takes it as it is. */
+/** A script that installs the counters before the page's own scripts run. It is a string, so `page.addInitScript(COUNT_SCRIPT)` takes it as it is. */
 export const COUNT_SCRIPT = `(() => {
   const c = (window.__kazokuCount = { contexts: 0, draws: 0, rafRequests: 0, rafCallbacks: 0, created: {}, deleted: {} });
   const kinds = ${JSON.stringify(GPU_KINDS)};
@@ -67,23 +67,23 @@ export const COUNT_SCRIPT = `(() => {
   window.requestAnimationFrame = (callback) => { c.rafRequests += 1; return raf((t) => { c.rafCallbacks += 1; callback(t); }); };
 })();`;
 
-/** What the page needs to be: Playwright's `Page` fits. */
+/** The part of a page these helpers use: Playwright's `Page` fits. */
 export interface PageLike {
   evaluate<R>(fn: () => R): Promise<R>;
 }
 
-/** The counters now, as a copy. */
+/** A copy of the current counts. */
 export function readCounts(page: PageLike): Promise<GlCounts> {
   return page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __kazokuCount: unknown }).__kazokuCount)) as GlCounts);
 }
 
-/** GPU objects alive: made minus deleted, over every kind. Flat across a run of changes means nothing leaks. */
+/** The number of GPU objects alive (created minus deleted, all kinds). If it stays flat across a series of changes, nothing leaks. */
 export function gpuObjects(counts: GlCounts): number {
   return GPU_KINDS.reduce((sum, kind) => sum + counts.created[kind] - counts.deleted[kind], 0);
 }
 
 export interface CanvasSize {
-  /** The most pixels any canvas on the page holds, and the longest side of any. */
+  /** The largest number of pixels in any canvas on the page, and the longest side of any. */
   pixels: number;
   side: number;
   count: number;
@@ -97,17 +97,16 @@ export function canvasSize(page: PageLike): Promise<CanvasSize> {
   });
 }
 
-/** True when a canvas is within the budget (the renderer's own: 6 million pixels, 4096 a side). */
+/** True when a canvas is within the budget (by default the renderer's own limits: 6 million pixels and 4096 a side). */
 export function withinPixelBudget(size: CanvasSize, maxPixels = 6_000_000, maxSide = 4096): boolean {
   return size.pixels <= maxPixels && size.side <= maxSide;
 }
 
 /**
- * Wait until the graphics processor has finished everything the page asked it to draw, and say how long that took (ms). Software drawing (SwiftShader) is far slower
- * than the 30 frames a second a view asks for, so a test that draws for a few seconds ends with the GPU tens of seconds behind the page, and Chromium then makes the
- * next test wait for that backlog while the next test's own clock is running. A test that draws for seconds ends with this, so it pays for its own drawing. It reads
- * one pixel from every WebGL canvas on the page, shadow roots included, and that synchronous read waits for all the commands before it (`gl.finish()` does not: Chromium
- * makes it a flush). It asks each canvas for its WebGL context, so a canvas that has none gets one: call it on a page whose canvases are WebGL.
+ * Waits until the GPU has finished all the drawing the page asked for, and returns how long that took (ms).
+ * Software drawing (SwiftShader) is far slower than the 30 frames a second a view asks for. A test that draws for a few seconds can leave the GPU tens of seconds behind, and the next test then waits for that backlog while its own
+ * time limit runs. End such a test with this call, so it pays for its own drawing. It reads one pixel from every WebGL canvas, including those in shadow roots. The synchronous read waits for all earlier commands
+ * (`gl.finish()` does not: Chromium makes it a flush). It requests a WebGL context from each canvas, which creates one if there is none, so call it only on a page whose canvases are WebGL.
  *
  * @example
  * test("the ride draws at the rate it asks for", async ({ page }) => {
@@ -131,7 +130,7 @@ export function drainGpu(page: PageLike): Promise<number> {
         const gl = (canvas.getContext("webgl2") ?? canvas.getContext("webgl")) as WebGL2RenderingContext | null;
         gl?.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       } catch {
-        // A canvas whose control went to an offscreen canvas, or that holds another kind of context, has nothing to wait for.
+        // A canvas transferred to an OffscreenCanvas, or with another kind of context, has nothing to wait for.
       }
     }
     return performance.now() - start;
@@ -146,7 +145,7 @@ export interface UntilStillOptions {
 }
 
 /**
- * The draw count and the animation-frame request count now, as the pair to hand `untilStill`: nothing is drawn or asked for while both stay the same.
+ * The current draw and animation-frame request counts, as a reading for `untilStill`. While both stay the same, nothing is drawn or requested.
  *
  * @example
  * await untilStill(page, drawCounts);
@@ -157,10 +156,9 @@ export async function drawCounts(page: PageLike): Promise<readonly [number, numb
 }
 
 /**
- * Wait until what `read` reports has stayed the same for `quietMs`: nothing is drawn or asked for any more. Holding a clock or stopping the controls' turn leaves one
- * last frame already queued, and that frame is drawn, rightly; on a loaded machine (software drawing) it can land more than a second later. A test of "nothing is drawn
- * while held" takes its first reading after this, so it measures rest, not that last frame. If the reading keeps changing for `timeoutMs`, this throws: that is the bug it
- * is there to find. `read` returns a number or a list of numbers.
+ * Waits until what `read` reports has stayed the same for `quietMs`. `read` returns a number or a list of numbers.
+ * Holding a clock or stopping the controls' turn leaves one frame already queued, and that frame is rightly drawn. On a loaded machine (software drawing) it can arrive more than a second later. A test that nothing is drawn
+ * while held should take its first reading after this, so that frame is not counted. Throws if the reading is still changing after `timeoutMs`, which is the bug this is meant to find.
  *
  * @example
  * await untilStill(page, drawCounts, { quietMs: 1000, timeoutMs: 20_000 });
@@ -181,7 +179,7 @@ export async function untilStill<P extends PageLike>(page: P, read: (page: P) =>
       last = current;
       since = now;
     } else if (now - since >= quietMs) return;
-    if (now - start > timeoutMs) throw new Error(`still changing ${timeoutMs} ms after it was asked to be still (the reading is now ${last}, and last changed ${now - since} ms ago)`);
+    if (now - start > timeoutMs) throw new Error(`still changing ${timeoutMs} ms after the wait began (the reading is now ${last}, and last changed ${now - since} ms ago)`);
   }
 }
 

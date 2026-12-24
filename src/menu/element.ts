@@ -1,4 +1,4 @@
-// <kazoku-menu>: one button that opens a panel. The page puts its own controls in the light DOM (a language picker, a theme switch, links) and this element shows them in the panel. It does not keep their state.
+// <kazoku-menu>: one button that opens a panel. The page puts its own controls in the light DOM (a language picker, a theme switch, links), and this element shows them in the panel. It does not manage their state.
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
@@ -21,9 +21,9 @@ const LIST = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v2H4zm
 const CHEVRON = `<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /**
- * Parts: `opener` (the button) and `panel`. An `aria-current` on the element (the page being read is one of its links) is given to the button.
- * Attributes: `which` (`settings`, the default, `resources`, or `menu`: which word the button says; `menu` is the page's one Menu, its word then a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
- * The page's controls are the element's children. They are shown in the panel and keep their own address and store. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
+ * Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button.
+ * Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
+ * The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
  */
 export class MenuElement extends HTMLElement {
   static observedAttributes = ["which", "lang", "open", "aria-current"];
@@ -38,7 +38,7 @@ export class MenuElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** Whether the panel is open. Setting it opens or closes without a pointer. */
+  /** Whether the panel is open. Setting it opens or closes the panel. */
   get open(): boolean {
     return this.#open;
   }
@@ -132,7 +132,7 @@ export class MenuElement extends HTMLElement {
     this.dispatchEvent(new CustomEvent<MenuToggleDetail>(EVENT, { detail: { open: next, which: parseWhich(this.getAttribute("which")) }, bubbles: true, composed: true }));
   }
 
-  /** Moves the open panel sideways so that it stays 8 px inside the window. The sheet on a phone is left where it is. */
+  /** Moves the open panel sideways to keep it 8 px inside the window. The phone sheet is not moved. */
   #place(): void {
     const panel = this.#root.querySelector<HTMLElement>("#panel");
     if (!panel || panel.hidden) return;

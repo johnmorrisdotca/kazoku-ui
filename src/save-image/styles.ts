@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// A button for each format, with a download arrow. On a phone the words are left to a screen reader.
+// A button for each format, with a download arrow. On a phone the text is visible only to screen readers.
 export const STYLES = `${BASE_STYLES}
 button[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 640px) {

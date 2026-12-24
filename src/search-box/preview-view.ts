@@ -1,5 +1,5 @@
-// A preview as the page gave it, made safe to keep and to draw. Nothing here touches the DOM, so it imports on a server. A page's preview comes from its own code or from the network, so nothing about its shape is trusted: a
-// value of the wrong type is left out, text is cut to a length that fits the pane, and nothing here throws.
+// Validates a page's preview so it is safe to cache and draw. Nothing here touches the DOM, so it can be imported on a server. A preview comes from the page's code or the network, so its shape is not assumed:
+// values of the wrong type are left out, text is cut to a length that fits the pane, and nothing here throws.
 import { isSafeImageUrl, rowIconSpec, type RowIconSpec } from "./icons.ts";
 import type { SearchFact, SearchPreview, SearchRow } from "./model.ts";
 
@@ -46,7 +46,7 @@ export const MAX_FACT_VALUE = 240;
  */
 export const MAX_PICTURE_ALT = 240;
 
-/** A preview as the pane draws it: every part checked, with the row's own name, kind and icon where the preview leaves them out. */
+/** A preview as the pane draws it: every part checked, with the row's name, kind and icon filled in where the preview has none. */
 export interface PreviewView {
   title: string;
   kind: string;
@@ -60,8 +60,8 @@ export interface PreviewView {
 const text = (value: unknown, max: number): string => (typeof value === "string" ? [...value.trim()].slice(0, max).join("") : "");
 
 /**
- * What a page's preview comes to once checked, or `undefined` when it is not an object. Texts are trimmed and cut (`MAX_TITLE`, `MAX_KIND`, `MAX_FACT_LABEL`, `MAX_FACT_VALUE`, `MAX_PICTURE_ALT`); `facts` that is not an array is dropped, and a fact that is not
- * an object with a label and a value in text is dropped, and no more than `MAX_FACTS` are kept; a picture whose address is not safe is dropped; `element` is kept only when it is an object. It never throws, so a bad answer is a plain one, and the loader keeps this form.
+ * Returns a validated copy of a page's preview, or `undefined` if it is not an object. Text is trimmed and cut (`MAX_TITLE`, `MAX_KIND`, `MAX_FACT_LABEL`, `MAX_FACT_VALUE`, `MAX_PICTURE_ALT`). It drops `facts` that is not an array,
+ * any fact without a text label and value, and a picture with an unsafe URL. It keeps at most `MAX_FACTS` facts, and `element` only if it is an object. It never throws, so a bad answer just gives a sparse preview. The loader caches this form.
  *
  * @example
  * sanitizePreview({ facts: 5, title: "Mars" }); // { title: "Mars" }
@@ -94,8 +94,8 @@ export function sanitizePreview(preview: unknown): SearchPreview | undefined {
 }
 
 /**
- * A row's preview as the pane draws it. The title and the kind come from the row and its group unless the preview has its own, and the row's icon is checked here. `preview` may be `undefined` or any value a page's code
- * returned (see `sanitizePreview`), which gives the row's name, kind and icon alone.
+ * A row's preview as the pane draws it. The title and the kind come from the row and its group unless the preview has its own, and the row's icon is checked here. `preview` may be `undefined` or anything the page's code
+ * returned (see `sanitizePreview`). An invalid value gives just the row's name, kind and icon.
  *
  * @example
  * previewView({ id: "mars", label: "Mars" }, "Planets", { facts: [{ label: "Moons", value: "2" }] }).facts; // [{ label: "Moons", value: "2" }]

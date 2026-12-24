@@ -1,5 +1,5 @@
-// <kazoku-options-window>: a small window a package fills with its own controls. Card floats and snaps. Shelf docks to the right. Inspector is a wider card.
-// The content (the default slot, the help slot, the title) is the same in every frame. variant picks the frame.
+// <kazoku-options-window>: a small window that a package fills with its own controls. The card floats and snaps, the shelf docks to the right and the inspector is a wider card.
+// The content (the default slot, the help slot and the title) is the same in every frame. `variant` picks the frame.
 import { applyParams, createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage } from "../shared/language.ts";
@@ -16,9 +16,9 @@ const STORAGE_KEY = "kazoku-options-window";
 const SHEET = "(max-width: 700px)";
 
 /**
- * Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep open and place in the address),
- * `address-keys` (`open:ow,place:op`), `storage` (the device key when there is no address), `lang`, `theme`.
- * The default slot is the page's controls. The `help` slot is that window's own help, under the shared gesture line.
+ * Attributes: `title` (the name in the title bar), `variant` (`card`, `shelf` or `inspector`), `address` (keep the open state and position in the address),
+ * `address-keys` (`open:ow,place:op`), `storage` (the storage key when `address` is not set), `lang`, `theme`.
+ * The default slot holds the page's controls. The `help` slot holds this window's help, below the shared gesture instructions.
  */
 export class OptionsWindowElement extends HTMLElement {
   static observedAttributes = ["title", "variant", "lang", "open"];
@@ -43,7 +43,7 @@ export class OptionsWindowElement extends HTMLElement {
     this.#root = this.attachShadow({ mode: "open" });
   }
 
-  /** Whether the window is open. A folded window is its title chip. */
+  /** Whether the window is open. A closed window is shown as a title chip. */
   get open(): boolean {
     return this.#open;
   }
@@ -52,7 +52,7 @@ export class OptionsWindowElement extends HTMLElement {
     this.#setOpen(next);
   }
 
-  /** Your own labels over the language's. */
+  /** Overrides the built-in labels. */
   set words(words: Partial<OptionsWords>) {
     this.#words = words;
     this.#paint();
@@ -138,7 +138,7 @@ export class OptionsWindowElement extends HTMLElement {
         return this.#fromPlace(parsed.open !== false, parsed.place ?? null);
       }
     } catch {
-      /* a store that throws is the same as an empty one */
+      /* a store that throws is treated as empty */
     }
     return { open: true, snap: "tr" };
   }
@@ -305,7 +305,7 @@ export class OptionsWindowElement extends HTMLElement {
     if (gestures) this.#gestureTable(gestures, gestureHelp(this.#language()));
   }
 
-  /** The shared gesture line as two columns, one row per gesture. */
+  /** The shared gesture instructions as a two-column table, one row per gesture. */
   #gestureTable(table: Element, text: string): void {
     table.replaceChildren();
     const mark = text.includes("。") ? "。" : ". ";

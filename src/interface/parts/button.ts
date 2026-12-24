@@ -1,4 +1,4 @@
-// <kazoku-button>: part 7. One filled `sun` button a screen, for the one main thing to do; everything else is outlined or an icon. A real <a href> when it has a `href`, else a real <button>.
+// <kazoku-button>: part 7. Each screen has at most one filled `sun` button, for the main action; other buttons are outlined or icons. It renders a real <a href> when it has an `href`, else a real <button>.
 import { h, iconElement, setAttr } from "../dom.ts";
 import { isIconName } from "../icons.ts";
 import { InterfacePart } from "../part.ts";
@@ -19,17 +19,17 @@ ${PHONE} { .b { min-height: 44px; } }
 @media (forced-colors: active) { :host([variant="filled"]) .b { background: Highlight; color: HighlightText; border-color: Highlight; } }
 `;
 
-/** How many filled buttons are showing in `scope` (the page, or the nearest `[data-screen]` around a button), in the light DOM. The design allows one a screen. */
+/** The number of filled buttons in the light DOM of `scope` (the page, or a button's nearest `[data-screen]`). The design allows one per screen. */
 export function filledButtonCount(scope: ParentNode): number {
   return [...scope.querySelectorAll(`${BUTTON_TAG}[variant="filled"]`)].filter((button) => !(button as HTMLElement).hidden && button.closest("[hidden]") === null).length;
 }
 
 /**
- * A button for the main thing to do (`variant="filled"`, in `sun`; one a screen) or for anything else (outlined, the default).
+ * A button for the main action (`variant="filled"`, in `sun`; one per screen) or for any other action (outlined, the default).
  *
- * Attributes: `variant` (`filled` or `outlined`), `href` (makes it a link, a real `<a href>`), `target`, `rel`, `disabled` (a button only), `icon` (a built-in icon name, drawn before the words), `lang`. The words inside the tag are the label.
- * A second filled button in one screen writes a warning to the console, once; mark a screen with `data-screen` on its container when a page shows several at once (a gallery of examples).
- * Parts: `control` (the inner button or link). It is 48 px tall on a desk and 44 on a phone.
+ * Attributes: `variant` (`filled` or `outlined`), `href` (makes it a link, a real `<a href>`), `target`, `rel`, `disabled` (a button only), `icon` (a built-in icon name, drawn before the words), `lang`. The text inside the tag is the label.
+ * A second filled button in a screen logs a console warning, once. When a page shows several screens at once (a gallery of examples), put `data-screen` on each one's container.
+ * Parts: `control` (the inner button or link). It is 48 px tall on a desktop and 44 px on a phone.
  *
  * @example
  * <kazoku-button variant="filled" href="mars.html">Open page</kazoku-button>
@@ -49,7 +49,7 @@ export class ButtonElement extends InterfacePart {
     return STYLES;
   }
 
-  protected build(): void { /* The control is installed when the element updates. */ }
+  protected build(): void { /* paint() creates the control, because its tag depends on `href` and `disabled`. */ }
 
   protected paint(): void {
     const doc = this.ownerDocument;

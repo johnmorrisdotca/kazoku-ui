@@ -1,4 +1,4 @@
-// The box's own parts, made once: the field with its label, input, popup (chips, grid, count and note) and the polite status line. Moved out of element.ts as it was; the listeners are added by the element.
+// Builds the box's elements once: the field with its label, input, popup (chips, grid, count and note) and a polite status line. The element adds the listeners.
 
 export interface BoxParts {
   field: HTMLElement;
@@ -38,7 +38,7 @@ export function buildBox(doc: Document): BoxParts {
   grid.hidden = true;
   const note = make("p", "note");
   note.hidden = true;
-  // under a narrowed list that has more rows than are drawn: "Showing 40 of 9,812". Plain text, not live: the box does not talk while the reader scrolls
+  // shown under a narrowed list with more rows than are drawn ("Showing 40 of 9,812"). Plain text, not a live region, so nothing is announced while the user scrolls
   const count = make("p", "count");
   count.hidden = true;
   const list = make("div", "list");

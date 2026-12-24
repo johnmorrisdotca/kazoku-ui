@@ -1,10 +1,10 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface ReplayWords {
-  /** The name of the bar, said by a screen reader. */
+  /** The bar's name for screen readers. */
   group: string;
   /** The button that starts playback. */
   play: string;
-  /** The same button while playback is going. */
+  /** The same button while playing. */
   pause: string;
   /** The button that goes back to the start. */
   start: string;

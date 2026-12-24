@@ -1,18 +1,18 @@
-/** One problem in a guide's front matter: the line of the file (1 for the first) and what is wrong. */
+/** One problem in a guide's front matter: the line number (starting at 1) and a description. */
 export interface FrontMatterProblem {
   line: number;
   text: string;
 }
-/** A guide's front matter read as YAML reads it. */
+/** A guide's front matter, parsed as YAML would parse it. */
 export interface FrontMatter {
   /** The `key: value` pairs, or `null` when the guide has no front matter. */
   data: Record<string, string> | null;
   /** The guide's text after the front matter. */
   body: string;
-  /** What is wrong with the front matter; empty when nothing is. */
+  /** Problems with the front matter; empty if there are none. */
   problems: FrontMatterProblem[];
 }
-/** What the site knows about a package: its name, its kana, its entry points' titles, its addresses. */
+/** The site's information about a package: its name, kana, entry point titles and URLs. */
 export interface DocsPackage {
   root: string;
   repositoryRoot: string;
@@ -36,16 +36,16 @@ export interface Fence {
   code: string;
   line: number;
 }
-/** Everything the pages are made of, and the links between them. */
+/** The data the pages are built from, and the links between them. */
 export type DocsModel = Record<string, unknown>;
 
 /** The day the documentation site generator was last changed. */
 export const DOCS_SITE_VERSION: string;
 /** The kinds of guide, in the order the contents list them. */
 export const GUIDE_SECTIONS: readonly string[];
-/** The words the docs say themselves, in both languages. */
+/** The docs' built-in text, in both languages. */
 export const DOCS_WORDS: Readonly<{ en: Record<string, string>; ja: Record<string, string> }>;
-/** The stylesheet of the documentation pages, laid over family.css. */
+/** The stylesheet of the documentation pages, applied on top of family.css. */
 export const DOCS_CSS: string;
 
 /**
@@ -55,15 +55,15 @@ export const DOCS_CSS: string;
  */
 export function escapeHtml(text: unknown): string;
 /**
- * A heading's id, the way GitHub makes them: lower case, punctuation dropped, spaces as hyphens.
+ * A heading's id, generated as GitHub does: lower case, punctuation dropped, spaces as hyphens.
  * @param text The heading's text.
  * @returns The id.
  */
 export function slugOf(text: string): string;
 /**
- * What the site knows about the package in `root`.
+ * Reads the site's information about the package in `root`.
  * @param root The package's folder.
- * @returns Its name, addresses and settings from package.json and docs/site.json.
+ * @returns Its name, URLs and settings from package.json and docs/site.json.
  */
 export function packageOf(root: string): DocsPackage;
 /**
@@ -73,7 +73,7 @@ export function packageOf(root: string): DocsPackage;
  */
 export function referenceOf(site: DocsPackage): { entries: unknown[]; items: unknown[]; unread: unknown[] };
 /**
- * A guide's front matter read the way YAML reads it, and strictly.
+ * Parses a guide's front matter strictly, as YAML would.
  * @param text The guide's whole text.
  * @returns The data, the body and the problems.
  */
@@ -99,21 +99,21 @@ export function highlight(code: string, lang: string): string;
  */
 export function renderMarkdown(markdown: string, options?: Record<string, unknown>): string;
 /**
- * The fenced blocks of a Markdown text, in order.
+ * The fenced code blocks in a Markdown text, in order.
  * @param markdown The text.
  * @returns The blocks.
  */
 export function fencesOf(markdown: string): Fence[];
 /**
- * Everything the pages are made of, and the links between them.
+ * The data the pages are built from, and the links between them.
  * @param root The package's folder.
  * @returns The model.
  */
 export function modelOf(root: string): DocsModel;
 /**
- * Everything wrong with a package's docs, as sentences naming the file and what to do.
+ * Lists every problem in a package's docs, as sentences that name the file and the fix.
  * @param root The package's folder.
- * @param model The model, when the caller has it already.
+ * @param model The model, if the caller already has it.
  * @returns The problems; empty when nothing is wrong.
  */
 export function docsProblems(root: string, model?: DocsModel): string[];
@@ -121,11 +121,11 @@ export function docsProblems(root: string, model?: DocsModel): string[];
  * Run the examples in the guides and doc comments.
  * @param model The model.
  * @param options Where to log.
- * @returns What each block printed, by block key; rejects naming every block that failed.
+ * @returns Each block's output by block key. Rejects with a list of the blocks that failed.
  */
 export function runExamples(model: DocsModel, options?: { log?: (line: string) => void }): Promise<Map<string, string>>;
 /**
- * Bundle and minify each entry point as a reader's bundler would, with splitting, and gzip it: `minified` and `gzip` are the entry file alone, and what it loads on demand (`import()`) is counted in `chunks`.
+ * Bundle and minify each entry point with code splitting, as a user's bundler would, and gzip it. `minified` and `gzip` cover only the entry file; code loaded on demand (`import()`) is counted in `chunks`.
  * @param root The package's folder.
  * @returns The sizes by entry point.
  */
@@ -138,14 +138,14 @@ export function measureBundles(root: string): Promise<{ measured: string; entrie
  */
 export function sizeBadge(site: DocsPackage, gzip: number): string;
 /**
- * The sidebar's entries for the page being read.
+ * The sidebar entries for the current page.
  * @param entries The entry points.
  * @param currentPath The page's path.
  * @returns The entries to show.
  */
 export function navigationEntries(entries: unknown[], currentPath: string): unknown[];
 /**
- * The sidebar name of an entry: a short clause kept, a long sentence shortened to its path name.
+ * An entry's sidebar name: a short clause is kept, and a long sentence is replaced by a name made from the path.
  * @param title The full title.
  * @param key The entry's key.
  * @returns The short label.
@@ -165,8 +165,8 @@ export function importLineOf(item: unknown): string;
 export function buildDocsSite(options?: { root?: string; out?: string; log?: (line: string) => void; search?: boolean }): Promise<{ pages: unknown[]; model: DocsModel }>;
 /**
  * Run one command of `kazoku-docs-site`: `build`, `check`, or `size` (with `--write`).
- * @param argv The words after the command's name.
+ * @param argv The arguments after the command name.
  * @param root The package's folder.
- * @returns Nothing; throws with the reason on a problem or an unknown command.
+ * @returns Nothing. Throws, with the reason, on a problem or an unknown command.
  */
 export function runDocsSite(argv?: string[], root?: string): Promise<void>;

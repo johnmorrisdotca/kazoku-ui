@@ -1,9 +1,9 @@
-// Whether anyone can see a view: on screen (an IntersectionObserver) in a visible tab. It touches the browser only when called, so it imports on a server.
+// Tracks whether a view can be seen: on screen (an IntersectionObserver) and in a visible tab. It uses browser APIs only when called, so it can be imported on a server.
 import type { ViewController } from "./controller.ts";
 
 /**
- * Calls `tell` with whether `target` can be seen, at once and on every change. Until the observer has answered the view counts as not seen, so a view that opens off screen
- * never asks for a frame. Without `IntersectionObserver` it counts as on screen. Returns a function that stops watching.
+ * Calls `tell` with whether `target` can be seen, immediately and on every change. Until the observer first reports, the view counts as not visible, so a view that opens off screen
+ * never requests a frame. Without `IntersectionObserver` it counts as on screen. Returns a function that stops watching.
  */
 export function watchSight(target: Element, tell: (seen: boolean) => void): () => void {
   const doc = target.ownerDocument as Document | undefined;
@@ -25,7 +25,7 @@ export function watchSight(target: Element, tell: (seen: boolean) => void): () =
       });
   observer?.observe(target);
   doc?.addEventListener?.("visibilitychange", check);
-  // A scroll is told at once, in the scroll itself, so the queued frame can be cancelled before it runs. The observer agrees on the next rendering step, which can be a frame later, and that one frame would be a turn nobody can see.
+  // Check during the scroll event itself, so a queued frame can be cancelled before it runs. The observer reports only at the next rendering step, which can be a frame later, and that frame would draw a turn nobody sees.
   const onScroll = (): void => {
     const view = doc?.defaultView;
     if (view === undefined || view === null) return;
@@ -35,12 +35,12 @@ export function watchSight(target: Element, tell: (seen: boolean) => void): () =
   };
   doc?.addEventListener?.("scroll", onScroll, true);
   doc?.defaultView?.addEventListener?.("scroll", onScroll);
-  // Inserting above the view moves it off screen without a scroll event (the page was already at the top). The observer would only say so on the next frame, after the queued turn had run.
+  // Content inserted above the view can move it off screen without a scroll event (if the page was at the top). The observer would report this only on the next frame, after the queued one had run.
   const body = doc?.body;
   const mutations = typeof MutationObserver === "function" && body !== undefined && body !== null ? new MutationObserver(onScroll) : undefined;
   if (mutations !== undefined && body !== undefined && body !== null) mutations.observe(body, { childList: true });
   check();
-  // The first answer from the observer arrives in a rendering step. With the turn already held, nothing else asks for a frame, and a browser that skips rendering while the page is idle never delivers it. A task that reads the rectangle starts a turn that is already on screen, and asks for no frame when it is not.
+  // The observer's first report arrives in a rendering step. While the turn is suspended nothing else requests a frame, and a browser that skips rendering on an idle page may never deliver it. So also read the rectangle in a task: it resumes the turn if the view is on screen, and requests no frame if not.
   const soon = doc?.defaultView?.setTimeout(onScroll, 0);
   return () => {
     if (soon !== undefined) doc?.defaultView?.clearTimeout(soon);
@@ -52,7 +52,7 @@ export function watchSight(target: Element, tell: (seen: boolean) => void): () =
   };
 }
 
-/** Stops the controller's frame loop while `target` cannot be seen, and lets it go on when it can. Returns a function that stops watching and takes its hold off. */
+/** Suspends the controller's turn while `target` cannot be seen and resumes it when it can. Returns a function that stops watching and removes its suspension. */
 export function turnOnlyInSight(controller: Pick<ViewController, "suspendTurn" | "resumeTurn">, target: Element): () => void {
   let held = false;
   const stop = watchSight(target, (seen) => {

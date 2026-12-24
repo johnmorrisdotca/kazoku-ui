@@ -1,5 +1,5 @@
-// The interface parts without the elements: the tokens, the words, the icons, and the pure rules each part keeps (the scale steps, the control bar's order and its clock words, the object card's data and checks,
-// the layers panel's sources, the segmented switch's choices, the top bar's trail, the reading page's data). Nothing here touches the DOM, so it imports on a server and in a build script.
+// The interface parts without the elements: the tokens, the words, the icons, and each part's pure logic (the scale steps, the control bar's order and its clock words, the object card's data and checks,
+// the layers panel's sources, the segmented switch's choices, the top bar's trail, the reading page's data). Nothing here touches the DOM, so you can import it on a server or in a build script.
 export const TAGS = {
   iconButton: "kazoku-icon-button",
   controlBar: "kazoku-control-bar",

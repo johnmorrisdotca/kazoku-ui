@@ -1,10 +1,10 @@
-// The page's title and description, from the page's words: as the lines of <head> a build writes (so the built HTML carries them), and as a change in the browser when the reader changes language.
+// The page's title and description, taken from the page's text. A build writes them as <head> lines (so the built HTML has them), and the browser updates them when the language changes.
 import { escapeHtml, pageTitle, pickText, type PageTexts } from "./text.ts";
 import { languageOf, type Language } from "./words.ts";
 
 /**
- * The lines of `<head>` that name the page: `<title>`, the description, and the same two for a shared link (Open Graph). Write them at build time, so the built HTML carries them
- * and a search result or a shared link reads properly before any script runs. Needs no DOM.
+ * The lines of `<head>` that name the page: `<title>`, the description, and the same two for a shared link (Open Graph). Write them at build time, so the built HTML has them
+ * and search results and link previews are correct without running any script. Needs no DOM.
  *
  * @example
  * pageHeadHtml({ en: { name: "Hoshi Stars", what: "The 88 constellations", description: "A picture of each of the 88 constellations." } });
@@ -26,7 +26,7 @@ function setMeta(doc: Document, selector: string, make: () => HTMLMetaElement, c
 }
 
 /**
- * Sets `document.title` and the description (and the Open Graph pair, when the page has them) from the page's words in `language`. Returns what it set.
+ * Sets `document.title` and the description (and the Open Graph pair, when the page has them) from the page's text in `language`. Returns the values it set.
  *
  * @example
  * applyPageMeta(document, TEXTS, "ja"); // document.title is now the Japanese title
@@ -50,7 +50,7 @@ export function applyPageMeta(doc: Document, texts: PageTexts, language: Languag
 }
 
 /**
- * Sets the title and description now, and again whenever the page's `lang` changes (the language picker writes it on `<html>`). Returns a function that stops watching.
+ * Sets the title and description now, and again whenever the page's `lang` changes (the language picker sets it on `<html>`). Returns a function that stops watching.
  *
  * @example
  * const stop = watchPageMeta(document, TEXTS);

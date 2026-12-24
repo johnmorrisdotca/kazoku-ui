@@ -1,24 +1,24 @@
-// The family's clock: the moment a page shows, the speed it runs at, and whether it runs. Moved from wakusei-planets' `GameClock` (src/space/clock.ts), whose rules are kept:
-// it counts the time that really passed between two looks, never a frame's step; it has no cap of its own; a hold keeps the moment. New here: pause and play, a speed
-// that is kept while paused, an opening speed that follows the body in focus until the reader touches the speed, a reduced-motion opening that waits for Play, and
-// `onChange`. Pure, no DOM: the page gives it `performance.now()`, a test gives it a clock of its own.
+// The family's clock: the time a page shows, the speed it runs at and whether it is running. Moved from wakusei-planets' `GameClock` (src/space/clock.ts), whose rules are kept:
+// it counts the real time between two updates, not a fixed step per frame; it has no limit of its own; a pause keeps the time. New here: pause and play, a speed
+// that is kept while paused, an opening speed that follows the body in focus until the user sets the speed, a paused start for reduced motion, and
+// `onChange`. Pure, no DOM: it reads `performance.now()` in a page, and a test passes its own time source.
 
-/** A clock's sources of time: the page's monotonic clock (`performance.now()`) and the wall clock (`Date.now()`), both in milliseconds. */
+/** A clock's time sources: the page's monotonic clock (`performance.now()`) and the wall clock (`Date.now()`), both in milliseconds. */
 export interface ClockSource {
-  /** The page's monotonic clock, from which the time that has passed is taken. */
+  /** The page's monotonic clock, used to measure elapsed time. */
   now(): number;
-  /** The wall clock, for a clock that follows the real time (`"now"` at speed 1). */
+  /** The wall clock, used when the clock follows real time (`"now"` at speed 1). */
   wall(): number;
-  /** True while the tab is hidden: a hidden tab sends no `"tick"`. Left out, the document's `visibilityState` is read when there is one. */
+  /** True while the tab is hidden; no `"tick"` is sent then. Defaults to the document's `visibilityState`, if there is a document. */
   hidden?(): boolean;
 }
 
-/** Why a clock told its listeners. */
+/** Why a clock notified its listeners. */
 export type ClockReason = "tick" | "set" | "speed" | "play" | "pause";
 
-/** What a listener is told. */
+/** What a listener receives. */
 export interface ClockChange {
-  /** The moment, in milliseconds since 1970. */
+  /** The clock's time, in milliseconds since 1970. */
   time: number;
   speed: number;
   running: boolean;
@@ -27,55 +27,55 @@ export interface ClockChange {
 
 /** The clock `createFamilyClock` returns. */
 export interface FamilyClock {
-  /** The moment as of the last look, in milliseconds since 1970 (UTC, as JavaScript counts). */
+  /** The time at the last update, in milliseconds since 1970 (UTC, as in JavaScript). */
   readonly time: number;
-  /** Game seconds for each real second: 1 is real time, negative runs backwards. Kept while paused. */
+  /** Game seconds per real second: 1 is real time, negative runs backwards. Kept while paused. */
   readonly speed: number;
-  /** True while the moment moves: not paused, and the speed is not 0. */
+  /** True while time is moving: not paused and the speed is not 0. */
   readonly running: boolean;
-  /** True once the reader (or a link) has chosen the speed: from then on `openAt` leaves it alone. */
+  /** True once the user (or a link) has chosen the speed. From then on `openAt` does not change it. */
   readonly touched: boolean;
-  /** Bring the moment up to the page's clock at `now` and return it: the time that really passed since the last look, at the speed it ran at, however few frames were drawn. A paused clock keeps its moment. */
+  /** Advances the time to `now` and returns it. It adds the real time since the last update, multiplied by the speed, however few frames were drawn. A paused clock does not move. */
   advance(now?: number): number;
-  /** Set the moment: milliseconds since 1970, or `"now"` to follow the wall clock. Starts the count again from there. */
+  /** Sets the time in milliseconds since 1970, or `"now"` to follow the wall clock. Time counts on from there. */
   set(time: number | "now", now?: number): void;
-  /** The reader chooses the speed. The time up to this moment is calculated at the old speed first. From now on `openAt` leaves the speed alone. */
+  /** Sets the speed the user chose. Time up to now is first counted at the old speed. After this, `openAt` does not change the speed. */
   setSpeed(speed: number, now?: number): void;
-  /** Run from the moment held. A speed of 0 comes back to the speed the clock opened at (1 if it had none). */
+  /** Resumes from the current time. A speed of 0 returns to the last non-zero speed (if there was none, the opening speed, or 1). */
   play(now?: number): void;
-  /** Hold the moment; the speed is kept. */
+  /** Pauses the time. The speed is kept. */
   pause(now?: number): void;
   /**
-   * The speed a body first shows its motion at: the speed that the body in focus asks for. It is taken only while the reader has not touched the speed, so moving the focus from the Earth to Mars
-   * changes the pace of a clock nobody has set, and never of one somebody has. Returns whether it was taken. It does not start or stop the clock.
+   * Sets the opening speed of the body in focus, the speed at which its motion first shows. It applies only while the user has not set a speed, so moving the focus from the Earth to Mars
+   * changes the speed only if nobody has chosen one. Returns whether the speed was accepted. It does not start or stop the clock.
    */
   openAt(speed: number, now?: number): boolean;
-  /** Hear every change: a tick at most 4 a second (none while paused or in a hidden tab), and each `set`, speed change, play and pause at once. Returns the way to stop. */
+  /** Listens for changes: a tick at most 4 times a second (none while paused or in a hidden tab), and each `set`, speed change, play and pause immediately. Returns a function that stops listening. */
   onChange(listener: (change: ClockChange) => void): () => void;
 }
 
-/** What `createFamilyClock` starts from. Every part is optional: with none, the clock starts at the real time, running, at speed 1. */
+/** The options for `createFamilyClock`. All are optional: by default the clock starts at the real time, running, at speed 1. */
 export interface FamilyClockOptions {
-  /** The moment to start from, in milliseconds since 1970, or `"now"` (the default) to follow the wall clock. A link that names a time is obeyed. */
+  /** The starting time, in milliseconds since 1970, or `"now"` (the default) to follow the wall clock. Pass the time from a link here. */
   start?: number | "now";
-  /** The speed the reader or a link chose. Left out, the clock opens at `openingSpeed` and the speed is still the reader's to choose. */
+  /** The speed the user or a link chose. If omitted, the clock opens at `openingSpeed`, and the user has not yet chosen a speed. */
   speed?: number;
-  /** The speed the body in focus opens at, in game seconds for each real second (1). */
+  /** The opening speed of the body in focus, in game seconds per real second (1). */
   openingSpeed?: number;
-  /** Start paused (a link that names a pause). Left out, the clock runs, unless `reducedMotion` says to wait. */
+  /** Starts paused (for a link with a pause). If omitted, the clock runs unless `reducedMotion` is true. */
   paused?: boolean;
-  /** The reader asked for reduced motion: open paused with Play ready (the speed is the opening speed, kept for Play). Left out, the browser's `prefers-reduced-motion` is read. A link's `paused` wins. */
+  /** Whether the user asked for reduced motion: if so, the clock starts paused and Play runs it at the opening speed. Defaults to the browser's `prefers-reduced-motion`. `paused` takes priority. */
   reducedMotion?: boolean;
-  /** The page's clocks; the browser's by default (a test passes its own, such as one that gives five frames a second). */
+  /** The time sources. Defaults to the browser's. A test can pass its own, for example one that gives five frames a second. */
   source?: ClockSource;
-  /** Most often a `"tick"` is sent, in milliseconds (250, which is 4 a second). */
+  /** The minimum time between `"tick"` events, in milliseconds (250, which is 4 a second). */
   tickMs?: number;
 }
 
 const finite = (value: number | undefined, otherwise: number): number => (typeof value === "number" && Number.isFinite(value) ? value : otherwise);
 
 /**
- * Whether the reader asked their system for reduced motion. False where there is no `matchMedia` (a server, a test).
+ * Whether the user asked their system for reduced motion. False where there is no `matchMedia` (a server or a test).
  * @returns True for `prefers-reduced-motion: reduce`.
  */
 export function prefersReducedMotion(): boolean {
@@ -96,20 +96,20 @@ export function browserSource(): ClockSource {
 }
 
 /**
- * The family's clock. It advances by the time that really passed between two looks, never by a frame's step: at 86,400 times real time it moves a day for every real second on any machine,
- * however slowly it draws, so a view drawn five times a second keeps the same time as one drawn sixty. It has no cap of its own: a page that was out of sight finds the moment where the speed
- * would have taken it. Time that does not pass is not counted: a paused clock keeps the moment it had, and `play` starts the count again from there.
+ * The family's clock. It advances by the real time between two updates, not by a fixed step per frame: at 86,400 times real time it moves a day for every real second on any machine,
+ * however slowly it draws, so a view drawn five times a second shows the same time as one drawn sixty times. It has no limit of its own: a page that was out of sight jumps to where the speed
+ * would have taken it. Time spent paused is not counted: `play` resumes from where the clock stopped.
  *
- * It opens moving: with no options it starts at the real time, running, at speed 1, and a page that has a body in focus tells it that body's opening speed with `openAt` (or `openingSpeed`).
- * A link that names a time, a speed or a pause is obeyed; a reader who asked for reduced motion gets it paused, with Play ready.
+ * By default it starts at the real time, running, at speed 1. A page with a body in focus passes that body's opening speed to `openAt` (or `openingSpeed`).
+ * A time, speed or pause from a link takes priority. For a user who asked for reduced motion it starts paused, with Play ready.
  *
- * @param options - Where it starts; none by default.
+ * @param options - The starting state.
  * @returns The clock.
  * @example
  * const clock = createFamilyClock({ start: Date.UTC(2026, 0, 1), speed: 3600 });
- * clock.advance();           // the moment as of this look: an hour of game time for each real second
- * clock.pause();             // the moment is held, the speed (3600) is kept
- * clock.play();              // runs on from the moment held
+ * clock.advance();           // update the time: an hour of game time for each real second
+ * clock.pause();             // time stops; the speed (3600) is kept
+ * clock.play();              // resumes from where it stopped
  * const stop = clock.onChange(({ time, running, reason }) => console.log(reason, new Date(time).toISOString(), running));
  * stop();
  */
@@ -134,7 +134,7 @@ export function createFamilyClock(options: FamilyClockOptions = {}): FamilyClock
     const change: ClockChange = { time, speed: rate, running: running(), reason };
     for (const listener of [...listeners]) listener(change);
   };
-  /** Bring the moment up to `now` at the speed it ran at. */
+  /** Advance the time to `now` at the current speed. */
   const bring = (now: number): void => {
     if (running()) {
       if (rate === 1 && mode === "now") time = source.wall();
@@ -142,7 +142,7 @@ export function createFamilyClock(options: FamilyClockOptions = {}): FamilyClock
     }
     last = Math.max(last, now);
   };
-  /** From here the moment is the one held, not the wall clock's. */
+  /** From here on, use the stored time, not the wall clock. */
   const hold = (): void => {
     mode = time;
   };

@@ -1,6 +1,6 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// The colours: the family's variables as everywhere, and one more, --kazoku-muted, for the credit line's second weight. It is dark enough to read (7:1 on the page colours), never pale grey.
+// The colours are the family's variables plus --kazoku-muted, a secondary colour for the credit line. It has a contrast of 7:1 on the page colours, so it is never a pale grey.
 const MUTED = `
 :host { --_muted: var(--kazoku-muted, #4a4d57); }
 @media (prefers-color-scheme: dark) { :host(:not([theme="light"]):not([data-scheme="light"])) { --_muted: var(--kazoku-muted, #c0c3ce); } }
@@ -14,7 +14,7 @@ a:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
 @media (forced-colors: active) { a { border-color: ButtonText; } }
 `;
 
-// The header: one line (the package's name, what the page shows) and the links beside it; on a phone the links go under the line. No background and no bar of its own: it sits in the page's header.
+// The header: one line (the package's name, what the page shows) and the links beside it; on a phone the links go below the line. It has no background, because it sits inside the page's header.
 export const HEADER_STYLES = `${BASE_STYLES}${MUTED}${LINK}
 :host { display: block; font: 400 1rem/1.4 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; }
@@ -27,7 +27,7 @@ nav a[aria-current="page"] { background: color-mix(in srgb, var(--_ink) 10%, tra
 @media (max-width: 640px) { .line { flex-basis: 100%; } }
 `;
 
-// The credit line: always shown, never folded. Normal size is 15 px; the embed form is 13 px, in the dark second colour, with the link inline.
+// The credit line: always visible, never collapsed. The normal size is 15 px; the embed form is 13 px in the muted colour, with the link inline.
 export const CREDITS_STYLES = `${BASE_STYLES}${MUTED}${LINK}
 :host { display: block; font: 400 0.9375rem/1.45 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", "Segoe UI", sans-serif; }
 .box { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--_line); }

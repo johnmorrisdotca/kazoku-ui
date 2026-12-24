@@ -1,10 +1,10 @@
-// The object card's data and its rules, with no DOM: one layout for a star, planet, moon, galaxy, black hole or rocket, so a package fills it and does not draw its own.
+// The object card's data and its rules, with no DOM: one layout for a star, planet, moon, galaxy, black hole or rocket, so a package supplies the data instead of drawing its own card.
 import type { Bilingual } from "../shared/door.ts";
 import type { Language } from "../shared/language.ts";
 
 export type { Bilingual };
 
-/** The place a number comes from. */
+/** The source of a number. */
 export interface SourceLink {
   /** What the link says, such as "NASA Planetary Fact Sheet". */
   label: string | Bilingual;
@@ -15,17 +15,17 @@ export interface SourceLink {
 export interface CardStat {
   id: string;
   label: Bilingual;
-  /** The value. A number is written for you (`formatValue`); text is shown as given. */
+  /** The value. Numbers are formatted with `formatValue`; text is shown as given. */
   value: string | number | null | undefined;
   /** The unit, shown after the value in the same mono type: "km", "K", "AU". */
   unit?: string;
-  /** True when the page works it out for the time shown (a distance now, a phase). Such a value is never blank. */
+  /** True when the page calculates it for the time shown (a distance now, a phase). Such a value is never blank. */
   computed?: boolean;
   /** Where the number comes from. Every number has one. */
   source: SourceLink | undefined;
 }
 
-/** A button on the card: a link. The first is the filled one ("Open page"), the second outlined. */
+/** A button on the card, which is a link. The first is filled ("Open page") and the second is outlined. */
 export interface CardAction {
   label: Bilingual;
   href: string;
@@ -35,14 +35,14 @@ export interface CardAction {
 export interface ObjectCardData {
   /** The label line: the kind, such as "Planet · gas giant". */
   kind: Bilingual;
-  /** The name, with its Japanese name beside it: "Mars 火星". */
+  /** The name in English and Japanese, shown side by side: "Mars 火星". */
   name: Bilingual;
   stats: readonly CardStat[];
   primary?: CardAction;
   secondary?: CardAction;
 }
 
-/** `text` in the language, or its English when the other is empty. */
+/** `text` in the language, or the English when the text for that language is empty. */
 export const say = (text: string | Bilingual, language: Language): string => (typeof text === "string" ? text : text[language] || text.en);
 
 const SUPERSCRIPT: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
@@ -50,14 +50,14 @@ const SUPERSCRIPT: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", 
 /** An exponent as superscript characters: 27 is "²⁷", -5 is "⁻⁵". */
 export const superscript = (exponent: number): string => [...String(exponent)].map((char) => SUPERSCRIPT[char] ?? char).join("");
 
-/** A number in two pieces, for a part that draws the exponent as a real superscript: `1.898 × 10` and `27`. */
+/** A number split into mantissa and exponent, for a part that draws the exponent as a real superscript: `1.898 × 10` and `27`. */
 export interface ScientificParts {
   mantissa: string;
   exponent: number;
 }
 
 /**
- * The pieces of a very large or very small number (a size of a billion or more, or under a thousandth): "1.898" and 27 for 1.898e27. `undefined` for any number that is written in full, and for text.
+ * The two parts of a very large or very small number (a size of a billion or more, or under a thousandth): "1.898" and 27 for 1.898e27. Returns `undefined` for text and for any number that is written in full.
  * @example
  * scientificParts(1.8982e27); // { mantissa: "1.898", exponent: 27 }
  */
@@ -70,8 +70,8 @@ export function scientificParts(value: string | number | null | undefined): Scie
 }
 
 /**
- * A number as the card writes it: up to six significant figures with thousands separated, and for the very large and the very small a power of ten with a real superscript ("1.898 × 10²⁷", never "1.898e27").
- * Text is returned as it is; a missing value is "—". A part that can draw markup writes the exponent in `<sup>` from `scientificParts`; this is the same number as plain text.
+ * Formats a number as the card shows it: up to six significant figures with thousands separators. Very large and very small numbers use a power of ten with a real superscript ("1.898 × 10²⁷", never "1.898e27").
+ * Text is returned unchanged and a missing value is "—". This is the plain-text form. A part that can draw markup uses `scientificParts` and puts the exponent in `<sup>`.
  * @example
  * formatValue(142984); // "142,984"
  * formatValue(1.898e27); // "1.898 × 10²⁷"
@@ -90,8 +90,8 @@ export function formatValue(value: string | number | null | undefined): string {
 export const hasValue = (stat: CardStat): boolean => formatValue(stat.value) !== "—";
 
 /**
- * What is wrong with a card, in words, for a test or a page's own check: a number with no source, a number that is computed and shows nothing, a card with no name or no stats, a second action with no first.
- * A card with none of these returns an empty list.
+ * Lists the problems with a card as text, for a test or a page's own check: a number with no source, a computed number with no value, no name, kind or stats, or a second button without a first.
+ * Returns an empty list when there are no problems.
  */
 export function cardProblems(data: ObjectCardData): string[] {
   const problems: string[] = [];

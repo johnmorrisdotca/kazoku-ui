@@ -1,8 +1,8 @@
 import { BASE_STYLES } from "../shared/base.ts";
 
-// A box, and under it one popup: a row of kind chips, then the groups. The popup is placed over the page so opening it does not push the page down, and it fills the box's width,
-// which on a phone is the page's. The look is compact: a result is one line of name over a quieter line of detail, with its actions as small icon buttons on the right; the chips are
-// small and scroll sideways on one row. When a row carries a preview the popup has a second column for it (or, on a narrow box, a sheet opened from a Details button). On a coarse pointer (a finger) every row, icon button and chip grows to a 44 px target. Nothing moves, so there is no motion to turn off.
+// A box with one popup below it: a row of kind chips, then the groups. The popup is placed over the page, so opening it does not push the page down, and it is as wide as the box,
+// which on a phone is the page's width. It is compact: a result is a name over a smaller line of detail, with small icon buttons for actions on the right; the chips are
+// small and scroll sideways on one row. When a row has a preview the popup has a second column for it (or, on a narrow box, a sheet opened from a Details button). On a coarse pointer (touch) every row, icon button and chip grows to a 44 px target. Nothing is animated, so there is no motion to turn off.
 export const STYLES = `${BASE_STYLES}
 :host([hidden]) { display: none; }
 :host { display: block; position: relative; width: 100%; }

@@ -2,7 +2,7 @@ import { escapeHtml } from "../page-frame/text.ts";
 
 export const TAG = "kazoku-ruby";
 
-/** A piece of the written text with its reading, or null when the split is unknown. */
+/** A part of the written text with its reading, or null if the split is unknown. */
 export interface RubyPart {
   readonly char: string;
   readonly reading: string | null;

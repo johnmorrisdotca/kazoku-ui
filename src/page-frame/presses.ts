@@ -1,10 +1,10 @@
-// A page with the frame asks the browser to treat a tap as a press: on an iPhone a quick second tap on a button zooms the page in, so a double tap on a demo's button never pressed twice. `touch-action: manipulation`
-// on the document turns the double-tap zoom off for everything under it and leaves pinch zoom, scrolling and panning as they are. It is set on the document element, from a script (inline style set through the DOM, which
-// a content security policy for styles does not stop), once for however many frame elements the page has, and put back when the last of them leaves. A page that sets its own `touch-action` on the document is left alone.
+// On an iPhone, a quick second tap on a button zooms the page instead of pressing the button again. A page with the frame prevents this. `touch-action: manipulation`
+// turns off double-tap zoom for the whole document and leaves pinch zoom, scrolling and panning unchanged. It is set on the document element, from a script (inline style set through the DOM, which
+// a content security policy for styles does not block). It is set once, however many frame elements the page has, and removed with the last of them. If the page sets its own `touch-action` on the document, nothing is changed.
 
 const held = new WeakMap<Document, { count: number; ours: boolean }>();
 
-/** One frame element is on the document: ask for presses, not zooms. Returns the function that lets go. */
+/** Call when a frame element connects, to turn off double-tap zoom. Returns a function that releases this element's request. */
 export function holdPresses(doc: Document): () => void {
   const root = doc.documentElement;
   let state = held.get(doc);

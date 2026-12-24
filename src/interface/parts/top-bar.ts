@@ -1,5 +1,5 @@
-// <kazoku-top-bar>: part 8. Left, the brand, linking home, then where you are as a short trail. Right, a search field (a search icon on a phone), the language switch and, on a phone, a menu button.
-// 64 px tall on a desk, 56 on a phone. A sky view's culture switch is in the bar, never in a menu: beside the language switch on a desk, on a second line of the bar on a phone, where it fits.
+// <kazoku-top-bar>: part 8. On the left, the brand (a link home) and a short trail to the current page. On the right, a search field (a search icon on a phone), the language switch and, on a phone, a menu button.
+// 64 px tall on a desktop, 56 px on a phone. A sky view's culture switch is always in the bar, never in a menu: beside the language switch on a desktop, and on a second line on a phone.
 import { flag, h, PHONE_QUERY, setAttr, setText } from "../dom.ts";
 import { InterfacePart } from "../part.ts";
 import { PHONE, UI_BASE } from "../styles.ts";
@@ -66,10 +66,10 @@ ${PHONE} {
 `;
 
 /**
- * Attributes: `brand` (the name at the left), `home` (where the brand links; `/` by default), `culture` (the sky culture now, `western`, `japanese` or `chinese`; its presence shows the culture switch, which a sky view has),
- * `no-language` (leave out the language switch), `no-search` (leave out the search), `search-text` (the field's text), `placeholder` (what the empty field says; "Search" by default; "/" goes to the field), `placement` (`fixed` at the top by default, `absolute` or `static`), `lang`.
- * The `trail` property takes where you are (`[{ label, href? }]`; a label that is `{ en, ja }` shows both names side by side). Put links in the `menu` slot for the phone's menu, which opens under the bar.
- * The page hears `kazoku-topbar` with `{ action, value }` for a search, the culture, the language and the menu. While it is on the page it publishes its height as `--kui-top-offset` on the document, so the scale switch and the card sit just below it.
+ * Attributes: `brand` (the name on the left), `home` (where the brand links; `/` by default), `culture` (the current sky culture, `western`, `japanese` or `chinese`; if present, the culture switch is shown, for sky views),
+ * `no-language` (leave out the language switch), `no-search` (leave out the search), `search-text` (the field's text), `placeholder` (the empty field's placeholder; "Search" by default; "/" focuses the field), `placement` (`fixed` at the top by default, `absolute` or `static`), `lang`.
+ * Set the `trail` property to the path to the current page (`[{ label, href? }]`; a label that is `{ en, ja }` shows both names side by side). Put links in the `menu` slot for the phone's menu, which opens under the bar.
+ * It fires `kazoku-topbar` with `{ action, value }` for search, culture, language and menu actions. While connected, it sets its height as `--kui-top-offset` on the document, so the scale switch and the card sit just below it.
  * Parts: `bar`, `brand`, `trail`, `search`, `menu`.
  *
  * @example
@@ -93,7 +93,7 @@ export class TopBarElement extends InterfacePart {
   #deskTools!: HTMLElement;
   #resize: ResizeObserver | undefined;
 
-  /** The site's sections as links in the bar (a reading page's Now, Universe, Atlas), the current one marked; a sky view uses the trail instead. */
+  /** The site's section links (such as Now, Universe and Atlas on a reading page), with the current one marked. A sky view uses the trail instead. */
   get sections(): readonly SectionLink[] {
     return this.#sections;
   }
@@ -103,7 +103,7 @@ export class TopBarElement extends InterfacePart {
     if (this.ready) this.paint();
   }
 
-  /** Where you are. */
+  /** The trail to the current page. */
   get trail(): readonly TrailItem[] {
     return this.#trail;
   }
@@ -173,11 +173,11 @@ export class TopBarElement extends InterfacePart {
     this.#resize = new ResizeObserver(publish);
     this.#resize.observe(this);
     publish();
-    // The culture switch sits beside the language switch on a desk and on a second line on a phone: move it when the screen crosses the breakpoint.
+    // The culture switch is beside the language switch on a desktop and on a second line on a phone, so move it when the screen crosses the breakpoint.
     const query = globalThis.matchMedia?.(PHONE_QUERY);
     const moved = (): void => this.paint();
     query?.addEventListener("change", moved);
-    // "/" goes to the search field, as on most sites, unless the reader is typing somewhere.
+    // "/" focuses the search field, as on most sites, unless the user is typing.
     const slash = (event: KeyboardEvent): void => {
       const from = event.composedPath()[0] as HTMLElement | undefined;
       if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey || this.hasAttribute("no-search")) return;
@@ -229,7 +229,7 @@ export class TopBarElement extends InterfacePart {
     if (culture !== null && culture !== "") this.#culture.setAttribute("value", culture);
     const shown = this.hasAttribute("culture");
     this.#cultureHolder.hidden = !shown;
-    // On a phone the culture switch moves to the bar's second line; one switch, moved, never two.
+    // On a phone the culture switch moves to the bar's second line. The same element is moved, so there is only ever one.
     const phone = globalThis.matchMedia?.(PHONE_QUERY).matches === true;
     const home = shown && phone ? this.#sub : this.#cultureHolder;
     if (this.#culture.parentElement !== home) home.append(this.#culture);

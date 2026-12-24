@@ -1,6 +1,6 @@
-// The labels, in English, Japanese and French. Every key is in all three; a test holds that.
+// The labels, in English, Japanese and French. A test checks that every key is in all three.
 export interface SpeedWords {
-  /** The name of the group of buttons, said by a screen reader and shown before them. */
+  /** The group's name, shown before the buttons and read by a screen reader. */
   group: string;
 }
 

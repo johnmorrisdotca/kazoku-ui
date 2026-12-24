@@ -1,7 +1,7 @@
 // The segmented switch's choices, with no DOM: parsing `options`, the language pair and the sky cultures.
 import type { InterfaceWords } from "./words.ts";
 
-/** One segment: the value it stands for and what it says. */
+/** One segment: its value and label. */
 export interface Segment {
   value: string;
   label: string;
@@ -13,7 +13,7 @@ export const LANGUAGE_SEGMENTS: readonly Segment[] = [
   { value: "ja", label: "日本語" },
 ];
 
-/** The sky culture switch, in the reader's language. */
+/** The sky culture switch, in the user's language. */
 export function cultureSegments(words: Pick<InterfaceWords, "western" | "japanese" | "chinese">): Segment[] {
   return [
     { value: "western", label: words.western },

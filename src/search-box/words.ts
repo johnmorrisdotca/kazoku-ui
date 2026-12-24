@@ -1,22 +1,22 @@
-// The search box's labels, in English, Japanese and French. Every key is in all three; a test holds that. Result names are not here: the page's source returns those in the reader's language.
+// The search box's labels in English, Japanese and French. A test checks that each has every key. Result names are not here: the page's source returns those in the user's language.
 export interface SearchBoxWords {
   /** The box's accessible name and its placeholder. */
   search: string;
   /** The name of the row of kind chips. */
   kinds: string;
-  /** The chip that clears the narrowing. */
+  /** The chip that shows all kinds again. */
   all: string;
   /** The row that narrows to one group. `{n}` is the group's total. */
   seeAll: string;
-  /** The row that draws the next window of a narrowed group. */
+  /** The row that draws the next batch of a narrowed group. */
   showMore: string;
   /** The count line under a narrowed list that has more rows than are drawn. `{n}` is the rows drawn, `{total}` the group's total. */
   showing: string;
-  /** What the popup says when nothing matches. */
+  /** The popup's message when nothing matches. */
   empty: string;
-  /** What the popup says while an answer is on its way. */
+  /** The popup's message while a search is running. */
   searching: string;
-  /** What the popup says when the page's source fails. */
+  /** The popup's message when the page's source fails. */
   failed: string;
   /** The name of the popup of results. */
   results: string;
@@ -24,13 +24,13 @@ export interface SearchBoxWords {
   countOne: string;
   /** Several results, as a phrase. `{n}` is the number. */
   countMany: string;
-  /** Said once an answer arrives: how many in all, then the kinds. `{count}` is the phrase for the total, `{kinds}` the list. */
+  /** Announced when an answer arrives: how many in all, then the kinds. `{count}` is the phrase for the total, `{kinds}` the list. */
   announce: string;
   /** One kind and its count inside the announcement. `{label}` is the kind's name, `{n}` its total. */
   kindCount: string;
   /** What separates the kinds in the announcement, and a kind from its count once narrowed. */
   join: string;
-  /** What a row without actions of its own does, as an action id's label. */
+  /** The label of the default action, for rows without actions of their own. */
   open: string;
   /** The name of the button that holds the actions that do not fit on a narrow row. */
   more: string;
@@ -38,7 +38,7 @@ export interface SearchBoxWords {
   on: string;
   /** A toggle action's new state when it is off. */
   off: string;
-  /** The name of the preview pane (a region), and what is said when its sheet opens on a narrow screen. */
+  /** The name of the preview pane (a region), also announced when its sheet opens on a narrow screen. */
   preview: string;
   /** What the pane says before a row is highlighted. */
   previewHint: string;
@@ -147,7 +147,7 @@ export const WORDS: Record<Language, SearchBoxWords> = {
 export const languageOf = (lang: string | null | undefined): Language => (/^fr\b/i.test(lang ?? "") ? "fr" : /^ja\b/i.test(lang ?? "") ? "ja" : "en");
 
 /**
- * The words for a language, with any key a page wants said another way replaced.
+ * The words for a language, with the page's overrides applied.
  *
  * @example
  * wordsFor("en", { search: "Find a star" }).search; // "Find a star"

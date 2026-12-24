@@ -1,13 +1,13 @@
-// What the embed panel's page-facing functions are told and what its event carries, and the credit line's shape. Moved out of element.ts as it was; element.ts re-exports them.
+// Types for the arguments of the embed panel's callbacks, its event detail and the credit line. element.ts re-exports them.
 import type { CreditPart } from "../shared/credit-parts.ts";
 
-/** What the page's `generate`, `preview`, `credits` and `note` functions are told. */
+/** The argument passed to the page's `generate`, `preview`, `credits` and `note` functions. */
 export interface EmbedContext {
   /** The tab: `html`, `module`, `react`, `vue`, `angular`, `svelte`, `iframe`, or one the page added. */
   kind: string;
-  /** The size chosen, in pixels across. */
+  /** The selected width in pixels. */
   size: number;
-  /** True when the text is for the picture beside the code, not for the reader to copy: a page may use a relative address there so the picture works from where the page is. */
+  /** True when the text is for the picture beside the code, not for the user to copy. The page may then use a relative address so the preview works where the page is served. */
   preview: boolean;
 }
 
@@ -15,11 +15,11 @@ export interface EmbedContext {
 export interface EmbedChangeDetail {
   kind: string;
   size: number;
-  /** The picker's choice (an item's `id`), or an empty text where there is no built-in picker. */
+  /** The picker's selection (an item's `id`), or an empty string without a built-in picker. */
   value: string;
-  /** The text to copy now. */
+  /** The current code to copy. */
   code: string;
-  /** `init` (once, when it comes up), `kind` (a tab), `size` (a size button), `pick` (the picker) or `set` (a property or attribute). */
+  /** `init` (once, at startup), `kind` (a tab), `size` (a size button), `pick` (the picker) or `set` (a property or attribute). */
   reason: "init" | "kind" | "size" | "pick" | "set";
 }
 
@@ -27,8 +27,8 @@ export type Text = string | ((context: EmbedContext) => string);
 
 
 /**
- * The credit line: a text, its pieces (some of them links), or a function of the choices that gives either; a function
- * that gives anything else gives no credit.
+ * The credit line: a string, a list of pieces (some of them links), or a function of the choices that returns either. If the function
+ * returns anything else, no credit is shown.
  *
  * @example
  * ```ts

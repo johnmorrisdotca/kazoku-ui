@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// kazoku-wording [folder]: print the words that docs/writing-style.md replaces, in the English of the package in the folder.
+// kazoku-wording [folder]: print the words in the package's English that docs/writing-style.md says to replace.
 import console from "node:console";
 import process from "node:process";
 import { wordingOf } from "./index.mjs";

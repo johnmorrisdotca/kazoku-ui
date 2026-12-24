@@ -1,6 +1,6 @@
 export const DEFAULT_MAX = 10;
 
-/** Read a positive integer limit, or use the default. */
+/** Parses a positive integer limit, or returns the default. */
 export function parseMax(value: string | null): number {
   const max = Number(value);
   return Number.isSafeInteger(max) && max > 0 ? max : DEFAULT_MAX;
@@ -8,7 +8,7 @@ export function parseMax(value: string | null): number {
 
 const keyOf = (text: string): string => text.trim().normalize("NFKC").toLowerCase();
 
-/** Read a stored JSON array, dropping invalid, empty and duplicate entries. */
+/** Parses a stored JSON array, dropping invalid, empty and duplicate entries. */
 export function parseHistory(value: string | null, max = DEFAULT_MAX): string[] {
   if (!value) return [];
   let stored: unknown;
@@ -32,19 +32,19 @@ export function parseHistory(value: string | null, max = DEFAULT_MAX): string[] 
   return items;
 }
 
-/** Move a query to the front, keeping the latest spelling and at most `max` entries. */
+/** Moves a query to the front, keeping its latest spelling and at most `max` entries. */
 export function rememberSearch(items: readonly string[], text: string, max = DEFAULT_MAX): string[] {
   const query = text.trim();
   return (query ? [query, ...removeSearch(items, query)] : items).slice(0, max);
 }
 
-/** Remove every spelling of a query with the same case- and width-insensitive key. */
+/** Removes every entry that matches a query, ignoring case and width. */
 export function removeSearch(items: readonly string[], text: string): string[] {
   const key = keyOf(text);
   return items.filter((item) => keyOf(item) !== key);
 }
 
-/** Keep matching queries in their existing order. An empty query matches every entry. */
+/** Returns the matching queries in their existing order. An empty query matches all. */
 export function filterSearches(items: readonly string[], text: string): string[] {
   const key = keyOf(text);
   return items.filter((item) => keyOf(item).includes(key));

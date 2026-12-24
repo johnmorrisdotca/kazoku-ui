@@ -1,7 +1,7 @@
-// The time scrubber's maths, with no DOM, so a server can read a date and a test can step one. Dates are UTC days counted in milliseconds; the time of day is always midnight.
+// The time scrubber's maths, with no DOM, so a server can parse dates and tests can step them. Dates are UTC days counted in milliseconds; the time of day is always midnight.
 import type { Language } from "../shared/language.ts";
 
-/** The scales, coarse to fine. The scale is how far one arrow key moves and how much of the track one drag covers. */
+/** The scales, coarse to fine. The scale sets how far an arrow key moves and how much time the track covers. */
 export const SCALES = ["year", "month", "day"] as const;
 /** An instant range adds the hour and the minute. */
 export const INSTANT_SCALES = [...SCALES, "hour", "minute"] as const;
@@ -12,21 +12,21 @@ export const DATE_KEY = "date";
 export const DAY_MS = 86_400_000;
 export const HOUR_MS = 3_600_000;
 export const MINUTE_MS = 60_000;
-/** An instant range shorter than this shows the time of day everywhere, and puts its ticks on hours or minutes. */
+/** An instant range shorter than this shows the time of day everywhere, and puts ticks on hours or minutes. */
 export const SHORT_RANGE_MS = 3 * DAY_MS;
-/** The range when a page names none. */
+/** The start of the default range. */
 export const DEFAULT_FROM = "1900-01-01";
 export const DEFAULT_TO = "2100-12-31";
 
-/** The scale a `scale` value names, or `year` for anything else. The hour and the minute are scales only for an instant range. */
+/** Parses a `scale` value; anything else gives `year`. Hour and minute are valid only for an instant range. */
 export const scaleOf = (value: string | null | undefined, instant = false): Scale => ((instant ? INSTANT_SCALES : SCALES) as readonly string[]).includes(value ?? "") ? (value as Scale) : "year";
 
-/** The scale one step coarser: a month's Page Up moves a year. A year has none coarser, so it moves ten years. */
+/** The next larger scale: Page Up at the month scale moves a year. The year scale has none larger, so it moves ten years. */
 export const coarserOf = (scale: Scale): Scale | "decade" => (scale === "minute" ? "hour" : scale === "hour" ? "day" : scale === "day" ? "month" : scale === "month" ? "year" : "decade");
 
 const pad = (n: number, width = 2): string => String(Math.abs(n)).padStart(width, "0");
 
-/** Midnight UTC of a year, month (1 to 12) and day, with a month or day that is too big clamped to the month's last day. Years 0 to 99 stay themselves. */
+/** Midnight UTC of a year, month (1 to 12) and day, with a month or day that is too large clamped. Years 0 to 99 are not shifted to 1900. */
 export function utc(year: number, month: number, day: number): number {
   const last = daysIn(year, month);
   const date = new Date(0);
@@ -54,8 +54,8 @@ export function isoDate(ms: number): string {
 }
 
 /**
- * Reads a date a reader typed: `2026-11-17`, `2026/11/17`, `2026.11.17`, `2026年11月17日`, `2026-11` (the 1st) or `2026` (January 1st). Full-width digits are fine.
- * @returns The moment, or null when it is not a real date (`2026-02-30` is not one).
+ * Parses a date typed by a user: `2026-11-17`, `2026/11/17`, `2026.11.17`, `2026年11月17日`, `2026-11` (the 1st) or `2026` (January 1st). Full-width digits are fine.
+ * @returns The time, or null if it is not a real date (`2026-02-30` is not one).
  */
 export function parseDate(text: string | null | undefined): number | null {
   const clean = (text ?? "").trim().replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10));
@@ -68,7 +68,7 @@ export function parseDate(text: string | null | undefined): number | null {
   return utc(year, month, day);
 }
 
-/** The reader's own way to write a date: `2026-11-17` in English and French, `2026年11月17日` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026年11月17日 9:30 UTC`. */
+/** Formats a date for the user's language: `2026-11-17` in English and French, `2026年11月17日` in Japanese. With `timed`, the UTC time of day follows: `2026-11-17 09:30 UTC`, `2026年11月17日 9:30 UTC`. */
 export function fieldText(ms: number, language: Language, timed = false): string {
   const { year, month, day } = partsOf(ms);
   const date = language === "ja" ? `${year}年${month}月${day}日` : isoDate(ms);
@@ -87,13 +87,13 @@ export function clockText(ms: number, seconds = false): string {
   return seconds || date.getUTCSeconds() !== 0 ? `${base}:${pad(date.getUTCSeconds())}` : base;
 }
 
-/** The UTC midnight that starts the day of a moment. */
+/** The UTC midnight at the start of the day of a time. */
 export const dayStart = (ms: number): number => Math.floor(ms / DAY_MS) * DAY_MS;
 
 /**
- * Reads a date, or a date and a time of day, a reader typed or a page wrote: `2026-11-17`, `2026-11-17T09:30`, `2026-11-17 09:30:15`, `2026-11-17T09:30:15Z`, `2026-11-17T18:30+09:00`, `2026年11月17日 9:30`.
+ * Parses a date, or a date and time, typed by a user or set by a page: `2026-11-17`, `2026-11-17T09:30`, `2026-11-17 09:30:15`, `2026-11-17T09:30:15Z`, `2026-11-17T18:30+09:00`, `2026年11月17日 9:30`.
  * A time without an offset is UTC. A date alone is its UTC midnight.
- * @returns The instant in milliseconds, or null when it is not a real one.
+ * @returns The instant in milliseconds, or null if it is not a real one.
  */
 export function parseInstant(text: string | null | undefined): number | null {
   const clean = (text ?? "").trim().replace(/[０-９]/g, (digit) => String(digit.charCodeAt(0) - 0xff10)).replace(/：/g, ":");
@@ -116,7 +116,7 @@ export function parseInstant(text: string | null | undefined): number | null {
   return day + hour * HOUR_MS + minute * MINUTE_MS + second * 1000 - offset;
 }
 
-/** Whether a `from`, `to` or `value` carries a time of day, which makes a range an instant range. */
+/** Whether a `from`, `to` or `value` includes a time of day, which makes a range an instant range. */
 export const hasTime = (text: string | null | undefined): boolean => /\d[Tt\s]\s*\d{1,2}[:：]\d{2}/.test(text ?? "");
 
 const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -124,7 +124,7 @@ const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juill
 const MONTHS_FR_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juill.", "août", "sept.", "oct.", "nov.", "déc."];
 const dayFr = (day: number): string => (day === 1 ? "1er" : String(day));
 
-/** What a screen reader says for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026年11月17日` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`. */
+/** The text a screen reader reads for the value: `2026` at the year scale, `November 2026` at the month scale, `17 November 2026` at the day (`2026年11月17日` in Japanese, `17 novembre 2026` in French). With `timed` (the hour and minute scales, or a short instant range) it is always the day and the time: `17 November 2026, 09:30 UTC`. */
 export function valueText(ms: number, scale: Scale, language: Language, timed = false): string {
   const { year, month, day } = partsOf(ms);
   if (timed) scale = "day";
@@ -135,8 +135,8 @@ export function valueText(ms: number, scale: Scale, language: Language, timed = 
 }
 
 /**
- * Moves a moment by `n` years, months, days, hours or minutes. A year or month that lands past the end of the month (31 March plus a month) keeps the month and takes its last day.
- * A year or a month lands on midnight, unless `keepTime` (an instant range) says to keep the time of day.
+ * Moves a time by `n` years, months, days, hours or minutes. If the result would be past the end of the month (31 March plus a month), it uses the last day of that month.
+ * Year and month steps go to midnight unless `keepTime` is true (for an instant range).
  */
 export function stepBy(ms: number, unit: Scale, n: number, keepTime = false): number {
   if (unit === "minute") return ms + n * MINUTE_MS;
@@ -151,7 +151,7 @@ export function stepBy(ms: number, unit: Scale, n: number, keepTime = false): nu
 
 export const clamp = (ms: number, from: number, to: number): number => Math.min(Math.max(ms, from), to);
 
-/** The stretch of time the track shows: the whole range at the year scale, the current year at the month scale, the current month at the day scale. */
+/** The time span the track shows: the whole range at the year scale, the current year at the month scale, the current month at the day scale. */
 export function windowFor(ms: number, scale: Scale, from: number, to: number, instant = false): { start: number; end: number } {
   const { year, month } = partsOf(ms);
   if (scale === "year") return { start: from, end: to };
@@ -160,17 +160,17 @@ export function windowFor(ms: number, scale: Scale, from: number, to: number, in
   else if (scale === "day") window = { start: utc(year, month, 1), end: stepBy(utc(year, month, 1), "month", 1) };
   else if (scale === "hour") window = { start: dayStart(ms), end: dayStart(ms) + DAY_MS };
   else window = { start: Math.floor(ms / HOUR_MS) * HOUR_MS, end: Math.floor(ms / HOUR_MS) * HOUR_MS + HOUR_MS };
-  // an instant range shows only what the range holds, so a short mission fills the track at every scale
+  // an instant range shows only times within the range, so a short mission fills the track at every scale
   return instant ? { start: Math.min(Math.max(window.start, from), to), end: Math.max(Math.min(window.end, to), from) } : window;
 }
 
-/** Where a moment sits on the track, 0 to 1. */
+/** A time's position on the track, 0 to 1. */
 export const fractionOf = (ms: number, window: { start: number; end: number }): number => (window.end === window.start ? 0 : clamp((ms - window.start) / (window.end - window.start), 0, 1));
 
 /**
- * The moment a point on the track means, snapped to the scale: the year under the pointer (month and day kept, clamped), the month (day kept) or the day.
+ * The time at a point on the track, snapped to the scale: the year under the pointer (keeping month and day, clamped), the month (keeping the day) or the day.
  * @param fraction 0 to 1 along the track.
- * @param current The moment now, whose finer parts are kept.
+ * @param current The current time, whose smaller units are kept.
  */
 export function momentAt(fraction: number, scale: Scale, current: number, from: number, to: number, instant = false): number {
   const window = windowFor(current, scale, from, to, instant);
@@ -187,10 +187,10 @@ export function momentAt(fraction: number, scale: Scale, current: number, from: 
   return clamp(next, from, to);
 }
 
-/** What a key does to the date: a step of some unit, or a jump to the start or the end of the range. Null for a key the slider ignores. */
+/** What a key does: step by a unit, or jump to the start or end of the range. */
 export type KeyMove = { to: "from" | "to" } | { by: number; unit: Scale };
 
-/** Arrow keys step one of the scale; Page Up and Page Down step one of the next coarser scale (ten years at the year scale); Home and End go to the ends of the range. */
+/** Arrow keys step by one unit of the scale, Page Up and Page Down by one of the next larger scale (ten years at the year scale), and Home and End go to the ends of the range. Returns null for other keys. */
 export function keyMove(key: string, scale: Scale): KeyMove | null {
   const coarser = coarserOf(scale);
   const page = coarser === "decade" ? { by: 10, unit: "year" as const } : { by: 1, unit: coarser };
@@ -205,7 +205,7 @@ export function keyMove(key: string, scale: Scale): KeyMove | null {
   }
 }
 
-/** Applies a key move to a moment and keeps it inside the range. */
+/** Applies a key move to a time and limits it to the range. */
 export function applyMove(ms: number, move: KeyMove, from: number, to: number, keepTime = false): number {
   if ("to" in move) return move.to === "from" ? from : to;
   return clamp(stepBy(ms, move.unit, move.by, keepTime), from, to);
@@ -220,7 +220,7 @@ export function ticksFor(window: { start: number; end: number }, scale: Scale, l
     if (ms >= window.start && ms <= window.end) out.push({ fraction: fractionOf(ms, window), label });
   };
   if (instant && (scale === "hour" || scale === "minute" || window.end - window.start <= SHORT_RANGE_MS)) {
-    // a short stretch: a tick on a round time of day, six steps at most (so seven ticks); midnight is named by its date
+    // a short span: ticks at round times of day, at most six steps (seven ticks); midnight is labelled with its date
     const span = window.end - window.start;
     const step = TICK_STEPS.find((candidate) => span / candidate <= 6) ?? DAY_MS;
     for (let at = Math.ceil(window.start / step) * step; at <= window.end; at += step) {
