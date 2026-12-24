@@ -926,6 +926,7 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 .docs-search input { flex: 1 1 auto; width: 100%; }
 .docs-search button, .docs-search-big button { white-space: nowrap; flex: none; }
 .docs-content { min-width: 0; line-height: 1.6; max-width: 80ch; }
+.docs-content:focus-visible { outline: none; }
 .docs-layout > main.docs-content { margin: 0; padding: 0 0 20px; width: 100%; }
 .docs-page > main.docs-content { margin: 0 auto; padding: 0 0 20px; }
 .docs-content > * { max-width: 100%; }

@@ -5,7 +5,7 @@ import { sortTables, tableOrder } from "../src/docs-site/sort-tables.mjs";
 
 // The tables of a docs page, put on a page with the family's stylesheet: a heading sorts its column.
 
-const TABLE = `<main class="docs-content" lang="en"><div class="fam-table-box"><table>
+const TABLE = `<main class="docs-content" lang="en" tabindex="-1"><div class="fam-table-box"><table>
 <thead><tr><th>Package</th><th data-number="true">Time</th><th><a href="#size">Size</a></th></tr></thead>
 <tbody><tr><td>menu</td><td>20 µs</td><td>5 kB</td></tr><tr><td>clock</td><td>0.9 ms</td><td>–</td></tr><tr><td>Ruby</td><td>300 ns</td><td>12 kB</td></tr></tbody>
 </table></div></main>`;
@@ -45,4 +45,11 @@ test("the keyboard sorts too, one column at a time, and a heading with a link ke
   await expect(page.locator("th a")).toHaveAttribute("href", "#size");
   const found = await new AxeBuilder({ page }).include("table").analyze();
   expect(found.violations.map(({ id }) => id)).toEqual([]);
+});
+
+test("a click in the text and then a key draw no outline around the whole text", async ({ page }) => {
+  await open(page);
+  await page.locator("main.docs-content").focus();
+  await page.keyboard.press("Shift");
+  expect(await page.locator("main.docs-content").evaluate((main) => [document.activeElement === main, getComputedStyle(main).outlineStyle])).toEqual([true, "none"]);
 });
