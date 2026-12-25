@@ -1,5 +1,5 @@
 // The closest known word to a search. It is loaded only when a search asks for it, and is the one place that imports Ludishtein.
-import { closest } from "@johnmorrisdotca/ludishtein";
+import { closest } from "@johnmorrisdotca/ludishtein/small";
 
 const fold = (text: string): string => text.normalize("NFKC").toLowerCase();
 

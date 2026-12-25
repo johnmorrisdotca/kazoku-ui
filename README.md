@@ -144,9 +144,9 @@ On a page without a bundler, use an import map to give the address of each subpa
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
 
-A page that uses the collection picker's “Did you mean” without a bundler also maps `@johnmorrisdotca/ludishtein` to its `dist/index.js`. Without that line the picker works, with no suggestion.
+A page that uses the collection picker's “Did you mean” without a bundler also maps `@johnmorrisdotca/ludishtein/small` to its `dist/small.js`. Without that line the picker works, with no suggestion.
 
-バンドラーを使わないページで、コレクションピッカーの「もしかして」を使うときは、インポートマップに `@johnmorrisdotca/ludishtein`（`dist/index.js`）も指定します。この行がなくてもピッカーは動き、提案が出ないだけです。
+バンドラーを使わないページで、コレクションピッカーの「もしかして」を使うときは、インポートマップに `@johnmorrisdotca/ludishtein/small`（`dist/small.js`）も指定します。この行がなくてもピッカーは動き、提案が出ないだけです。
 
 ## Examples / 使用例
 

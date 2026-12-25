@@ -572,7 +572,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@johnmorrisdotca/ludishtein": "^1.0.1"
+    "@johnmorrisdotca/ludishtein": "^1.1.0"
   },
   "peerDependencies": {
     "three": ">=0.160.0",

@@ -38,7 +38,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 各`define`ファイルは、必要なファイルを相対パスでインポートするので、自分が書く名前だけをマップすれば足ります。バンドラーなら、同じファイルを`node_modules`から、マップなしで配信します。
 
-コレクションピッカーは、検索で何も見つからないとき、「もしかして」のために`@johnmorrisdotca/ludishtein`も読み込みます。使うには、マップに`"@johnmorrisdotca/ludishtein": "/node_modules/@johnmorrisdotca/ludishtein/dist/index.js"`を加えます。この行がなくてもピッカーは動き、提案が出ないだけです。jsDelivrの`+esm`のように、インポートを書き換えるCDNでは、この行は要りません。
+コレクションピッカーは、検索で何も見つからないとき、「もしかして」のために`@johnmorrisdotca/ludishtein/small`も読み込みます。使うには、マップに`"@johnmorrisdotca/ludishtein/small": "/node_modules/@johnmorrisdotca/ludishtein/dist/small.js"`を加えます。この行がなくてもピッカーは動き、提案が出ないだけです。jsDelivrの`+esm`のように、インポートを書き換えるCDNでは、この行は要りません。
 
 ## React
 
