@@ -77,3 +77,80 @@ test("the top bar's search stays open on a phone", async ({ page }) => {
   await composing(field, "Escape");
   await expect(field).toBeVisible();
 });
+
+test("the search box picks nothing, moves nothing and keeps the text", async ({ page }) => {
+  await page.goto("/search-box.html");
+  const box = page.locator("kazoku-search-box");
+  const input = box.locator("input");
+  await composing(page.locator("body"), "/");
+  await expect(input).not.toBeFocused();
+  await page.locator("body").press("/");
+  await expect(input).toBeFocused();
+  await input.fill("mars");
+  await expect(box.locator("[role=row][data-i]").first()).toBeVisible();
+  const picked = await page.locator("#picked").textContent();
+  await composing(input, "ArrowDown");
+  await expect(input).not.toHaveAttribute("aria-activedescendant", /./);
+  await input.press("ArrowDown");
+  await expect(input).toHaveAttribute("aria-activedescendant", /./);
+  await composing(input, "Enter");
+  await composing(input, "Escape");
+  await expect(input).toHaveValue("mars");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#picked")).toHaveText(picked);
+  await input.press("Enter");
+  await expect(page.locator("#picked")).not.toHaveText(picked);
+});
+
+test("recent searches remember nothing, move nothing and stay open", async ({ page }) => {
+  await page.goto("/recent-searches.html");
+  const recent = page.locator("kazoku-recent-searches");
+  const input = page.locator("#query");
+  await recent.evaluate((history) => history.remember("maple"));
+  await input.focus();
+  await expect(recent.locator(".pick")).toHaveText(["maple"]);
+  await composing(input, "ArrowDown");
+  await expect(recent.locator("[data-active]")).toHaveCount(0);
+  await input.fill("cedar");
+  await composing(input, "Enter");
+  await input.fill("");
+  await expect(recent.locator(".pick")).toHaveText(["maple"]);
+  await composing(input, "Escape");
+  await composing(recent.locator(".pick"), "Escape");
+  await expect(recent.locator("section")).toBeVisible();
+  await input.fill("cedar");
+  await input.press("Enter");
+  await input.fill("");
+  await expect(recent.locator(".pick")).toHaveText(["cedar", "maple"]);
+});
+
+test("the view controls leave the view as it is", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("kazoku-view-controls .bar")).toBeVisible();
+  const state = () => page.evaluate(() => ({ ...document.querySelector("kazoku-view-controls").state }));
+  const before = await state();
+  const scene = page.locator("#scene");
+  await scene.focus();
+  await composing(scene, "ArrowRight");
+  await composing(scene, "+");
+  expect(await state()).toMatchObject({ yaw: before.yaw, zoom: before.zoom });
+  await page.keyboard.press("ArrowRight");
+  expect((await state()).yaw).not.toBe(before.yaw);
+});
+
+test("pan and zoom leave the view as it is", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    const { createPanZoomController } = await import("/dist/pan-zoom/index.js");
+    const map = Object.assign(document.createElement("div"), { id: "map", tabIndex: 0 });
+    map.style.cssText = "width: 300px; height: 200px";
+    document.body.append(map);
+    const controller = createPanZoomController({ onChange: (view) => (map.dataset.view = JSON.stringify(view)) });
+    controller.bind(map);
+  });
+  const map = page.locator("#map");
+  for (const key of ["ArrowRight", "+", "Home"]) await composing(map, key);
+  await expect(map).not.toHaveAttribute("data-view", /./);
+  await map.press("ArrowRight");
+  await expect(map).toHaveAttribute("data-view", /./);
+});

@@ -62,7 +62,7 @@
 //                                            the site was built, "View source" and "Edit on GitHub"
 //   site/docs/changelog.html, search.html    the changelog, rendered; search (Pagefind, built here, run in the browser)
 //   site/docs/ja/…                           the same pages in Japanese (the reference's descriptions stay English)
-//   site/docs/did-you-mean.js                the words a search can suggest, loaded with the first search
+//   site/docs/did-you-mean.js                the words a search can suggest, loaded when a typed word is not in the results shown
 //   site/docs/did-you-mean-text-<lang>.js    every word the pages say, so that a word on no page gets a suggestion
 //   site/docs/**/*.md                        each page as Markdown, for tools and language models
 //   site/api.html                            the old one-page reference, kept as an index with its old anchors

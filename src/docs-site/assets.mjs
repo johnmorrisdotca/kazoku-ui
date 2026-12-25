@@ -264,7 +264,16 @@ export const searchScript = (words, didYouMean = true) => `(function docsSearch(
   };
 ${didYouMean ? `  // Under the count: the closest word of the site for a typed word that no page says, as a link that searches for it.
   var words = null;
+  // A word that a shown title or excerpt says is a word of the site, so no file is needed to know it.
+  var onScreen = function (query) {
+    var shown = Array.from(list.querySelectorAll("a, a + p"), function (element) { return element.textContent; }).join("\\n").replace(/\\u200b/g, "").normalize("NFKC").toLowerCase();
+    var typed = query.normalize("NFKC").toLowerCase().match(/[\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}ー々]+|[\\p{sc=Latin}\\p{M}\\p{N}]+/gu) || [];
+    return typed.every(function (piece) {
+      return /^[\\p{sc=Latin}\\p{M}\\p{N}]/u.test(piece) ? new RegExp("(^|[^\\\\p{L}\\\\p{N}])" + piece, "u").test(shown) : shown.includes(piece);
+    });
+  };
   var suggest = function (query, mine) {
+    if (onScreen(query)) return;
     var home = new URL(document.documentElement.dataset.docsRoot, location.href);
     var lang = document.documentElement.lang;
     if (words === null) words = Promise.all([import(new URL("did-you-mean.js", home).href), import(new URL("did-you-mean-text-" + lang + ".js", home).href)]).then(function (files) {

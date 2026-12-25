@@ -8,7 +8,7 @@ const page_ = (lang, on) => `<!doctype html><html lang="${lang}" data-docs-root=
 <p id="docs-noscript"></p><p id="docs-status" role="status" aria-live="polite"></p><ol id="docs-results"></ol></main>
 <script>${searchScript(DOCS_WORDS[lang], on)}</script></body></html>`;
 const INDEX = `export const options = async () => {};
-export const search = async (query) => ({ results: query === "language" || query === "languge" ? [{ data: async () => ({ url: "#", meta: { title: "Language" }, excerpt: "language" }) }] : [] });`;
+export const search = async (query) => ({ results: query === "language" || query === "Lang" || query === "languge" ? [{ data: async () => ({ url: "#", meta: { title: "Language" }, excerpt: "language" }) }] : [] });`;
 const WORDS = `export const words = { en: ["language"], ja: ["language"] };
 export const knownIn = (latin) => (word) => latin.split(" ").includes(word);
 export const didYouMean = (query, words, inText) => (!inText(query) && (query === "langauge" || query === "languge") ? "language" : undefined);`;
@@ -30,11 +30,15 @@ for (const [lang, phrase] of [["en", "Did you mean language?"], ["ja", "もし�
     const asked = await open(page, lang);
     await page.locator("#docs-q").fill("language");
     await expect(page.locator("#docs-results li")).toHaveCount(1);
-    expect(asked.filter((path) => path.includes("did-you-mean-text-")), "the words of this language only").toEqual([`/search-test/did-you-mean-text-${lang}.js`]);
-    await expect(page.locator("#docs-status")).not.toContainText(phrase);
+    // The result shows the word, and the beginning of one, so no words are asked for.
+    await page.locator("#docs-q").fill("Lang");
+    await expect(page.locator("#docs-status")).toContainText("Lang");
+    await page.waitForTimeout(300); // an import that had started would be on the list by now
+    expect(asked.filter((path) => path.includes("did-you-mean"))).toEqual([]);
     await page.locator("#docs-q").fill("languge");
     await expect(page.locator("#docs-status")).toContainText(phrase);
     await expect(page.locator("#docs-results li"), "the results stay as they are").toHaveCount(1);
+    expect(asked.filter((path) => path.includes("did-you-mean-text-")), "the words of this language only").toEqual([`/search-test/did-you-mean-text-${lang}.js`]);
     await page.locator("#docs-q").fill("langauge");
     await expect(page.locator("#docs-status")).toContainText(phrase);
     const link = page.getByRole("status").getByRole("link", { name: "language" });
