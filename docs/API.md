@@ -11774,15 +11774,15 @@ function familyCssPath(): string;
 
 ## `@johnmorrisdotca/kazoku-ui/family-template`
 
-20 values and 5 types.
+22 values and 5 types.
 
 ```js
-import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
+import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_SECOND_GROUP, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyGroupsFor, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
 ```
 
 ### FAMILY
 
-*constant*. The packages, in the order the footer lists them.
+*constant*. The packages, one row each, in the order of their main groups.
 
 ```ts
 const FAMILY: FamilyMember[];
@@ -11860,6 +11860,14 @@ const FAMILY_PITCH_JA: Record<string, string>;
 const FAMILY_SCRIPT: string;
 ```
 
+### FAMILY_SECOND_GROUP
+
+*constant*. The id of the second group of each package that is in two.
+
+```ts
+const FAMILY_SECOND_GROUP: Record<string, string>;
+```
+
 ### FAMILY_TEMPLATE_VERSION
 
 *constant*. The day the template was last changed.
@@ -11886,10 +11894,18 @@ function familyEmbedBuilder(config: Record<string, unknown>): unknown;
 
 ### familyFooter
 
-*function*. The footer: the page's note, the install line, the licence and the family, with this package marked as the current one.
+*function*. The footer: the page's note, the install line, the licence and the family, with this package's groups first and the package marked as the current one.
 
 ```ts
 function familyFooter(options: { id: string }): string;
+```
+
+### familyGroupsFor
+
+*function*. The groups in the order a package's page lists them: its main group, its second, then the rest in the default order.
+
+```ts
+function familyGroupsFor(id: string): FamilyGroup[];
 ```
 
 ### familyHead

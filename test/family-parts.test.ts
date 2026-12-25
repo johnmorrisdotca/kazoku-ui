@@ -48,8 +48,8 @@ test("a package's own settings go inside the Menu, between the cloth and the the
   assert.match(html, /<kazoku-language-picker languages="en ja" address storage="hata\.page\.lang"><\/kazoku-language-picker>\s*<kazoku-menu which="menu"/, "the picker is in the header beside the Menu, in its default form");
 });
 
-test("the footer lists every package once and marks the one being read", () => {
-  assert.equal(template.familyFooter({ id: "hata" }).match(/aria-current="page"/g)?.length, 1);
+test("the footer marks the package being read, and no id is listed twice in FAMILY", () => {
+  assert.equal(template.familyFooter({ id: "chizu" }).match(/aria-current="page"/g)?.length, 1);
   assert.equal(new Set(template.FAMILY.map((one) => one.id)).size, template.FAMILY.length);
   assert.throws(() => template.familyFooter({ id: "no-such-package" }), /not in the family/);
 });
@@ -74,7 +74,8 @@ test("an application of the family has no npm pill and no install line, and says
 test("the README block is written from the list, found again, and replaced between its markers", () => {
   const block = readme.familyReadmeBlock("hata");
   assert.match(block, /^<!-- family:start/);
-  assert.match(block, /Hata is one of [^\n]+\n[^\n]+\n\nHata は、/);
+  assert.match(block, /Hata is one of a family [^\n]+\[See them all\]\(https:\/\/johnmorrisdotca\.github\.io\/\)\.\n[^\n]+\n\nHata は、[^\n]+\[一覧ページ\]\(https:\/\/johnmorrisdotca\.github\.io\/\)/);
+  assert.doesNotMatch(block, /one of [a-z-]+ packages|All (?!the )[a-z-]+ demos|\d 個の(パッケージ|デモ)/, "no number of packages, which would go out of date");
   assert.match(block, /\*\*Games — board \/ ボードゲーム\*\*/);
   assert.match(block, /flags as SVG\.\n {2}SVG の旗。/);
   assert.match(block, /\*\*This package is Hata\.\*\*[^\n]+\n\n\*\*このパッケージは Hata です。\*\*/);
@@ -91,12 +92,14 @@ test("the README block is written from the list, found again, and replaced betwe
 
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
-  assert.ok(block.length < template.FAMILY.length * 187, `the bilingual block is ${block.length} characters`);
-  assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, template.FAMILY.length, "one repository link each");
+  const listed = template.FAMILY.length + Object.keys(FAMILY_SECOND_GROUP).length;
+  assert.ok(block.length < listed * 187, `the bilingual block is ${block.length} characters`);
+  assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, listed, "one repository link for each listing");
   const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
   const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));
-  assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length, "one demo link for each package with a demo site");
-  assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, template.FAMILY.length, "one Japanese continuation each");
+  const twice = demos.filter((one) => FAMILY_SECOND_GROUP[one.id] !== undefined);
+  assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length + twice.length, "one demo link for each listing of a package with a demo site");
+  assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, listed, "one Japanese continuation each");
 });
 
 test("every name in the family's list is a title, never the slug", () => {
@@ -123,9 +126,38 @@ test("familyMissing names a published package the list lacks, and excuses the li
   assert.deepEqual(familyMissing(["@johnmorrisdotca/nanori", "@johnmorrisdotca/new-thing"]), ["new-thing"]);
 });
 
-test("FAMILY lists the packages in the order of its groups", () => {
-  const { FAMILY_GROUPS } = template as unknown as { FAMILY_GROUPS: { members: string[] }[] };
-  assert.deepEqual(FAMILY_GROUPS.flatMap((group) => group.members), template.FAMILY.map((one) => one.id));
+type Groups = { id: string; members: string[] }[];
+const { FAMILY_GROUPS, FAMILY_SECOND_GROUP, familyGroupsFor } = template as unknown as { FAMILY_GROUPS: Groups; FAMILY_SECOND_GROUP: Record<string, string>; familyGroupsFor(id: string): Groups };
+const groupIds = (groups: Groups): string[] => groups.map((group) => group.id);
+
+test("every package is in one or two groups, and FAMILY lists them in the order of their main groups", () => {
+  const main = FAMILY_GROUPS.flatMap((group) => group.members.filter((id) => FAMILY_SECOND_GROUP[id] !== group.id));
+  assert.deepEqual(main, template.FAMILY.map((one) => one.id));
+  const all = FAMILY_GROUPS.flatMap((group) => group.members);
+  assert.deepEqual(all.filter((id) => !main.includes(id)), [], "no member without a row in FAMILY");
+  for (const { id } of template.FAMILY) assert.equal(all.filter((member) => member === id).length, FAMILY_SECOND_GROUP[id] === undefined ? 1 : 2, id);
+  for (const [id, second] of Object.entries(FAMILY_SECOND_GROUP)) assert.ok(FAMILY_GROUPS.find((group) => group.id === second)?.members.includes(id), `${id} is listed in ${second}`);
+  for (const group of FAMILY_GROUPS) assert.deepEqual(group.members, [...group.members].sort(), group.id);
+  for (const group of FAMILY_GROUPS) assert.ok(group.members.length > 1, `${group.id} has one member`);
+});
+
+test("a package's own groups come first, and the rest keep the default order", () => {
+  const usual = groupIds(FAMILY_GROUPS);
+  assert.deepEqual(usual.slice(0, 3), ["text", "developer", "geography"]);
+  const first = (own: string[]): string[] => [...own, ...usual.filter((id) => !own.includes(id))];
+  assert.deepEqual(groupIds(familyGroupsFor("sugoroku")), first(["board"]), "one group");
+  assert.deepEqual(groupIds(familyGroupsFor("kirimoji")), first(["text", "language"]), "two groups");
+  assert.deepEqual(groupIds(familyGroupsFor("tane")), first(["random", "developer"]), "the main group first, though the second comes before it by default");
+  assert.deepEqual(groupIds(familyGroupsFor("kamon-font")), first(["fonts", "icons"]), "the main group first");
+  assert.deepEqual(groupIds(familyGroupsFor("no-such-package")), usual, "an unknown id");
+  assert.deepEqual(groupIds(FAMILY_GROUPS), usual, "the list itself is not reordered");
+});
+
+test("the footer and the README block start with the package's groups, and mark it in both", () => {
+  const footer = template.familyFooter({ id: "kirimoji" });
+  assert.deepEqual([...footer.matchAll(/data-say="family_([a-z]+)"/g)].map((found) => found[1]), groupIds(familyGroupsFor("kirimoji")));
+  assert.equal(footer.match(/<a href="[^"]*\/kirimoji\/" aria-current="page"/g)?.length, 2);
+  assert.match(readme.familyReadmeBlock("kirimoji"), /\n\*\*Text tools [^\n]+\n\n(- [^\n]+\n {2}[^\n]+\n)+\n\*\*Language /);
 });
 
 // The family's light text colours are read as WCAG's contrast ratio against the grounds they sit on, so the light palette cannot slip below AA for normal text.

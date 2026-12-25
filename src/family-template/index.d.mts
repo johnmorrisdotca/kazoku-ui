@@ -43,10 +43,18 @@ export type FamilyWordTable = Record<string, string>;
 
 /** The day the template was last changed. */
 export const FAMILY_TEMPLATE_VERSION: string;
-/** The packages, in the order the footer lists them. */
+/** The packages, one row each, in the order of their main groups. */
 export const FAMILY: FamilyMember[];
 /** The footer's groups of packages. */
 export const FAMILY_GROUPS: FamilyGroup[];
+/** The id of the second group of each package that is in two. */
+export const FAMILY_SECOND_GROUP: Record<string, string>;
+/**
+ * The groups in the order a package's page lists them: its main group, its second, then the rest in the default order.
+ * @param id A package's id. Any other value gets the default order.
+ * @returns A new list of the groups.
+ */
+export function familyGroupsFor(id: string): FamilyGroup[];
 /** The ids of packages that are not on npm yet. */
 export const FAMILY_NOT_ON_NPM: string[];
 /** The ids of members that are applications, which are never npm packages: they get no npm pill, and the footer says they run on the user's own computer. */
@@ -99,7 +107,7 @@ export function familyHeader(options: { id: string; links?: readonly HeaderLink[
  */
 export function familyUnreviewed(options: { id: string }): string;
 /**
- * The footer: the page's note, the install line, the licence and the family, with this package marked as the current one.
+ * The footer: the page's note, the install line, the licence and the family, with this package's groups first and the package marked as the current one.
  * @param options The package.
  * @returns The footer's HTML.
  */

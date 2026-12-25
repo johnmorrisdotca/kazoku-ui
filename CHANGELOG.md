@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+### Added
+
+- **The family list has groups for text tools and for icons and drawings.** “Text tools” / 「テキストツール」 has Hikidashi, Kirimoji and Ludishtein. “Icons & drawings” / 「アイコンとイラスト」 has Hako Devices, Kamon Crests and Koyomi Calendars, with Dougu Sports, Hata and Kamon Font as second members. / ファミリーの一覧に「テキストツール」と「アイコンとイラスト」の分類を追加しました。「テキストツール」には Hikidashi、Kirimoji、Ludishtein が入ります。「アイコンとイラスト」には Hako Devices、Kamon Crests、Koyomi Calendars が入ります。Dougu Sports、Hata、Kamon Font にとっては、ここが2つ目の分類です。
+- **A package can be in two groups.** Hikidashi, Kirimoji and Nanori are also under “Language”, Tane under “Developer tools”, Chikyu Earth under “Countries & places”, and Dougu Sports, Hata and Kamon Font under “Icons & drawings”. / パッケージを2つの分類に載せられるようになりました。Hikidashi、Kirimoji、Nanori は「ことばと文字」にも、Tane は「開発ツール」にも、Chikyu Earth は「国と地域」にも、Dougu Sports、Hata、Kamon Font は「アイコンとイラスト」にも載ります。
+- **`familyGroupsFor(id)` and `FAMILY_SECOND_GROUP`** are new exports of `family-template`. / `family-template` に `familyGroupsFor(id)` と `FAMILY_SECOND_GROUP` を追加しました。
+
+### Changed
+
+- **Packages moved.** Ludishtein left “Language” for “Text tools”. Hikidashi and Kirimoji now have “Text tools” as their first group. Nanori moved from “Language” to “Developer tools”. Hako Devices and Koyomi Calendars moved from “Geography & data” to “Icons & drawings”. / 一部のパッケージの分類を変えました。Ludishtein は「ことばと文字」から「テキストツール」へ移りました。Hikidashi と Kirimoji は「テキストツール」が主な分類になりました。Nanori は「ことばと文字」から「開発ツール」へ、Hako Devices と Koyomi Calendars は「地理とデータ」から「アイコンとイラスト」へ移りました。
+- **“Geography & data” is now “Countries & places”, and “Icons & drawings” replaces “Emblems & heraldry”.** The group id `emblems` is now `icons`; `geography` is unchanged. / 「地理とデータ」は「国と地域」に名前が変わり、「紋章と図案」は「アイコンとイラスト」に置き換わりました。分類の id は `emblems` が `icons` になり、`geography` は変わりません。
+- **The groups have a new default order:** text tools, developer tools, countries and places, language, icons and drawings, fonts, sports, Space Program X, then the games. / 分類の既定の順番が変わりました。テキストツール、開発ツール、国と地域、ことばと文字、アイコンとイラスト、フォント、スポーツ、Space Program X、ゲームの順です。
+- **A package's own groups come first** in its footer and README block. / パッケージのフッターと README のブロックでは、そのパッケージの分類が先頭になります。
+- **The README block no longer gives the number of packages**, which went out of date. It links to the page that lists them all. / README のブロックに書いていたパッケージの数は古くなっていたため、書くのをやめました。代わりに、すべてのパッケージの一覧ページにリンクします。
+- **The README block changes in every package.** Run `pnpm exec kazoku-family-readme` after updating kazoku-ui. / すべてのパッケージで README のブロックが変わります。kazoku-ui を更新したら `pnpm exec kazoku-family-readme` を実行してください。
+
 ## [1.20.0] - 2026-12-25
 
 ### Added

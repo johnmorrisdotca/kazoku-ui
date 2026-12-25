@@ -9,8 +9,8 @@
 //
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
-// The package's own name comes from package.json, and the number of packages is the length of FAMILY.
-import { FAMILY, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, familyRepo, familySite } from "../family-template/index.mjs";
+// The package's own name comes from package.json. The block gives no number of packages, which would go out of date; it links to the page that lists them.
+import { FAMILY, FAMILY_NOT_ON_NPM, familyGroupsFor, familyRepo, familySite } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
@@ -72,19 +72,11 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
-const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
-const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-/** A count from 0 to 99 in words. */
-const numberWord = (n) => {
-  if (n < 20) return ONES[n];
-  return TENS[Math.floor(n / 10) - 2] + (n % 10 ? `-${ONES[n % 10]}` : "");
-};
-
 /** The block for the package `id`: markers included, no trailing newline. */
 export function familyReadmeBlock(id) {
   const own = FAMILY.find((one) => one.id === id);
   if (own === undefined) throw new Error(`${id} is not in the family`);
-  const lines = FAMILY_GROUPS.flatMap((group) => [
+  const lines = familyGroupsFor(id).flatMap((group) => [
     `**${group.en === group.ja ? group.en : `${group.en} / ${group.ja}`}**`,
     "",
     ...group.members.map((memberId) => {
@@ -100,19 +92,18 @@ export function familyReadmeBlock(id) {
     }),
     "",
   ]);
-  const count = numberWord(FAMILY.length);
   return [
     FAMILY_BLOCK_START,
-    `${own.name} is one of ${count} packages, all made for the same site. Each is at`,
-    `[github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). ${own.licence === undefined ? "Each is MIT unless it says otherwise." : `${own.name} is under ${own.licence.name}; the others are under MIT unless they say otherwise.`}`,
+    `${own.name} is one of a family of small packages, all made for the same site. [See them all](https://${OWNER}.github.io/).`,
+    `Each is at [github.com/${OWNER}](https://github.com/${OWNER}) or [github.com/spxis](https://github.com/spxis). ${own.licence === undefined ? "Each is MIT unless it says otherwise." : `${own.name} is under ${own.licence.name}; the others are under MIT unless they say otherwise.`}`,
     "",
-    `${own.name} は、同じサイトのために作られた ${FAMILY.length} 個のパッケージの一つです。どのパッケージも上の2つのアカウントのどちらかにあります。${own.licence === undefined ? "特に書かれていなければ、ライセンスは MIT です。" : `${own.name} のライセンスは ${own.licence.name} です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。`}`,
+    `${own.name} は、同じサイトのために作られた小さなパッケージのファミリーの一つです。すべてのパッケージは[一覧ページ](https://${OWNER}.github.io/)で見られます。どのパッケージも上の2つのアカウントのどちらかにあります。${own.licence === undefined ? "特に書かれていなければ、ライセンスは MIT です。" : `${own.name} のライセンスは ${own.licence.name} です。ほかのパッケージは、特に書かれていなければ MIT ライセンスです。`}`,
     "",
     ...lines,
     "",
-    `**This package is ${own.name}.** All ${count} demos share one header and footer and link to each other.`,
+    `**This package is ${own.name}.** All the demos share one header and footer and link to each other.`,
     "",
-    `**このパッケージは ${own.name} です。** ${FAMILY.length} 個のデモはすべて同じヘッダーとフッターを使い、どのデモからもほかのデモに移れます。`,
+    `**このパッケージは ${own.name} です。** デモはすべて同じヘッダーとフッターを使っていて、どのデモからもほかのデモに移れます。`,
     FAMILY_BLOCK_END,
   ].join("\n");
 }
