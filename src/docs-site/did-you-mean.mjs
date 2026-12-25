@@ -1,5 +1,5 @@
-// The words the search can suggest, and the one file the search page loads when it finds nothing. Part of docs-site (see index.mjs).
-import { existsSync } from "node:fs";
+// The words the search can suggest and the words the pages say, in the files the search page loads. Part of docs-site (see index.mjs).
+import { existsSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,7 +9,20 @@ import { LANGS } from "./constants.mjs";
 // Words that join a sentence, which no search is for.
 const JOINING = new Set("all also and any are but can did does each for from had has have here how its just more most nor not off one only other out over per some such than that the their them then there they this too two very via was what when where which who why with yet you your".split(" "));
 
-const plain = (html) => html.replace(/<[^>]*>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const decode = (text) => text.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+const plain = (html) => decode(html.replace(/<[^>]*>/g, " "));
+
+/**
+ * Every Latin word and every run of Japanese that some pages say, once each. A tag inside a line, such as the colour of
+ * a piece of code, does not break a word.
+ */
+function textWords(texts) {
+  const all = texts.join("\n").normalize("NFKC").toLowerCase();
+  const once = (pattern) => [...new Set(all.match(pattern) ?? [])].sort().join(" ");
+  return { latin: once(/[\p{Script=Latin}\p{M}\p{N}]+/gu), japanese: once(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー々]+/gu) };
+}
+
+const said = (html) => decode((/<main\b[^>]*>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "").replace(/<\/?(?:a|nav|p|li|ul|ol|h[1-6]|t[dhr]|table|pre|div|br|dt|dd|section|figcaption|summary)\b[^>]*>/g, " ").replace(/<[^>]*>/g, ""));
 
 /**
  * The words of some titles, headings and names: each word of three letters or more without a digit, once. A word with one
@@ -29,8 +42,9 @@ export function suggestionWords(texts, lang = "en") {
 }
 
 /**
- * Write `docs/did-you-mean.js`: the words of the site's pages in each language, and the function that finds the closest one.
- * `extra` adds a site's own words, as they are written.
+ * Write `docs/did-you-mean.js`, the words to suggest in each language and the function that finds the closest one, and
+ * `docs/did-you-mean-text-<lang>.js`, every word the pages of that language say. `extra` adds a site's own words, as they
+ * are written.
  */
 export async function writeDidYouMean(model, pages, docs, extra = []) {
   const { build } = await import("esbuild");
@@ -39,8 +53,12 @@ export async function writeDidYouMean(model, pages, docs, extra = []) {
     const texts = pages.filter((page) => page.lang === lang && page.indexed !== false).flatMap((page) => [page.title, ...[...page.html.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/g)].map((found) => plain(found[2]))]);
     return [lang, [...extra, ...suggestionWords([...names, ...texts], lang)]];
   }));
+  for (const lang of LANGS) {
+    const { latin, japanese } = textWords([...words[lang], ...pages.filter((page) => page.lang === lang && page.indexed !== false).flatMap((page) => [page.title, said(page.html)])]);
+    writeFileSync(join(docs, `did-you-mean-text-${lang}.js`), `export const latin=${JSON.stringify(latin)};\nexport const japanese=${JSON.stringify(japanese)};\n`);
+  }
   const helper = ["../shared/did-you-mean.js", "../shared/did-you-mean.ts"].map((path) => fileURLToPath(new URL(path, import.meta.url))).find((path) => existsSync(path));
   const outfile = join(docs, "did-you-mean.js");
-  await build({ stdin: { contents: `export { didYouMean } from ${JSON.stringify(helper)};\nexport const words = ${JSON.stringify(words)};\n`, resolveDir: dirname(helper) }, outfile, bundle: true, format: "esm", minify: true, charset: "utf8", logLevel: "silent" });
+  await build({ stdin: { contents: `export { didYouMean, knownIn } from ${JSON.stringify(helper)};\nexport const words = ${JSON.stringify(words)};\n`, resolveDir: dirname(helper) }, outfile, bundle: true, format: "esm", minify: true, charset: "utf8", logLevel: "silent" });
   return { outfile, words };
 }

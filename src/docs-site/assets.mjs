@@ -262,10 +262,16 @@ export const searchScript = (words, didYouMean = true) => `(function docsSearch(
     });
     return loaded;
   };
-${didYouMean ? `  // Under "nothing matches": the closest word of the site, as a link that searches for it. Its file is loaded only here.
+${didYouMean ? `  // Under the count: the closest word of the site for a typed word that no page says, as a link that searches for it.
+  var words = null;
   var suggest = function (query, mine) {
-    import(new URL("did-you-mean.js", new URL(document.documentElement.dataset.docsRoot, location.href)).href).then(function (module) {
-      var word = module.didYouMean(query, module.words[document.documentElement.lang]);
+    var home = new URL(document.documentElement.dataset.docsRoot, location.href);
+    var lang = document.documentElement.lang;
+    if (words === null) words = Promise.all([import(new URL("did-you-mean.js", home).href), import(new URL("did-you-mean-text-" + lang + ".js", home).href)]).then(function (files) {
+      return { module: files[0], inText: files[0].knownIn(files[1].latin, files[1].japanese) };
+    });
+    words.then(function (loaded) {
+      var word = loaded.module.didYouMean(query, loaded.module.words[lang], loaded.inText);
       if (word === undefined || mine !== turn) return;
       var link = document.createElement("a");
       var url = new URL(location.href);
@@ -278,7 +284,7 @@ ${didYouMean ? `  // Under "nothing matches": the closest word of the site, as a
       line.className = "docs-suggest";
       line.append(parts[0], link, parts[1] || "");
       status.append(line);
-    }).catch(function () { /* Without the file, the page says only that nothing matches. */ });
+    }).catch(function () { /* Without the files, the page says only what the search found. */ });
   };
 ` : ""}  var turn = 0;
   var run = function (query) {
@@ -305,7 +311,7 @@ ${didYouMean ? `  // Under "nothing matches": the closest word of the site, as a
         item.appendChild(excerpt);
         return item;
       }));
-${didYouMean ? `      if (answer.total === 0) suggest(query, mine);
+${didYouMean ? `      suggest(query, mine);
 ` : ""}    }).catch(function () { if (mine === turn) status.textContent = WORDS.failed; });
   };
   var timer = null;

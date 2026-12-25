@@ -61,10 +61,10 @@ console.log(zoomText(2.44)); // 2.4×
 
 ## Features / 特長
 
-- **One dependency, from the same family, and one subpath per part.** A page loads only what it uses. [Ludishtein](https://github.com/johnmorrisdotca/ludishtein), which finds the word behind a typing mistake, is loaded only when a search comes back empty.
-  **依存は同じファミリーの1つだけで、部品ごとにサブパスがあります。** ページは使うものだけを読み込みます。打ち間違いから正しい語を見つける [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) は、検索で何も見つからないときだけ読み込みます。
-- **“Did you mean X?”** in the collection picker and in the documentation site's search, when a search finds nothing.
-  **「もしかして」の提案。** コレクションピッカーと、ドキュメントサイトの検索で、何も見つからないときに近い語を示します。
+- **One dependency, from the same family, and one subpath per part.** A page loads only what it uses. [Ludishtein](https://github.com/johnmorrisdotca/ludishtein), which finds the word behind a typing mistake, is loaded only by a search that needs it.
+  **依存は同じファミリーの1つだけで、部品ごとにサブパスがあります。** ページは使うものだけを読み込みます。打ち間違いから正しい語を見つける [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) は、提案のある検索をしたときにだけ読み込みます。
+- **“Did you mean X?”** in the collection picker when a search finds nothing, and in the documentation site's search when a typed word is on no page.
+  **「もしかして」の提案。** コレクションピッカーでは検索で何も見つからないときに、ドキュメントサイトの検索では入力した語がどのページにもないときに、近い語を示します。
 - **View controls** in four layouts, with a zoom slider, a readout, Auto-turn, Centre, keys, touch and the address.
   **表示の操作**は4種類のレイアウトで使えます。ズームスライダー、倍率表示、自動回転、中央、キーとタッチによる操作、アドレスへの保存に対応します。
 - **Theme switch** (Light, Dark, Auto) and **language picker** (each language in its own name) that set `data-theme` and `lang` and notify the page.
