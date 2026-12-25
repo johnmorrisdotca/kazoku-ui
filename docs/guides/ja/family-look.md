@@ -75,9 +75,9 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 ## フッター、head、言葉
 
-`familyFooter` はファミリーの全パッケージを `FAMILY_GROUPS` の順に並べ、今読んでいるものに印を付けます。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。
+`familyFooter` はファミリーの全パッケージを分類ごとに並べ、今読んでいるものに印を付けます。そのパッケージの分類が先頭（主な分類、次に2つ目の分類）で、残りは `FAMILY_GROUPS` の順です。この順番は `familyGroupsFor(id)` で取得でき、README のブロックも同じ順番です。2つの分類に入るパッケージ（`FAMILY_SECOND_GROUP`）は、両方に表示し、両方に印を付けます。ルールは[ファミリーの一覧](../../package-standard.md#the-family-list)にあります。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。
 
-一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージのひとこと）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（npm には公開しないアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。フッターや README の数は、いつも `FAMILY.length` で、手で書きません。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
+一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージのひとこと）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（npm には公開しないアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。パッケージの数はすぐ古くなるので、フッターと README のブロックには書きません。README のブロックは、すべてのパッケージの一覧ページにリンクします。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
 
 新しいパッケージは、**ここ**の一覧に1回だけ足し、次のリリースに入れます。各サイトは、次の kazoku-ui でそれを受け取ります。
 

@@ -45,10 +45,40 @@
 const OWNER = "johnmorrisdotca";
 
 /** The day this file was last changed. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-24";
+export const FAMILY_TEMPLATE_VERSION = "2026-12-25";
 
-/** The packages, in the order the footer lists them. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
+/** The packages, one row each, in the order of their main groups. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
+  { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
+  { id: "kirimoji", name: "Kirimoji", kana: "切り文字" },
+  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン" },
+  { id: "nanori", name: "Nanori", kana: "名乗り" },
+  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
+  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
+  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
+  { id: "chizu", name: "Chizu", kana: "地図" },
+  { id: "hata", name: "Hata", kana: "旗" },
+  { id: "kinshu", name: "Kinshu", kana: "金種" },
+  { id: "kuni", name: "Kuni", kana: "国" },
+  { id: "bushu", name: "Bushu", kana: "部首" },
+  { id: "jisho", name: "Jisho", kana: "辞書" },
+  { id: "kotoba", name: "Kotoba", kana: "言葉" },
+  { id: "hako-devices", name: "Hako Devices", kana: "箱" },
+  { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
+  { id: "koyomi-calendars", name: "Koyomi Calendars", kana: "暦" },
+  { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
+  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
+  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
+  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
+  { id: "dougu-sports", name: "Dougu Sports", kana: "道具" },
+  { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
+  { id: "meigen-sports", name: "Meigen Sports", kana: "名言" },
+  { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
+  { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
+  { id: "chikyu-earth", name: "Chikyu Earth", kana: "地球" },
+  { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
+  { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
+  { id: "wakusei-planets", name: "Wakusei Planets", kana: "惑星" },
   { id: "domino", name: "Domino", kana: "ドミノ" },
   { id: "gunjin", name: "Gunjin", kana: "軍人" },
   { id: "narabe", name: "Narabe", kana: "並べ" },
@@ -70,52 +100,41 @@ export const FAMILY = [
   { id: "tsunagi", name: "Tsunagi", kana: "繋ぎ" },
   { id: "korokoro", name: "Korokoro", kana: "コロコロ" },
   { id: "tane", name: "Tane", kana: "種" },
-  { id: "bushu", name: "Bushu", kana: "部首" },
-  { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
-  { id: "jisho", name: "Jisho", kana: "辞書" },
-  { id: "kirimoji", name: "Kirimoji", kana: "切り文字" },
-  { id: "kotoba", name: "Kotoba", kana: "言葉" },
-  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン" },
-  { id: "nanori", name: "Nanori", kana: "名乗り" },
-  { id: "chikyu-earth", name: "Chikyu Earth", kana: "地球" },
-  { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
-  { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
-  { id: "wakusei-planets", name: "Wakusei Planets", kana: "惑星" },
-  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
-  { id: "chizu", name: "Chizu", kana: "地図" },
-  { id: "hako-devices", name: "Hako Devices", kana: "箱" },
-  { id: "hata", name: "Hata", kana: "旗" },
-  { id: "kinshu", name: "Kinshu", kana: "金種" },
-  { id: "koyomi-calendars", name: "Koyomi Calendars", kana: "暦" },
-  { id: "kuni", name: "Kuni", kana: "国" },
-  { id: "dougu-sports", name: "Dougu Sports", kana: "道具" },
-  { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
-  { id: "meigen-sports", name: "Meigen Sports", kana: "名言" },
-  { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
-  { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
-  { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
-  { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
-  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
-  { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
-  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
-  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
-  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
 ];
 
-/** The kinds, in display order, with members alphabetical within each kind. */
+/** The kinds, in the default order, with members alphabetical within each kind. A package in two kinds is a member of both. */
 export const FAMILY_GROUPS = [
+  { id: "text", en: "Text tools", ja: "テキストツール", members: ["hikidashi", "kirimoji", "ludishtein"] },
+  { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["nanori", "rest-in-pieces", "sumilabu-client", "tane"] },
+  { id: "geography", en: "Countries & places", ja: "国と地域", members: ["address-plus", "chikyu-earth", "chizu", "hata", "kinshu", "kuni"] },
+  { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "hikidashi", "jisho", "kirimoji", "kotoba", "nanori"] },
+  { id: "icons", en: "Icons & drawings", ja: "アイコンとイラスト", members: ["dougu-sports", "hako-devices", "hata", "kamon-crests", "kamon-font", "koyomi-calendars"] },
+  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "kamon-font", "michroma-jp", "moji-editor"] },
+  { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
+  { id: "space", en: "Space Program X", ja: "Space Program X", members: ["chikyu-earth", "hoshi-stars", "uchusen-rockets", "wakusei-planets"] },
   { id: "board", en: "Games — board", ja: "ボードゲーム", members: ["domino", "gunjin", "narabe", "sugoroku", "tenka"] },
   { id: "cards", en: "Games — cards & tiles", ja: "カードと牌のゲーム", members: ["fuda-cards", "hitotsu", "jarajara", "kumimoji", "toranpu"] },
   { id: "puzzles", en: "Games — puzzles", ja: "パズルゲーム", members: ["houseki", "jirai", "karakuri", "kazu", "kyuubu", "meikyuu", "suido", "tobiishi", "tsunagi"] },
   { id: "random", en: "Games — dice & random", ja: "ダイスと乱数", members: ["korokoro", "tane"] },
-  { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "hikidashi", "jisho", "kirimoji", "kotoba", "ludishtein", "nanori"] },
-  { id: "space", en: "Space Program X", ja: "Space Program X", members: ["chikyu-earth", "hoshi-stars", "uchusen-rockets", "wakusei-planets"] },
-  { id: "geography", en: "Geography & data", ja: "地理とデータ", members: ["address-plus", "chizu", "hako-devices", "hata", "kinshu", "koyomi-calendars", "kuni"] },
-  { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
-  { id: "emblems", en: "Emblems & heraldry", ja: "紋章と図案", members: ["kamon-crests"] },
-  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "kamon-font", "michroma-jp", "moji-editor"] },
-  { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["rest-in-pieces", "sumilabu-client"] },
 ];
+
+/** The packages that are in two kinds, with the second one. The other kind that lists the package is its main one. */
+export const FAMILY_SECOND_GROUP = {
+  hikidashi: "language",
+  kirimoji: "language",
+  nanori: "language",
+  tane: "developer",
+  "chikyu-earth": "geography",
+  hata: "icons",
+  "kamon-font": "icons",
+  "dougu-sports": "icons",
+};
+
+/** FAMILY_GROUPS in the order a package's page lists them: its main kind, its second, then the rest in the default order. Any other id gets the default order. */
+export function familyGroupsFor(id) {
+  const rank = (group) => (!group.members.includes(id) ? 2 : group.id === FAMILY_SECOND_GROUP[id] ? 1 : 0);
+  return [...FAMILY_GROUPS].sort((a, b) => rank(a) - rank(b));
+}
 
 /**
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
@@ -341,10 +360,10 @@ export function familyUnreviewed({ id }) {
   return `<p class="unreviewed" id="unreviewed" lang="ja" hidden>この日本語は、まだ日本語を母語とする方の確認を受けていません。<a href="${repo(id)}/issues/new?template=fix-a-translation.md">訂正を歓迎します</a>。</p>`;
 }
 
-/** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, with links to each demo site and this package marked as the current one. */
+/** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, this package's own groups first, with links to each demo site and this package marked as the current one. */
 export function familyFooter({ id }) {
   const { licence } = member(id);
-  const groups = FAMILY_GROUPS.map((group) => {
+  const groups = familyGroupsFor(id).map((group) => {
     const links = group.members.map((memberId) => {
       const one = member(memberId);
       const pitch = FAMILY_PITCH_JA[one.id] === undefined ? "" : ` data-tip-en="${escapeHtml(FAMILY_PITCH[one.id])}" data-tip-ja="${escapeHtml(FAMILY_PITCH_JA[one.id])}"`;

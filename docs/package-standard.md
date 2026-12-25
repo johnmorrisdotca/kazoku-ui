@@ -43,6 +43,20 @@ Search engines need a list of a site's pages and one address for each page. `kaz
 
 検索エンジンには、サイトのページの一覧と、ページごとに一つのURLが必要です。`kazoku-docs-site build` は、ドキュメントだけでなくデモのページも対象にして、`site/sitemap.xml` を書き、正規URL（canonical）を指定します。そのため、デモをビルドしたあとに実行します。埋め込みページや、読者向けではないページには `noindex` を付けます。パッケージ側で追加するものはありません。`check-standard.mjs` にはこれに対応する項目がなく、サイトマップはビルドが検査します。
 
+## The family list
+
+The family list, in footers, READMEs and the front page, follows three rules. `src/family-template/index.mjs` holds the list.
+
+- A page that belongs to a package lists that package's groups first: its main group, then its second. The other groups follow in the default order. Other pages use the default order.
+- A package is in a second group only when someone would really look for it there. It is never in more than two.
+- A group never has only one member.
+
+フッター、README、トップページに表示するファミリーの一覧には、ルールが3つあります。一覧は `src/family-template/index.mjs` にあります。
+
+- パッケージのページでは、そのパッケージの分類を先に並べます。主な分類、次に2つ目の分類です。残りの分類は、既定の順番で続きます。ほかのページは、既定の順番です。
+- 2つ目の分類に入れるのは、そこでそのパッケージを探す人が本当にいる場合だけです。分類は2つまでです。
+- パッケージが1つだけの分類は作りません。
+
 ## The check
 
 `templates/check-standard.mjs` is copied unchanged into each repository as `scripts/check-standard.mjs`, like the family's other shared files. A test in the repository compares the file with a recorded hash and fails when an item is missing. The check only reads files; it does not run any code from the package:
