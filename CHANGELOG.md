@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-25
+
 ### Added
 
 - **Kirimoji is in the family.** `kirimoji` is listed under “Language” / 「ことばと文字」 in headers, footers and README blocks.
