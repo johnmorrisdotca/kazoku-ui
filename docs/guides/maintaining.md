@@ -7,7 +7,7 @@ description: The shared release workflow, the shared AGENTS.md and what the chec
 
 ## One release workflow for the family
 
-Every package releases through `.github/workflows/reusable-release.yml`. It runs from main (or a version tag). A pushed tag must match the version in `package.json`, and the repo's check script must pass. The workflow creates the `v<version>` tag if it is missing and runs `npm publish --provenance` with trusted publishing, so no token is needed. A version that is already on npm is not published again. A package repo's `release.yml` calls it:
+Every package releases through `.github/workflows/reusable-release.yml`. It runs from main (or a version tag). A pushed tag must match the version in `package.json`, and the repo's check script must pass. The workflow creates the `v<version>` tag if it is missing and runs `npm publish --provenance` with trusted publishing, so no token is needed. A version that is already on npm is not published again. The same goes for one that npm is still scanning. A package repo's `release.yml` calls it:
 
 ```yaml
 jobs:

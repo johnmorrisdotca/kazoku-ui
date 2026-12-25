@@ -55,6 +55,7 @@ const TAGLINES = {
   "kamon-font": ["Japanese family crests as a font", "日本の家紋を収録したフォント"],
   "moji-editor": ["an open-source glyph editor", "フォントの字形を描くオープンソースのエディター"],
   "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かなの見出し用書体"],
+  kirimoji: ["a Japanese word splitter, with readings", "日本語の文章の分かち書きと読み"],
   "ludishtein-match": ["the closest word in a list", "いちばん近い単語の検索"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rocket drawings and 3D views", "ロケットの図と3D表示"],
@@ -71,11 +72,12 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
-const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty", "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty", "thirty-one", "thirty-two", "thirty-three", "thirty-four", "thirty-five", "thirty-six", "thirty-seven", "thirty-eight", "thirty-nine", "forty", "forty-one", "forty-two", "forty-three", "forty-four", "forty-five", "forty-six", "forty-seven", "forty-eight", "forty-nine", "fifty"];
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+/** A count from 0 to 99 in words. */
 const numberWord = (n) => {
-  const word = NUMBER_WORDS[n];
-  if (word === undefined) throw new Error(`family-readme has no word for ${n} packages: add it to NUMBER_WORDS`);
-  return word;
+  if (n < 20) return ONES[n];
+  return TENS[Math.floor(n / 10) - 2] + (n % 10 ? `-${ONES[n % 10]}` : "");
 };
 
 /** The block for the package `id`: markers included, no trailing newline. */

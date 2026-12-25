@@ -249,7 +249,17 @@ jobs:
       - name: Publish to npm by trusted publishing
         if: needs.build.outputs.on-npm == 'no'
         working-directory: ${{ runner.temp }}/release
-        run: npm publish "./$FILENAME" --access public --provenance --ignore-scripts
+        shell: bash
+        run: |
+          if npm publish "./$FILENAME" --access public --provenance --ignore-scripts 2>&1 | tee publish.log; then
+            exit 0
+          fi
+          # npm scans a new version before anyone can install it. Until then the version is not listed, but a second publish of it is refused.
+          if grep -qi 'previously staged version' publish.log; then
+            echo "::notice::npm already has this version and is still scanning it: nothing to publish."
+            exit 0
+          fi
+          exit 1
       - name: Attach the tarball to a GitHub release
         if: inputs.github-release && needs.build.outputs.on-npm == 'no'
         env:

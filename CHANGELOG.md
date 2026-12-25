@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Kirimoji is in the family.** `kirimoji` is listed under “Language” / 「ことばと文字」 in headers, footers and README blocks.
+
+### Fixed
+
+- **A release no longer fails for a version that npm is still scanning.** npm does not list a new version until its scan ends, but refuses a second publish of it; the shared release workflow now takes that as published. / npm が確認している途中のバージョンで、リリースが失敗しなくなりました。
+
 ## [1.19.0] - 2026-12-25
 
 ### Added

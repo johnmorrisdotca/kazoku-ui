@@ -258,3 +258,26 @@ test("the publisher can retry with the same tag and refuses a tag on a different
   assert.equal(different.status, 1);
   assert.match(different.stdout, /already exists on another commit/);
 });
+
+test("a version that npm is still scanning counts as published, and any other refusal does not", () => {
+  const script = stepScript("Publish to npm by trusted publishing");
+  const refusal = "npm error 409 Conflict - PUT https://registry.npmjs.org/example - Cannot publish over";
+  for (const [says, code, status] of [
+    ["+ example@1.0.0", 0, 0],
+    [`${refusal} previously staged version`, 1, 0],
+    [`${refusal} existing version`, 1, 1],
+    ["npm error 404 Not Found", 1, 1],
+  ] as const) {
+    const dir = mkdtempSync(join(tmpdir(), "reusable-release-"));
+    writeFileSync(join(dir, "npm"), `#!/bin/sh\necho '${says}' >&2\nexit ${code}\n`);
+    chmodSync(join(dir, "npm"), 0o755);
+    const ran = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { PATH: `${dir}:${process.env.PATH}`, FILENAME: "example-1.0.0.tgz" },
+    });
+    rmSync(dir, { recursive: true, force: true });
+    assert.equal(ran.status, status, says);
+    assert.ok(ran.stdout.includes(says), "what npm says stays in the log");
+  }
+});
