@@ -12082,10 +12082,10 @@ function withFamilyBlock(readme: string, id: string): string | null;
 
 ## `@johnmorrisdotca/kazoku-ui/docs-site`
 
-25 values and 5 types.
+26 values and 5 types.
 
 ```js
-import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sitemapProblems, sizeBadge, slugOf, writeSitemap } from '@johnmorrisdotca/kazoku-ui/docs-site';
+import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sitemapProblems, sizeBadge, slugOf, suggestionWords, writeSitemap } from '@johnmorrisdotca/kazoku-ui/docs-site';
 ```
 
 ### buildDocsSite
@@ -12278,6 +12278,14 @@ function sizeBadge(site: DocsPackage, gzip: number): string;
 
 ```ts
 function slugOf(text: string): string;
+```
+
+### suggestionWords
+
+*function*. The words a "Did you mean" suggestion may name, from a site's titles, headings and names.
+
+```ts
+function suggestionWords(texts: readonly string[], lang: string): string[];
 ```
 
 ### writeSitemap
