@@ -121,7 +121,7 @@ export class RecentSearchesElement extends HTMLElement {
     });
     this.#panel.addEventListener("focusout", this.#onBlur);
     this.#panel.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.isComposing) {
+      if (event.key === "Escape" && !event.isComposing && event.keyCode !== 229) {
         event.preventDefault();
         this.#input?.focus();
         this.#close();

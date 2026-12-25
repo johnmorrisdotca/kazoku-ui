@@ -143,7 +143,7 @@ export function createPanZoomController(options: PanZoomOptions = {}): PanZoomCo
         apply(zoomAbout(view, wheelFactor(event.deltaY, event.deltaMode, element.getBoundingClientRect().height), at.x, at.y, minZoom, maxZoom), "wheel");
       };
       const key = (event: KeyboardEvent): void => {
-        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.keyCode === 229) return;
         const box = element.getBoundingClientRect();
         const step = Math.min(box.width, box.height) * KEY_PAN;
         let next: PanZoomView | null = null;

@@ -155,6 +155,7 @@ export class CollectionPickerElement extends HTMLElement {
   }
 
   #onKey(event: KeyboardEvent): void {
+    if (event.isComposing || event.keyCode === 229) return;
     const buttons = [...this.#root.querySelectorAll("#suggestions button")];
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (buttons.length === 0) return;

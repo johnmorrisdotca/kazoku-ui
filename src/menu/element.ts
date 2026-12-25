@@ -58,7 +58,7 @@ export class MenuElement extends HTMLElement {
     this.#stop.push(watchScheme(this));
     this.#stop.push(followLanguage(this, () => this.#paint()));
     const onKey = (event: KeyboardEvent): void => {
-      if (!this.#open || event.key !== "Escape") return;
+      if (!this.#open || event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
       this.#setOpen(false, true);
     };

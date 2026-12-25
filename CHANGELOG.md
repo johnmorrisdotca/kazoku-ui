@@ -14,6 +14,10 @@
 
 - **The package now has one runtime dependency, Ludishtein**, from the same family. It depends on no one else's packages. / 実行時の依存パッケージが1つ加わりました。同じファミリーの Ludishtein です。ほかの人のパッケージには依存しません。
 
+### Fixed
+
+- **The Enter, Escape or arrow key that belongs to Japanese typing no longer acts.** The collection picker, time scrubber, options window, detail view, menu, control bar, top bar, search box, recent searches, view controls and pan and zoom leave those keys to the input method. / 日本語の変換中に押した Enter、Escape、矢印キーに、部品が反応しないようにしました。対象は、コレクションピッカー、時間スクラバー、オプションウィンドウ、詳細ビュー、メニュー、操作バー、トップバー、検索ボックス、最近の検索、表示の操作、パンとズームです。変換中のこれらのキーは、入力方式に任せます。
+
 ## [1.21.0] - 2026-12-25
 
 ### Added

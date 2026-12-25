@@ -264,7 +264,7 @@ export class DetailViewElement extends HTMLElement {
   }
 
   #onKey(event: KeyboardEvent): void {
-    if (!this.open || event.defaultPrevented) return;
+    if (!this.open || event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       event.preventDefault();
       this.#requestClose("key");
