@@ -12,6 +12,7 @@
 
 ### Changed
 
+- **`templates/CODE-STYLE.md` allows one of the family's own packages as a runtime dependency**, where a package really needs it and names it in its README. Other packages take the new copy when they are next updated. / `templates/CODE-STYLE.md` を改め、本当に必要な場合は、同じファミリーのパッケージに限って実行時の依存に加えられるようにしました。加えるときは、そのパッケージの名前を README に書きます。ほかのパッケージは、次に更新するときに新しいコピーを取り込みます。
 - **The package now has one runtime dependency, Ludishtein**, from the same family. It depends on no one else's packages. / 実行時の依存パッケージが1つ加わりました。同じファミリーの Ludishtein です。ほかの人のパッケージには依存しません。
 
 ### Fixed
