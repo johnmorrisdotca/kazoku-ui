@@ -4,6 +4,7 @@
 
 ### Added
 
+- **The must-have list notices a package without the family** (`templates/check-standard.mjs`, `STANDARD_VERSION` 2026-12-25). Two new items: `family-footer` (the demo page has the family footer) and `readme-family` (the README lists the family). A package that takes the new file records its new hash. / 必須項目の確認で、ファミリーへの案内がないパッケージを見つけられるようにしました。追加したのは、`family-footer`（デモページにファミリーのフッターがあるか）と `readme-family`（README にファミリー一覧があるか）の2項目です。新しい `check-standard.mjs` を取り込むパッケージは、ハッシュを記録し直してください。
 - **Korasiku is in the family list**, under “Text tools”. / ファミリーの一覧の「テキストツール」に Korasiku を追加しました。
 - **“Did you mean X?” when a search finds nothing**, in the collection picker and in the search page of a `docs-site` build. The documentation words are collected from the site's own pages into `docs/did-you-mean.js`, loaded only after an empty search. `suggest="off"` and the picker's `words` turn it off or reword it; `"didYouMean"` in `site.json` turns it off (`false`) or adds words (a list). / 検索で何も見つからないときに、「もしかして」で近い語を示すようにしました。コレクションピッカーと、`docs-site` で作る検索ページが対象です。検索ページの候補の語は、サイトのページから集めて `docs/did-you-mean.js` にまとめ、検索で何も見つからなかったときにだけ読み込みます。ピッカーは `suggest="off"` と `words` で、サイトは `site.json` の `"didYouMean"`（`false` で停止、語の一覧を指定すると追加）で調整できます。
 

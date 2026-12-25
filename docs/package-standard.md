@@ -68,6 +68,8 @@ node scripts/check-standard.mjs        # prints what is missing, exit 1; or "ok"
 | Item | What it requires |
 |---|---|
 | `demo` | `demo/index.html`, made with the family's header and footer |
+| `family-footer` | the demo page has the family footer: `familyFooter` from `family-template` (called by the build or the page's script, or the `<!--family:footer-->` placeholder), or the page frame's `<kazoku-page-footer>` |
+| `readme-family` | the README lists the family between `<!-- family:start -->` and `<!-- family:end -->`, written by `kazoku-family-readme` |
 | `pages` | `.github/workflows/pages.yml`, which deploys the demo, and GitHub Pages turned on for the repository |
 | `homepage` | `package.json`'s `homepage` is `https://johnmorrisdotca.github.io/<package>/`, the README links to it, and it is the repository's homepage |
 | `embed` | `demo/embed.html` (or `demo/embed/index.html`): a page for use in an `<iframe>`, which shows what its URL parameters select |
