@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-25
+
 ### Added
 
 - **The family list has groups for text tools and for icons and drawings.** “Text tools” / 「テキストツール」 has Hikidashi, Kirimoji and Ludishtein. “Icons & drawings” / 「アイコンとイラスト」 has Hako Devices, Kamon Crests and Koyomi Calendars, with Dougu Sports, Hata and Kamon Font as second members. / ファミリーの一覧に「テキストツール」と「アイコンとイラスト」の分類を追加しました。「テキストツール」には Hikidashi、Kirimoji、Ludishtein が入ります。「アイコンとイラスト」には Hako Devices、Kamon Crests、Koyomi Calendars が入ります。Dougu Sports、Hata、Kamon Font にとっては、ここが2つ目の分類です。
