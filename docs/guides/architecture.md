@@ -5,7 +5,7 @@ order: 12
 description: How the package is divided into parts, what each contains, why the pure code, element and registration are separate files, and the repository's rules.
 ---
 
-Kazoku UI is plain TypeScript compiled to ES modules, with no runtime dependencies. Each part has **one subpath**: its source is in `src/<part>/` and it is exported as `@johnmorrisdotca/kazoku-ui/<part>`, so a page loads only what it uses.
+Kazoku UI is plain TypeScript compiled to ES modules, with no dependency on anyone else's packages (the one dependency, Ludishtein, is from the same family). Each part has **one subpath**: its source is in `src/<part>/` and it is exported as `@johnmorrisdotca/kazoku-ui/<part>`, so a page loads only what it uses.
 
 ## The parts
 
@@ -53,7 +53,7 @@ The controller (`controller.ts`) manages the camera `{ yaw, tilt, zoom, panX, pa
 
 ## Repository rules
 
-- **No runtime dependencies.** Do not add one for convenience.
+- **No dependency on anyone else's packages.** Do not add one for convenience. A package of this family may be one where a part really uses it; load it by a dynamic import.
 - **Do not register a tag that is already registered.**
 - **Put controls on the view or directly beside it, visible without scrolling. Changing a control must not stop or reset the turn.** Phones get a compact bar. Parts support reduced motion and light and dark, have 44 px touch targets (36 px with a mouse) and do not use the browser's default controls.
 - **Provide labels in English, Japanese and French.** A test checks that every key is in all three.

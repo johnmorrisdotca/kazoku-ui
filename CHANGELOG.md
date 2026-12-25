@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **“Did you mean X?” when a search finds nothing**, in the collection picker and in the search page of a `docs-site` build. The documentation words are collected from the site's own pages into `docs/did-you-mean.js`, loaded only after an empty search. `suggest="off"` and the picker's `words` turn it off or reword it; `"didYouMean"` in `site.json` turns it off (`false`) or adds words (a list). / 検索で何も見つからないときに、「もしかして」で近い語を示すようにしました。コレクションピッカーと、`docs-site` で作る検索ページが対象です。検索ページの候補の語は、サイトのページから集めて `docs/did-you-mean.js` にまとめ、検索で何も見つからなかったときにだけ読み込みます。ピッカーは `suggest="off"` と `words` で、サイトは `site.json` の `"didYouMean"`（`false` で停止、語の一覧を指定すると追加）で調整できます。
+
+### Changed
+
+- **The package now has one runtime dependency, Ludishtein**, from the same family. It depends on no one else's packages. / 実行時の依存パッケージが1つ加わりました。同じファミリーの Ludishtein です。ほかの人のパッケージには依存しません。
+
 ## [1.21.0] - 2026-12-25
 
 ### Added

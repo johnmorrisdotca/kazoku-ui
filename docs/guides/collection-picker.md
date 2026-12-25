@@ -27,6 +27,8 @@ The search text is indexed when `items` is set, and each search scans it once, w
 
 Each chosen item has Move up, Move down and Remove buttons. Move up on the first item and Move down on the last do nothing.
 
+When a search finds no item, the picker offers the closest word in the list: `Did you mean Tokyo?`. The words are the names, the words of the names and the keywords of `items`, and only a word that finds something is offered. It is a button in the list, taken with a press or the arrow keys and Enter, and a status line says it to a screen reader. Nothing is offered for nonsense, codes, numbers, or kanji words of one or two characters. `suggest="off"` turns it off, and `picker.words = { didYouMean: "Try {word}" }` changes the sentence. The spelling code is [Ludishtein](https://github.com/johnmorrisdotca/ludishtein), loaded the first time a search finds nothing.
+
 `lang="ja"` selects the Japanese labels. The default is the page's language, and any language other than Japanese gets English.
 
 `CollectionPickerElement` is the class. `defineCollectionPicker` registers the tag if it is not already registered.

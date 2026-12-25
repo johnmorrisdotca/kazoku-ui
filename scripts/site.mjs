@@ -18,6 +18,8 @@ cpSync("dist", "site/dist", { recursive: true, filter: (from) => !/\.d\.ts$/.tes
 // The renderer demo's copy of three.js (the library never bundles it; the demo's import map points here).
 mkdirSync("site/vendor/three", { recursive: true });
 for (const file of ["three.module.js", "three.core.js"]) cpSync(`node_modules/three/build/${file}`, `site/vendor/three/${file}`);
+// The collection picker's "Did you mean" (the demo's import map points here).
+cpSync("node_modules/@johnmorrisdotca/ludishtein/dist", "site/vendor/ludishtein", { recursive: true, filter: (from) => !/\.d\.ts$/.test(from) });
 await demoModels("site/vendor/models");
 // The demo's fonts (IBM Plex, SIL OFL 1.1), from the demo's own address.
 mkdirSync("site/fonts", { recursive: true });

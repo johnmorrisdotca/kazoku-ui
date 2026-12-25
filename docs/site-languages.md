@@ -1,6 +1,6 @@
 # Languages on a site
 
-How a family website supports more than one language. It applies to every site built with Next.js. Packages and their demos keep their own typed word tables and have no runtime dependencies, so only the [language codes](#language-codes) apply to them.
+How a family website supports more than one language. It applies to every site built with Next.js. Packages and their demos keep their own typed word tables and depend on no one else's packages, so only the [language codes](#language-codes) apply to them.
 
 ## The decision
 

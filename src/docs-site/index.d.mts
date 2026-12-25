@@ -65,6 +65,8 @@ export function slugOf(text: string): string;
  * @param root The package's folder.
  * @returns Its name, URLs and settings from package.json and docs/site.json.
  */
+/** The words a "Did you mean" suggestion may name, from a site's titles, headings and names. */
+export function suggestionWords(texts: readonly string[], lang: string): string[];
 export function packageOf(root: string): DocsPackage;
 /**
  * The reference: every entry point and every export, each export once.

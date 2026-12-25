@@ -7,11 +7,11 @@
 <img alt="The demo: in its header the English and 日本語 choice and the Light, Dark and Auto switch; below, the Space Shuttle in 3D, turned a little and tipped, on a dark ground with dots, and two buttons that choose the Shuttle or Saturn. Under it the view controls: an Angle slider, an Auto-turn button, zoom out, the zoom readout, zoom in and Fit, and a small More button." src="https://raw.githubusercontent.com/johnmorrisdotca/kazoku-ui/main/docs/images/hero-light.webp" width="720">
 </picture>
 
-Shared interface parts for the package family, in one package. Each part has its own subpath, so a page loads only what it uses. No runtime dependencies, MIT.
+Shared interface parts for the package family, in one package. Each part has its own subpath, so a page loads only what it uses. No required dependency on anyone else's packages: the one dependency is [Ludishtein](https://github.com/johnmorrisdotca/ludishtein), from the same family. MIT.
 The main part is the **view controls** for any 3D or zoomable view. They do not draw the scene: they report the user's choices to your page, and your canvas, WebGL,
 SVG or CSS 3D applies them.
 
-ファミリー共通のインターフェース部品を、独自のバージョンを持つパッケージにまとめました。部品ごとにサブパスがあり、ページは使うものだけを読み込みます。実行時の依存関係はなく、MIT ライセンスです。中心となる部品は、3D やズームできるビューの**表示の操作**です。シーンの描画は行わず、ユーザーの選択をページに知らせます。ページ側のキャンバス、WebGL、SVG、CSS 3D がそれを反映します。
+ファミリー共通のインターフェース部品を、独自のバージョンを持つパッケージにまとめました。部品ごとにサブパスがあり、ページは使うものだけを読み込みます。ほかの人のパッケージは必須ではありません。実行時の依存は、同じファミリーの [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) だけです。MIT ライセンスです。中心となる部品は、3D やズームできるビューの**表示の操作**です。シーンの描画は行わず、ユーザーの選択をページに知らせます。ページ側のキャンバス、WebGL、SVG、CSS 3D がそれを反映します。
 
 [Demo](https://johnmorrisdotca.github.io/kazoku-ui/) · [Layouts demo](https://johnmorrisdotca.github.io/kazoku-ui/layouts.html) · [Strict-CSP demo](https://johnmorrisdotca.github.io/kazoku-ui/csp.html) · [Theme switch](docs/theme-switch.md) · [Language picker](docs/language-picker.md) · [Address state](docs/address-state.md) · [Save image](docs/save-image.md) · [Speed buttons](docs/guides/speed-buttons.md) · [Options window](docs/guides/options-window.md) · [Wide layout](docs/guides/wide-layout.md) · [Page header and credits](docs/guides/page-frame.md) · [The interface parts](docs/guides/interface.md) · [The data door](docs/guides/data-door.md) · [Embed panel](docs/guides/embed-panel.md) · [Print layout](docs/guides/print.md) · [Collection picker](docs/guides/collection-picker.md) · [Search box](docs/guides/search-box.md) · [Shared 3D renderer](docs/renderer.md) · [The drag rule](docs/drag-rule.md) · [Content-Security-Policy](docs/csp.md) · [Labels, English and 日本語](docs/labels.md) · [Changelog](CHANGELOG.md) · [Builder](https://johnmorrisdotca.github.io/kazoku-ui/builder.html) · [API reference](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) · [Guides](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides) · [Family clock](docs/guides/clock.md) · [Flat pan and zoom](docs/guides/pan-zoom.md) · [Shared scene](docs/guides/scene.md)
 ## In 30 seconds / 30秒で始める
@@ -61,8 +61,10 @@ console.log(zoomText(2.44)); // 2.4×
 
 ## Features / 特長
 
-- **No runtime dependencies, one subpath per part.** A page loads only what it uses.
-  **実行時の依存関係はなく、部品ごとにサブパスがあります。** ページは使うものだけを読み込みます。
+- **One dependency, from the same family, and one subpath per part.** A page loads only what it uses. [Ludishtein](https://github.com/johnmorrisdotca/ludishtein), which finds the word behind a typing mistake, is loaded only when a search comes back empty.
+  **依存は同じファミリーの1つだけで、部品ごとにサブパスがあります。** ページは使うものだけを読み込みます。打ち間違いから正しい語を見つける [Ludishtein](https://github.com/johnmorrisdotca/ludishtein) は、検索で何も見つからないときだけ読み込みます。
+- **“Did you mean X?”** in the collection picker and in the documentation site's search, when a search finds nothing.
+  **「もしかして」の提案。** コレクションピッカーと、ドキュメントサイトの検索で、何も見つからないときに近い語を示します。
 - **View controls** in four layouts, with a zoom slider, a readout, Auto-turn, Centre, keys, touch and the address.
   **表示の操作**は4種類のレイアウトで使えます。ズームスライダー、倍率表示、自動回転、中央、キーとタッチによる操作、アドレスへの保存に対応します。
 - **Theme switch** (Light, Dark, Auto) and **language picker** (each language in its own name) that set `data-theme` and `lang` and notify the page.
@@ -141,6 +143,10 @@ On a page without a bundler, use an import map to give the address of each subpa
 <kazoku-theme-switch address storage></kazoku-theme-switch>
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
+
+A page that uses the collection picker's “Did you mean” without a bundler also maps `@johnmorrisdotca/ludishtein` to its `dist/index.js`. Without that line the picker works, with no suggestion.
+
+バンドラーを使わないページで、コレクションピッカーの「もしかして」を使うときは、インポートマップに `@johnmorrisdotca/ludishtein`（`dist/index.js`）も指定します。この行がなくてもピッカーは動き、提案が出ないだけです。
 
 ## Examples / 使用例
 
@@ -380,9 +386,9 @@ The shared Biome config is available as `@johnmorrisdotca/kazoku-ui/biome.json`.
 
 ## Contributing / コントリビューション
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): no runtime dependencies, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy the files in `templates/` unchanged and follow [the package standard](docs/package-standard.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md): no dependency on anyone else's packages, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy the files in `templates/` unchanged and follow [the package standard](docs/package-standard.md).
 
-[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。実行時の依存関係はなく、部品ごとにサブパスがあり、部品はページのシーンを描きません。ラベルは両言語で用意し、マークは使わず、変更した箇所をテストします。ユーザーが気づく変更は `CHANGELOG.md` の **Unreleased** に一行追加します。ファミリーのほかのパッケージは `templates/` と `docs/package-standard.md` をそのままコピーします。
+[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。ほかの人のパッケージに依存せず、部品ごとにサブパスがあり、部品はページのシーンを描きません。ラベルは両言語で用意し、マークは使わず、変更した箇所をテストします。ユーザーが気づく変更は `CHANGELOG.md` の **Unreleased** に一行追加します。ファミリーのほかのパッケージは `templates/` と `docs/package-standard.md` をそのままコピーします。
 
 ## Changes / 変更履歴
 

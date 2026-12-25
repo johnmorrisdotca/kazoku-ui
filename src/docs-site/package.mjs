@@ -32,5 +32,6 @@ export function packageOf(root) {
     entryTitles: config.entries ?? {},
     home: config.home ?? null,
     script: config.script ?? null,
+    didYouMean: config.didYouMean ?? true,
   };
 }

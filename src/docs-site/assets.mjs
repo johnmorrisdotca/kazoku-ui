@@ -123,6 +123,8 @@ nav.docs-side .docs-entry-code { color: var(--muted); font-family: var(--mono); 
 .docs-results p { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
 .docs-results mark { background: color-mix(in srgb, var(--gold) 45%, transparent); color: inherit; border-radius: 3px; }
 .docs-results .docs-where { font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 2px; }
+.docs-suggest { display: block; margin-top: 6px; font-size: 1.05rem; }
+.docs-suggest a { font-weight: 600; display: inline-block; padding: 6px 0; }
 .docs-search-big { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
 .docs-search-big input { flex: 1 1 220px; }
 .tk-c { color: var(--muted); font-style: italic; }
@@ -245,13 +247,13 @@ export const docsScript = (id, words) => `(function docsPage() {
   });
 })();`;
 /** The search page's own script: Pagefind's index, loaded on first use, with results shown as a list. */
-export const searchScript = (words) => `(function docsSearch() {
+export const searchScript = (words, didYouMean = true) => `(function docsSearch() {
   var root = new URL("./", location.href);
   var form = document.getElementById("docs-search-form");
   var box = document.getElementById("docs-q");
   var list = document.getElementById("docs-results");
   var status = document.getElementById("docs-status");
-  var WORDS = ${JSON.stringify({ none: words.searchNone, count: words.searchCount, one: words.searchOne, failed: words.searchFailed })};
+  var WORDS = ${JSON.stringify({ none: words.searchNone, count: words.searchCount, one: words.searchOne, failed: words.searchFailed, suggest: words.searchSuggest })};
   var say = function (text, values) { return text.replace(/\\{(\\w+)\\}/g, function (all, key) { return key in values ? values[key] : all; }); };
   var loaded = null;
   var load = function () {
@@ -260,7 +262,25 @@ export const searchScript = (words) => `(function docsSearch() {
     });
     return loaded;
   };
-  var turn = 0;
+${didYouMean ? `  // Under "nothing matches": the closest word of the site, as a link that searches for it. Its file is loaded only here.
+  var suggest = function (query, mine) {
+    import(new URL("did-you-mean.js", new URL(document.documentElement.dataset.docsRoot, location.href)).href).then(function (module) {
+      var word = module.didYouMean(query, module.words[document.documentElement.lang]);
+      if (word === undefined || mine !== turn) return;
+      var link = document.createElement("a");
+      var url = new URL(location.href);
+      url.searchParams.set("q", word);
+      link.href = url.pathname + url.search;
+      link.textContent = word;
+      link.addEventListener("click", function (event) { event.preventDefault(); box.value = word; box.focus(); run(word); });
+      var parts = WORDS.suggest.split("{word}");
+      var line = document.createElement("span");
+      line.className = "docs-suggest";
+      line.append(parts[0], link, parts[1] || "");
+      status.append(line);
+    }).catch(function () { /* Without the file, the page says only that nothing matches. */ });
+  };
+` : ""}  var turn = 0;
   var run = function (query) {
     var mine = (turn += 1);
     var url = new URL(location.href);
@@ -285,7 +305,8 @@ export const searchScript = (words) => `(function docsSearch() {
         item.appendChild(excerpt);
         return item;
       }));
-    }).catch(function () { if (mine === turn) status.textContent = WORDS.failed; });
+${didYouMean ? `      if (answer.total === 0) suggest(query, mine);
+` : ""}    }).catch(function () { if (mine === turn) status.textContent = WORDS.failed; });
   };
   var timer = null;
   box.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(function () { run(box.value.trim()); }, 160); });

@@ -10,8 +10,8 @@ test("every part is its own subpath export", () => {
   for (const part of PARTS) assert.ok(pkg.exports[`./${part}`], `./${part}`);
 });
 
-test("no runtime dependency and the MIT licence", () => {
-  assert.equal(pkg.dependencies, undefined);
+test("the only runtime dependency is the family's own Ludishtein, and the licence is MIT", () => {
+  assert.deepEqual(Object.keys(pkg.dependencies), ["@johnmorrisdotca/ludishtein"]);
   assert.equal(pkg.license, "MIT");
 });
 

@@ -1956,6 +1956,8 @@ interface CollectionWords {
     up: string;
     down: string;
     empty: string;
+    /** Shown when nothing matches and a word is close. `{word}` is that word, which is pressed to search for it. */
+    didYouMean: string;
     none: string;
 }
 ```
@@ -1989,7 +1991,7 @@ import { CollectionPickerElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/
 
 ### CollectionPickerElement
 
-*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order). `lang` picks the labels. `theme` is `light`, `dark` or left out. `limit` is the number of suggestions to show (default 8).
+*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order). `lang` picks the labels. `theme` is `light`, `dark` or left out. `limit` is the number of suggestions to show (default 8). When nothing matches, the closest known name is offered as "Did you mean"; `suggest="off"` turns that off, and the `words` property changes any label.
 
 ```ts
 class CollectionPickerElement extends HTMLElement {
@@ -1998,6 +2000,8 @@ class CollectionPickerElement extends HTMLElement {
     constructor();
     get items(): readonly CollectionItem[];
     set items(items: readonly CollectionItem[]);
+    /** The page's own labels, over the built-in ones for the language. */
+    set words(words: Partial<CollectionWords>);
     /** The chosen ids, in order. Setting it reports `reason: "set"`. */
     get value(): string[];
     set value(ids: readonly string[]);

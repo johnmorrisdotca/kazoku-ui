@@ -3,7 +3,7 @@
 `@johnmorrisdotca/kazoku-ui` (家族, kazoku, "family") has the family's shared interface parts in one npm package. Each part has its own subpath
 export (`@johnmorrisdotca/kazoku-ui/view-controls` is the first). Read [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and the commands.
 
-- **No runtime dependencies. MIT.** Never put SPX, SPXN or SPXIS marks, or any brand, league or sponsor mark, in this package.
+- **No dependency on anyone else's packages. MIT.** The one runtime dependency is the family's own Ludishtein, loaded only by a dynamic import. Never put SPX, SPXN or SPXIS marks, or any brand, league or sponsor mark, in this package.
 - **A part does not draw the page's scene.** The view controls report state; the page draws.
 - **Ports:** this package uses local ports 8075 to 8099 (demo 8075, tests 8076, pictures 8077). Check with `lsof -iTCP:<port> -sTCP:LISTEN` first, stop only your own server by its process id, never `pkill`.
 - **Checks before a push:** `pnpm check` runs Biome lint, strict TypeScript, Vitest with coverage thresholds, the build and the packed-package check. Run `pnpm test:coverage` for the coverage report. The four thresholds can be raised but not lowered. Run `pnpm test:demo` for Playwright, including screenshot and axe checks.

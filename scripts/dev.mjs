@@ -26,8 +26,9 @@ createServer(async (request, response) => {
   }
   const vendor = rel.startsWith("vendor/three/");
   const model = rel.startsWith("vendor/models/");
+  const ludishtein = rel.startsWith("vendor/ludishtein/");
   const base = rel.startsWith("dist/") ? root : join(root, "demo");
-  const file = model ? join(MODELS, rel.slice("vendor/models/".length)) : vendor ? join(root, "node_modules", "three", "build", rel.slice("vendor/three/".length)) : join(base, rel);
+  const file = model ? join(MODELS, rel.slice("vendor/models/".length)) : vendor ? join(root, "node_modules", "three", "build", rel.slice("vendor/three/".length)) : ludishtein ? join(root, "node_modules", "@johnmorrisdotca", "ludishtein", "dist", rel.slice("vendor/ludishtein/".length)) : join(base, rel);
   if (!file.startsWith(root)) { response.writeHead(403).end("no"); return; }
   try {
     const body = await readFile(file);

@@ -4,7 +4,7 @@ Thank you for helping. Ideas and fixes are welcome; write to john@johnmorris.ca 
 
 ## The rules
 
-- **No runtime dependencies.** A part is plain TypeScript; a dependency is not added for convenience.
+- **No dependency on anyone else's packages.** A part is plain TypeScript; a dependency is not added for convenience. A package of this family may be one where a part really uses it: today only Ludishtein, loaded by a dynamic import so that a page that does not search does not download it.
 - **One subpath per part.** The source of each part is in `src/<part>/`, and it is exported as `@johnmorrisdotca/kazoku-ui/<part>`. The pure code (which does not use the DOM when it is imported), the element and the registration of its tag are separate files.
 - **A part does not draw the page's scene.** It reports the user's choice, and the page applies it.
 - **A tag that is already registered is not registered again.** `define` files call `customElements.get` first.
