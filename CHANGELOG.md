@@ -6,9 +6,13 @@
 
 - **Kirimoji is in the family.** `kirimoji` is listed under “Language” / 「ことばと文字」 in headers, footers and README blocks.
 
+### Changed
+
+- **Ludishtein Match is now Ludishtein.** Its id in the family list is `ludishtein`; `ludishtein-match` is gone from the list. / Ludishtein Match の名前が Ludishtein になりました。一覧での id は `ludishtein` です。
+
 ### Fixed
 
-- **A release no longer fails for a version that npm is still scanning.** npm does not list a new version until its scan ends, but refuses a second publish of it; the shared release workflow now takes that as published. / npm が確認している途中のバージョンで、リリースが失敗しなくなりました。
+- **A release no longer fails for a version that npm is still scanning.** npm does not list a new version until its scan ends, but does not accept a second publish of it; the shared release workflow now takes that as published. / npm が確認している途中のバージョンで、リリースが失敗しなくなりました。
 
 ## [1.19.0] - 2026-12-25
 

@@ -5,6 +5,8 @@ import process from "node:process";
 import { familyMissing } from "../src/family-template/index.mjs";
 
 const ADDRESS = "https://registry.npmjs.org/-/v1/search?text=@johnmorrisdotca&size=250";
+// Old names of renamed packages. They stay on npm, marked as deprecated.
+const RENAMED = ["ludishtein-match"];
 let names;
 try {
   const reply = await fetch(ADDRESS);
@@ -14,7 +16,7 @@ try {
   console.warn(`skip family list check: the npm registry could not be read (${error.message})`);
   process.exit(0);
 }
-const missing = familyMissing(names);
+const missing = familyMissing(names).filter((id) => !RENAMED.includes(id));
 if (missing.length > 0) {
   console.error(`not in FAMILY (src/family-template/index.mjs): ${missing.join(", ")}. Add each, with its group and pitch.`);
   process.exit(1);

@@ -56,7 +56,7 @@ const TAGLINES = {
   "moji-editor": ["an open-source glyph editor", "フォントの字形を描くオープンソースのエディター"],
   "michroma-jp": ["a wide Latin and kana display font", "横長の欧文・かなの見出し用書体"],
   kirimoji: ["a Japanese word splitter, with readings", "日本語の文章の分かち書きと読み"],
-  "ludishtein-match": ["the closest word in a list", "いちばん近い単語の検索"],
+  ludishtein: ["the closest word in a list", "いちばん近い単語の検索"],
   nanori: ["Japanese names for test data", "テストデータ用の日本人の名前"],
   "uchusen-rockets": ["rocket drawings and 3D views", "ロケットの図と3D表示"],
   "wakusei-planets": ["the Sun, planets and moons", "太陽、惑星、衛星"],
