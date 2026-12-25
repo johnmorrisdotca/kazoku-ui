@@ -51,6 +51,7 @@ export const FAMILY_TEMPLATE_VERSION = "2026-12-25";
 export const FAMILY = [
   { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
   { id: "kirimoji", name: "Kirimoji", kana: "切り文字" },
+  { id: "korasiku", name: "Korasiku", kana: "コラシック" },
   { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン" },
   { id: "nanori", name: "Nanori", kana: "名乗り" },
   { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
@@ -104,7 +105,7 @@ export const FAMILY = [
 
 /** The kinds, in the default order, with members alphabetical within each kind. A package in two kinds is a member of both. */
 export const FAMILY_GROUPS = [
-  { id: "text", en: "Text tools", ja: "テキストツール", members: ["hikidashi", "kirimoji", "ludishtein"] },
+  { id: "text", en: "Text tools", ja: "テキストツール", members: ["hikidashi", "kirimoji", "korasiku", "ludishtein"] },
   { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["nanori", "rest-in-pieces", "sumilabu-client", "tane"] },
   { id: "geography", en: "Countries & places", ja: "国と地域", members: ["address-plus", "chikyu-earth", "chizu", "hata", "kinshu", "kuni"] },
   { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "hikidashi", "jisho", "kirimoji", "kotoba", "nanori"] },
@@ -196,6 +197,7 @@ export const FAMILY_PITCH = {
   "kinshu": "the world's currencies: names, symbols, coins and notes, where each is used, and daily exchange rates",
   "kamon-crests": "Japanese family crests as SVG, drawn from their geometric construction, searchable by part, with an animation of the construction",
   "kirimoji": "Japanese text split into words, with readings, dictionary forms, parts of speech and furigana, from a 1.5 MB download",
+  korasiku: "every place where any of thousands of names or terms appears in a text, also when a term is misspelled",
   ludishtein: "the closest word in a long list, in microseconds, with near-duplicates, similarity scores and differences between two strings",
   "nanori": "Japanese names for test data, weighted by real frequency",
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
@@ -230,6 +232,7 @@ export const FAMILY_PITCH_JA = {
   "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直したり、下書きを比べたり、比較用の画像を作ったりできます",
   "kamon-crests": "日本の家紋を、割付から描いたSVGで収録。構成部品で検索でき、作図の過程をアニメーションで見られます",
   "kirimoji": "日本語の文章を単語に分け、読み、辞書形、品詞を調べます。ふりがなとローマ字も出せます。ダウンロードは1.5 MBです",
+  korasiku: "何千もの名前や用語が文章のどこに出てくるかを、打ち間違いも含めてまとめて見つけます",
   ludishtein: "長いリストから、いちばん近い単語を数マイクロ秒で探します。重複チェック、類似度のスコア、二つの文字列の違いの表示もできます",
   "nanori": "テストデータ用の日本人の名前を、実在する名前から作ります。よくある名前ほど出やすくなっています。読み・ローマ字・生まれた時代つきで、名前を扱うのに便利な関数もあります",
   "uchusen-rockets": "出典つきの寸法をもとに、ロケットを線画と3Dで描きます。回したり分解したりでき、部品どうしがきちんと組み合うかも確かめられます",
