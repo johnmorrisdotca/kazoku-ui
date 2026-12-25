@@ -5,7 +5,7 @@ order: 1
 description: Add the family's view controls, theme switch and language picker to a page in a few minutes, without a framework or an extra build step.
 ---
 
-Kazoku UI 家族 is a single package of interface parts shared by a family of packages. Each part has its own subpath, so a page loads only what it uses. It requires nothing from anyone else's packages: the one dependency is Ludishtein, from the same family, and only a search loads it: the collection picker's when it finds nothing, and a documentation site's. The parts are standard custom elements, each with a module free of DOM code, so the package works in pages, frameworks and on servers.
+Kazoku UI 家族 is a single package of interface parts shared by a family of packages. Each part has its own subpath, so a page loads only what it uses. It requires nothing from anyone else's packages: the one dependency is Ludishtein, from the same family, and only a search loads it: the collection picker's when it finds nothing, and a documentation site's when a typed word is not in the results shown. The parts are standard custom elements, each with a module free of DOM code, so the package works in pages, frameworks and on servers.
 
 ![The demo: the header has the language picker and theme switch; below is the Space Shuttle, turned a little, with the view controls under it](../images/hero-light.webp)
 
