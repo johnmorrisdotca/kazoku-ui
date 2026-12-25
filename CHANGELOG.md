@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-26
+
+### Added
+
+- **Dotastra is in the family.** `dotastra` is listed under “Fonts” / 「フォント」 in headers, footers and README blocks. / ヘッダー、フッター、README のファミリー一覧の「フォント」に `dotastra` を追加しました。
+
 ## [1.21.0] - 2026-12-25
 
 ### Added
