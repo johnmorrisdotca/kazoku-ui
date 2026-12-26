@@ -132,6 +132,7 @@ export class ControlBarElement extends InterfacePart {
     form.querySelector("[data-set]")?.addEventListener("click", () => this.#applyPicker());
     form.querySelector("[data-cancel]")?.addEventListener("click", () => this.#closePicker(true));
     form.addEventListener("keydown", (event) => {
+      if (event.isComposing || event.keyCode === 229) return;
       if (event.key === "Escape") {
         event.stopPropagation();
         this.#closePicker(true);

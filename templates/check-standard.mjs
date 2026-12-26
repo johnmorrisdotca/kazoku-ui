@@ -8,7 +8,7 @@
 //
 //   "family": { "notApplicable": { "angular": "a data package with no element", "embed": "no view to frame" } }
 //
-// The items: demo, pages, homepage, embed, embed-panel, page-frame, language-picker, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
+// The items: demo, family-footer, readme-family, pages, homepage, embed, embed-panel, page-frame, language-picker, family-files, docs-site, ja-guides, usage-tested, usage-in-ci, data-door, software-gl, playwright-image, pnpm-version, release-cooldown, and the README's (or a guide's) usage for script-tag,
 // esm, bundlers, react, vue, svelte, angular, iframe and typescript.
 import console from "node:console";
 import { createHash } from "node:crypto";
@@ -18,7 +18,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 /** The day this file was last changed. A test in each repository records the file's hash. */
-export const STANDARD_VERSION = "2026-12-23b";
+export const STANDARD_VERSION = "2026-12-25";
 
 const OWNER = "johnmorrisdotca";
 
@@ -50,6 +50,8 @@ export const USAGE = {
 /** Every item of the list: its id and what it requires. */
 export const ITEMS = {
   demo: "a demo page, demo/index.html",
+  "family-footer": "the demo page has the family footer: kazoku-ui's familyFooter, or the page frame's <kazoku-page-footer>",
+  "readme-family": "the README lists the family between the family:start and family:end comments, written by kazoku-family-readme",
   pages: "a GitHub Pages workflow, .github/workflows/pages.yml, that deploys it",
   homepage: `package.json's homepage is the demo (https://${OWNER}.github.io/<package>/) and the README links to it`,
   embed: "an embed page, demo/embed.html (or demo/embed/index.html)",
@@ -130,10 +132,15 @@ export function standardOf(root = ".") {
   for (const item of Object.keys(exempt)) if (!(item in ITEMS)) missing.push({ item, say: `package.json's family.notApplicable has "${item}", which is not on the list (${Object.keys(ITEMS).join(", ")})` });
 
   need("demo", existsSync(at(root, "demo", "index.html")), "add demo/index.html, made with the family's header and footer");
+  // The footer is in the page, as a tag or a build's placeholder, or a build or page script writes it. A copy of the family template only defines it.
+  const index = at(root, "demo", "index.html");
+  const writesFooter = (dir) => existsSync(dir) && readdirSync(dir, { recursive: true, withFileTypes: true }).some((one) => one.isFile() && /\.(?:[cm]?[jt]sx?)$/.test(one.name) && !/^(family-template|check-standard)\.|\.(test|d)\./.test(one.name) && /(?<!function )\b(familyFooter|pageFooterHtml)\(/.test(read(join(one.parentPath ?? one.path, one.name))));
+  need("family-footer", !existsSync(index) || /<kazoku-page-footer\b|<!--\s*(family|frame):foot(er)?\s*-->/.test(read(index)) || writesFooter(at(root, "demo")) || writesFooter(at(root, "scripts")), "put the family footer on demo/index.html: familyFooter({ id }) from @johnmorrisdotca/kazoku-ui/family-template, or the page frame's <kazoku-page-footer>");
   const pages = at(root, ".github", "workflows", "pages.yml");
   need("pages", existsSync(pages) && /deploy-pages/.test(read(pages)), "add .github/workflows/pages.yml (copy kazoku-ui's) and turn on GitHub Pages: gh api -X POST repos/" + OWNER + "/" + id + "/pages -f build_type=workflow");
   const readme = existsSync(at(root, "README.md")) ? read(at(root, "README.md")) : "";
   const home = `https://${OWNER}.github.io/${id}/`;
+  need("readme-family", /<!-- family:start\b[^>]*-->\s*(?!<!-- family:end)\S[\s\S]*?<!-- family:end -->/.test(readme), "add a \"The family\" heading to the README with <!-- family:start --> and <!-- family:end --> under it, and run kazoku-family-readme");
   need("homepage", String(pkg.homepage ?? "").replace(/\/?$/, "/") === home && readme.includes(home), `set "homepage": "${home}" in package.json, link to it from the README, and set it on the repository: gh repo edit ${OWNER}/${id} --homepage ${home}`);
   need("embed", existsSync(at(root, "demo", "embed.html")) || existsSync(at(root, "demo", "embed", "index.html")), "add demo/embed.html: a page for use in an iframe, which shows what its URL parameters select");
 

@@ -60,6 +60,8 @@ export function escapeHtml(text: unknown): string;
  * @returns The id.
  */
 export function slugOf(text: string): string;
+/** The words a "Did you mean" suggestion may name, from a site's titles, headings and names. */
+export function suggestionWords(texts: readonly string[], lang: string): string[];
 /**
  * Reads the site's information about the package in `root`.
  * @param root The package's folder.

@@ -8,6 +8,8 @@ export interface CollectionWords {
   up: string;
   down: string;
   empty: string;
+  /** Shown when nothing matches and a word is close. `{word}` is that word, which is pressed to search for it. */
+  didYouMean: string;
   none: string;
 }
 
@@ -23,6 +25,7 @@ export const WORDS: Record<Language, CollectionWords> = {
     up: "Move up",
     down: "Move down",
     empty: "No matches",
+    didYouMean: "Did you mean {word}?",
     none: "Nothing chosen yet",
   },
   ja: {
@@ -34,6 +37,7 @@ export const WORDS: Record<Language, CollectionWords> = {
     up: "上へ",
     down: "下へ",
     empty: "見つかりません",
+    didYouMean: "もしかして：{word}",
     none: "まだ何も選んでいません",
   },
   fr: {
@@ -45,6 +49,7 @@ export const WORDS: Record<Language, CollectionWords> = {
     up: "Monter",
     down: "Descendre",
     empty: "Aucun résultat",
+    didYouMean: "Vouliez-vous dire {word}?",
     none: "Rien n'est encore choisi",
   },
 };

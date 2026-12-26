@@ -22,9 +22,10 @@ export interface CollectionDetail {
  * Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order).
  * `lang` picks the labels. `theme` is `light`, `dark` or left out.
  * `limit` is the number of suggestions to show (default 8).
+ * When nothing matches, the closest known name is offered as "Did you mean"; `suggest="off"` turns that off, and the `words` property changes any label.
  */
 export class CollectionPickerElement extends HTMLElement {
-  static observedAttributes = ["lang", "theme", "limit"];
+  static observedAttributes = ["lang", "theme", "limit", "suggest"];
 
   #root: ShadowRoot;
   #items: CollectionItem[] = [];
@@ -32,6 +33,7 @@ export class CollectionPickerElement extends HTMLElement {
   #byId = new Map<string, CollectionItem>();
   #ids: string[] = [];
   #active = -1;
+  #own: Partial<CollectionWords> = {};
   #stop?: () => void;
 
   constructor() {
@@ -49,6 +51,12 @@ export class CollectionPickerElement extends HTMLElement {
     this.#byId = new Map(this.#items.map((item) => [item.id, item]));
     this.#paintSuggestions();
     this.#paintChosen();
+  }
+
+  /** The page's own labels, over the built-in ones for the language. */
+  set words(words: Partial<CollectionWords>) {
+    this.#own = { ...words };
+    this.#paint();
   }
 
   /** The chosen ids, in order. Setting it reports `reason: "set"`. */
@@ -84,7 +92,7 @@ export class CollectionPickerElement extends HTMLElement {
   }
 
   #words(): CollectionWords {
-    return wordsFor(languageOf(this.getAttribute("lang") ?? this.ownerDocument.documentElement.lang));
+    return wordsFor(languageOf(this.getAttribute("lang") ?? this.ownerDocument.documentElement.lang), this.#own);
   }
 
   #limit(): number {
@@ -114,7 +122,10 @@ export class CollectionPickerElement extends HTMLElement {
     list.className = "list";
     list.setAttribute("role", "listbox");
     list.hidden = true;
-    field.append(label, input, list);
+    const said = doc.createElement("p");
+    said.className = "vh";
+    said.setAttribute("role", "status");
+    field.append(label, input, list, said);
     const chosen = doc.createElement("div");
     chosen.className = "chosen";
     chosen.append(doc.createElement("p"), doc.createElement("ul"));
@@ -125,8 +136,10 @@ export class CollectionPickerElement extends HTMLElement {
     });
     input.addEventListener("keydown", (event) => this.#onKey(event));
     list.addEventListener("click", (event) => {
-      const id = (event.target as Element | null)?.closest?.("button")?.getAttribute("data-id");
+      const button = (event.target as Element | null)?.closest?.("button");
+      const id = button?.getAttribute("data-id");
       if (id) this.#add(id);
+      else if (button?.dataset.word) this.#search(button.dataset.word);
     });
     chosen.addEventListener("click", (event) => {
       const button = (event.target as Element | null)?.closest?.("button");
@@ -142,6 +155,7 @@ export class CollectionPickerElement extends HTMLElement {
   }
 
   #onKey(event: KeyboardEvent): void {
+    if (event.isComposing || event.keyCode === 229) return;
     const buttons = [...this.#root.querySelectorAll("#suggestions button")];
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (buttons.length === 0) return;
@@ -150,16 +164,52 @@ export class CollectionPickerElement extends HTMLElement {
       this.#active = (this.#active + step + buttons.length) % buttons.length;
       this.#mark(buttons);
     } else if (event.key === "Enter") {
-      const id = buttons[this.#active]?.getAttribute("data-id") ?? buttons[0]?.getAttribute("data-id");
-      if (!id) return;
+      const button = (buttons[this.#active] ?? buttons[0]) as HTMLElement | undefined;
+      if (!button) return;
       event.preventDefault();
-      this.#add(id);
+      if (button.dataset.word) this.#search(button.dataset.word);
+      else this.#add(button.dataset.id as string);
     } else if (event.key === "Escape") {
       const input = this.#root.querySelector("input") as HTMLInputElement;
       input.value = "";
       this.#active = -1;
       this.#paintSuggestions();
     }
+  }
+
+  #search(word: string): void {
+    const input = this.#root.querySelector("input") as HTMLInputElement;
+    input.value = word;
+    this.#active = -1;
+    this.#paintSuggestions();
+    input.focus();
+  }
+
+  /** Adds "Did you mean" under "No matches", once the module that finds the word has loaded. A page that cannot load it keeps "No matches". */
+  async #suggest(list: HTMLUListElement): Promise<void> {
+    const input = this.#root.querySelector("input") as HTMLInputElement;
+    const asked = input.value;
+    const found = await import("./suggest.ts").catch(() => null);
+    const word = found?.suggestFor(this.#index, asked);
+    if (word === undefined || input.value !== asked || list.querySelector("[data-word]")) return;
+    const doc = this.ownerDocument;
+    const row = doc.createElement("li");
+    row.setAttribute("role", "presentation");
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.id = "s0";
+    button.dataset.word = word;
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", "false");
+    const [before = "", after = ""] = this.#words().didYouMean.split("{word}");
+    const link = doc.createElement("u");
+    link.textContent = word;
+    const phrase = doc.createElement("span");
+    phrase.append(before, link, after);
+    button.append(phrase);
+    row.append(button);
+    list.append(row);
+    (this.#root.querySelector('[role="status"]') as HTMLElement).textContent = phrase.textContent;
   }
 
   /** Restores keyboard focus after the rows are redrawn. A moved item keeps focus on its button (or the opposite one at an end of the list). After a removal, focus goes to the row now in that position, or to the field. */
@@ -224,6 +274,7 @@ export class CollectionPickerElement extends HTMLElement {
     if (!list || !input) return;
     const found = searchItems(this.#index, input.value, this.#limit());
     list.replaceChildren();
+    (this.#root.querySelector('[role="status"]') as HTMLElement).textContent = "";
     if (input.value.trim() === "") {
       list.hidden = true;
       input.setAttribute("aria-expanded", "false");
@@ -238,6 +289,7 @@ export class CollectionPickerElement extends HTMLElement {
       note.setAttribute("role", "presentation");
       note.textContent = words.empty;
       list.append(note);
+      if (this.getAttribute("suggest") !== "off") void this.#suggest(list);
       return;
     }
     found.forEach((item, i) => {

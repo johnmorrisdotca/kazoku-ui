@@ -379,6 +379,7 @@ export class OptionsWindowElement extends HTMLElement {
   };
 
   #key = (event: KeyboardEvent): void => {
+    if (event.isComposing || event.keyCode === 229) return;
     if (event.key === "Escape") {
       if (this.#helpOpen) {
         this.#helpOpen = false;

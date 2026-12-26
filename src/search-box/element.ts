@@ -399,7 +399,7 @@ export class SearchBoxElement extends HTMLElement {
   }
 
   #onShortcut = (event: KeyboardEvent): void => {
-    if (event.defaultPrevented || event.isComposing || event.repeat) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) return;
     // ignore shortcuts typed in a text field, including this one
     if (editable(event.composedPath()[0])) return;
     if (!chordsOf(this.getAttribute("shortcut")).some((chord) => chordMatches(chord, event))) return;

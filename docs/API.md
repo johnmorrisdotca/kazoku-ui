@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.22.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 1.23.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -1956,6 +1956,8 @@ interface CollectionWords {
     up: string;
     down: string;
     empty: string;
+    /** Shown when nothing matches and a word is close. `{word}` is that word, which is pressed to search for it. */
+    didYouMean: string;
     none: string;
 }
 ```
@@ -1989,7 +1991,7 @@ import { CollectionPickerElement, EVENT, TAG } from '@johnmorrisdotca/kazoku-ui/
 
 ### CollectionPickerElement
 
-*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order). `lang` picks the labels. `theme` is `light`, `dark` or left out. `limit` is the number of suggestions to show (default 8).
+*class*. Items are not set by attributes: a page sets the `items` property and reads `value` (the chosen ids, in order). `lang` picks the labels. `theme` is `light`, `dark` or left out. `limit` is the number of suggestions to show (default 8). When nothing matches, the closest known name is offered as "Did you mean"; `suggest="off"` turns that off, and the `words` property changes any label.
 
 ```ts
 class CollectionPickerElement extends HTMLElement {
@@ -1998,6 +2000,8 @@ class CollectionPickerElement extends HTMLElement {
     constructor();
     get items(): readonly CollectionItem[];
     set items(items: readonly CollectionItem[]);
+    /** The page's own labels, over the built-in ones for the language. */
+    set words(words: Partial<CollectionWords>);
     /** The chosen ids, in order. Setting it reports `reason: "set"`. */
     get value(): string[];
     set value(ids: readonly string[]);
@@ -12078,10 +12082,10 @@ function withFamilyBlock(readme: string, id: string): string | null;
 
 ## `@johnmorrisdotca/kazoku-ui/docs-site`
 
-25 values and 5 types.
+26 values and 5 types.
 
 ```js
-import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sitemapProblems, sizeBadge, slugOf, writeSitemap } from '@johnmorrisdotca/kazoku-ui/docs-site';
+import { buildDocsSite, DOCS_CSS, DOCS_SITE_VERSION, DOCS_WORDS, docsProblems, escapeHtml, fencesOf, GUIDE_SECTIONS, guidesOf, highlight, importLineOf, measureBundles, modelOf, navigationEntries, packageOf, parseFrontMatter, referenceOf, renderMarkdown, runDocsSite, runExamples, shortLabel, sitemapProblems, sizeBadge, slugOf, suggestionWords, writeSitemap } from '@johnmorrisdotca/kazoku-ui/docs-site';
 ```
 
 ### buildDocsSite
@@ -12274,6 +12278,14 @@ function sizeBadge(site: DocsPackage, gzip: number): string;
 
 ```ts
 function slugOf(text: string): string;
+```
+
+### suggestionWords
+
+*function*. The words a "Did you mean" suggestion may name, from a site's titles, headings and names.
+
+```ts
+function suggestionWords(texts: readonly string[], lang: string): string[];
 ```
 
 ### writeSitemap

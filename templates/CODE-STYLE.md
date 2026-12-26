@@ -100,10 +100,10 @@ data, such as a word list or a set of levels, in its own `*.data.ts` file.
   `johnmorrisdotca/.github` for the community files). It is copied byte for byte
   into each package, and a test or a script compares the copy with it. Change
   the original and copy it out again; never edit the copy in a package.
-- **No runtime dependencies.** Every package promises that it has none. A shared
-  runtime package would break that promise, tie the releases of all packages
-  together, and allow a page to load two versions of it. A copied file costs a
-  few hundred bytes and avoids all three.
+- **No runtime dependency on other people's packages.** A package may depend
+  on one of the family's own packages where it really needs it, and then names
+  it in its README. Otherwise copy the file: a dependency ties the releases of
+  the two packages together and can put two versions of one on a page.
 - **Never change the numbers that a seeded generator returns.** Saved games,
   daily puzzles and fixed levels depend on them. Before you merge two
   generators, add a test with the sequence that each one returns, and keep every

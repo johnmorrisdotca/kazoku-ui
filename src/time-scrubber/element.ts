@@ -212,6 +212,7 @@ export class TimeScrubberElement extends HTMLElement {
       field.spellcheck = false;
       field.setAttribute("part", "field");
       field.addEventListener("keydown", (event) => {
+        if (event.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") this.#commit(field);
         else if (event.key === "Escape") {
           this.#invalid = false;

@@ -49,6 +49,8 @@
 //     name, as "<Name> <kanji> — <job>" (the docs' <title> and og:title, llms.txt; and, by the README standard, the npm
 //     description, the GitHub description, the README's title and the social preview). The rest is the header's lines
 //     and the entry points' titles.
+//     A typed word that is on no page gets the closest word of the site's titles, headings and names ("Did you mean"), with the results left as they are. "didYouMean":
+//     false turns that off, and a list of words in its place is offered along with the site's.
 //
 // What it makes, under site/ (the folder the Pages workflow publishes), after the demo is built:
 //
@@ -60,6 +62,8 @@
 //                                            the site was built, "View source" and "Edit on GitHub"
 //   site/docs/changelog.html, search.html    the changelog, rendered; search (Pagefind, built here, run in the browser)
 //   site/docs/ja/…                           the same pages in Japanese (the reference's descriptions stay English)
+//   site/docs/did-you-mean.js                the words a search can suggest, loaded when a typed word is not in the results shown
+//   site/docs/did-you-mean-text-<lang>.js    every word the pages say, so that a word on no page gets a suggestion
 //   site/docs/**/*.md                        each page as Markdown, for tools and language models
 //   site/api.html                            the old one-page reference, kept as an index with its old anchors
 //   site/llms.txt, site/llms-full.txt        the site for language models (llmstxt.org)
@@ -88,6 +92,7 @@ import { familyCssPath } from "../family-style/index.mjs";
 import { FAMILY_SCRIPT, FAMILY_WORDS, familyFooter, familyHead, familyHeader, familyUnreviewed } from "../family-template/index.mjs";
 import { DOCS_CSS, docsScript, searchScript } from "./assets.mjs";
 import { docsProblems } from "./checks.mjs";
+import { writeDidYouMean } from "./did-you-mean.mjs";
 import { GUIDE_SECTIONS, LANGS } from "./constants.mjs";
 import { runExamples } from "./examples.mjs";
 import { importLineOf, navigationEntries, shortLabel } from "./labels.mjs";
@@ -102,6 +107,7 @@ import { DOCS_WORDS } from "./words.mjs";
 export { sitemapProblems, writeSitemap };
 export { DOCS_CSS, docsScript } from "./assets.mjs";
 export { docsProblems } from "./checks.mjs";
+export { suggestionWords } from "./did-you-mean.mjs";
 export { GUIDE_SECTIONS } from "./constants.mjs";
 export { runExamples } from "./examples.mjs";
 export { guidesOf, parseFrontMatter } from "./guides.mjs";
@@ -369,7 +375,7 @@ function changelogPage(model, lang) {
 }
 function searchPage(model, lang) {
   const words = DOCS_WORDS[lang];
-  const page = { lang, path: "search.html", title: words.searchTitle, description: words.searchIntro, indexed: false, script: searchScript(words) };
+  const page = { lang, path: "search.html", title: words.searchTitle, description: words.searchIntro, indexed: false, script: searchScript(words, model.site.didYouMean !== false) };
   const parts = [
     `<h1>${escapeHtml(words.searchTitle)}</h1>`,
     `<p>${escapeHtml(words.searchIntro)}</p>`,
@@ -492,6 +498,7 @@ export async function buildDocsSite({ root = process.cwd(), out = join(root, "si
     writeFileSync(file, page.html);
     if (page.markdown && page.lang === "en") writeFileSync(file.replace(/\.html$/, ".md"), page.markdown);
   }
+  if (model.site.didYouMean !== false) await writeDidYouMean(model, pages, docs, Array.isArray(model.site.didYouMean) ? model.site.didYouMean : []);
   writeFileSync(join(out, "api.html"), apiIndexPage(model));
   const llms = llmsFiles(model, pages);
   writeFileSync(join(out, "llms.txt"), llms.short);

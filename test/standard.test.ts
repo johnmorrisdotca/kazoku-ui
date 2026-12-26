@@ -27,8 +27,12 @@ import { sample } from "@johnmorrisdotca/sample-pkg";
 \`\`\`
 
 Vite, webpack, React, Vue, Svelte, Angular and TypeScript: see the guides.
+
+<!-- family:start (made by kazoku-family-readme) -->
+- [Other](https://example.com/)
+<!-- family:end -->
 `;
-const FRAMED = "<!doctype html><title>Sample: a page</title><kazoku-page-header what=\"a page\"></kazoku-page-header><kazoku-page-credits credits=\"Own data.\"></kazoku-page-credits>";
+const FRAMED = "<!doctype html><title>Sample: a page</title><kazoku-page-header what=\"a page\"></kazoku-page-header><kazoku-page-credits credits=\"Own data.\"></kazoku-page-credits><!--family:footer-->";
 const FILES: Record<string, string> = {
   "package.json": JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, packageManager: "pnpm@10.34.10", scripts: { "test:usage": "node scripts/check-usage.ts" } }),
   "pnpm-workspace.yaml": "minimumReleaseAge: 10080\nminimumReleaseAgeExclude: ['@johnmorrisdotca/*']\nstrictDepBuilds: true\n",
@@ -82,9 +86,24 @@ test("a package with every item has nothing missing", () => {
   assert.deepEqual(missing(() => undefined), []);
 });
 
+test("the family footer: a tag, a placeholder or a script that writes it passes; a plain footer or an unused copy of the template does not", () => {
+  const plain = (extra: Record<string, string>) => (files: Record<string, string | null>) => {
+    files["demo/index.html"] = `${FRAMED.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`;
+    Object.assign(files, extra);
+  };
+  for (const [path, text] of [["scripts/site.mjs", "page(familyFooter({ id }))"], ["demo/page.ts", "footer.innerHTML = familyFooter({ id });"], ["scripts/build.ts", "pageFooterHtml({})"]]) assert.deepEqual(missing(plain({ [path ?? ""]: text ?? "" })), [], path);
+  assert.deepEqual(missing(plain({ "scripts/family-template.mjs": `${FILES["scripts/family-template.mjs"]}\nexport function familyFooter({ id }) {}` })), ["family-footer"]);
+});
+
+test("the README's family list is not empty", () => {
+  assert.deepEqual(missing((files) => (files["README.md"] = README.replace("- [Other](https://example.com/)\n", ""))), ["readme-family"]);
+});
+
 test("each item, taken away, is named, and only it", () => {
   const breaks: Record<string, (files: Record<string, string | null>) => void> = {
     demo: (files) => (files["demo/index.html"] = null),
+    "family-footer": (files) => (files["demo/index.html"] = `${FRAMED.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`),
+    "readme-family": (files) => (files["README.md"] = README.replace(/<!-- family:start[\s\S]*family:end -->/, "")),
     "language-picker": (files) => (files["demo/index.html"] = `${FRAMED}<header><kazoku-language-picker inline></kazoku-language-picker></header><kazoku-embed-panel></kazoku-embed-panel>`),
     pages: (files) => (files[".github/workflows/pages.yml"] = null),
     homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", scripts: { "test:usage": "x" } })),

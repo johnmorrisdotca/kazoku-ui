@@ -683,7 +683,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     };
 
     const onKey = (e: KeyboardEvent): void => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.keyCode === 229) return;
       if (!HANDLED_KEYS.includes(e.key)) return;
       grab();
       const up = controller.keyTilt === "wheel" ? -5 : 5;

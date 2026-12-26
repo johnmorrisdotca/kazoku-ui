@@ -1,7 +1,7 @@
 {
   "name": "@johnmorrisdotca/kazoku-ui",
-  "version": "1.22.0",
-  "description": "Kazoku UI 家族: framework-free web components and modules shared by the Kazoku package family. View controls for 3D and zoomable views, theme and language switches, state in the address, saving as an image, speed buttons, an embed panel, search, filters, favourites, print layouts and a shared 3D renderer. No dependencies; three.js is an optional peer.",
+  "version": "1.23.0",
+  "description": "Kazoku UI 家族: framework-free web components and modules shared by the Kazoku package family. View controls for 3D and zoomable views, theme and language switches, state in the address, saving as an image, speed buttons, an embed panel, search, filters, favourites, print layouts and a shared 3D renderer. One dependency, Ludishtein, from the same family; three.js is an optional peer.",
   "keywords": [
     "view-controls",
     "3d",
@@ -15,7 +15,6 @@
     "accessible",
     "typescript",
     "javascript",
-    "zero-dependencies",
     "browser",
     "theme-switch",
     "dark-mode",
@@ -571,6 +570,9 @@
   ],
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@johnmorrisdotca/ludishtein": "^1.1.0"
   },
   "peerDependencies": {
     "three": ">=0.160.0",

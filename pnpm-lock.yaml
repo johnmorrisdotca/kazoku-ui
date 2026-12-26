@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      '@johnmorrisdotca/ludishtein':
+        specifier: ^1.1.0
+        version: 1.1.0
     devDependencies:
       '@axe-core/playwright':
         specifier: 4.14.1
@@ -341,6 +345,11 @@ packages:
         optional: true
       typescript:
         optional: true
+
+  '@johnmorrisdotca/ludishtein@1.1.0':
+    resolution: {integrity: sha512-04gMenfg+TUe57aZ/xSxdxA72fAz2/khF0RYcoI18vtWjK4oLMp4WyaG06zDQXsfyz1Huap2FJoHQe/BG7YHVA==}
+    engines: {node: '>=22'}
+    hasBin: true
 
   '@johnmorrisdotca/uchusen-rockets@0.44.0':
     resolution: {integrity: sha512-92Z+bzxY43MZ34FDxnugxsIV8E6Mxa/p882dStTYenWSZf+HPSAQkiq6avbKbw+OQeIKNh2a2CthT+NI+3Fm+g==}
@@ -1032,6 +1041,8 @@ snapshots:
       pagefind: 1.6.0
       three: 0.186.1
       typescript: 5.9.3
+
+  '@johnmorrisdotca/ludishtein@1.1.0': {}
 
   '@johnmorrisdotca/uchusen-rockets@0.44.0(three@0.186.1)':
     optionalDependencies:

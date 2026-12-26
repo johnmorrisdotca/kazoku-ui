@@ -68,3 +68,41 @@ test("a row's buttons name their item, a keyboard keeps its place through a move
   expect(counts).toEqual({ fields: 1, lists: 1 });
   expect(errors).toEqual([]);
 });
+
+test("a search that finds nothing offers the closest name, said aloud and taken with the keyboard", async ({ page }) => {
+  const errors = await ready(page);
+  await box(page).fill("tokio");
+  const offer = shadow(page, "#suggestions button");
+  await expect(offer).toHaveText("Did you mean Tokyo?");
+  await expect(offer).toHaveAccessibleName("Did you mean Tokyo?");
+  await expect(shadow(page, '[role="status"]')).toHaveText("Did you mean Tokyo?");
+  await expect(shadow(page, "#suggestions li.quiet")).toHaveText("No matches");
+  await page.keyboard.press("ArrowDown");
+  await expect(offer).toHaveAttribute("aria-selected", "true");
+  await page.keyboard.press("Enter");
+  await expect(box(page)).toHaveValue("Tokyo");
+  await expect(box(page)).toBeFocused();
+  await expect(shadow(page, "#suggestions button")).toHaveText("Tokyo · Cities");
+  await expect(shadow(page, '[role="status"]')).toHaveText("");
+  await box(page).fill("qwzkvj");
+  await expect(shadow(page, "#suggestions li.quiet")).toBeVisible();
+  await expect(shadow(page, "#suggestions button")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("the offer is in Japanese when the page is, can be pressed, and can be turned off or reworded", async ({ page }) => {
+  await ready(page);
+  await page.locator("kazoku-language-picker .opener").click();
+  await page.locator('kazoku-language-picker button[data-v="ja"]').click();
+  await box(page).fill("tokio");
+  await expect(shadow(page, "#suggestions button")).toHaveText("もしかして：tokyo");
+  await shadow(page, "#suggestions button").click();
+  await expect(shadow(page, "#suggestions button")).toHaveText("東京 · 都市");
+  await page.locator("kazoku-collection-picker").evaluate((el) => { el.words = { didYouMean: "これは？ {word}" }; });
+  await box(page).fill("tokio");
+  await expect(shadow(page, "#suggestions button")).toHaveText("これは？ tokyo");
+  await page.locator("kazoku-collection-picker").evaluate((el) => el.setAttribute("suggest", "off"));
+  await box(page).fill("osaca");
+  await expect(shadow(page, "#suggestions li.quiet")).toBeVisible();
+  await expect(shadow(page, "#suggestions button")).toHaveCount(0);
+});

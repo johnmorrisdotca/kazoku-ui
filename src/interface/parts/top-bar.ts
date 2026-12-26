@@ -130,7 +130,7 @@ export class TopBarElement extends InterfacePart {
       this.emit<TopBarDetail>(TOP_BAR_EVENT, { action: "search", value: this.#field.value });
       if (this.hasAttribute("data-search-open")) this.#setSearch(false);
     });
-    find.addEventListener("keydown", (event) => event.key === "Escape" && this.hasAttribute("data-search-open") && this.#setSearch(false));
+    find.addEventListener("keydown", (event) => event.key === "Escape" && !event.isComposing && event.keyCode !== 229 && this.hasAttribute("data-search-open") && this.#setSearch(false));
     this.#opener = h(doc, "kazoku-icon-button", { class: "opener", icon: "search", expanded: "false" });
     this.#opener.addEventListener("click", () => this.#setSearch(!this.hasAttribute("data-search-open")));
     this.#language = h(doc, SEGMENTED_SWITCH_TAG, { kind: "language", part: "language" }) as SegmentedSwitchElement;

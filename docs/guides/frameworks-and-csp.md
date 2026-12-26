@@ -36,6 +36,8 @@ Without a bundler, the browser needs an import map with the address of each subp
 
 Each `define` file imports its dependencies by relative path, so only the names used in your own code need a mapping. With a bundler, no mapping is needed.
 
+The collection picker also loads `@johnmorrisdotca/ludishtein/small`, for “Did you mean”, when a search finds nothing. To have it, add `"@johnmorrisdotca/ludishtein/small": "/node_modules/@johnmorrisdotca/ludishtein/dist/small.js"` to the map. Without that line the picker works, with no suggestion. A CDN that rewrites imports, such as jsDelivr's `+esm` addresses, needs no line.
+
 ## React
 
 ```jsx
