@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/kazoku-ui",
-  "version": "1.22.0",
+  "version": "1.23.0",
   "description": "Kazoku UI 家族: framework-free web components and modules shared by the Kazoku package family. View controls for 3D and zoomable views, theme and language switches, state in the address, saving as an image, speed buttons, an embed panel, search, filters, favourites, print layouts and a shared 3D renderer. One dependency, Ludishtein, from the same family; three.js is an optional peer.",
   "keywords": [
     "view-controls",

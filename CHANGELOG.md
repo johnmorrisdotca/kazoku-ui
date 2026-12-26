@@ -2,12 +2,15 @@
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-26
+
 **Upgrading:** installing this version also installs Ludishtein. A package that says Kazoku UI is all it brings should reword that sentence when it takes this version: fuda-cards, hoshi-stars, chikyu-earth, wakusei-planets. / この版をインストールすると、Ludishtein も入ります。「Kazoku UI だけが入る」と書いているパッケージ（fuda-cards、hoshi-stars、chikyu-earth、wakusei-planets）は、この版に上げるときに、その文を直してください。
 
 ### Added
 
 - **The must-have list notices a package without the family** (`templates/check-standard.mjs`, `STANDARD_VERSION` 2026-12-25). Two new items: `family-footer` (the demo page has the family footer) and `readme-family` (the README lists the family). A package that takes the new file records its new hash. / 必須項目の確認で、ファミリーへの案内がないパッケージを見つけられるようにしました。追加したのは、`family-footer`（デモページにファミリーのフッターがあるか）と `readme-family`（README にファミリー一覧があるか）の2項目です。新しい `check-standard.mjs` を取り込むパッケージは、ハッシュを記録し直してください。
 - **Korasiku is in the family list**, under “Text tools”. / ファミリーの一覧の「テキストツール」に Korasiku を追加しました。
+- **Dokokana is in the family list**, under “Language”. / ファミリーの一覧の「ことばと文字」に Dokokana を追加しました。
 - **“Did you mean X?”**, in the collection picker when a search finds nothing, and in the search page of a `docs-site` build when a typed word is on no page, with the pages it found left as they are. A build writes `docs/did-you-mean.js` and every word of the pages to `docs/did-you-mean-text-<lang>.js`. A search page loads them only when a typed word is in none of the titles and excerpts shown, after the results are on the page. `suggest="off"` and the picker's `words` turn it off or reword it; `"didYouMean"` in `site.json` turns it off (`false`) or adds words (a list). / 「もしかして」で近い語を示すようにしました。コレクションピッカーでは検索で何も見つからないときに、`docs-site` で作る検索ページでは入力した語がどのページにもないときに示します。見つかったページの一覧は変わりません。ビルドは `docs/did-you-mean.js` と、ページ内のすべての語を入れた `docs/did-you-mean-text-<lang>.js` を書き出します。検索ページがこれらを読み込むのは、入力した語の中に、表示している結果のどの題にも抜粋にもないものがあるときだけです。読み込みは、結果を表示した後に始めます。ピッカーは `suggest="off"` と `words` で、サイトは `site.json` の `"didYouMean"`（`false` で停止、語の一覧を指定すると追加）で調整できます。
 
 ### Changed
