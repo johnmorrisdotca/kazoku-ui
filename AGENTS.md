@@ -10,6 +10,6 @@ export (`@johnmorrisdotca/kazoku-ui/view-controls` is the first). Read [CONTRIBU
 - **Do not tag and do not publish.** Tags and npm publishing are done by the coordinating session (the Release workflow, `.github/workflows/reusable-release.yml` called by `release.yml`, publishes by trusted publishing; see docs/release-workflow.md).
 - Commits use the repository's configured git identity, Conventional Commits, subject 50 characters or less, files added by name, no AI attribution.
 - No GitHub issues, pull requests, discussions or comments from an agent.
-- English: follow [docs/writing-style.md](docs/writing-style.md) and run `pnpm check:wording`.
+- English: follow [the writing style guide](https://github.com/johnmorrisdotca/.github/blob/main/WRITING-STANDARD.md) and run `pnpm check:wording`.
 - Japanese: give the English beside it in your report. Someone who reads Japanese checks it before a release.
-- A docs page is in one language (`docs/labels.md`, `docs/ux-guidelines.md`, and the README rule, the unselectable-controls rule and one row of `docs/package-standard.md` are the exceptions). The README is in English and Japanese.
+- A docs page is in one language (`docs/labels.md` is the exception). The README is in English and Japanese.

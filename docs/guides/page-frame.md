@@ -105,7 +105,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 }
 ```
 
-`templates/check-standard.mjs` checks the same rule in the source. Its `page-frame` item requires every `demo/*.html` page, except embed and test pages, to use the header and credit line and to have a title. You can use the tags, or the placeholders `<!--frame:header-->`, `<!--frame:credits-->` and `<!--frame:head-->`, which a build replaces (the first two with `pageHeaderHtml` and `pageCreditsHtml`). [The package standard](../package-standard.md) explains how a package adopts it.
+`templates/check-standard.mjs` checks the same rule in the source. Its `page-frame` item requires every `demo/*.html` page, except embed and test pages, to use the header and credit line and to have a title. You can use the tags, or the placeholders `<!--frame:header-->`, `<!--frame:credits-->` and `<!--frame:head-->`, which a build replaces (the first two with `pageHeaderHtml` and `pageCreditsHtml`). [The package standard](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md) explains how a package adopts it.
 
 ## Registering the tags
 

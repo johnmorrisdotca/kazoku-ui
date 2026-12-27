@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The family's rule pages have moved** to the [johnmorrisdotca community files](https://github.com/johnmorrisdotca/.github#readme): the must-have list, the writing style guide, the UX guidelines and the languages guide. The old pages link to the new ones, and `kazoku-wording` prints the new address. / ファミリーの決まりのページを [johnmorrisdotca の共通ファイル](https://github.com/johnmorrisdotca/.github#readme)に移しました。必須項目の一覧、英語の書き方のガイド、UX のガイド、サイトの多言語対応のガイドの4つです。元のページには新しいページへのリンクがあり、`kazoku-wording` は新しいアドレスを表示します。
+
 ## [1.23.0] - 2026-12-26
 
 **Upgrading:** installing this version also installs Ludishtein. A package that says Kazoku UI is all it brings should reword that sentence when it takes this version: fuda-cards, hoshi-stars, chikyu-earth, wakusei-planets. / この版をインストールすると、Ludishtein も入ります。「Kazoku UI だけが入る」と書いているパッケージ（fuda-cards、hoshi-stars、chikyu-earth、wakusei-planets）は、この版に上げるときに、その文を直してください。

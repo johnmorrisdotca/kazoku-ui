@@ -362,9 +362,9 @@ Each part has its own subpath, with three files: the pure code, the element and 
 | [Time scrubber](docs/guides/time-scrubber.md)<br>[時間スクラバー](docs/guides/ja/time-scrubber.md) | A date slider<br>日付のスライダー |
 | [Wide layout](docs/guides/wide-layout.md)<br>[ワイド表示](docs/guides/ja/wide-layout.md) | The Wide and Normal button<br>ワイドと標準の切りかえ |
 
-Each guide has a Japanese version with the same name in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja). The reference for every export is [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md), generated from the built declarations. More notes in the repository: [theme switch](docs/theme-switch.md), [language picker](docs/language-picker.md), [address state](docs/address-state.md), [save image](docs/save-image.md), [renderer](docs/renderer.md), [the drag rule](docs/drag-rule.md), [CSP](docs/csp.md), [labels](docs/labels.md), [the package standard](docs/package-standard.md), [the writing style guide](docs/writing-style.md).
+Each guide has a Japanese version with the same name in [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja). The reference for every export is [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md), generated from the built declarations. More notes in the repository: [theme switch](docs/theme-switch.md), [language picker](docs/language-picker.md), [address state](docs/address-state.md), [save image](docs/save-image.md), [renderer](docs/renderer.md), [the drag rule](docs/drag-rule.md), [CSP](docs/csp.md), [labels](docs/labels.md), [the package standard](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md), [the writing style guide](https://github.com/johnmorrisdotca/.github/blob/main/WRITING-STANDARD.md).
 
-各ガイドと同じ名前の日本語版が [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。全エクスポートのリファレンスは、ビルドした型宣言から作る [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) です。リポジトリには[テーマの切り替え](docs/theme-switch.md)、[言語の選択](docs/language-picker.md)、[アドレスの状態](docs/address-state.md)、[画像の保存](docs/save-image.md)、[レンダラー](docs/renderer.md)、[ドラッグのルール](docs/drag-rule.md)、[CSP](docs/csp.md)、[ラベル](docs/labels.md)、[パッケージ標準](docs/package-standard.md)、[英語の書き方](docs/writing-style.md)の資料もあります。
+各ガイドと同じ名前の日本語版が [docs/guides/ja](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/guides/ja) にあります。全エクスポートのリファレンスは、ビルドした型宣言から作る [docs/API.md](https://github.com/johnmorrisdotca/kazoku-ui/blob/main/docs/API.md) です。リポジトリには[テーマの切り替え](docs/theme-switch.md)、[言語の選択](docs/language-picker.md)、[アドレスの状態](docs/address-state.md)、[画像の保存](docs/save-image.md)、[レンダラー](docs/renderer.md)、[ドラッグのルール](docs/drag-rule.md)、[CSP](docs/csp.md)、[ラベル](docs/labels.md)、[パッケージ標準](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md)、[英語の書き方](https://github.com/johnmorrisdotca/.github/blob/main/WRITING-STANDARD.md)の資料もあります。
 
 ## Development / 開発
 
@@ -386,9 +386,9 @@ The shared Biome config is available as `@johnmorrisdotca/kazoku-ui/biome.json`.
 
 ## Contributing / コントリビューション
 
-See [CONTRIBUTING.md](CONTRIBUTING.md): no dependency on anyone else's packages, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy the files in `templates/` unchanged and follow [the package standard](docs/package-standard.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md): no dependency on anyone else's packages, one subpath per part, no part draws the page's scene, labels in both languages, no brand marks, and tests for your changes. Add a line to `CHANGELOG.md` under **Unreleased** for a change that users will notice. The family's other packages copy the files in `templates/` unchanged and follow [the package standard](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md).
 
-[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。外部のパッケージに依存せず、部品ごとにサブパスがあり、部品はページのシーンを描きません。ラベルは両言語で用意し、マークは使わず、変更した箇所をテストします。ユーザーが気づく変更は `CHANGELOG.md` の **Unreleased** に一行追加します。ファミリーのほかのパッケージは `templates/` と `docs/package-standard.md` をそのままコピーします。
+[CONTRIBUTING.md](CONTRIBUTING.md) をご覧ください。外部のパッケージに依存せず、部品ごとにサブパスがあり、部品はページのシーンを描きません。ラベルは両言語で用意し、マークは使わず、変更した箇所をテストします。ユーザーが気づく変更は `CHANGELOG.md` の **Unreleased** に一行追加します。ファミリーのほかのパッケージは `templates/` のファイルをそのままコピーし、[パッケージ標準](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md)の必須項目に従います。
 
 ## Changes / 変更履歴
 

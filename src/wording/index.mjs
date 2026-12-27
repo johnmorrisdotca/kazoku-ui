@@ -1,4 +1,4 @@
-// wording: finds words that docs/writing-style.md says to replace, in a package's user-facing English. The list is words.json, beside this file.
+// wording: finds words that the family's writing style guide says to replace, in a package's user-facing English. The list is words.json, beside this file.
 //
 //   kazoku-wording            print each word with its file, its line and what to write instead
 //

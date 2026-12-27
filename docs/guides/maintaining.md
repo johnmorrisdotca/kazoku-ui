@@ -25,7 +25,7 @@ npm accepts a called workflow. The trusted-publisher entry on npmjs.com names th
 
 `pnpm check` runs Biome lint, strict TypeScript, Vitest with coverage thresholds, the build and the packed-package check.
 
-`pnpm check:wording` warns about words that the [writing style guide](../writing-style.md) replaces.
+`pnpm check:wording` warns about words that the [writing style guide](https://github.com/johnmorrisdotca/.github/blob/main/WRITING-STANDARD.md) replaces.
 
 `pnpm test:demo` tests the demo with Playwright in Chromium and WebKit, at phone and desktop widths, with screenshots and axe checks:
 

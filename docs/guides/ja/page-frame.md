@@ -107,7 +107,7 @@ for (const name of readdirSync("site").filter((file) => file.endsWith(".html")))
 }
 ```
 
-`templates/check-standard.mjs`も、ソースの段階で同じ決まりを確かめます。その`page-frame`の項目は、埋め込みページとテスト用ページを除く`demo/*.html`のすべてが、見出しとクレジットの行を使い（タグそのもの、またはビルドが`pageHeaderHtml`と`pageCreditsHtml`に置き換える目印`<!--frame:header-->`と`<!--frame:credits-->`）、タイトル（または`<!--frame:head-->`）を持つことを求めます。パッケージが取り入れる方法は、[パッケージの基準](../../package-standard.md)にあります。
+`templates/check-standard.mjs`も、ソースの段階で同じ決まりを確かめます。その`page-frame`の項目は、埋め込みページとテスト用ページを除く`demo/*.html`のすべてが、見出しとクレジットの行を使い（タグそのもの、またはビルドが`pageHeaderHtml`と`pageCreditsHtml`に置き換える目印`<!--frame:header-->`と`<!--frame:credits-->`）、タイトル（または`<!--frame:head-->`）を持つことを求めます。パッケージが取り入れる方法は、[パッケージの基準](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md)にあります。
 
 ## タグの登録
 

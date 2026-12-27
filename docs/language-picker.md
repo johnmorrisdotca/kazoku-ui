@@ -4,7 +4,7 @@
 (the page's `<html>` by default), stores the choice in the address and optionally in `localStorage`, and sends an event. It translates nothing: your page
 listens for the event and updates its own text.
 
-The picker is one button with a globe and the current language code. Like the Menu, it opens a list below the button (a bottom sheet on a phone), titled “Language”. Each entry shows the language's own name, with its English name in small text below if the two differ. `inline` shows a row of buttons instead, for the rare page that needs every language visible; do not use it in the header. See the [shared UX guidelines](ux-guidelines.md).
+The picker is one button with a globe and the current language code. Like the Menu, it opens a list below the button (a bottom sheet on a phone), titled “Language”. Each entry shows the language's own name, with its English name in small text below if the two differ. `inline` shows a row of buttons instead, for the rare page that needs every language visible; do not use it in the header. See the [shared UX guidelines](https://github.com/johnmorrisdotca/.github/blob/main/UX-STANDARD.md).
 
 ```html
 <kazoku-language-picker languages="en ja zh-tw" address storage></kazoku-language-picker>
