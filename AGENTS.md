@@ -10,6 +10,7 @@ export (`@johnmorrisdotca/kazoku-ui/view-controls` is the first). Read [CONTRIBU
 - **Do not tag and do not publish.** Tags and npm publishing are done by the coordinating session (the Release workflow, `.github/workflows/reusable-release.yml` called by `release.yml`, publishes by trusted publishing; see docs/release-workflow.md).
 - Commits use the repository's configured git identity, Conventional Commits, subject 50 characters or less, files added by name, no AI attribution.
 - No GitHub issues, pull requests, discussions or comments from an agent.
+- **Cost.** Run agents at normal speed and at High effort or lower: no fast mode, no Extra High, Max or Ultra. Keep each run short, because every call sends the whole conversation again. Let scripts fetch, crop, draw and test, and give the agent only the question and what it must look at.
 - English: follow [the writing style guide](https://github.com/johnmorrisdotca/.github/blob/main/WRITING-STANDARD.md) and run `pnpm check:wording`.
 - Japanese: give the English beside it in your report. Someone who reads Japanese checks it before a release.
 - A docs page is in one language (`docs/labels.md` is the exception). The README is in English and Japanese.

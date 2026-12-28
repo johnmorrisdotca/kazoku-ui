@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The agent template limits what a run may cost** (`templates/AGENTS.md`): normal speed, High effort at most, and short runs. / エージェント向けのひな型に、1回の作業で使う量の決まりを加えました。速さは標準、effort は High までとし、1回の作業を短くします。
+
 ## [2.1.0] - 2026-12-28
 
 ### Added

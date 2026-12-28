@@ -11,6 +11,7 @@ test("the agent template has one marker, with the family rules above it and the 
   assert.match(family, /docs\/package-work\.md/);
   assert.match(family, /Do not tag and do not publish/);
   assert.match(family, /SPX_HANDOFF_PROJECT=/);
+  assert.match(family, /at High effort or lower: no fast mode, no Extra High, Max or Ultra/);
   for (const row of ["Package", "Board", "Title prefix", "Ports", "Checks", "Release", "Hand-off project"]) assert.match(repo, new RegExp(`\\| ${row}`), row);
   assert.doesNotMatch(family, /<(@scope|repo|board key|first)\b/, "no fill-in belongs above the marker");
 });
