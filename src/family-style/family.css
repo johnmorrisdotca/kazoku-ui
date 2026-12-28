@@ -289,7 +289,7 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-site > .fam-tabs [role="tab"]:hover { color: var(--ink); }
 .fam-site > .fam-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .fam-site > .fam-tabs [role="tab"]:focus-visible { outline-offset: -4px; }
-.fam-page { padding: 28px 32px 36px; min-width: 0; }
+.fam-page { padding: 28px 32px 36px; min-width: 0; scroll-margin-top: 100vh; }
 .fam-page[hidden] { display: none; }
 .fam-page > :first-child { margin-top: 0; }
 .fam-page > .more > h2, .fam-page > section > .fam-panel > h2:not(.fam-sr) { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
