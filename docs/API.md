@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.0.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.1.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -1493,7 +1493,6 @@ interface MenuWords {
     settings: string;
     resources: string;
     menu: string;
-    close: string;
 }
 ```
 
@@ -1515,7 +1514,7 @@ const EVENT = "kazoku-menutoggle";
 
 ### MenuElement
 
-*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button. Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open). The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
+*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button. Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open). The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. Up, Down, Home and End move between its links and buttons.
 
 ```ts
 class MenuElement extends HTMLElement {
@@ -12453,6 +12452,266 @@ interface FrontMatter {
 interface FrontMatterProblem {
   line: number;
   text: string;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/react`
+
+15 values and 8 types.
+
+```js
+import { Button, Dialog, Input, Menu, MenuItem, MenuLine, Select, Switch, Tab, TabList, TabPanel, Tabs, ToggleGroup, ToggleItem, Tooltip } from '@johnmorrisdotca/kazoku-ui/react';
+```
+
+### Button
+
+*function*. A button. One that shows only an icon needs an `aria-label`.
+
+```ts
+function Button({ variant, size, busy, asChild, className, disabled, type, children, ...rest }: ButtonProps): import("react").JSX.Element;
+```
+
+### Dialog
+
+*function*. A box over the page. Tab stays inside it. Escape or a press outside closes it, and the focus goes back to where it was.
+
+```ts
+function Dialog({ open, onOpenChange, title, description, actions, className, children }: DialogProps): import("react").JSX.Element;
+```
+
+### Input
+
+*function*. A text field. Put it in a `<label>`, or give it an `aria-label`.
+
+```ts
+function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement> & {
+    ref?: Ref<HTMLInputElement>;
+}): import("react").JSX.Element;
+```
+
+### Menu
+
+*function*. A menu under a button. The arrow keys, Home, End and typing a letter move through it. Escape closes it.
+
+```ts
+function Menu({ trigger, align, className, children }: MenuProps): import("react").JSX.Element;
+```
+
+### MenuItem
+
+*function*. One line of a `Menu`. `onSelect` runs when it is chosen; `asChild` makes it a link.
+
+```ts
+function MenuItem({ danger, className, ...rest }: {
+    danger?: boolean;
+} & ComponentProps<typeof Radix.Item>): import("react").JSX.Element;
+```
+
+### MenuLine
+
+*function*. A line between two groups of a `Menu`.
+
+```ts
+function MenuLine(): import("react").JSX.Element;
+```
+
+### Select
+
+*function*. One choice from a list that opens. The arrow keys, Home, End and typing a letter move through it, and Enter chooses.
+
+```ts
+function Select({ label, value, onValueChange, options, placeholder, disabled, name, className }: SelectProps): import("react").JSX.Element;
+```
+
+### Switch
+
+*function*. An on and off switch with its words. The words can be pressed too.
+
+```ts
+function Switch({ children, className, ...rest }: {
+    children: ReactNode;
+} & ComponentProps<typeof Radix.Root>): import("react").JSX.Element;
+```
+
+### Tab
+
+*function*. One tab.
+
+```ts
+function Tab({ className, ...rest }: ComponentProps<typeof Radix.Trigger>): import("react").JSX.Element;
+```
+
+### TabList
+
+*function*. The row of tabs. `label` is its name for a screen reader, and `stretch` shares the full width between the tabs.
+
+```ts
+function TabList({ label, stretch, className, ...rest }: {
+    label: string;
+    stretch?: boolean;
+} & ComponentProps<typeof Radix.List>): import("react").JSX.Element;
+```
+
+### TabPanel
+
+*function*. What a tab shows.
+
+```ts
+function TabPanel({ className, ...rest }: ComponentProps<typeof Radix.Content>): import("react").JSX.Element;
+```
+
+### Tabs
+
+*function*. Tabs: a `TabList` with a `Tab` for each view, and a `TabPanel` for each. The arrow keys move between the tabs.
+
+```ts
+function Tabs(props: ComponentProps<typeof Radix.Root>): import("react").JSX.Element;
+```
+
+### ToggleGroup
+
+*function*. A row of choices: one (`type="single"`) or any number (`type="multiple"`). Tab goes to the row, and the arrow keys move inside it.
+
+```ts
+function ToggleGroup(props: ToggleGroupProps): import("react").JSX.Element;
+```
+
+### ToggleItem
+
+*function*. One item of a `ToggleGroup`.
+
+```ts
+function ToggleItem({ value, className, ...rest }: ComponentProps<typeof Radix.Item>): import("react").JSX.Element;
+```
+
+### Tooltip
+
+*function*. A short tip that opens when the pointer rests on an element, or when the keyboard reaches it. A finger does not open it, so it must not be the only place that says something.
+
+```ts
+function Tooltip({ content, children, side }: TooltipProps): import("react").JSX.Element;
+```
+
+### ButtonProps
+
+*interface*
+
+```ts
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    /** `secondary` is the default. `ghost` has no border until it is pointed at, `link` looks like a link, and `danger` is for something that cannot be undone. */
+    variant?: ButtonVariant;
+    /** `sm` is lower, for a row of a table. Both are 44 px high for a finger. */
+    size?: "md" | "sm";
+    /** The button is working: it cannot be pressed, and it shows a spinner. */
+    busy?: boolean;
+    /** Gives the one child (a link, for example) the look of the button: `<Button asChild><a href="/x">Go</a></Button>`. */
+    asChild?: boolean;
+    ref?: Ref<HTMLButtonElement>;
+}
+```
+
+### ButtonVariant
+
+*type*. The looks of a button. A page has one `primary`.
+
+```ts
+type ButtonVariant = "primary" | "secondary" | "ghost" | "link" | "danger";
+```
+
+### DialogProps
+
+*interface*
+
+```ts
+interface DialogProps {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    /** The dialog's name. A screen reader reads it first. */
+    title: string;
+    /** A line under the title. */
+    description?: string;
+    /** The buttons at the bottom, with the main one last. */
+    actions?: ReactNode;
+    className?: string;
+    children?: ReactNode;
+}
+```
+
+### MenuProps
+
+*interface*
+
+```ts
+interface MenuProps {
+    /** The words on the button that opens the menu, which also gets a small arrow. Or your own button. */
+    trigger: string | ReactElement;
+    /** Which edge of the button the menu lines up with. */
+    align?: "start" | "center" | "end";
+    className?: string;
+    /** `MenuItem`s, with a `MenuLine` between groups. */
+    children: ReactNode;
+}
+```
+
+### SelectOption
+
+*interface*
+
+```ts
+interface SelectOption {
+    value: string;
+    label: string;
+    disabled?: boolean;
+}
+```
+
+### SelectProps
+
+*interface*
+
+```ts
+interface SelectProps {
+    /** The field's name for a screen reader. */
+    label: string;
+    value: string;
+    onValueChange: (value: string) => void;
+    options: readonly SelectOption[];
+    /** Shown while nothing is chosen. */
+    placeholder?: string;
+    disabled?: boolean;
+    /** The field's name in a form. */
+    name?: string;
+    className?: string;
+}
+```
+
+### ToggleGroupProps
+
+*type*
+
+```ts
+type ToggleGroupProps = (Common & {
+    type: "single";
+    value: string;
+    onValueChange: (value: string) => void;
+}) | (Common & {
+    type: "multiple";
+    value: string[];
+    onValueChange: (value: string[]) => void;
+});
+```
+
+### TooltipProps
+
+*interface*
+
+```ts
+interface TooltipProps {
+    /** The words of the tip. */
+    content: ReactNode;
+    /** The one element the tip is about: a button or a link. */
+    children: ReactElement;
+    side?: "top" | "bottom" | "left" | "right";
 }
 ```
 

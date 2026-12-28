@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import process from "node:process";
+import { build } from "esbuild";
 import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles } from "./fonts.mjs";
 import { fileURLToPath } from "node:url";
@@ -14,12 +15,14 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 
 const MODELS = join(root, "node_modules", ".cache", `kazoku-demo-models-${port}`);
 await demoModels(MODELS);
+const reactPage = (await build({ entryPoints: [join(root, "demo", "react.jsx")], bundle: true, format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, write: false })).outputFiles[0].contents;
 const FONT_FILES = new Map(plexFiles().map(({ file, path }) => [file, path]));
 
 createServer(async (request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
   const rel = normalize(path === "/" ? "/index.html" : path).replace(/^([/\\])+/, "");
   if (rel === "fonts/plex.css") { response.writeHead(200, { "content-type": TYPES[".css"], "cache-control": "no-store" }).end(plexCss()); return; }
+  if (rel === "react.js") { response.writeHead(200, { "content-type": TYPES[".js"], "cache-control": "no-store" }).end(reactPage); return; }
   if (rel.startsWith("fonts/") && FONT_FILES.has(rel.slice(6))) {
     response.writeHead(200, { "content-type": "font/woff2", "cache-control": "no-store" }).end(await readFile(FONT_FILES.get(rel.slice(6))));
     return;

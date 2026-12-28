@@ -14,7 +14,14 @@
     <h1>Kazoku UI <span class="sub" data-say="title">the embed panel</span></h1>
     <div class="tools">
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="the embed panel" what-ja="埋め込みパネル" description="The family's &quot;Put it in your page&quot; panel: pick a size and a tab, see a preview, and copy the code for HTML, a module, React, Vue, Angular, Svelte or an iframe." description-ja="ファミリー共通の「自分のページに入れる」パネルです。大きさとタブを選び、絵を見て、HTML、モジュール、React、Vue、Angular、Svelte、iframeのコードをコピーできます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>

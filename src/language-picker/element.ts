@@ -1,7 +1,6 @@
 // <kazoku-language-picker>: a globe button with the current code that opens the language list, or, with `inline`, a row of language buttons. It writes the choice as `lang` on a target (the page's <html> by default),
 // keeps it in the address and optionally in localStorage, and fires a `kazoku-languagechange` event. It does not translate anything: the page updates its own text from the event.
 import { createAddressState } from "../address-state/address.ts";
-import { WORDS as MENU_WORDS } from "../menu/words.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { localStore, remember } from "../shared/store.ts";
@@ -265,12 +264,7 @@ export class LanguagePickerElement extends HTMLElement {
       frame.className = "compact";
       frame.innerHTML = `
         <button type="button" class="opener" lang="en" popovertarget="languages" aria-haspopup="dialog" aria-expanded="false">${GLOBE}<span></span></button>
-        <div id="languages" popover role="dialog" aria-labelledby="language-title">
-          <div class="head">
-            <h2 id="language-title"><span lang="en">${WORDS.en.group}</span><span class="title-local"></span></h2>
-          </div>
-          <button type="button" class="close" popovertarget="languages" popovertargetaction="hide"></button>
-        </div>`;
+        <div id="languages" class="float" popover role="dialog"></div>`;
       const panel = frame.querySelector<HTMLElement>("#languages") as HTMLElement;
       const button = frame.querySelector<HTMLButtonElement>(".opener") as HTMLButtonElement;
       panel.addEventListener("beforetoggle", (event) => {
@@ -282,7 +276,7 @@ export class LanguagePickerElement extends HTMLElement {
         if (open) this.#place(panel, button);
       });
       panel.addEventListener("keydown", (event) => this.#onListKey(event, panel, button));
-      panel.querySelector(".close")?.before(group);
+      panel.append(group);
       this.#root.append(frame);
     }
     const code = this.#lang.toUpperCase();
@@ -290,31 +284,23 @@ export class LanguagePickerElement extends HTMLElement {
     const text = frame.querySelector(".opener span");
     if (text !== null) text.textContent = code;
     opener?.setAttribute("aria-label", `${code}, ${WORDS.en.group}`);
-    const local = frame.querySelector<HTMLElement>(".title-local");
-    if (local !== null) {
-      local.lang = language;
-      local.textContent = label.trim() && label !== WORDS.en.group ? ` / ${label}` : "";
-    }
-    const close = frame.querySelector<HTMLButtonElement>(".close");
-    if (close !== null) {
-      close.lang = language;
-      close.textContent = MENU_WORDS[language].close;
-    }
+    frame.querySelector("#languages")?.setAttribute("aria-label", label.trim() && label !== WORDS.en.group ? `${WORDS.en.group} / ${label}` : WORDS.en.group);
   }
 
-  /** Places the open list under its button with their right edges aligned, or above it if there is only room there, at least 8 px inside the window. The phone sheet is not moved. */
+  /** Places the open list under its button with their right edges aligned, or above it if there is only room there, at least 8 px inside the window. */
   #place(panel: HTMLElement, button: HTMLElement): void {
     panel.style.top = "";
     panel.style.left = "";
-    if (window.matchMedia("(max-width: 700px)").matches) return;
     const at = button.getBoundingClientRect();
     const { clientWidth, clientHeight } = document.documentElement;
-    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-    const width = panel.offsetWidth || Math.min(24 * rem, clientWidth - 16);
+    const width = panel.offsetWidth;
     const height = panel.offsetHeight;
-    const above = at.bottom + 8 + height > clientHeight && at.top - 8 - height >= 0;
-    panel.style.left = `${Math.round(Math.max(8, Math.min(at.right, clientWidth - 8) - width) + window.scrollX)}px`;
-    panel.style.top = `${Math.round((above ? at.top - 8 - height : at.bottom + 8) + window.scrollY)}px`;
+    const above = at.bottom + 6 + height > clientHeight && at.top - 6 - height >= 0;
+    const right = Math.min(at.right, clientWidth - 8);
+    // Before it is shown the list has no width to measure, so CSS moves it left by its own width; otherwise it would be drawn beside the button for a moment.
+    panel.style.left = `${Math.round((width === 0 ? right : Math.max(8, right - width)) + window.scrollX)}px`;
+    panel.style.translate = width === 0 ? `max(-100%, ${Math.round(8 - right)}px)` : "";
+    panel.style.top = `${Math.round((above ? at.top - 6 - height : at.bottom + 6) + window.scrollY)}px`;
   }
 
   // Escape is handled here because a menu around the picker also listens for it and would close instead of the list.

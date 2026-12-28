@@ -11,8 +11,6 @@ test("both languages name the same menus", () => {
   assert.equal(WORDS.ja.settings, "設定");
   assert.equal(WORDS.en.resources, "Resources");
   assert.equal(WORDS.ja.resources, "資料");
-  assert.equal(WORDS.en.close, "Close");
-  assert.equal(WORDS.ja.close, "閉じる");
   assert.equal(WORDS.en.menu, "Menu");
   assert.equal(WORDS.ja.menu, "メニュー");
 });

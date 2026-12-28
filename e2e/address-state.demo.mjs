@@ -24,7 +24,7 @@ test("every control is a finger wide and in the page's own style, with nothing w
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     };
   });
-  expect(report.count).toBe(1 + 3 + 1 + 1 + 1 + 3);
+  expect(report.count).toBe(1 + 3 + 1 + 1 + 1);
   expect(report.small).toBe(0);
   expect(report.plain).toBe(0);
   expect(report.wide).toBe(false);
@@ -77,7 +77,9 @@ test("choices cost no history: after many, Back leaves the page", async ({ page 
 test("every change is heard by a subscriber, from this page's buttons and from the other parts", async ({ page }) => {
   await ready(page);
   await size(page, "l").click();
+  await page.locator("[data-testid=page-menu] .opener").click();
   await page.locator('kazoku-theme-switch button[data-v="dark"]').click();
+  await page.keyboard.press("Escape");
   await page.locator("kazoku-language-picker .opener").click();
   await page.locator('kazoku-language-picker button[data-v="ja"]').click();
   // The page's own choice is written a quarter of a second after the click and the other parts' at once, so the order of the parameters is the order of the writes, which a slow machine changes: compare the parts, not the order.

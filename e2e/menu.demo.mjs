@@ -43,3 +43,18 @@ test("Menu says メニュー when the page is Japanese, and an aria-current reac
   await page.locator("[data-testid=resources]").evaluate((menu) => menu.setAttribute("aria-current", "page"));
   await expect(page.locator("[data-testid=resources] button.opener")).toHaveAttribute("aria-current", "page");
 });
+
+test("the Menu's links are rows of a list: no underline, no Close button, and Up and Down move between them", async ({ page }) => {
+  await page.goto("/menu.html");
+  const menu = page.locator("[data-testid=page-menu], [data-testid=menu]").first();
+  await menu.locator("button.opener").click();
+  const link = menu.locator("a", { hasText: "GitHub" });
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await expect(menu.getByRole("button", { name: "Close" })).toHaveCount(0);
+  const rows = menu.locator("a[href]");
+  await rows.last().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(rows.first()).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(rows.last()).toBeFocused();
+});

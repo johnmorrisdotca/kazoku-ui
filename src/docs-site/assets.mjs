@@ -9,21 +9,21 @@ export const DOCS_CSS = `/* The documentation site: made by kazoku-ui's docs-sit
 .docs-page [data-help-switch] { display: none; }
 /* family.css draws .lang as a tray for a row of language buttons; here it holds one button. */
 header .lang { padding: 0; background: none; }
-header .lang .lang-opener, header .lang .lang-close { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+header .lang .lang-opener { font: inherit; font-size: .9rem; font-weight: 600; color: inherit; background: var(--control); border: 1px solid var(--control-line); border-radius: var(--control-radius); min-width: var(--control-height); min-height: var(--control-height); padding: 0 13px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
 .lang-opener svg { width: 18px; height: 18px; }
-#docs-lang { width: min(24rem, calc(100% - 16px)); padding: 12px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgb(0 0 0 / 18%); }
-@media (max-width: 700px) { #docs-lang { position: fixed; inset: auto 0 0; width: auto; max-width: none; margin: 0; border-radius: 16px 16px 0 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); } }
-#docs-lang p { margin: 0 0 12px; color: var(--ink); font-weight: 700; }
-header .lang .lang-close { display: flex; margin: 12px 0 0 auto; }
+#docs-lang { box-sizing: border-box; width: max-content; min-width: 11rem; max-width: calc(100vw - 16px); padding: 5px; border: 1px solid var(--rule); border-radius: calc(var(--control-radius) + 3px); background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px rgb(0 0 0 / 22%); }
 .docs-skip { position: absolute; left: 16px; top: -100px; z-index: 20; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 10px; padding: 10px 14px; font-weight: 600; }
 .docs-skip:focus { top: 8px; }
-.docs-brand { margin: 0; font-size: 1.8rem; font-weight: 700; letter-spacing: -.01em; color: var(--ink); }
+.docs-brand { margin: 0; font-size: 3rem; line-height: 3.25rem; font-weight: 700; letter-spacing: -.03em; color: var(--ink); }
 header p.docs-brand { color: var(--ink); margin: 0; }
 .docs-brand a { text-decoration: none; }
-.docs-brand span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
-#docs-lang a { box-sizing: border-box; display: grid; align-content: center; gap: 2px; min-height: var(--control-height); margin-top: 4px; padding: 6px 13px; border-radius: var(--control-radius); color: var(--ink); font-size: .9rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
-#docs-lang a:hover, #docs-lang a[aria-current="true"] { background: color-mix(in srgb, var(--surface), var(--ink) 10%); }
-#docs-lang .english { color: color-mix(in srgb, var(--ink), var(--surface) 25%); font-size: .8rem; font-weight: 500; }
+.docs-brand span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: 8px; }
+@media (max-width: 479px) { .docs-brand { font-size: 2.25rem; line-height: 2.5rem; } .docs-brand span { font-size: 1.25rem; margin-left: 6px; } }
+#docs-lang a { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: var(--control-height); padding: 0 10px; border-radius: calc(var(--control-radius) - 2px); color: var(--ink); font-size: .85rem; font-weight: 500; line-height: 1.4; text-decoration: none; }
+#docs-lang a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+#docs-lang a[aria-current="true"] { font-weight: 700; }
+#docs-lang a[aria-current="true"]::after { content: ""; flex: none; width: 5px; height: 10px; margin: -3px 3px 0 0; border: solid var(--on); border-width: 0 2px 2px 0; rotate: 45deg; }
+#docs-lang .english { margin-inline-start: auto; color: color-mix(in srgb, var(--ink), var(--surface) 25%); font-weight: 400; }
 .docs-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (min-width: 960px) { .docs-layout { grid-template-columns: 320px minmax(0, 1fr); gap: 36px; } }
 .docs-menu > summary { min-height: var(--control-height); display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; border: 1px solid var(--control-line); border-radius: var(--control-radius); padding: 0 13px; background: var(--control); list-style: none; }
@@ -217,17 +217,18 @@ export const docsScript = (id, words) => `(function docsPage() {
   if (sets.length > 0) {
     try { var kept = localStorage.getItem(tabKey); if (kept) pick(kept); } catch (error) { /* No storage: the first tab is shown. */ }
   }
-  // The language list opens under its button, as kazoku-language-picker's does. On a phone docs.css makes it a sheet from the bottom.
+  // The language list opens under its button, as kazoku-language-picker's does.
   var languages = document.getElementById("docs-lang");
   if (languages !== null) {
     var globe = document.querySelector(".lang-opener");
     var place = function () {
       languages.style.cssText = "";
-      if (window.matchMedia("(max-width: 700px)").matches) return;
       var at = globe.getBoundingClientRect();
       var wide = document.documentElement.clientWidth;
-      var width = languages.offsetWidth || Math.min(24 * parseFloat(getComputedStyle(document.documentElement).fontSize), wide - 16);
-      languages.style.cssText = "position: absolute; inset: auto; margin: 0; left: " + Math.round(Math.max(8, Math.min(at.right, wide - 8) - width) + window.scrollX) + "px; top: " + Math.round(at.bottom + 8 + window.scrollY) + "px";
+      var width = languages.offsetWidth;
+      var right = Math.min(at.right, wide - 8);
+      // Before it is shown the list has no width to measure, so CSS moves it left by its own width.
+      languages.style.cssText = "position: absolute; inset: auto; margin: 0; translate: " + (width === 0 ? "max(-100%, " + Math.round(8 - right) + "px)" : "none") + "; left: " + Math.round((width === 0 ? right : Math.max(8, right - width)) + window.scrollX) + "px; top: " + Math.round(at.bottom + 6 + window.scrollY) + "px";
     };
     languages.addEventListener("beforetoggle", function (event) { if (event.newState === "open") place(); });
     languages.addEventListener("toggle", function (event) { if (event.newState === "open") place(); });

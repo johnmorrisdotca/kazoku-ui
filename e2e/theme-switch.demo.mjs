@@ -5,11 +5,16 @@ const SWITCH = "kazoku-theme-switch";
 const button = (page, value) => page.locator(`${SWITCH} button[data-v="${value}"]`);
 const theme = (page) => page.evaluate(() => document.documentElement.getAttribute("data-theme"));
 const bodyColour = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+/** The switch is in the page's Menu. */
+const openMenu = async (page) => {
+  await page.locator("[data-testid=page-menu] .opener").click();
+  await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
+};
 const ready = async (page, query = "") => {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`/${query}`);
-  await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
+  await openMenu(page);
   return errors;
 };
 /** Records every kazoku-themechange from here on. */
@@ -94,7 +99,7 @@ test("the choice is in the address, and a page opened on it comes up in it; Auto
   await button(page, "dark").click();
   await expect.poll(() => page.url()).toContain("theme=dark");
   await page.reload();
-  await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
+  await openMenu(page);
   expect(await theme(page)).toBe("dark");
   await expect(button(page, "dark")).toHaveAttribute("aria-pressed", "true");
   await button(page, "auto").click();
@@ -106,7 +111,7 @@ test("the address wins over what was remembered, and other parameters are kept",
   await ready(page);
   await button(page, "light").click();
   await page.goto("/?theme=dark&yaw=20");
-  await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
+  await openMenu(page);
   expect(await theme(page)).toBe("dark");
   await button(page, "light").click();
   await expect.poll(() => page.url()).toMatch(/theme=light/);
@@ -117,7 +122,7 @@ test("a page with no address remembers the choice in the browser's store", async
   await ready(page);
   await button(page, "dark").click();
   await page.goto("/");
-  await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
+  await openMenu(page);
   expect(await theme(page)).toBe("dark");
   expect(await page.evaluate(() => window.localStorage.getItem("kazoku-demo-theme"))).toBe("dark");
 });
@@ -173,6 +178,7 @@ test("it works inside another element's shadow root, for a target in that root",
     document.body.append(host);
   });
   const inner = page.locator("#inner kazoku-theme-switch button[data-v=dark]");
+  await page.keyboard.press("Escape");
   await inner.click();
   expect(await page.evaluate(() => document.getElementById("inner").shadowRoot.getElementById("box").getAttribute("data-theme"))).toBe("dark");
   expect(await theme(page)).toBeNull();

@@ -2,24 +2,27 @@
 title: 設定メニュー
 section: how-to
 order: 28
-description: ページ自身の操作のパネルを開くボタンが1つです。スマホでは、パネルは下から出るシートです。
+description: ページ自身の操作のパネルを開くボタンが1つです。
 ---
 
 [English](../menu.md)
 
-`<kazoku-menu>`は、ボタン1つです。高さは、マウスのときは36px、指で使うときは44pxです。ページは、テーマの切り替え、ヘルプの切り替え、またはリンクといった自分の操作を、その中に置きます。ボタンを押すと、パネルの中に出ます。それらの操作は、自分のアドレスと自分のストアをそのまま使います。`MenuElement`がクラスで、`defineMenu`がタグを登録します。Escape、閉じるボタン、または外を押すと、パネルが閉じて、フォーカスがボタンに戻ります。Tabキーでフォーカスがメニューの外に出たときも閉じます。パネルは、画面の外にはみ出さないよう、横にずらして表示します。スマホでは、パネルは下から出るシートです。
+`<kazoku-menu>`は、ボタン1つです。高さは、マウスのときは36px、指で使うときは44pxです。ページは、テーマの切り替え、ヘルプの切り替え、またはリンクといった自分の操作を、その中に置きます。ボタンを押すと、パネルの中に出ます。それらの操作は、自分のアドレスと自分のストアをそのまま使います。`MenuElement`がクラスで、`defineMenu`がタグを登録します。パネルの中のリンクとボタンは一覧の行として並び、上下の矢印、Home、Endで移動できます。Escapeを押すか、パネルの外を押すと、パネルが閉じて、フォーカスがボタンに戻ります。Tabキーでフォーカスがメニューの外に出たときも閉じます。パネルは、画面の外にはみ出さないよう、横にずらして表示します。
 
 ## 使い方
 
 ```html
 <kazoku-menu>
-  <p>Language, theme and help</p>
+  <kazoku-theme-switch></kazoku-theme-switch>
+  <hr>
+  <a href="docs/">Docs</a>
 </kazoku-menu>
 <kazoku-menu which="resources">
   <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
 </kazoku-menu>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/menu/define";
+  import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 </script>
 ```
 

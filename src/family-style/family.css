@@ -61,7 +61,7 @@
 
 /* 2. The page. */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); -webkit-tap-highlight-color: transparent; }
 /* 1100px of content and a 16px gutter each side: 1132px under border-box. */
 main { max-width: 1132px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -83,7 +83,7 @@ h1 span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 5
 header p { margin: 2px 0 0; color: var(--muted); }
 header .intro h1 { font-size: 3rem; line-height: 3.25rem; letter-spacing: -.03em; color: var(--ink); }
 header .intro h1 span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; margin-left: 2px; }
-header .intro .slogan { margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+header .intro .slogan { text-wrap: balance; margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 header .intro [data-say="pitch"] { margin-top: 8px; max-width: 49rem; font-size: 1.0625rem; line-height: 1.5rem; color: var(--ink); }
 header .intro .name { margin-top: 4px; font-size: .875rem; line-height: 1.25rem; }
 @media (min-width: 1000px) { header > nav { margin-top: 8px; } }
@@ -109,22 +109,22 @@ header nav a { min-width: var(--control-height); justify-content: center; }
 /* On a phone the Japanese links are wider than the English ones: with less room at their sides both fit in one row, so the page keeps its place when the language changes. */
 @media (max-width: 479px) { header nav { gap: 4px 3px; } header nav a { padding: 0 2px; } header nav a[aria-current="page"] { padding: 0 8px; } }
 /* The Menu's copy of the page links is for a phone, below. */
-.fam-menu-pages { display: none; }
+.fam-menu-row.fam-menu-pages { display: none; }
 nav a:hover { color: var(--ink); }
 nav a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
 nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }
 /* On a phone the language and the Menu stand at the right of the name, which wraps around them, and the page links are in the Menu. */
 @media (max-width: 699px) {
-  header:has(> .intro > h1 + .slogan) { position: relative; }
-  header:has(> .intro > h1 + .slogan) > nav { position: absolute; top: 0; right: 0; flex-wrap: nowrap; }
-  header > .intro > h1:has(+ .slogan)::before { content: ""; float: right; width: 11.5rem; height: var(--control-height); }
-  header:has(> .intro > h1 + .slogan) > nav > a, header:has(> .intro > h1 + .slogan) > nav > kazoku-menu[which="resources"] { display: none; }
-  header:has(> .intro > h1 + .slogan) .fam-menu-pages { display: flex; }
+  header:has(> .intro > .slogan) { position: relative; }
+  header:has(> .intro > .slogan) > nav { position: absolute; top: 0; right: 0; flex-wrap: nowrap; }
+  header > .intro > :is(h1, .docs-brand):has(+ .slogan)::before { content: ""; float: right; width: 11.5rem; height: var(--control-height); }
+  header:has(> .intro > .slogan) > nav > a, header:has(> .intro > .slogan) > nav > kazoku-menu[which="resources"] { display: none; }
+  header:has(> .intro > .slogan) .fam-menu-pages { display: flex; }
 }
 /* Until the Menu's script has run, keep its place and show none of its links, so nothing below moves when it does. Without script the links stay. */
 @media (scripting: enabled) {
   kazoku-menu:not(:defined) { display: inline-block; min-height: var(--control-height); min-width: 6rem; }
-  kazoku-menu:not(:defined) > * { display: none; }
+  kazoku-menu:not(:defined) > * { display: none !important; }
   nav kazoku-language-picker:not(:defined) { display: inline-block; min-height: var(--control-height); min-width: 5rem; }
 }
 /* The page header and the view controls keep the least height they have once defined, so nothing below them moves when their script arrives: the header one button (and a line of words at 640px wide or less), and the bar its rows: a button, a row of choices and, at 640px wide or less, the zoom. A bar with layout="horizontal" has the rows its own width gives it. */
@@ -144,10 +144,16 @@ nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items:
 @container (min-width: 1040px) {
   @media (scripting: enabled) { kazoku-view-controls:where(:not(:defined))[layout="horizontal"]::before { height: calc(var(--tray-height) + var(--zoom-height) + 16px); } }
 }
-/* The Menu's rows: a small label, then the control. */
-.fam-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.fam-menu-label { min-width: 6.5rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
-.fam-menu-links { gap: 8px; }
+/* The Menu's rows: a small label, then the control. Page links and other links are a list, each the whole width, and a line separates one kind of row from the next. */
+.fam-menu-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 5px 10px; }
+.fam-menu-row:is(.fam-menu-pages, .fam-menu-links) { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 0; padding: 0; }
+.fam-menu-row ~ .fam-menu-links { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--rule); }
+.fam-menu-pages { margin-bottom: 5px; padding-bottom: 5px !important; border-bottom: 1px solid var(--rule); }
+.fam-menu-row:is(.fam-menu-pages, .fam-menu-links) > :is(a, button) { display: flex; justify-content: flex-start; align-items: center; min-height: var(--control-height); padding: 0 10px; border: 0; border-radius: calc(var(--control-radius) - 2px); background: transparent; color: var(--ink); font-size: .85rem; font-weight: 500; text-decoration: none; }
+.fam-menu-row:is(.fam-menu-pages, .fam-menu-links) > :is(a, button):is(:hover, :focus-visible) { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.fam-menu-links > [aria-pressed="true"] { justify-content: space-between; font-weight: 700; }
+.fam-menu-links > [aria-pressed="true"]::after { content: ""; width: 5px; height: 10px; margin: -3px 3px 0 0; border: solid var(--on); border-width: 0 2px 2px 0; rotate: 45deg; }
+.fam-menu-label { min-width: 4rem; font-size: .85rem; font-weight: 600; color: var(--muted); }
 
 /* 4. The Menu, the language picker, the theme switch and the embed panel (kazoku-ui parts), in the page's colours. */
 kazoku-menu, kazoku-language-picker, kazoku-theme-switch, kazoku-embed-panel { --kazoku-ink: var(--ink); --kazoku-surface: var(--surface); --kazoku-line: var(--rule); --kazoku-accent: var(--felt); }

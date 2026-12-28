@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-28
+
+### Added
+
+- **Buttons and menus for React**, at `@johnmorrisdotca/kazoku-ui/react` with `react.css`: Radix UI with the family's look. It has buttons, rows of choices, tabs, menus, lists, fields, switches, dialogs and tips. React and Radix UI are optional peers, so a site without React does not install them. The [guide](docs/guides/react.md) has an example of each. / React 用のボタンとメニューを、`@johnmorrisdotca/kazoku-ui/react` と `react.css` に追加しました。Radix UI にファミリーの見た目を付けたもので、ボタン、選択肢の列、タブ、メニュー、リスト、入力欄、スイッチ、ダイアログ、ツールチップがあります。React と Radix UI は省略可能なピア依存なので、React を使わないサイトにはインストールされません。それぞれの例は[ガイド](docs/guides/ja/react.md)にあります。
+- **The must-have list refuses home-made buttons** (`templates/check-standard.mjs`): `family-buttons`. CSS in `demo/` that gives a button its own background or border fails. A button that is part of a game or a drawing, such as a card or a tile, is named in package.json's `family.ownButtons` with what it is. / 必須項目の確認で、自作のボタンを認めないようにしました（`family-buttons`）。`demo/` の CSS でボタンに独自の背景や枠を付けると、エラーになります。カードやタイルなど、ゲームや図の一部になっているボタンは、package.json の `family.ownButtons` に、何のボタンかを書いて登録します。
+
+### Changed
+
+- **The language list and the Menu look like the React menu, on every site** (`<kazoku-language-picker>`, `<kazoku-menu>`, the family header and the docs site): a short list as wide as its words, rows without underlines, a tick on the chosen language, lines between kinds of row. There is no title and no Close button; Escape or a press outside closes it. On a phone it opens under its button too, not as a sheet. Up, Down, Home and End move through the Menu. Take the new `templates/docs-site.demo.mjs`. / 言語の一覧とメニューを、どのサイトでも React 版のメニューと同じ見た目にしました（`<kazoku-language-picker>`、`<kazoku-menu>`、ファミリー共通のヘッダー、ドキュメントサイト）。一覧は中の言葉に合わせた幅でコンパクトに表示し、項目に下線は付きません。選んでいる言語にはチェックマークが付き、種類の違う項目の間には区切り線が入ります。見出しと「閉じる」ボタンはなくしました。Escape を押すか、外側を押すと閉じます。スマートフォンでも、画面の下から出るシートではなく、ボタンの下に開きます。メニュー内は、上下の矢印、Home、End で移動できます。新しい `templates/docs-site.demo.mjs` を取り込んでください。
+- **Kazoku UI's own site keeps the theme and its links in one Menu**, as the packages do. / Kazoku UI 自身のサイトでも、ほかのパッケージと同じように、テーマの切り替えとリンクを1つのメニューにまとめました。
+- **A docs site starts with the same name size as its demo**, and on a phone its buttons stand beside the name. / ドキュメントサイトの冒頭の名前も、デモと同じ大きさになりました。スマートフォンでは、ボタンが名前の横に並びます。
+
+### Fixed
+
+- **A quick double tap no longer zooms any page that uses `family.css`** (`touch-action: manipulation` on the document). Before, only a page with a page-frame element had this, so a front page without one zoomed on an iPhone. / `family.css` を使うページはどれも、すばやく2回タップしても拡大されないようにしました（ドキュメントに `touch-action: manipulation` を設定）。以前はページフレームの要素があるページだけに設定されていたため、この要素がないトップページは、iPhone で拡大されていました。
+- **The language list opens in its place at once.** It was drawn beside its button for a moment, then moved. / 言語の一覧が、最初から正しい位置に開くようになりました。以前は、一瞬ボタンの横に表示されてから移動していました。
+- **A slogan that takes two lines has lines of about the same length**, so no word is left alone on the second line. / ひとことが2行になる場合は、2行の長さがほぼ同じになるようにしました。2行目に1語だけが残ることはありません。
+
 ## [2.0.0] - 2026-12-28
 
 **Upgrading:** `familyFooter` needs the package's credits, and `FAMILY_SECOND_GROUP` is gone. The [upgrade guide](docs/guides/upgrading.md#to-20) has the steps. The custom elements, their attributes and their events do not change. / `familyFooter` にはクレジットが必要になり、`FAMILY_SECOND_GROUP` はなくなりました。手順は[アップグレードガイド](docs/guides/ja/upgrading.md#20へ)にあります。カスタム要素と、その属性やイベントは変わりません。

@@ -106,6 +106,7 @@ test("each item, taken away, is named, and only it", () => {
     "family-version": (files) => (files["package.json"] = (files["package.json"] ?? "").replace("^2.0.0", "^1.23.0")),
     "family-header": (files) => (files["demo/index.html"] = (files["demo/index.html"] ?? "").replace("<!-- family:header -->", "<header>Sample</header>")),
     "family-tabs": (files) => (files["demo/index.html"] = `${FRAMED}<!-- family:header --><kazoku-embed-panel></kazoku-embed-panel>`),
+    "family-buttons": (files) => (files["demo/demo.css"] = ".tools button { background: #fff; }"),
     "family-footer": (files) => (files["demo/index.html"] = `${FRONT.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`),
     "readme-family": (files) => (files["README.md"] = README.replace(/<!-- family:start[\s\S]*family:end -->/, "")),
     "language-picker": (files) => (files["demo/index.html"] = `${FRONT}<header><kazoku-language-picker inline></kazoku-language-picker></header><kazoku-embed-panel></kazoku-embed-panel>`),
@@ -265,4 +266,27 @@ test("the check is plain JavaScript with no dependency and names no private host
   const text = readFileSync(new URL("../templates/check-standard.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(text, /^import .* from "(?!node:)/m);
   assert.doesNotMatch(text, /\/Users\/|\/home\/|\b(?:10|192\.168)\.\d+\.\d+\.\d+\b|ghp_|sbp_|sk-/);
+});
+
+test("a home-made button is refused, and one that belongs to the game is named in package.json", () => {
+  const css = `/* .old button { background: red; } */
+.tools button:hover, .fam-seg button { background: #fff; }
+.plain button { background: none; border: 0; }
+.buttons { background: #fff; }
+@media (width > 600px) { .hand .tile button[aria-pressed="true"] { padding: 0; border: 1px solid red; } }`;
+  const found = (own?: Record<string, string>) => {
+    const root = make((files) => {
+      files["demo/demo.css"] = css;
+      files["package.json"] = JSON.stringify({ ...(JSON.parse(files["package.json"] ?? "") as object), family: { ownButtons: own } });
+    });
+    const say = standard.standardOf(root).missing.filter((one) => one.item === "family-buttons").map((one) => one.say).join();
+    rmSync(root, { recursive: true, force: true });
+    return say;
+  };
+  const tile = '.hand .tile button[aria-pressed="true"]';
+  assert.match(found(), /\.tools button:hover \(demo\/demo\.css\); \.hand \.tile button/);
+  assert.doesNotMatch(found(), /old|fam-seg|plain|\.buttons/);
+  assert.doesNotMatch(found({ [tile]: "a tile" }), /hand/);
+  assert.equal(found({ [tile]: "a tile", ".tools button:hover": "a key of the calculator" }), "");
+  assert.match(found({ [tile]: "a tile", ".tools button:hover": "a key", ".gone button": "a card" }), /take these out.*\.gone button/);
 });

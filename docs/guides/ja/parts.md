@@ -61,3 +61,4 @@ description: 各サブパスの内容と、サーバーで読み込めるかど�
 | `@johnmorrisdotca/kazoku-ui/choice-buttons` | 選択肢、キーでの選択の移動、ラベル、`<select>` をボタンに置き換える `choiceFromSelect` です。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons/element` | `ChoiceButtonsElement` クラスです（ブラウザーが必要です）。 |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons/define` | タグが空いていれば `<kazoku-choice-buttons>` を登録します。 |
+| `@johnmorrisdotca/kazoku-ui/react` | React で作るサイトのための、ファミリーの見た目を付けた Radix UI です。`Button`、`ToggleGroup`、`Tabs`、`Menu`、`Select`、`Input`、`Switch`、`Dialog`、`Tooltip` があります。React と Radix UI は省略可能なピア依存です。 |

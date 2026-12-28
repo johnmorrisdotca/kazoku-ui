@@ -15,7 +15,14 @@
     <h1>Kazoku UI <span class="sub" data-say="title">interface parts</span></h1>
     <div class="tools">
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="interface parts" what-ja="インターフェースの部品" description="The family's interface parts working together over a view: the top bar, the scale switch, the object card, the layers panel, the control bar and the credits line." description-ja="ビューの上で組み合わせて使う、ファミリー共通のインターフェース部品です。トップバー、スケール切り替え、天体カード、レイヤーパネル、操作バー、出典の行を並べています。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>
