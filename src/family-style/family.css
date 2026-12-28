@@ -61,7 +61,7 @@
 
 /* 2. The page. */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: var(--font); -webkit-tap-highlight-color: transparent; }
 /* 1100px of content and a 16px gutter each side: 1132px under border-box. */
 main { max-width: 1132px; margin: 0 auto; padding: 20px 16px 40px; }
@@ -83,7 +83,7 @@ h1 span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 5
 header p { margin: 2px 0 0; color: var(--muted); }
 header .intro h1 { font-size: 3rem; line-height: 3.25rem; letter-spacing: -.03em; color: var(--ink); }
 header .intro h1 span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; margin-left: 2px; }
-header .intro .slogan { margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+header .intro .slogan { text-wrap: balance; margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 header .intro [data-say="pitch"] { margin-top: 8px; max-width: 49rem; font-size: 1.0625rem; line-height: 1.5rem; color: var(--ink); }
 header .intro .name { margin-top: 4px; font-size: .875rem; line-height: 1.25rem; }
 @media (min-width: 1000px) { header > nav { margin-top: 8px; } }

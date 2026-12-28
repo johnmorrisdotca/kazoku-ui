@@ -7,6 +7,11 @@
 - **Buttons and menus for React**, at `@johnmorrisdotca/kazoku-ui/react` with `react.css`: Radix UI with the family's look. It has buttons, rows of choices, tabs, menus, lists, fields, switches, dialogs and tips. React and Radix UI are optional peers, so a site without React does not install them. The [guide](docs/guides/react.md) has an example of each. / React 用のボタンとメニューを、`@johnmorrisdotca/kazoku-ui/react` と `react.css` に追加しました。Radix UI にファミリーの見た目を付けたもので、ボタン、選択肢の列、タブ、メニュー、リスト、入力欄、スイッチ、ダイアログ、ツールチップがあります。React と Radix UI は省略可能なピア依存なので、React を使わないサイトにはインストールされません。それぞれの例は[ガイド](docs/guides/ja/react.md)にあります。
 - **The must-have list refuses home-made buttons** (`templates/check-standard.mjs`): `family-buttons`. CSS in `demo/` that gives a button its own background or border fails. A button that is part of a game or a drawing, such as a card or a tile, is named in package.json's `family.ownButtons` with what it is. / 必須項目の確認で、自作のボタンを認めないようにしました（`family-buttons`）。`demo/` の CSS でボタンに独自の背景や枠を付けると、エラーになります。カードやタイルなど、ゲームや図の一部になっているボタンは、package.json の `family.ownButtons` に、何のボタンかを書いて登録します。
 
+### Fixed
+
+- **A quick double tap no longer zooms any page that uses `family.css`** (`touch-action: manipulation` on the document). Before, only a page with a page-frame element had this, so a front page without one zoomed on an iPhone.
+- **A slogan that takes two lines has lines of about the same length**, so no word is left alone on the second line.
+
 ## [2.0.0] - 2026-12-28
 
 **Upgrading:** `familyFooter` needs the package's credits, and `FAMILY_SECOND_GROUP` is gone. The [upgrade guide](docs/guides/upgrading.md#to-20) has the steps. The custom elements, their attributes and their events do not change. / `familyFooter` にはクレジットが必要になり、`FAMILY_SECOND_GROUP` はなくなりました。手順は[アップグレードガイド](docs/guides/ja/upgrading.md#20へ)にあります。カスタム要素と、その属性やイベントは変わりません。
