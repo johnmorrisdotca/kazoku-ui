@@ -33,11 +33,12 @@ Vite, webpack, React, Vue, Svelte, Angular and TypeScript: see the guides.
 <!-- family:end -->
 `;
 const FRAMED = "<!doctype html><title>Sample: a page</title><kazoku-page-header what=\"a page\"></kazoku-page-header><kazoku-page-credits credits=\"Own data.\"></kazoku-page-credits><!--family:footer-->";
+const FRONT = "<!doctype html><title>Sample</title><!-- family:header --><!--family:tabs--><!--tab:play-->A board.<!--/family:tabs--><!--family:footer-->";
 const FILES: Record<string, string> = {
-  "package.json": JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, packageManager: "pnpm@10.34.10", scripts: { "test:usage": "node scripts/check-usage.ts" } }),
+  "package.json": JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", homepage: HOME, packageManager: "pnpm@10.34.10", scripts: { "test:usage": "node scripts/check-usage.ts" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^2.0.0" } }),
   "pnpm-workspace.yaml": "minimumReleaseAge: 10080\nminimumReleaseAgeExclude: ['@johnmorrisdotca/*']\nstrictDepBuilds: true\n",
   "README.md": README,
-  "demo/index.html": `${FRAMED}<kazoku-embed-panel></kazoku-embed-panel>`,
+  "demo/index.html": `${FRONT}<kazoku-embed-panel></kazoku-embed-panel>`,
   "demo/builder.html": `${FRAMED}<kazoku-embed-panel kinds="html"></kazoku-embed-panel>`,
   "demo/embed.html": "<!doctype html><title>Embed</title><kazoku-page-credits embed credits=\"Own data.\"></kazoku-page-credits>",
   "demo/element-check.html": "<!doctype html>",
@@ -76,7 +77,7 @@ const missing = (change: (files: Record<string, string | null>) => void): string
 
 test("the row of language buttons is refused in a page's header only", () => {
   const row = "<kazoku-language-picker inline></kazoku-language-picker>";
-  const page = (extra: string) => (files: Record<string, string | null>) => (files["demo/index.html"] = `${FRAMED}<kazoku-embed-panel></kazoku-embed-panel>${extra}`);
+  const page = (extra: string) => (files: Record<string, string | null>) => (files["demo/index.html"] = `${FRONT}<kazoku-embed-panel></kazoku-embed-panel>${extra}`);
   assert.deepEqual(missing(page(`<header><kazoku-language-picker languages="en ja" data-inline="no"></kazoku-language-picker></header><main>${row}</main>`)), []);
   assert.deepEqual(missing(page(`<header><!-- ${row} --></header>`)), []);
   assert.deepEqual(missing(page(`<header class="top">${row}</header>`)), ["language-picker"]);
@@ -88,7 +89,7 @@ test("a package with every item has nothing missing", () => {
 
 test("the family footer: a tag, a placeholder or a script that writes it passes; a plain footer or an unused copy of the template does not", () => {
   const plain = (extra: Record<string, string>) => (files: Record<string, string | null>) => {
-    files["demo/index.html"] = `${FRAMED.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`;
+    files["demo/index.html"] = `${FRONT.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`;
     Object.assign(files, extra);
   };
   for (const [path, text] of [["scripts/site.mjs", "page(familyFooter({ id }))"], ["demo/page.ts", "footer.innerHTML = familyFooter({ id });"], ["scripts/build.ts", "pageFooterHtml({})"]]) assert.deepEqual(missing(plain({ [path ?? ""]: text ?? "" })), [], path);
@@ -102,13 +103,16 @@ test("the README's family list is not empty", () => {
 test("each item, taken away, is named, and only it", () => {
   const breaks: Record<string, (files: Record<string, string | null>) => void> = {
     demo: (files) => (files["demo/index.html"] = null),
-    "family-footer": (files) => (files["demo/index.html"] = `${FRAMED.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`),
+    "family-version": (files) => (files["package.json"] = (files["package.json"] ?? "").replace("^2.0.0", "^1.23.0")),
+    "family-header": (files) => (files["demo/index.html"] = (files["demo/index.html"] ?? "").replace("<!-- family:header -->", "<header>Sample</header>")),
+    "family-tabs": (files) => (files["demo/index.html"] = `${FRAMED}<!-- family:header --><kazoku-embed-panel></kazoku-embed-panel>`),
+    "family-footer": (files) => (files["demo/index.html"] = `${FRONT.replace("<!--family:footer-->", "<footer>MIT</footer>")}<kazoku-embed-panel></kazoku-embed-panel>`),
     "readme-family": (files) => (files["README.md"] = README.replace(/<!-- family:start[\s\S]*family:end -->/, "")),
-    "language-picker": (files) => (files["demo/index.html"] = `${FRAMED}<header><kazoku-language-picker inline></kazoku-language-picker></header><kazoku-embed-panel></kazoku-embed-panel>`),
+    "language-picker": (files) => (files["demo/index.html"] = `${FRONT}<header><kazoku-language-picker inline></kazoku-language-picker></header><kazoku-embed-panel></kazoku-embed-panel>`),
     pages: (files) => (files[".github/workflows/pages.yml"] = null),
-    homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", scripts: { "test:usage": "x" } })),
+    homepage: (files) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", scripts: { "test:usage": "x" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^2.0.0" } })),
     embed: (files) => (files["demo/embed.html"] = null),
-    "embed-panel": (files) => { files["demo/index.html"] = FRAMED; files["demo/builder.html"] = FRAMED; },
+    "embed-panel": (files) => { files["demo/index.html"] = FRONT; files["demo/builder.html"] = FRAMED; },
     "page-frame": (files) => (files["demo/builder.html"] = `<!doctype html><kazoku-embed-panel kinds="html"></kazoku-embed-panel>`),
     "family-files": (files) => (files["scripts/family-template.mjs"] = 'export const FAMILY = [{ id: "other" }];'),
     "docs-site": (files) => (files["scripts/docs-site.mjs"] = null),
@@ -167,10 +171,11 @@ test("from kazoku-ui 1.2 the family's files and the docs site are the part's: no
     files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "node scripts/check-usage.ts", "docs:site": "kazoku-docs-site build" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^1.2.0" } });
     for (const file of ["scripts/family-template.mjs", "scripts/family-readme.mjs", "demo/family.css", "scripts/docs-site.mjs"]) files[file] = null;
   };
-  assert.deepEqual(missing(onPart), []);
-  assert.deepEqual(missing((files) => { onPart(files); files["demo/family.css"] = "/* a copy */"; }), ["family-files"]);
-  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^1.1.0"); }), ["family-files", "docs-site"]);
-  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("kazoku-docs-site build", "node build"); }), ["docs-site"]);
+  assert.deepEqual(missing(onPart), ["family-version"], "the family's files are the part's, but every site needs version 2");
+  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^2.0.0"); }), []);
+  assert.deepEqual(missing((files) => { onPart(files); files["demo/family.css"] = "/* a copy */"; }), ["family-version", "family-files"]);
+  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("^1.2.0", "^1.1.0"); }), ["family-version", "family-files", "docs-site"]);
+  assert.deepEqual(missing((files) => { onPart(files); files["package.json"] = (files["package.json"] ?? "").replace("kazoku-docs-site build", "node build"); }), ["family-version", "docs-site"]);
 });
 
 test("the data door: a copy of the template passes, no copy is not asked for, a changed copy is named, and the recorded hash is the template's", () => {
@@ -230,11 +235,11 @@ test("the Playwright image: each workflow's tag matches every @playwright/test t
 test("an item that cannot apply is exempt when package.json says why, and not when it does not", () => {
   const exempt = (reason: string) => (files: Record<string, string | null>) => {
     files["README.md"] = README.replace("Angular and ", "");
-    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { angular: reason } } });
+    files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^2.0.0" }, family: { notApplicable: { angular: reason } } });
   };
   assert.deepEqual(missing(exempt("a data package with no element to put in a template")), []);
   assert.deepEqual(missing(exempt("no")), ["angular"]);
-  const unknown = (files: Record<string, string | null>) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, family: { notApplicable: { nothing: "not an item on the list at all" } } }));
+  const unknown = (files: Record<string, string | null>) => (files["package.json"] = JSON.stringify({ name: "@johnmorrisdotca/sample-pkg", packageManager: "pnpm@10.34.10", homepage: HOME, scripts: { "test:usage": "x" }, devDependencies: { "@johnmorrisdotca/kazoku-ui": "^2.0.0" }, family: { notApplicable: { nothing: "not an item on the list at all" } } }));
   assert.deepEqual(missing(unknown), ["nothing"]);
 });
 

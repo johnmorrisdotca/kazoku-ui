@@ -11,7 +11,7 @@ const WORDS = { en: { slogan: "A slogan for the test.", pitch: "A test page.", n
 const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
 
 const html = `<!doctype html><html lang="en"><head>${familyHead({ id: "hata", title: "Header test", description: "The family header." })}<link rel="stylesheet" href="family.css" /></head>
-<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata", credits: "Made for a test." })}</main>
+<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata", credits: "Made for a test.", cards: "cards/" })}</main>
 <script>${FAMILY_SCRIPT}</script><script type="module" src="family-header-page.js"></script></body></html>`;
 
 const script = `import "./dist/menu/define.js";
@@ -192,17 +192,37 @@ test("the header's reserved room holds the longest family pitch on a narrow phon
   }
 });
 
-test("on a phone the links keep to one row in both languages, so the page stays where it is", async ({ page }) => {
+test("on a phone the language and the Menu stand beside the name, the links are in the Menu, and the page stays where it is", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const high = [];
   for (const lang of ["en", "ja"]) {
     await open(page, `?lang=${lang}`);
-    const rows = await page.locator("header nav > *").evaluateAll((all) => new Set(all.map((el) => Math.round(el.getBoundingClientRect().top))).size);
-    expect(rows, `${lang}: rows of links`).toBe(1);
+    const at = await page.evaluate(() => Object.fromEntries(["h1", "header > nav"].map((q) => { const box = document.querySelector(q).getBoundingClientRect(); return [q, [box.top, box.bottom]]; })));
+    expect(at["header > nav"][0], `${lang}: level with the name`).toBeLessThan(at.h1[1]);
+    await expect(page.locator("header > nav > a")).toHaveCount(2);
+    for (const link of await page.locator("header > nav > a").all()) await expect(link).toBeHidden();
     high.push(await page.locator("header").evaluate((el) => el.getBoundingClientRect().height));
+    await opener(page).click();
+    await expect(menu(page).locator('[data-say="docs"]')).toBeVisible();
+    await expect(menu(page).locator('[data-say="api"]')).toBeVisible();
   }
   expect(high[1]).toBe(high[0]);
 });
+
+for (const width of [320, 390, 820, 1000, 1280]) {
+  test(`the footer goes across the whole page without making it wider, and cuts no name (${width}px wide)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const lang of ["en", "ja"]) {
+      await open(page, `?lang=${lang}`);
+      const found = await page.evaluate(() => {
+        const cut = [...document.querySelectorAll(".fam-foot :is(li a, b, .fam-one)")].filter((el) => el.offsetWidth > 0 && el.scrollWidth > el.offsetWidth + 1).map((el) => el.textContent);
+        return { wider: document.documentElement.scrollWidth - window.innerWidth, cut };
+      });
+      expect(found.wider, lang).toBeLessThanOrEqual(0);
+      expect(found.cut, lang).toEqual([]);
+    }
+  });
+}
 
 test("on a wide page a long pitch leaves the links at its right, at the top", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });

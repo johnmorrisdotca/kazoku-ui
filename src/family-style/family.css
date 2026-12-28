@@ -82,14 +82,14 @@ h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.01em; }
 h1 span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
 header p { margin: 2px 0 0; color: var(--muted); }
 header .intro h1 { font-size: 3rem; line-height: 3.25rem; letter-spacing: -.03em; color: var(--ink); }
-header .intro h1 span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; margin-left: 14px; }
+header .intro h1 span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; margin-left: 2px; }
 header .intro .slogan { margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
 header .intro [data-say="pitch"] { margin-top: 8px; max-width: 49rem; font-size: 1.0625rem; line-height: 1.5rem; color: var(--ink); }
 header .intro .name { margin-top: 4px; font-size: .875rem; line-height: 1.25rem; }
 @media (min-width: 1000px) { header > nav { margin-top: 8px; } }
 @media (max-width: 479px) {
   header .intro h1 { font-size: 2.25rem; line-height: 2.5rem; }
-  header .intro h1 span { font-size: 1.25rem; margin-left: 10px; }
+  header .intro h1 span { font-size: 1.25rem; margin-left: 0; }
   header .intro .slogan { font-size: 1.4375rem; line-height: 1.75rem; }
   header .intro [data-say="pitch"] { font-size: 1rem; line-height: 1.375rem; }
 }
@@ -229,7 +229,8 @@ kazoku-menu, kazoku-language-picker, kazoku-theme-switch, kazoku-embed-panel { -
   .fam-kinds ul, .fam-pics img + img { display: none; }
   .fam-foot .fam-kinds .fam-kind { display: flex; align-items: center; gap: 12px; min-height: 56px; }
   .fam-pics { flex: none; width: 52px; }
-  .fam-stat { margin: 0; padding: 0; border: 0; }
+  .fam-stat { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .fam-count { flex-wrap: wrap; row-gap: 0; }
   .fam-stat b { font-size: .9375rem; white-space: normal; }
   .fam-count { font-size: 1.1875rem; letter-spacing: -.01em; }
   .fam-count em { font-size: .75rem; }
@@ -306,6 +307,13 @@ a.fam-button { display: inline-flex; align-items: center; justify-content: cente
 @media (max-width: 700px) {
   .fam-site > .fam-tabs [role="tab"] { padding: 0 14px; font-size: .9375rem; }
   .fam-tabs .fam-long { display: none; }
+}
+/* Every tab shows on a phone: five of them stand closer. */
+@media (max-width: 479px) {
+  .fam-site > .fam-tabs [role="tab"] { padding: 0 10px; }
+  .fam-site > .fam-tabs:has(:nth-child(5)) [role="tab"] { padding: 0 7px; font-size: .875rem; }
+}
+@media (max-width: 700px) {
   .fam-page { padding: 18px 14px 24px; }
   .fam-kin { grid-template-columns: 1fr 1fr; gap: 22px 14px; }
   .fam-kin[data-kind="space"] { grid-template-columns: 1fr; gap: 24px; }

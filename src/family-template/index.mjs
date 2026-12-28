@@ -533,7 +533,7 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
     .join("")}</div>`;
   return `<header>
         <div class="intro">
-          <h1>${name}<span lang="ja">${kana}</span></h1>
+          <h1>${name} <span lang="ja">${kana}</span></h1>
           <p class="slogan"${both(slogan, FAMILY_SLOGAN_JA[id])}</p>
           <p data-say="pitch"></p>
           <p class="name"><span data-say="name"></span> <a href="${repo(id)}#the-name" data-say="nameLink"></a></p>

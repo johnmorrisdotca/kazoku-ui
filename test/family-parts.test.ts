@@ -38,8 +38,8 @@ test("the header holds page tabs, the current one marked, a Resources list and o
   assert.equal((html.match(/<kazoku-menu which="menu"/g) ?? []).length, 1);
   assert.match(html, /<kazoku-menu which="resources" aria-current="page">/, "the Resources button is the current page when one of its links is");
   for (const say of ["demo", "search", "build", "api", "docs", "coverage", "contribute"]) assert.ok(html.includes(`data-say="${say}"`), say);
-  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 2, "the link and the Resources button that holds it");
-  assert.equal(template.familyHeader({ id: "hata", links: TABS, current: "search.html" }).match(/<a [^>]*aria-current="page"/g)?.length, 1);
+  assert.equal((html.match(/aria-current="page"/g) ?? []).length, 3, "the link, the Resources button that holds it, and the Menu's copy for a phone");
+  assert.equal(template.familyHeader({ id: "hata", links: TABS, current: "search.html" }).match(/<a [^>]*aria-current="page"/g)?.length, 2, "the link and the Menu's copy of it");
 });
 
 test("a package's own settings go inside the Menu, between the cloth and the theme", () => {
