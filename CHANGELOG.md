@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-28
+
+### Fixed
+
+- **A sticky picture stays on screen inside the page's frame** (`family.css`). `.fam-site` cut its corners with `overflow: hidden`, which switched `position: sticky` off for everything in it. / ページの枠の中で、`position: sticky` の図が画面に残ります。`.fam-site` の `overflow: hidden` が、枠の中の sticky を効かなくしていました。
+
 ## [2.1.1] - 2026-12-28
 
 ### Added

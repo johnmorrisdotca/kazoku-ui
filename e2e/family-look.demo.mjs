@@ -36,6 +36,15 @@ test("the light palette's text has enough contrast", async ({ page, browserName 
   expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
 });
 
+test("a picture that is sticky inside the page's frame stays on screen", async ({ page }) => {
+  await page.goto("/family-look.html");
+  await page.evaluate(() => {
+    document.body.innerHTML = '<main><div class="fam-site"><div id="stage" style="position: sticky; top: 10px; height: 100px"></div><div style="height: 4000px"></div></div></main>';
+    window.scrollTo(0, 2000);
+  });
+  await expect.poll(() => page.locator("#stage").evaluate((node) => Math.round(node.getBoundingClientRect().top))).toBe(10);
+});
+
 test("a row of choices looks the same in a fieldset, and an embed panel takes the page's colours", async ({ page }) => {
   await page.goto("/family-look.html");
   await expect(page.locator("html")).toHaveAttribute("data-ready", "true");
