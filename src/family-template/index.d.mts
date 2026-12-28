@@ -143,10 +143,10 @@ export function familyTabs(options: { id: string; panels: Readonly<Record<string
 /**
  * The page with its tabs written in: each tab's content is in the page's source between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a `<!--tab:play-->` line.
  * @param html The page's source.
- * @param options The package, the site's own views, the folder of the card pictures, and the addresses of its guides and API reference.
+ * @param options The package, the site's own views, the folder of the card pictures, and the addresses of its guides and API reference. `docs: null` is for a site without guides.
  * @returns The page's HTML.
  */
-export function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string; api?: string }): string;
+export function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string }): string;
 /**
  * The "more" tab: every package of this one's kind, with its picture, name and slogan.
  * @param options The package, and the folder of the card pictures.
@@ -155,10 +155,10 @@ export function withFamilyTabs(html: string, options: { id: string; own?: readon
 export function familyMore(options: { id: string; cards?: string }): string;
 /**
  * The "use" tab: the install line, the links to the guides, API reference, repository and npm page, and the package's own embed panel and examples.
- * @param options The package, its own HTML, and the addresses of its guides and API reference.
+ * @param options The package, its own HTML, and the addresses of its guides and API reference. `docs: null` is for a site without guides. The install line and links go where the HTML has `<!--family:install-->`, or else first.
  * @returns The HTML.
  */
-export function familyUse(options: { id: string; html?: string; docs?: string; api?: string }): string;
+export function familyUse(options: { id: string; html?: string; docs?: string | null; api?: string }): string;
 /**
  * The family embed builder, as a function that a site writes into a browser module with `toString()`.
  * @param config The maker, its options and the code a format writes.

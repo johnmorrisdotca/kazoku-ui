@@ -13,7 +13,7 @@ description: ファミリーの全パッケージが kazoku-ui から受け取�
 |---|---|---|
 | `@johnmorrisdotca/kazoku-ui/family.css` | スタイルシート | `kazoku-family-css site` でページの横にコピーし、各ページは `family.css` を読み込みます |
 | `@johnmorrisdotca/kazoku-ui/family-style` | そのファイルの場所と、ヘッダー部品のまとめ | `familyCssPath`、`copyFamilyCss`、`buildFamilyParts`、`FAMILY_PARTS`、`FAMILY_CSS_URL`、コマンド `kazoku-family-css` と `kazoku-parts` |
-| `@johnmorrisdotca/kazoku-ui/family-template` | ヘッダー、フッター、`<head>` の行、ファミリーの一覧 | `familyHead`、`familyHeader`、`familyUnreviewed`、`familyFooter`、`FAMILY_SCRIPT` |
+| `@johnmorrisdotca/kazoku-ui/family-template` | ヘッダー、フッター、`<head>` の行、ファミリーの一覧 | `familyHead`、`familyHeader`、`withFamilyTabs`、`familyUnreviewed`、`familyFooter`、`FAMILY_SCRIPT` |
 | `@johnmorrisdotca/kazoku-ui/family-readme` | READMEの「The family」ブロック | `familyReadmeBlock`、`withFamilyBlock`、`familyBlockOf`、コマンド `kazoku-family-readme` |
 | `@johnmorrisdotca/kazoku-ui/docs-site` | ドキュメントサイトの生成 | コマンド `kazoku-docs-site build`、`check`、`size`、またはコードから `buildDocsSite` と `runDocsSite` |
 
@@ -73,11 +73,40 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 ページは、メニュー、言語の選択、テーマの切り替え、ページフレームの `define` モジュールを読み込みます。`kazoku-parts site` はそれらを1つの小さな `kazoku-parts.js` にまとめ、ドキュメントのページを含むサイトのすべてのページがそれを読み込みます。[デモ](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html)で、スタイルシートと、タブ、リソースの一覧、独自の1行を持つヘッダーを見られます。
 
+## タブ
+
+サイトの最初のページはタブに分かれています。同じ種類のサイトは、同じタブを持ちます。
+
+| 種類 | タブの `id` |
+|---|---|
+| ゲーム | `play`、`how`、`more`、`use` |
+| 図とイラスト | `browse`、`quiz`（なくてもよい）、`more`、`use` |
+| 辞典・データ | `lookup`、`browse`、`works`、`more`、`use` |
+| テキストツール | `try`、`works`、`compare`（なくてもよい）、`more`、`use` |
+| 開発ツール | `try`、`examples`、`more`、`use` |
+| フォント | `type`、`letters`、`more`、`download` |
+| Space Program X | サイト独自のタブ、`more`、`use` |
+
+ページの元のファイルには、タブの `id` を書いた行のあとに、そのタブの中身を書きます。`withFamilyTabs` がタブを書き出し、必要なタブが空なら止まります。`more` のタブと、`use` のタブのインストール方法とリンクは、自動で入ります。
+
+```html
+<!--family:tabs-->
+<!--tab:play-->
+<div id="board"></div>
+<!--tab:how-->
+<p>Join every pair of dots.</p>
+<!--tab:use-->
+<pre><code>npm install @johnmorrisdotca/tsunagi</code></pre>
+<!--/family:tabs-->
+```
+
+`own` を使うと、サイト独自のタブを `more` の前に追加できます（`own: [{ id: "map", en: "Map", ja: "地図" }]`）。ガイドのないサイトは `docs: null` を渡します。タブは、専用のアドレス（`#how`）か、中にある要素のアドレスで開きます。開くと、ページに `family-tab` イベントが届き、`detail.tab` にタブの `id` が入ります。`familyTabs` は、ページの代わりに、タブの中身をオブジェクトで受け取ります。`familyMore` と `familyUse` は、タブを1つずつ書き出します。元になる一覧は `FAMILY_TABS`、`FAMILY_TABS_OPTIONAL`、`FAMILY_TAB_NAMES` です。
+
 ## フッター、head、言葉
 
-`familyFooter` はファミリーの全パッケージを分類ごとに並べ、今読んでいるものに印を付けます。そのパッケージの分類が先頭（主な分類、次に2つ目の分類）で、残りは `FAMILY_GROUPS` の順です。この順番は `familyGroupsFor(id)` で取得でき、README のブロックも同じ順番です。2つの分類に入るパッケージ（`FAMILY_SECOND_GROUP`）は、両方に表示し、両方に印を付けます。ルールは[ファミリーの一覧](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md#the-family-list)にあります。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。
+`familyFooter` には、パッケージの名前と説明、クレジット、7つの種類に分けた全パッケージが入り、今読んでいるものに印が付きます。`credits` と `creditsJa`、または `creditsHref` を渡してください。どれもないとエラーになります。種類の一覧は `FAMILY_GROUPS` で、パッケージが入る種類は1つだけです。`familyGroupsFor(id)` は、そのパッケージの種類を先頭にした一覧を返します。README のブロックもこの順番です。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。
 
-一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージのひとこと）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（npm には公開しないアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。パッケージの数はすぐ古くなるので、フッターと README のブロックには書きません。README のブロックは、すべてのパッケージの一覧ページにリンクします。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
+一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージの一行説明）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（npm には公開しないアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。`FAMILY_SLOGAN` と `FAMILY_SLOGAN_JA` は、名前の下に出る短いひとことです。フッターのパッケージの数は、この一覧から数えます。README のブロックには、すぐ古くなる数は書かず、すべてのパッケージの一覧ページにリンクします。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
 
 新しいパッケージは、**ここ**の一覧に1回だけ足し、次のリリースに入れます。各サイトは、次の kazoku-ui でそれを受け取ります。
 
@@ -105,4 +134,4 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 ## パッケージを移す
 
-`demo/family.css`、`scripts/docs-site.mjs`、`scripts/family-template.mjs`、`scripts/family-readme.mjs` を削除します。`"@johnmorrisdotca/kazoku-ui": "^1.2.0"` に依存します。`./family-template.mjs` があった場所では `@johnmorrisdotca/kazoku-ui/family-template` を読み込みます。`node scripts/docs-site.mjs` があった場所では `kazoku-docs-site` を呼びます。`site` スクリプトの最後に `kazoku-family-css site` を付けます。[必須項目の一覧](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md)の `family-files` と `docs-site` は、1.2 からこの形を受け付けます。
+`demo/family.css`、`scripts/docs-site.mjs`、`scripts/family-template.mjs`、`scripts/family-readme.mjs` を削除します。`"@johnmorrisdotca/kazoku-ui": "^2.0.0"` に依存します。`./family-template.mjs` があった場所では `@johnmorrisdotca/kazoku-ui/family-template` を読み込みます。`node scripts/docs-site.mjs` があった場所では `kazoku-docs-site` を呼びます。`site` スクリプトの最後に `kazoku-family-css site` を付けます。[必須項目の一覧](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md)の `family-files` と `docs-site` は、この形を受け付けます。2026-12-28 からは、バージョン2（`family-version`）、`familyHeader`（`family-header`）、タブ（`family-tabs`）も必要です。

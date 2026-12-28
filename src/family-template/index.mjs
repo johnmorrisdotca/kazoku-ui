@@ -45,7 +45,7 @@
 const OWNER = "johnmorrisdotca";
 
 /** The day this file was last changed. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-25";
+export const FAMILY_TEMPLATE_VERSION = "2026-12-28";
 
 /** The packages, one row each, in the order of FAMILY_GROUPS. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
@@ -358,10 +358,10 @@ export const FAMILY_CLOTHS = {
 /** FAMILY_SLOGAN in Japanese. */
 export const FAMILY_SLOGAN_JA = {
   domino: "ドミノとメキシカントレインを、ひとつのテーブルで。",
-  gunjin: "駒を伏せて勝負。1台を回して遊ぼう。",
+  gunjin: "駒を伏せて勝負。1台の端末を回して遊ぼう。",
   hitotsu: "色を合わせて、手札をなくそう。",
   houseki: "宝石をそろえて、どんどん消そう。",
-  jarajara: "麻雀牌を引いて、積んで、そろえよう。",
+  jarajara: "麻雀牌を描いて、積んで、そろえよう。",
   jirai: "運に頼らず解けるマインスイーパー。",
   karakuri: "引く、切る、滑らせる、注ぐ。8つのミニパズル。",
   kazu: "ナンプレと、その仲間の数字パズル。",
@@ -576,18 +576,19 @@ export function familyMore({ id, cards = `https://${OWNER}.github.io/kazoku-ui/c
   return group.sections.map((section) => `<h2${both(section.en, section.ja)}</h2>\n${list(section.members)}`).join("\n");
 }
 
-/** The "use" tab: the install line, `html` (the package's embed panel and code examples), and the links to its guides, API reference, repository and npm page. */
+/** The "use" tab: the install line, `html` (the package's embed panel and code examples), and the links to its guides, API reference, repository and npm page. The install line and links come first, or where `html` has `<!--family:install-->`: a font's files go above them. */
 export function familyUse({ id, html = "", docs = "docs/index.html", api }) {
   const install = onNpmNow(id)
     ? `<h2${both("Install", "インストール")}</h2>\n<p class="fam-install"><code>npm install @${OWNER}/${id}</code><button type="button" class="fam-button" data-copy="npm install @${OWNER}/${id}"${both("Copy", "コピー")}</button></p>`
     : `<p${FAMILY_APPS.includes(id) ? both(FAMILY_WORDS.en.app, FAMILY_WORDS.ja.app) : both("Not on npm yet.", "npm ではまだ公開していません。")}</p>`;
   const links = [
-    `<a class="fam-button" href="${docs}"${both("Guides", "ガイド")}</a>`,
-    ...(api === undefined ? [] : [`<a class="fam-button" href="${api}"${both("API reference", "API仕様（英語）")}</a>`]),
+    ...(docs === null ? [] : [`<a class="fam-button" href="${docs}"${both("Guides", "ガイド")}</a>`]),
+    ...(api === undefined ? [] : [`<a class="fam-button" href="${api}"${both("API reference", "APIリファレンス（英語）")}</a>`]),
     `<a class="fam-button" href="${repo(id)}">GitHub</a>`,
     ...(onNpmNow(id) ? [`<a class="fam-button" href="${npm(id)}">npm</a>`] : []),
   ];
-  return `${install}\n<p class="fam-actions">${links.join("")}</p>\n${html}`;
+  const block = `${install}\n<p class="fam-actions">${links.join("")}</p>`;
+  return html.includes("<!--family:install-->") ? html.replace("<!--family:install-->", () => block) : `${block}\n${html}`;
 }
 
 /**
@@ -606,7 +607,7 @@ export function familyTabs({ id, panels, own = [], cards }) {
   if (stray.length > 0) throw new Error(`${id} has content for "${stray.join(", ")}", which is not a tab of a ${group.en} site`);
   const shown = order.filter((tab) => content[tab]?.trim());
   // The games' four tabs fit a phone; the other kinds' names are longer, so there the tab with the rest of the kind says "More".
-  const label = (tab) => (tab === "more" && group.id !== "games" ? `><span class="fam-long"${both(names[tab].en, names[tab].ja)}</span><span class="fam-short"${both("More", "ほか")}</span>` : both(names[tab].en, names[tab].ja));
+  const label = (tab) => (tab === "more" && group.id !== "games" ? `><span class="fam-long"${both(names[tab].en, names[tab].ja)}</span><span class="fam-short"${both("More", "その他")}</span>` : both(names[tab].en, names[tab].ja));
   const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="#${tab}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${label(tab)}</a>`).join("");
   const bodies = shown.map((tab, index) => `<section class="fam-page" role="tabpanel" id="${tab}" aria-labelledby="tab-${tab}"${index === 0 ? "" : " hidden"}>\n${content[tab]}\n</section>`).join("\n");
   return `<div class="fam-site" data-family-tabs>
@@ -617,7 +618,7 @@ ${bodies}
 
 /**
  * The page with its tabs written in. The page's source holds each tab's content between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a line that names the tab:
- * `<!--tab:play-->`. The content of "use" goes under the install line and links that every package has. `docs` and `api` are the addresses of the guides and the API reference.
+ * `<!--tab:play-->`. The content of "use" goes under the install line and links that every package has. `docs` and `api` are the addresses of the guides and the API reference; a site without guides passes `docs: null`.
  */
 export function withFamilyTabs(html, { id, own, cards, docs, api }) {
   const found = /<!--family:tabs-->([\s\S]*?)<!--\/family:tabs-->/.exec(html);

@@ -2,7 +2,7 @@
 title: Upgrading
 section: upgrading
 order: 14
-description: What to change for each version from 0.7 to 1.2, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
+description: What to change for each version from 0.7 to 2.0, which defaults changed, what was removed, what still works, and the versioning rules from 1.0.0.
 ---
 
 From 1.0.0 the package follows semantic versioning. The full, dated record is the [changelog](../../CHANGELOG.md). This page lists what you may need to change, newest first.
@@ -12,6 +12,16 @@ From 1.0.0 the package follows semantic versioning. The full, dated record is th
 - Major (2.0.0): removing or renaming anything public, or a breaking change to it, including a changed default.
 
 The public API is every export of every subpath ([API reference](../API.md)) and the installed commands; the custom element tags with their attributes, properties, methods, events, event details and slots; the CSS custom properties (`--kazoku-*` and `--kui-*`), the `::part()` names and the `.kazoku-*` classes of the print part; and the address, storage and label keys. The markup inside a shadow root (other than its parts), undocumented `data-*` attributes, the demo and `templates/` are not public. See [Versions](#versions).
+
+## To 2.0
+
+The custom elements, their attributes, events and labels do not change. A page that uses only those needs no changes. The site template in `family-template` and `family.css` does change:
+
+1. **Pass the credits to the footer.** `familyFooter({ id })` now throws. Pass `credits` and `creditsJa` (the line in English and Japanese), `creditsHref` (the page that lists the data and credits), or all three.
+2. **Put the page in tabs.** Put the page's content between `<!--family:tabs-->` and `<!--/family:tabs-->`, with a line such as `<!--tab:play-->` before each part, and build the page with `withFamilyTabs(html, { id })`. [The family's look](family-look.md#the-tabs) lists the tabs of each kind.
+3. **Stop using `FAMILY_SECOND_GROUP`.** It is removed, because each package is now in one kind.
+4. **Remove your own header styles.** The name is larger, and the slogan is under it.
+5. **Rename any element whose `id` is a tab's** (`play`, `how`, `more`, `use` and so on).
 
 ## To 1.2
 

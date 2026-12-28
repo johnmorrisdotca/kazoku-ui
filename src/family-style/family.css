@@ -115,11 +115,11 @@ nav a[aria-current="page"] { background: color-mix(in srgb, var(--ink) 9%, trans
 nav kazoku-menu, nav kazoku-language-picker { display: inline-flex; align-items: center; }
 /* On a phone the language and the Menu stand at the right of the name, which wraps around them, and the page links are in the Menu. */
 @media (max-width: 699px) {
-  header:has(> .intro > h1) { position: relative; }
-  header:has(> .intro > h1) > nav { position: absolute; top: 0; right: 0; flex-wrap: nowrap; }
-  header > .intro > h1::before { content: ""; float: right; width: 11.5rem; height: var(--control-height); }
-  header:has(> .intro > h1) > nav > a, header:has(> .intro > h1) > nav > kazoku-menu[which="resources"] { display: none; }
-  header:has(> .intro > h1) .fam-menu-pages { display: flex; }
+  header:has(> .intro > h1 + .slogan) { position: relative; }
+  header:has(> .intro > h1 + .slogan) > nav { position: absolute; top: 0; right: 0; flex-wrap: nowrap; }
+  header > .intro > h1:has(+ .slogan)::before { content: ""; float: right; width: 11.5rem; height: var(--control-height); }
+  header:has(> .intro > h1 + .slogan) > nav > a, header:has(> .intro > h1 + .slogan) > nav > kazoku-menu[which="resources"] { display: none; }
+  header:has(> .intro > h1 + .slogan) .fam-menu-pages { display: flex; }
 }
 /* Until the Menu's script has run, keep its place and show none of its links, so nothing below moves when it does. Without script the links stay. */
 @media (scripting: enabled) {
@@ -286,6 +286,14 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-page { padding: 28px 32px 36px; min-width: 0; }
 .fam-page[hidden] { display: none; }
 .fam-page > :first-child { margin-top: 0; }
+.fam-page > .more > h2, .fam-page > section > .fam-panel > h2:not(.fam-sr) { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+/* A tab with one panel is that panel: no box inside the box. */
+.fam-page > .fam-panels:only-child { border: 0; border-radius: 0; background: none; overflow: visible; }
+.fam-page > .fam-panel:only-child, .fam-page > .fam-panels:only-child > .fam-panel:only-child { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.fam-page pre { margin: 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--page); font: .9rem/1.6 var(--mono); }
+.fam-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 22px 32px; margin: 0; }
+.fam-facts dt { font-size: 1.125rem; font-weight: 700; }
+.fam-facts dd { margin: 4px 0 0; color: var(--muted); }
 .fam-page > h2 { margin: 34px 0 14px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
 .fam-install { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 0 0 18px; }
 .fam-install code { padding: 9px 14px; border-radius: var(--control-radius); background: var(--tray); font-family: var(--mono); font-size: .95rem; overflow-wrap: anywhere; }

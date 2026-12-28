@@ -11,7 +11,7 @@ Every package in the family has a demo site with the same look: a header with pa
 |---|---|---|
 | `@johnmorrisdotca/kazoku-ui/family.css` | The stylesheet | `kazoku-family-css site` copies it next to the pages; each page links `family.css` |
 | `@johnmorrisdotca/kazoku-ui/family-style` | The path of that file, and the bundled header parts | `familyCssPath`, `copyFamilyCss`, `buildFamilyParts`, `FAMILY_PARTS`, `FAMILY_CSS_URL`; the commands `kazoku-family-css` and `kazoku-parts` |
-| `@johnmorrisdotca/kazoku-ui/family-template` | The header, footer, `<head>` lines and list of family packages | `familyHead`, `familyHeader`, `familyUnreviewed`, `familyFooter`, `FAMILY_SCRIPT` |
+| `@johnmorrisdotca/kazoku-ui/family-template` | The header, footer, `<head>` lines and list of family packages | `familyHead`, `familyHeader`, `withFamilyTabs`, `familyUnreviewed`, `familyFooter`, `FAMILY_SCRIPT` |
 | `@johnmorrisdotca/kazoku-ui/family-readme` | The README's "The family" block | `familyReadmeBlock`, `withFamilyBlock`, `familyBlockOf`; the command `kazoku-family-readme` |
 | `@johnmorrisdotca/kazoku-ui/docs-site` | The documentation site generator | The command `kazoku-docs-site build`, `check` or `size`, or `buildDocsSite` and `runDocsSite` in code |
 
@@ -71,11 +71,40 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 The page imports the `define` modules of the Menu, language picker, theme switch and page frame. `kazoku-parts site` bundles them into one small `kazoku-parts.js`, which every page of the site, including the documentation pages, loads. [The demo](https://johnmorrisdotca.github.io/kazoku-ui/family-look.html) shows the stylesheet and a header with tabs, a Resources list and its own settings row.
 
+## The tabs
+
+A site's front page is in tabs, and every site of a kind has the same ones:
+
+| Kind | Tabs |
+|---|---|
+| Games | Play, How to play, More games, Use it |
+| Drawings | Browse, Quiz (optional), More drawings, Use it |
+| Look-ups | Look up, Browse, How it works, More look-ups, Use it |
+| Text tools | Try it, How it works, Compare (optional), More text tools, Use it |
+| Developer tools | Try it, Examples, More developer tools, Use it |
+| Fonts | Type, All letters, More fonts, Download |
+| Space Program X | The site's own views, Space Program X, Use it |
+
+The page's source has the content of each tab after a line with its id. `withFamilyTabs` writes the tabs, and stops if a required tab is empty. It adds the "more" tab, and the install line and links of the "use" tab.
+
+```html
+<!--family:tabs-->
+<!--tab:play-->
+<div id="board"></div>
+<!--tab:how-->
+<p>Join every pair of dots.</p>
+<!--tab:use-->
+<pre><code>npm install @johnmorrisdotca/tsunagi</code></pre>
+<!--/family:tabs-->
+```
+
+`own` adds a site's own tabs before "more": `own: [{ id: "map", en: "Map", ja: "地図" }]`. `docs: null` is for a site without guides. A tab opens from its address (`#how`) or the address of anything in it, and the page gets a `family-tab` event with `detail.tab`. `familyTabs` takes the content of the tabs as an object instead of a page, and `familyMore` and `familyUse` write one tab each. `FAMILY_TABS`, `FAMILY_TABS_OPTIONAL` and `FAMILY_TAB_NAMES` are the lists behind them.
+
 ## Footer, head and text
 
-`familyFooter` lists every package in the family by group and marks the current one. The current package's groups come first, its main group and then its second; the others follow in `FAMILY_GROUPS` order. `familyGroupsFor(id)` returns that order, and the README block uses it too. A package in two groups (`FAMILY_SECOND_GROUP`) is listed and marked in both; [the package list](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md#the-family-list) has the rules. `familyHead` returns the shared `<head>` lines, and `familyUnreviewed` a note that a native speaker has not yet checked the Japanese. `FAMILY_SCRIPT` is a classic script that fills every `data-say` element from the page's text table, stores the language and runs the Help switch and table colours. `FAMILY_WORDS` has the template's own text in both languages; a page's table overrides it.
+`familyFooter` has the package's name and note, its credits, and every package under seven kinds with the current one marked. Pass `credits` and `creditsJa`, `creditsHref`, or all three; without any it throws. `FAMILY_GROUPS` is the list of kinds, and each package is in one. `familyGroupsFor(id)` returns them with the package's own first, which is the order of the README block. `familyHead` returns the shared `<head>` lines, and `familyUnreviewed` a note that a native speaker has not yet checked the Japanese. `FAMILY_SCRIPT` is a classic script that fills every `data-say` element from the page's text table, stores the language and runs the Help switch and table colours. `FAMILY_WORDS` has the template's own text in both languages; a page's table overrides it.
 
-The list of packages is `FAMILY`, with `FAMILY_PITCH` and `FAMILY_PITCH_JA` (a line about each package), `FAMILY_NOT_ON_NPM`, `FAMILY_APPS` (members that are applications rather than npm packages), `FAMILY_NOT_SITES` and `FAMILY_CLOTHS`. `familyMissing(names)` returns published packages that are missing from the list; kazoku-ui uses it to check the npm registry. Footers and README blocks give no number of packages, which would go out of date; the README block links to the page that lists them all. `familyRepo` and `familySite` return a package's repository and demo addresses. `FAMILY_EMBED_BUILDER_WORDS` and `familyEmbedBuilder` make up the family's embed builder. `FAMILY_TEMPLATE_VERSION` is the date the template last changed.
+The list of packages is `FAMILY`, with `FAMILY_PITCH` and `FAMILY_PITCH_JA` (a line about each package), `FAMILY_NOT_ON_NPM`, `FAMILY_APPS` (members that are applications rather than npm packages), `FAMILY_NOT_SITES` and `FAMILY_CLOTHS`. `familyMissing(names)` returns published packages that are missing from the list; kazoku-ui uses it to check the npm registry. `FAMILY_SLOGAN` and `FAMILY_SLOGAN_JA` have the short sentence under each name. The footer counts the packages from this list; a README block gives no number, which would go out of date, and links to the page that lists them all. `familyRepo` and `familySite` return a package's repository and demo addresses. `FAMILY_EMBED_BUILDER_WORDS` and `familyEmbedBuilder` make up the family's embed builder. `FAMILY_TEMPLATE_VERSION` is the date the template last changed.
 
 Add new packages to the list **here**. Every site shows them after its next kazoku-ui update.
 
@@ -104,9 +133,9 @@ The generator looks for `family.css` in `site/`, then `demo/`, then kazoku-ui. A
 ## Switching to the shared files
 
 1. Delete `demo/family.css`, `scripts/docs-site.mjs`, `scripts/family-template.mjs` and `scripts/family-readme.mjs`.
-2. Depend on `"@johnmorrisdotca/kazoku-ui": "^1.2.0"`.
+2. Depend on `"@johnmorrisdotca/kazoku-ui": "^2.0.0"`.
 3. Import `@johnmorrisdotca/kazoku-ui/family-template` instead of `./family-template.mjs`.
 4. Run `kazoku-docs-site` instead of `node scripts/docs-site.mjs`.
 5. End the `site` script with `kazoku-family-css site`.
 
-The `family-files` and `docs-site` items of the [must-have list](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md) accept this setup from 1.2.
+The `family-files` and `docs-site` items of the [must-have list](https://github.com/johnmorrisdotca/.github/blob/main/PACKAGE-STANDARD.md) accept this setup. Since 2026-12-28 the list also needs version 2 (`family-version`), `familyHeader` (`family-header`) and the tabs (`family-tabs`).
