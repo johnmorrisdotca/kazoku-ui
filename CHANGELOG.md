@@ -2,8 +2,23 @@
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-28
+
+**Upgrading:** `familyFooter` needs the package's credits, and `FAMILY_SECOND_GROUP` is gone. The [upgrade guide](docs/guides/upgrading.md#to-20) has the steps. The custom elements, their attributes and their events do not change. / `familyFooter` にはクレジットが必要になり、`FAMILY_SECOND_GROUP` はなくなりました。手順は[アップグレードガイド](docs/guides/ja/upgrading.md#20へ)にあります。カスタム要素と、その属性やイベントは変わりません。
+
+### Added
+
+- **The same tabs on every site of a kind.** `withFamilyTabs` and `familyTabs` write a page's tabs: Play, How to play, More games and Use it for a game, for example. Each tab has its own address, such as `#how`. The build stops if a tab has nothing in it. `familyMore` writes the tab that shows the other packages of the kind, and `familyUse` the tab with the install line and links. / 同じ種類のサイトが、同じタブを持つようになりました。ゲームなら「遊ぶ」「遊び方」などです。`withFamilyTabs` と `familyTabs` がタブを書き出します。タブごとに、`#how` のような専用のアドレスがあります。中身のないタブがあると、ビルドが止まります。`familyMore` は同じ種類のほかのパッケージを並べるタブを、`familyUse` はインストール方法とリンクのタブを書き出します。
+- **A slogan for every package**, in `FAMILY_SLOGAN` and `FAMILY_SLOGAN_JA`. / すべてのパッケージに短いひとことを付けました。`FAMILY_SLOGAN` と `FAMILY_SLOGAN_JA` にあります。
+- **Picture cards of every package**, at `https://johnmorrisdotca.github.io/kazoku-ui/cards/`. / すべてのパッケージの絵のカードを `https://johnmorrisdotca.github.io/kazoku-ui/cards/` に追加しました。
+- **`credits` in `docs/site.json`**, for the footer of the documentation pages. / ドキュメントのページのフッターに出すクレジットを、`docs/site.json` の `credits` で指定できます。
+- **The must-have list checks the version, the header and the tabs** (`templates/check-standard.mjs`, `STANDARD_VERSION` 2026-12-28): `family-version`, `family-header` and `family-tabs`. / 必須項目の確認に、バージョン、ヘッダー、タブの3項目（`family-version`、`family-header`、`family-tabs`）を追加しました。
+
 ### Changed
 
+- **The header starts with a large name**, then the Japanese name, the slogan, the description and what the name means. / ヘッダーは大きな名前で始まり、日本語名、ひとこと、説明、名前の意味が続きます。
+- **The footer shows every package under seven kinds**, with pictures and the number in each, and has the package's own note and credits. / フッターは、すべてのパッケージを7つの種類に分け、絵と種類ごとの数を付けて並べます。そのパッケージの説明とクレジットも入ります。
+- **Each package is in one kind.** `FAMILY_GROUPS` has seven: games, drawings, look-ups, text tools, developer tools, fonts and Space Program X. / パッケージが入る種類は1つだけになりました。`FAMILY_GROUPS` は、ゲーム、図とイラスト、辞典・データ、テキストツール、開発ツール、フォント、Space Program X の7つです。
 - **The family's rule pages have moved** to the [johnmorrisdotca community files](https://github.com/johnmorrisdotca/.github#readme): the must-have list, the writing style guide, the UX guidelines and the languages guide. The old pages link to the new ones, and `kazoku-wording` prints the new address. / ファミリーの決まりのページを [johnmorrisdotca の共通ファイル](https://github.com/johnmorrisdotca/.github#readme)に移しました。必須項目の一覧、英語の書き方のガイド、UX のガイド、サイトの多言語対応のガイドの4つです。元のページには新しいページへのリンクがあり、`kazoku-wording` は新しいアドレスを表示します。
 
 ## [1.23.0] - 2026-12-26

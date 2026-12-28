@@ -52,6 +52,7 @@ const TAGLINES = {
   kinshu: ["currencies, cash and exchange rates", "通貨、現金、為替レート"],
   "kamon-crests": ["Japanese family crests as SVG", "日本の家紋を SVG で"],
   asanova: ["a single-case Latin and kana display font", "欧文大文字とかなの見出し用書体"],
+  darekana: ["Japanese family names looked up", "日本の名字を調べる"],
   dokokana: ["Japanese name search", "日本人の名前の検索"],
   dotastra: ["an alphabet of bars and dots", "棒と点だけのアルファベットのフォント"],
   "kamon-font": ["Japanese family crests as a font", "日本の家紋を収録したフォント"],

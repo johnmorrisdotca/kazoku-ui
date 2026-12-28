@@ -45,105 +45,136 @@
 const OWNER = "johnmorrisdotca";
 
 /** The day this file was last changed. */
-export const FAMILY_TEMPLATE_VERSION = "2026-12-25";
+export const FAMILY_TEMPLATE_VERSION = "2026-12-28";
 
-/** The packages, one row each, in the order of their main groups. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
+/** The packages, one row each, in the order of FAMILY_GROUPS. `kana` is the name in Japanese. `licence` is for a package that is not under MIT: its name and the file that holds it. */
 export const FAMILY = [
+  { id: "domino", name: "Domino", kana: "ドミノ" },
+  { id: "gunjin", name: "Gunjin", kana: "軍人" },
+  { id: "hitotsu", name: "Hitotsu", kana: "一つ" },
+  { id: "houseki", name: "Houseki", kana: "宝石" },
+  { id: "jarajara", name: "Jarajara", kana: "ジャラジャラ" },
+  { id: "jirai", name: "Jirai", kana: "地雷" },
+  { id: "karakuri", name: "Karakuri", kana: "からくり" },
+  { id: "kazu", name: "Kazu", kana: "数" },
+  { id: "korokoro", name: "Korokoro", kana: "コロコロ" },
+  { id: "kumimoji", name: "Kumimoji", kana: "組み文字" },
+  { id: "kyuubu", name: "Kyuubu", kana: "キューブ" },
+  { id: "meikyuu", name: "Meikyuu", kana: "迷宮" },
+  { id: "narabe", name: "Narabe", kana: "並べ" },
+  { id: "sugoroku", name: "Sugoroku", kana: "双六" },
+  { id: "suido", name: "Suido", kana: "水道" },
+  { id: "tenka", name: "Tenka", kana: "天下" },
+  { id: "tobiishi", name: "Tobiishi", kana: "飛び石" },
+  { id: "toranpu", name: "Toranpu", kana: "トランプ" },
+  { id: "tsunagi", name: "Tsunagi", kana: "繋ぎ" },
+  { id: "chizu", name: "Chizu", kana: "地図" },
+  { id: "dougu-sports", name: "Dougu Sports", kana: "道具" },
+  { id: "fuda-cards", name: "Fuda Cards", kana: "札" },
+  { id: "hako-devices", name: "Hako Devices", kana: "箱" },
+  { id: "hata", name: "Hata", kana: "旗" },
+  { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
+  { id: "koyomi-calendars", name: "Koyomi Calendars", kana: "暦" },
+  { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
+  { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
+  { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
+  { id: "bushu", name: "Bushu", kana: "部首" },
+  { id: "darekana", name: "Darekana", kana: "誰かな" },
+  { id: "jisho", name: "Jisho", kana: "辞書" },
+  { id: "kinshu", name: "Kinshu", kana: "金種" },
+  { id: "kotoba", name: "Kotoba", kana: "言葉" },
+  { id: "kuni", name: "Kuni", kana: "国" },
+  { id: "meigen-sports", name: "Meigen Sports", kana: "名言" },
+  { id: "nanori", name: "Nanori", kana: "名乗り" },
+  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", mark: ["アドレス", "プラス"], repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
+  { id: "dokokana", name: "Dokokana", kana: "どこかな" },
   { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
   { id: "kirimoji", name: "Kirimoji", kana: "切り文字" },
   { id: "korasiku", name: "Korasiku", kana: "コラシック" },
-  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン" },
-  { id: "nanori", name: "Nanori", kana: "名乗り" },
-  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
-  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
-  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
-  { id: "chizu", name: "Chizu", kana: "地図" },
-  { id: "hata", name: "Hata", kana: "旗" },
-  { id: "kinshu", name: "Kinshu", kana: "金種" },
-  { id: "kuni", name: "Kuni", kana: "国" },
-  { id: "bushu", name: "Bushu", kana: "部首" },
-  { id: "dokokana", name: "Dokokana", kana: "どこかな" },
-  { id: "jisho", name: "Jisho", kana: "辞書" },
-  { id: "kotoba", name: "Kotoba", kana: "言葉" },
-  { id: "hako-devices", name: "Hako Devices", kana: "箱" },
-  { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
-  { id: "koyomi-calendars", name: "Koyomi Calendars", kana: "暦" },
+  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン", mark: ["ルーディ", "シュタイン"] },
+  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", mark: ["レスト・イン・", "ピーシーズ"], repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
+  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント", mark: ["スミラブ・", "クライアント"] },
+  { id: "tane", name: "Tane", kana: "種" },
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
   { id: "dotastra", name: "Dotastra", kana: "ドタストラ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
-  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
+  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント", mark: ["家紋", "フォント"] },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
-  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
-  { id: "dougu-sports", name: "Dougu Sports", kana: "道具" },
-  { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
-  { id: "meigen-sports", name: "Meigen Sports", kana: "名言" },
-  { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
-  { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
+  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター", mark: ["文字", "エディター"] },
   { id: "chikyu-earth", name: "Chikyu Earth", kana: "地球" },
   { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
   { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
   { id: "wakusei-planets", name: "Wakusei Planets", kana: "惑星" },
-  { id: "domino", name: "Domino", kana: "ドミノ" },
-  { id: "gunjin", name: "Gunjin", kana: "軍人" },
-  { id: "narabe", name: "Narabe", kana: "並べ" },
-  { id: "sugoroku", name: "Sugoroku", kana: "双六" },
-  { id: "tenka", name: "Tenka", kana: "天下" },
-  { id: "fuda-cards", name: "Fuda Cards", kana: "札" },
-  { id: "hitotsu", name: "Hitotsu", kana: "一つ" },
-  { id: "jarajara", name: "Jarajara", kana: "ジャラジャラ" },
-  { id: "kumimoji", name: "Kumimoji", kana: "組み文字" },
-  { id: "toranpu", name: "Toranpu", kana: "トランプ" },
-  { id: "houseki", name: "Houseki", kana: "宝石" },
-  { id: "jirai", name: "Jirai", kana: "地雷" },
-  { id: "karakuri", name: "Karakuri", kana: "からくり" },
-  { id: "kazu", name: "Kazu", kana: "数" },
-  { id: "kyuubu", name: "Kyuubu", kana: "キューブ" },
-  { id: "meikyuu", name: "Meikyuu", kana: "迷宮" },
-  { id: "suido", name: "Suido", kana: "水道" },
-  { id: "tobiishi", name: "Tobiishi", kana: "飛び石" },
-  { id: "tsunagi", name: "Tsunagi", kana: "繋ぎ" },
-  { id: "korokoro", name: "Korokoro", kana: "コロコロ" },
-  { id: "tane", name: "Tane", kana: "種" },
 ];
 
-/** The kinds, in the default order, with members alphabetical within each kind. A package in two kinds is a member of both. */
+/** The kinds of package. Each package is in one, and its site has that kind's tabs. `more` labels the tab with the rest of the kind; `sections` divides that tab. Members are alphabetical. */
 export const FAMILY_GROUPS = [
-  { id: "text", en: "Text tools", ja: "テキストツール", members: ["hikidashi", "kirimoji", "korasiku", "ludishtein"] },
-  { id: "developer", en: "Developer tools", ja: "開発ツール", members: ["nanori", "rest-in-pieces", "sumilabu-client", "tane"] },
-  { id: "geography", en: "Countries & places", ja: "国と地域", members: ["address-plus", "chikyu-earth", "chizu", "hata", "kinshu", "kuni"] },
-  { id: "language", en: "Language", ja: "ことばと文字", members: ["bushu", "dokokana", "hikidashi", "jisho", "kirimoji", "kotoba", "nanori"] },
-  { id: "icons", en: "Icons & drawings", ja: "アイコンとイラスト", members: ["dougu-sports", "hako-devices", "hata", "kamon-crests", "kamon-font", "koyomi-calendars"] },
-  { id: "fonts", en: "Fonts", ja: "フォント", members: ["asanova", "dotastra", "kamon-font", "michroma-jp", "moji-editor"] },
-  { id: "sports", en: "Sports", ja: "スポーツ", members: ["dougu-sports", "kyogijo-stadiums", "meigen-sports", "senshu-jerseys", "taisen-brackets"] },
-  { id: "space", en: "Space Program X", ja: "Space Program X", members: ["chikyu-earth", "hoshi-stars", "uchusen-rockets", "wakusei-planets"] },
-  { id: "board", en: "Games — board", ja: "ボードゲーム", members: ["domino", "gunjin", "narabe", "sugoroku", "tenka"] },
-  { id: "cards", en: "Games — cards & tiles", ja: "カードと牌のゲーム", members: ["fuda-cards", "hitotsu", "jarajara", "kumimoji", "toranpu"] },
-  { id: "puzzles", en: "Games — puzzles", ja: "パズルゲーム", members: ["houseki", "jirai", "karakuri", "kazu", "kyuubu", "meikyuu", "suido", "tobiishi", "tsunagi"] },
-  { id: "random", en: "Games — dice & random", ja: "ダイスと乱数", members: ["korokoro", "tane"] },
+  {
+    id: "games",
+    en: "Games",
+    ja: "ゲーム",
+    more: { en: "More games", ja: "ほかのゲーム" },
+    members: ["domino", "gunjin", "hitotsu", "houseki", "jarajara", "jirai", "karakuri", "kazu", "korokoro", "kumimoji", "kyuubu", "meikyuu", "narabe", "sugoroku", "suido", "tenka", "tobiishi", "toranpu", "tsunagi"],
+    sections: [
+      { en: "Board", ja: "ボードゲーム", members: ["narabe", "sugoroku", "domino", "gunjin", "tenka"] },
+      { en: "Cards and tiles", ja: "カードと牌", members: ["toranpu", "hitotsu", "jarajara", "kumimoji"] },
+      { en: "Puzzles", ja: "パズル", members: ["tsunagi", "suido", "meikyuu", "kazu", "jirai", "tobiishi", "kyuubu", "houseki", "karakuri"] },
+      { en: "Dice", ja: "ダイス", members: ["korokoro"] },
+    ],
+  },
+  {
+    id: "drawings",
+    en: "Drawings",
+    ja: "図とイラスト",
+    more: { en: "More drawings", ja: "ほかの図とイラスト" },
+    members: ["chizu", "dougu-sports", "fuda-cards", "hako-devices", "hata", "kamon-crests", "koyomi-calendars", "kyogijo-stadiums", "senshu-jerseys", "taisen-brackets"],
+  },
+  {
+    id: "lookups",
+    en: "Look-ups",
+    ja: "辞典・データ",
+    more: { en: "More look-ups", ja: "ほかの辞典・データ" },
+    members: ["bushu", "darekana", "jisho", "kinshu", "kotoba", "kuni", "meigen-sports", "nanori"],
+  },
+  {
+    id: "text",
+    en: "Text tools",
+    ja: "テキストツール",
+    more: { en: "More text tools", ja: "ほかのテキストツール" },
+    members: ["address-plus", "dokokana", "hikidashi", "kirimoji", "korasiku", "ludishtein"],
+  },
+  {
+    id: "developer",
+    en: "Developer tools",
+    ja: "開発ツール",
+    more: { en: "More developer tools", ja: "ほかの開発ツール" },
+    members: ["rest-in-pieces", "sumilabu-client", "tane"],
+  },
+  {
+    id: "fonts",
+    en: "Fonts",
+    ja: "フォント",
+    more: { en: "More fonts", ja: "ほかのフォント" },
+    members: ["asanova", "dotastra", "kamon-font", "michroma-jp", "moji-editor"],
+  },
+  {
+    id: "space",
+    en: "Space Program X",
+    ja: "Space Program X",
+    more: { en: "Space Program X", ja: "Space Program X" },
+    members: ["chikyu-earth", "hoshi-stars", "uchusen-rockets", "wakusei-planets"],
+  },
 ];
 
-/** The packages that are in two kinds, with the second one. The other kind that lists the package is its main one. */
-export const FAMILY_SECOND_GROUP = {
-  hikidashi: "language",
-  kirimoji: "language",
-  nanori: "language",
-  tane: "developer",
-  "chikyu-earth": "geography",
-  hata: "icons",
-  "kamon-font": "icons",
-  "dougu-sports": "icons",
-};
-
-/** FAMILY_GROUPS in the order a package's page lists them: its main kind, its second, then the rest in the default order. Any other id gets the default order. */
+/** FAMILY_GROUPS with the package's own kind first, then the rest in the default order. Any other id gets the default order. */
 export function familyGroupsFor(id) {
-  const rank = (group) => (!group.members.includes(id) ? 2 : group.id === FAMILY_SECOND_GROUP[id] ? 1 : 0);
-  return [...FAMILY_GROUPS].sort((a, b) => rank(a) - rank(b));
+  return [...FAMILY_GROUPS].sort((a, b) => Number(b.members.includes(id)) - Number(a.members.includes(id)));
 }
 
 /**
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = ["kamon-font"];
+export const FAMILY_NOT_ON_NPM = ["darekana", "kamon-font"];
 
 /** The members of FAMILY that are applications, never npm packages. Their headers have no npm pill, and in place of the install line the footer says they run on the user's own computer. */
 export const FAMILY_APPS = ["moji-editor"];
@@ -160,6 +191,65 @@ export function familyMissing(published) {
     .map((name) => String(name).replace(`@${OWNER}/`, ""))
     .filter((id) => !FAMILY.some((one) => one.id === id) && !FAMILY_NOT_SITES.includes(id));
 }
+
+/** One short sentence for each package, shown large under its name. Every package in FAMILY has one: `familyHeader` refuses a package without. */
+export const FAMILY_SLOGAN = {
+  darekana: "Who carries this Japanese name?",
+  kirimoji: "Japanese text, split into words with their readings.",
+  dokokana: "Find a Japanese name, however it is typed.",
+  korokoro: "Real dice, with the odds of every roll.",
+  dotastra: "A space-age alphabet of bars and dots.",
+  ludishtein: "Fuzzy matching in microseconds, even in a long list.",
+  hikidashi: "Small tools for everyday Japanese text.",
+  korasiku: "Thousands of names, found in any text.",
+  nanori: "Japanese names for tests, as common as in real life.",
+  "rest-in-pieces": "A practice API, slow and broken on demand.",
+  "sumilabu-client": "Your ticket board, from your own code.",
+  "address-plus": "Postal addresses, read and checked.",
+  chizu: "Maps of the world, country by country.",
+  hata: "Flags of every country, in their true proportions.",
+  kinshu: "The world's money, down to the coins.",
+  kuni: "Countries and their regions, in English and Japanese.",
+  bushu: "Find a kanji by its parts.",
+  jisho: "Look up a Japanese word by sound or by sight.",
+  kotoba: "Word lists and rules for word games.",
+  "hako-devices": "Computers and consoles, drawn to scale.",
+  "kamon-crests": "Japanese family crests, drawn from their geometry.",
+  "koyomi-calendars": "Calendar pages that turn, day by day.",
+  asanova: "Space-age letters in English and Japanese.",
+  "kamon-font": "Japanese family crests you can type.",
+  "michroma-jp": "Wide letters for ships and planets.",
+  "moji-editor": "Draw a font from its lines.",
+  "dougu-sports": "The ball, the gear and the trophy of every sport.",
+  "kyogijo-stadiums": "Sports fields, drawn to scale.",
+  "meigen-sports": "What they said, and what happened on this day.",
+  "senshu-jerseys": "Sports jerseys, front and back.",
+  "taisen-brackets": "A list of matches in, a tournament bracket out.",
+  "chikyu-earth": "A globe that turns at the Earth's real speed.",
+  "hoshi-stars": "Every star you can see without a telescope.",
+  "uchusen-rockets": "Rockets you can turn and take apart.",
+  "wakusei-planets": "The Sun, the planets and their moons, as they really turn.",
+  domino: "Dominoes and Mexican Train, at one table.",
+  gunjin: "Hidden ranks, passed across one device.",
+  narabe: "From gomoku to Go, on one board.",
+  sugoroku: "Backgammon, with the doubling cube.",
+  tenka: "Conquer the world, two to six players.",
+  "fuda-cards": "Collectible cards with real thickness and foil.",
+  hitotsu: "Match the colour, empty your hand.",
+  jarajara: "Mahjong tiles to draw, stack and match.",
+  kumimoji: "A fast crossword race, in English and kana.",
+  toranpu: "A deck of cards, and someone to play against.",
+  houseki: "Match the gems, watch them fall.",
+  jirai: "Minesweeper you never have to guess.",
+  karakuri: "Eight quick puzzles: pull, cut, slide and pour.",
+  kazu: "Sudoku and its number-puzzle cousins.",
+  kyuubu: "Twist a cube, from 2×2 to 7×7.",
+  meikyuu: "Mazes in squares, hexagons, triangles and circles.",
+  suido: "Turn the pipes until the water arrives.",
+  tobiishi: "Jump the pegs until one is left.",
+  tsunagi: "Connect the pairs. There is only one way.",
+  tane: "Random numbers that come out the same everywhere.",
+};
 
 /**
  * One line about each package, for the tooltips in the footer: lower case, no full stop, and no numbers that can go
@@ -203,8 +293,9 @@ export const FAMILY_PITCH = {
   ludishtein: "the closest word in a long list, in microseconds, with near-duplicates, similarity scores and differences between two strings",
   "nanori": "Japanese names for test data, weighted by real frequency",
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
+  darekana: "Japanese family names, their readings, characters, crests and historical bearers",
   dokokana: "Japanese name search: finds a name however it is typed, in kanji, kana or Latin letters, also half typed or misspelled",
-  "dotastra": "a cipher-like alphabet of bars and round dots, A to Z and 0 to 9, in two font families of nine weights each",
+  "dotastra": "a sci-fi font imagined in childhood, inspired by V, Star Wars and Star Trek, and brought to life after Asanova and Microma JP. Most characters take two to four strokes, and the numbers and kana follow patterns you can memorize",
   "kamon-font": "Japanese family crests as an installable font and small web fonts, with a search and a builder",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
   "moji-editor": "an open-source glyph editor for fonts drawn from code: drag the lines and curves of a letter, compare drafts and make comparison sheets",
@@ -231,8 +322,9 @@ export const FAMILY_PITCH_JA = {
   "kuni": "世界の国と行政区画を、ISOコードと英語・日本語の名称つきで収録",
   "kinshu": "世界の通貨を、名前・記号・硬貨・紙幣・使われている国と、毎日の為替レートつきで収録",
   "asanova": "欧文（大文字のみ）、ひらがな、カタカナがそろった見出し用書体で、太さは2種類あります。NASAの1975年の文字デザインをヒントにしています",
+  darekana: "日本の名字の読み方、漢字の意味、家紋、歴史上の人物を調べます",
   dokokana: "漢字、かな、ローマ字のどれで入力しても、日本人の名前を見つけます。入力の途中でも、打ち間違いがあっても見つかります",
-  "dotastra": "棒と丸い点だけでできた、暗号のようなアルファベットのフォントです。A から Z と 0 から 9 を2つの書体で用意していて、それぞれ9つの太さがあります",
+  "dotastra": "『V』『スター・ウォーズ』『スター・トレック』に影響を受けて子どものころに考え、Asanova と Microma JP のあとに形にした、SF風のフォントです。ほとんどの文字は2〜4画で、数字やかなには覚えやすい決まりがあります",
   "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります。検索と、家紋を並べるツールも付いています",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
   "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直したり、下書きを比べたり、比較用の画像を作ったりできます",
@@ -261,6 +353,96 @@ export const FAMILY_CLOTHS = {
   red: { felt: "#a3342e", deep: "#7a231f", ink: "#f3efe4" },
   black: { felt: "#2f3236", deep: "#1b1d20", ink: "#ece8dc" },
   wood: { felt: "#e2ba7a", deep: "#c4954f", ink: "#2b1d0e" },
+};
+
+/** FAMILY_SLOGAN in Japanese. */
+export const FAMILY_SLOGAN_JA = {
+  domino: "ドミノとメキシカントレインを、ひとつのテーブルで。",
+  gunjin: "駒を伏せて勝負。1台の端末を回して遊ぼう。",
+  hitotsu: "色を合わせて、手札をなくそう。",
+  houseki: "宝石をそろえて、どんどん消そう。",
+  jarajara: "麻雀牌を描いて、積んで、そろえよう。",
+  jirai: "運に頼らず解けるマインスイーパー。",
+  karakuri: "引く、切る、滑らせる、注ぐ。8つのミニパズル。",
+  kazu: "ナンプレと、その仲間の数字パズル。",
+  korokoro: "本物のようなダイスと、出目ごとの確率。",
+  kumimoji: "英語でもかなでも遊べる、スピード勝負のクロスワード。",
+  kyuubu: "2×2から7×7まで、キューブを回そう。",
+  meikyuu: "四角、六角、三角、円形の迷路。",
+  narabe: "五目並べから囲碁まで、ひとつの盤で。",
+  sugoroku: "ダブリングキューブも使えるバックギャモン。",
+  suido: "水が届くまで、パイプを回そう。",
+  tenka: "2人から6人で、世界を取り合おう。",
+  tobiishi: "最後の1本になるまで、ペグを跳び越えよう。",
+  toranpu: "トランプひと組と、遊び相手。",
+  tsunagi: "同じ印どうしをつなごう。答えはひとつだけ。",
+  chizu: "世界の地図を、国ごとに。",
+  "dougu-sports": "スポーツごとのボール、用具、トロフィー。",
+  "fuda-cards": "厚みも箔の輝きもあるコレクションカード。",
+  "hako-devices": "パソコンやゲーム機を、縮尺どおりの図で。",
+  hata: "世界の国旗を、正しい縦横比で。",
+  "kamon-crests": "図形を組み合わせて描いた、日本の家紋。",
+  "koyomi-calendars": "一日ずつめくれるカレンダー。",
+  "kyogijo-stadiums": "競技場を、縮尺どおりの図で。",
+  "senshu-jerseys": "スポーツのユニフォームを、前からも後ろからも。",
+  "taisen-brackets": "試合の一覧から、トーナメント表を。",
+  bushu: "部品から漢字を探そう。",
+  darekana: "この名字を名乗るのは、だれかな？",
+  jisho: "読みからも表記からも引ける日本語辞書。",
+  kinshu: "世界のお金を、小さな硬貨まで。",
+  kotoba: "言葉遊びのための単語リストとルール。",
+  kuni: "世界の国と地域を、英語と日本語で。",
+  "meigen-sports": "スポーツの名言と、今日は何の日。",
+  nanori: "よくある名前ほどよく出る、テスト用の日本人名。",
+  "address-plus": "住所を項目に分けて、チェック。",
+  dokokana: "どう入力しても見つかる、日本の名前。",
+  hikidashi: "ふだんの日本語に役立つ、小さな道具。",
+  kirimoji: "日本語の文を、読みがな付きの単語に。",
+  korasiku: "どんな文章からも、何千もの名前を発見。",
+  ludishtein: "長いリストでも、あいまい検索が一瞬で。",
+  "rest-in-pieces": "遅延もエラーも思いのままの、練習用API。",
+  "sumilabu-client": "自分のコードから使える、チケットボード。",
+  tane: "どこで動かしても、同じ乱数。",
+  asanova: "宇宙時代の文字を、英語と日本語で。",
+  dotastra: "棒と点だけでできた、宇宙時代の文字。",
+  "kamon-font": "キーボードで打てる日本の家紋。",
+  "michroma-jp": "宇宙船や惑星に似合う、横長の文字。",
+  "moji-editor": "線からフォントを描こう。",
+  "chikyu-earth": "本物の地球と同じ速さで回る地球儀。",
+  "hoshi-stars": "望遠鏡なしで見える、すべての星。",
+  "uchusen-rockets": "回して、分解できるロケット。",
+  "wakusei-planets": "本物どおりに回る、太陽と惑星と衛星。",
+};
+
+/** The tabs of each kind's sites, in order. "more" lists the rest of the kind and "use" (or a font's "download") holds the install line, the embed code and the links. */
+export const FAMILY_TABS = {
+  games: ["play", "how", "more", "use"],
+  drawings: ["browse", "quiz", "more", "use"],
+  lookups: ["lookup", "browse", "works", "more", "use"],
+  text: ["try", "works", "compare", "more", "use"],
+  developer: ["try", "examples", "more", "use"],
+  fonts: ["type", "letters", "more", "download"],
+  space: ["more", "use"],
+};
+
+/** The tabs a site may leave out. Any other tab of its kind without content is an error. */
+export const FAMILY_TABS_OPTIONAL = ["compare", "quiz"];
+
+/** The tab names, in English and Japanese. The name of "more" is its group's `more`. */
+export const FAMILY_TAB_NAMES = {
+  play: { en: "Play", ja: "遊ぶ" },
+  how: { en: "How to play", ja: "遊び方" },
+  browse: { en: "Browse", ja: "一覧" },
+  quiz: { en: "Quiz", ja: "クイズ" },
+  lookup: { en: "Look up", ja: "調べる" },
+  works: { en: "How it works", ja: "しくみ" },
+  try: { en: "Try it", ja: "試す" },
+  compare: { en: "Compare", ja: "比べる" },
+  examples: { en: "Examples", ja: "使用例" },
+  type: { en: "Type", ja: "入力して試す" },
+  letters: { en: "All letters", ja: "文字一覧" },
+  download: { en: "Download", ja: "ダウンロード" },
+  use: { en: "Use it", ja: "導入方法" },
 };
 
 /** The built-in text of the shared header and footer, in both languages. A page's own table overrides it. */
@@ -313,12 +495,13 @@ const headerAnchor = (link, current) => `<a href="${escapeHtml(link.href)}" data
 const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-menu-label" data-say="${say}"></span>${control}</div>`;
 
 /**
- * The header: the name with its kana, the pitch (data-say="pitch"), a line on the name
+ * The header: the name with its kana, the slogan (data-say="slogan", from FAMILY_SLOGAN), the pitch (data-say="pitch"), a line on the name
  * (data-say="name", and a link to the README's "The name", data-say="nameLink"), the page links, the kazoku-ui language picker (a globe and the
  * current code) and the one Menu (kazoku-ui's `<kazoku-menu which="menu">`) that holds the page's settings: the cloth
  * patches, the kazoku-ui theme switch, each on a labelled row, then the Help switch and the GitHub and npm pills.
  * The page imports the `define` modules of the menu, the language picker and the theme switch from kazoku-ui.
  * `links` adds pills before the Menu: [{ href, say, group?, also? }]. `say` is a key in the page's words.
+ * On a phone the links are at the top of the Menu instead, which has a copy of each; the language and the Menu share the name's row.
  * `group: "resources"` puts that link in kazoku-ui's Resources menu (`<kazoku-menu which="resources">`); the menu's button is the current page when one of its links is.
  * `current` is the file being built (`kids.html`, `constellation.html`, `docs/index.html`).
  * `settings` adds a row of the package's own to the Menu's settings, between the cloth patches and the theme switch: [{ say, html }], where `say` is a
@@ -327,6 +510,8 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
  * @returns { string } The header's HTML.
  */
 export function familyHeader({ id, links = [], current = "", settings = [] }) {
+  const slogan = FAMILY_SLOGAN[id];
+  if (!slogan) throw new Error(`${id} has no slogan: add one to FAMILY_SLOGAN`);
   const { name, kana } = member(id);
   const onNpm = onNpmNow(id);
   const resources = links.filter((link) => link.group === "resources");
@@ -348,14 +533,15 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
     .join("")}</div>`;
   return `<header>
         <div class="intro">
-          <h1>${name}<span lang="ja">${kana}</span></h1>
+          <h1>${name} <span lang="ja">${kana}</span></h1>
+          <p class="slogan"${both(slogan, FAMILY_SLOGAN_JA[id])}</p>
           <p data-say="pitch"></p>
           <p class="name"><span data-say="name"></span> <a href="${repo(id)}#the-name" data-say="nameLink"></a></p>
         </div>
         <nav>
 ${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>
           <kazoku-menu which="menu" class="fam-menu">
-            ${menuRow("cloth", cloth)}
+${links.length === 0 ? "" : `            <div class="fam-menu-row fam-menu-pages">${links.map((link) => headerAnchor(link, current)).join("")}</div>\n`}            ${menuRow("cloth", cloth)}
 ${settings.map((row) => `            ${menuRow(escapeHtml(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
             <div class="fam-menu-row fam-menu-links"><button type="button" class="fam-button" data-help-switch aria-pressed="false" data-say="help" data-say-title="helpTip" style="min-width:68px"></button><a href="${repo(id)}">GitHub</a>${onNpm ? `<a href="${npm(id)}">npm</a>` : ""}</div>
           </kazoku-menu>
@@ -369,22 +555,118 @@ export function familyUnreviewed({ id }) {
   return `<p class="unreviewed" id="unreviewed" lang="ja" hidden>この日本語は、まだ日本語を母語とする方の確認を受けていません。<a href="${repo(id)}/issues/new?template=fix-a-translation.md">訂正を歓迎します</a>。</p>`;
 }
 
-/** The footer: the page's own note (data-say="foot"), the install line and the licence, and the family, this package's own groups first, with links to each demo site and this package marked as the current one. */
-export function familyFooter({ id }) {
-  const { licence } = member(id);
-  const groups = familyGroupsFor(id).map((group) => {
-    const links = group.members.map((memberId) => {
-      const one = member(memberId);
-      const pitch = FAMILY_PITCH_JA[one.id] === undefined ? "" : ` data-tip-en="${escapeHtml(FAMILY_PITCH[one.id])}" data-tip-ja="${escapeHtml(FAMILY_PITCH_JA[one.id])}"`;
-      return `<a href="${site(one.id)}"${one.id === id ? ` aria-current="page"` : ""}${pitch}>${escapeHtml(one.name)}</a>`;
-    }).join("");
-    return `<span class="family-group" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;flex:1 1 100%;min-width:0"><strong data-say="family_${group.id}">${escapeHtml(group.en)}</strong>${links}</span>`;
-  }).join("");
-  const onNpm = onNpmNow(id);
-  return `<footer>
-        <span data-say="foot"></span>
-        <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : FAMILY_APPS.includes(id) ? `<span data-say="app"></span>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/${licence === undefined ? `LICENSE" data-say="licence">` : `${licence.file}">${licence.name}`}</a> © John Morris</span>
-        <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
+/** Attributes for text that follows the page's language, with the English text inside. FAMILY_SCRIPT switches it. */
+const both = (en, ja) => (ja === undefined || ja === en ? `>${escapeHtml(en)}` : ` data-text-en="${escapeHtml(en)}" data-text-ja="${escapeHtml(ja)}">${escapeHtml(en)}`);
+
+const groupOf = (id) => {
+  const group = FAMILY_GROUPS.find((one) => one.members.includes(id));
+  if (group === undefined) throw new Error(`${id} is in no group: add it to FAMILY_GROUPS`);
+  return group;
+};
+
+/** The "more" tab: every package of this one's kind, each with its picture, name and slogan. The pictures load only when the tab opens. `cards` is the folder they are in. */
+export function familyMore({ id, cards = `https://${OWNER}.github.io/kazoku-ui/cards/` }) {
+  const group = groupOf(id);
+  const card = (memberId) => {
+    const one = member(memberId);
+    return `<li><a href="${site(one.id)}"${one.id === id ? ` aria-current="page"` : ""}><img src="${cards}${group.id === "space" ? "wide/" : ""}${one.id}.webp" alt="" loading="lazy" decoding="async"><strong>${escapeHtml(one.name)}</strong> <span class="kana" lang="ja">${one.kana}</span><span class="says"${both(FAMILY_SLOGAN[one.id], FAMILY_SLOGAN_JA[one.id])}</span></a></li>`;
+  };
+  const list = (members) => `<ul class="fam-kin" data-kind="${group.id}">${members.map(card).join("")}</ul>`;
+  if (group.sections === undefined) return list(group.members);
+  return group.sections.map((section) => `<h2${both(section.en, section.ja)}</h2>\n${list(section.members)}`).join("\n");
+}
+
+/** The "use" tab: the install line, `html` (the package's embed panel and code examples), and the links to its guides, API reference, repository and npm page. The install line and links come first, or where `html` has `<!--family:install-->`: a font's files go above them. */
+export function familyUse({ id, html = "", docs = "docs/index.html", api }) {
+  const install = onNpmNow(id)
+    ? `<h2${both("Install", "インストール")}</h2>\n<p class="fam-install"><code>npm install @${OWNER}/${id}</code><button type="button" class="fam-button" data-family-copy="npm install @${OWNER}/${id}"${both("Copy", "コピー")}</button></p>`
+    : `<p${FAMILY_APPS.includes(id) ? both(FAMILY_WORDS.en.app, FAMILY_WORDS.ja.app) : both("Not on npm yet.", "npm ではまだ公開していません。")}</p>`;
+  const links = [
+    ...(docs === null ? [] : [`<a class="fam-button" href="${docs}"${both("Guides", "ガイド")}</a>`]),
+    ...(api === undefined ? [] : [`<a class="fam-button" href="${api}"${both("API reference", "APIリファレンス（英語）")}</a>`]),
+    `<a class="fam-button" href="${repo(id)}">GitHub</a>`,
+    ...(onNpmNow(id) ? [`<a class="fam-button" href="${npm(id)}">npm</a>`] : []),
+  ];
+  const block = `${install}\n<p class="fam-actions">${links.join("")}</p>`;
+  return html.includes("<!--family:install-->") ? html.replace("<!--family:install-->", () => block) : `${block}\n${html}`;
+}
+
+/**
+ * The page's tabs and their content, in the order of its kind (FAMILY_TABS). `panels` has the HTML of each tab, by tab id; "more" is written here if it is not given.
+ * `own` adds the site's own views before "more": [{ id, en, ja }], each with its panel. Each tab has its own address (#how).
+ */
+export function familyTabs({ id, panels, own = [], cards }) {
+  const group = groupOf(id);
+  const kind = FAMILY_TABS[group.id];
+  const content = { more: familyMore({ id, cards }), ...panels };
+  const names = { ...FAMILY_TAB_NAMES, more: group.more, ...Object.fromEntries(own.map((tab) => [tab.id, tab])) };
+  const order = [...kind.slice(0, kind.indexOf("more")), ...own.map((tab) => tab.id), ...kind.slice(kind.indexOf("more"))];
+  const lacking = order.filter((tab) => !content[tab]?.trim() && !FAMILY_TABS_OPTIONAL.includes(tab));
+  if (lacking.length > 0) throw new Error(`${id} has nothing for its ${lacking.map((tab) => `"${names[tab].en}"`).join(", ")} tab: every ${group.en} site has it`);
+  const stray = Object.keys(content).filter((tab) => !order.includes(tab));
+  if (stray.length > 0) throw new Error(`${id} has content for "${stray.join(", ")}", which is not a tab of a ${group.en} site`);
+  const shown = order.filter((tab) => content[tab]?.trim());
+  // The games' four tabs fit a phone; the other kinds' names are longer, so there the tab with the rest of the kind says "More".
+  const label = (tab) => (tab === "more" && group.id !== "games" ? `><span class="fam-long"${both(names[tab].en, names[tab].ja)}</span><span class="fam-short"${both("More", "その他")}</span>` : both(names[tab].en, names[tab].ja));
+  const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="#${tab}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${label(tab)}</a>`).join("");
+  const bodies = shown.map((tab, index) => `<section class="fam-page" role="tabpanel" id="${tab}" aria-labelledby="tab-${tab}"${index === 0 ? "" : " hidden"}>\n${content[tab]}\n</section>`).join("\n");
+  return `<div class="fam-site" data-family-tabs>
+<div class="fam-tabs" role="tablist">${bar}</div>
+${bodies}
+</div>`;
+}
+
+/**
+ * The page with its tabs written in. The page's source holds each tab's content between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a line that names the tab:
+ * `<!--tab:play-->`. The content of "use" goes under the install line and links that every package has. `docs` and `api` are the addresses of the guides and the API reference; a site without guides passes `docs: null`.
+ */
+export function withFamilyTabs(html, { id, own, cards, docs, api }) {
+  const found = /<!--family:tabs-->([\s\S]*?)<!--\/family:tabs-->/.exec(html);
+  if (found === null) throw new Error(`${id}'s page has no <!--family:tabs--> … <!--/family:tabs-->`);
+  const parts = found[1].split(/<!--tab:([\w-]+)-->/);
+  if (parts[0].trim() !== "") throw new Error(`${id}'s page has content before its first tab`);
+  const panels = {};
+  for (let at = 1; at < parts.length; at += 2) panels[parts[at]] = parts[at + 1].trim();
+  for (const tab of ["use", "download"]) if (FAMILY_TABS[groupOf(id).id].includes(tab)) panels[tab] = familyUse({ id, html: panels[tab], docs, api });
+  return html.replace(found[0], () => familyTabs({ id, panels, own, cards }));
+}
+
+/** The pictures over each kind in the footer, in the footer's order: the games have two, over their two columns of names. */
+const FOOTER_PICTURES = { games: ["narabe", "kyuubu"], drawings: ["hata"], lookups: ["jisho"], text: ["hikidashi"], fonts: ["dotastra"], space: ["wakusei-planets"], developer: ["tane"] };
+
+/**
+ * The footer: the package's name and note, its credits, every package by kind with this one marked, and the licence.
+ * `credits` and `creditsJa` are the credit line; `creditsHref` is the page that lists the data and credits. `cards` is the folder the pictures are in.
+ */
+export function familyFooter({ id, credits, creditsJa, creditsHref, cards = `https://${OWNER}.github.io/kazoku-ui/cards/` }) {
+  if (!credits?.trim() && !creditsHref) throw new Error(`${id}'s footer has no credits: pass credits, creditsHref or both`);
+  const { name, kana, licence, mark = [kana] } = member(id);
+  const kinds = Object.entries(FOOTER_PICTURES).map(([kind, pictures]) => {
+    const group = FAMILY_GROUPS.find((one) => one.id === kind);
+    const here = group.members.includes(id);
+    const images = pictures.map((one) => `<img src="${escapeHtml(cards)}${one}.webp" alt="" width="360" height="360" loading="lazy" decoding="async">`).join("");
+    const names = group.members.map((one) => `<li><a href="${site(one)}"${one === id ? ` aria-current="page"` : ""}>${escapeHtml(member(one).name)}</a></li>`).join("");
+    return `<section data-kind="${kind}"><a class="fam-kind" href="https://${OWNER}.github.io/#${kind}"${here ? ` aria-current="true"` : ""}><span class="fam-pics">${images}</span><span class="fam-stat"><b${both(group.en, group.ja)}</b><span class="fam-count">${group.members.length}${here ? `<em${both("You are here", "現在地")}</em>` : ""}</span></span></a><ul>${names}</ul></section>`;
+  }).join("\n            ");
+  const file = licence === undefined ? { name: "MIT", file: "LICENSE" } : licence;
+  const links = [
+    `<a href="${repo(id)}/blob/main/${file.file}"${both(`${file.name} licence`, `${file.name} ライセンス`)}</a>`,
+    ...(creditsHref ? [`<a href="${escapeHtml(creditsHref)}"${both("Data and credits", "データとクレジット")}</a>`] : []),
+    `<a href="${repo(id)}">GitHub</a>`,
+    ...(onNpmNow(id) ? [`<a href="${npm(id)}">npm</a>`] : []),
+  ];
+  return `<footer class="fam-foot">
+        <div class="fam-foot-top">
+          <p class="fam-mark" lang="ja" aria-hidden="true" data-size="${Math.max(...mark.map((line) => line.length))}">${mark.map((line) => `<span>${line}</span>`).join("")}</p>
+          <div class="fam-lead">
+            <p class="fam-one"><span${both(`${name} is one of `, `${name}は、John Morrisが公開する`)}</span><a href="https://${OWNER}.github.io/"${both(`${FAMILY.length} open-source packages`, `${FAMILY.length}のオープンソースパッケージ`)}</a><span${both(" by John Morris.", "のひとつです。")}</span></p>
+            <div class="fam-notes"><section><h2${both("About this page", "このページについて")}</h2><p data-say="foot"></p></section>${credits?.trim() ? `<section><h2${both("Credits", "クレジット")}</h2><p${both(credits, creditsJa)}</p></section>` : ""}</div>
+          </div>
+        </div>
+        <nav class="fam-kinds" aria-label="All packages" data-label-en="All packages" data-label-ja="すべてのパッケージ">
+            ${kinds}
+        </nav>
+        <div class="fam-end"><span>© John Morris</span>${links.join("")}</div>
       </footer>`;
 }
 
@@ -398,7 +680,80 @@ export function familyFooter({ id }) {
  * [data-say-label] sets aria-label, [data-say-placeholder] sets placeholder and [data-say-title] sets title, the same way.
  * Each language switch also re-reads the rows marked for the Help switch (see the top of this file).
  */
-export const FAMILY_SCRIPT = `var familyHelp = (function familyHelpSwitch() {
+export const FAMILY_SCRIPT = `(function familyText() {
+  var root = document.documentElement;
+  // The shared parts carry both languages, so they follow <html lang> on every page without words of the page's own.
+  var say = function () {
+    var name = root.lang === "ja" ? "data-text-ja" : "data-text-en";
+    document.querySelectorAll("[data-text-en][data-text-ja]").forEach(function (el) { el.textContent = el.getAttribute(name); });
+    document.querySelectorAll("[data-label-en][data-label-ja]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute(root.lang === "ja" ? "data-label-ja" : "data-label-en")); });
+    // Links to the guides open them in the page's language: docs/index.html and docs/ja/index.html.
+    document.querySelectorAll("header a[href], .fam-page a[href]").forEach(function (el) {
+      var found = /^((?:\\.{1,2}\\/)*docs\\/)(?:ja\\/)?((?:index\\.html)?(?:[?#].*)?)$/.exec(el.getAttribute("href"));
+      if (found !== null) el.setAttribute("href", found[1] + (root.lang === "ja" ? "ja/" : "") + found[2]);
+    });
+  };
+  new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  say();
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest === undefined ? null : event.target.closest("[data-family-copy]");
+    if (button === null || !navigator.clipboard) return;
+    navigator.clipboard.writeText(button.getAttribute("data-family-copy")).then(function () {
+      button.textContent = root.lang === "ja" ? "コピーしました" : "Copied";
+      setTimeout(function () { button.textContent = root.lang === "ja" ? "コピー" : "Copy"; }, 1600);
+    }, function () { /* The line stays selectable. */ });
+  });
+})();
+(function familyTabs() {
+  var box = document.querySelector("[data-family-tabs]");
+  if (box === null) return;
+  var bar = box.querySelector("[role=tablist]");
+  var tabs = Array.prototype.slice.call(bar.querySelectorAll("[role=tab]"));
+  var open = function (tab) {
+    if (tab.getAttribute("aria-selected") === "true") return;
+    tabs.forEach(function (one) {
+      var on = one === tab;
+      one.setAttribute("aria-selected", String(on));
+      one.tabIndex = on ? 0 : -1;
+      document.getElementById(one.getAttribute("aria-controls")).hidden = !on;
+    });
+    bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+    // A drawing made while its tab was hidden had no width to measure.
+    globalThis.dispatchEvent(new Event("resize"));
+    document.dispatchEvent(new CustomEvent("family-tab", { detail: { tab: tab.getAttribute("aria-controls") } }));
+  };
+  // The address names a tab, or something inside one: that tab opens.
+  var follow = function (first) {
+    var name = "";
+    try { name = decodeURIComponent(location.hash.slice(1)); } catch (error) { /* Not a name: the first tab stays. */ }
+    var target = name === "" ? null : document.getElementById(name);
+    var page = target === null ? null : target.closest(".fam-page");
+    if (page === null || !box.contains(page)) { if (name === "" && !first) open(tabs[0]); return; }
+    open(document.getElementById("tab-" + page.id));
+    if (target !== page) target.scrollIntoView();
+  };
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (tab.getAttribute("aria-selected") !== "true") history.pushState(history.state, "", tab.getAttribute("href"));
+      open(tab);
+    });
+    tab.addEventListener("keydown", function (event) {
+      var to = event.key === "ArrowRight" ? index + 1 : event.key === "ArrowLeft" ? index - 1 : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+      if (event.key === " ") { event.preventDefault(); tab.click(); return; }
+      if (to === null) return;
+      event.preventDefault();
+      var next = tabs[(to + tabs.length) % tabs.length];
+      next.focus({ preventScroll: true });
+      next.click();
+    });
+  });
+  globalThis.addEventListener("hashchange", function () { follow(false); });
+  globalThis.addEventListener("popstate", function () { follow(false); });
+  follow(true);
+})();
+var familyHelp = (function familyHelpSwitch() {
   var KEY = "johnmorrisdotca.help";
   var STYLE = ".fam-help{display:none;flex:1 1 100%;grid-column:1/-1;width:0;min-width:100%;margin:0;font-size:.8rem;line-height:1.35;font-weight:400;letter-spacing:0;text-transform:none;text-align:left;color:var(--muted)}html[data-help=on] .fam-help{display:block}.fam-felt .fam-help{color:inherit;opacity:.85}";
   var style = document.createElement("style");

@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 1.23.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.0.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -11778,15 +11778,15 @@ function familyCssPath(): string;
 
 ## `@johnmorrisdotca/kazoku-ui/family-template`
 
-22 values and 5 types.
+30 values and 7 types.
 
 ```js
-import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_SECOND_GROUP, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyGroupsFor, familyHead, familyHeader, familyMissing, familyRepo, familySite, familyUnreviewed } from '@johnmorrisdotca/kazoku-ui/family-template';
+import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_SLOGAN, FAMILY_SLOGAN_JA, FAMILY_TAB_NAMES, FAMILY_TABS, FAMILY_TABS_OPTIONAL, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyGroupsFor, familyHead, familyHeader, familyMissing, familyMore, familyRepo, familySite, familyTabs, familyUnreviewed, familyUse, withFamilyTabs } from '@johnmorrisdotca/kazoku-ui/family-template';
 ```
 
 ### FAMILY
 
-*constant*. The packages, one row each, in the order of their main groups.
+*constant*. The packages, one row each, in the order of FAMILY_GROUPS.
 
 ```ts
 const FAMILY: FamilyMember[];
@@ -11818,7 +11818,7 @@ const FAMILY_EMBED_BUILDER_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
 
 ### FAMILY_GROUPS
 
-*constant*. The footer's groups of packages.
+*constant*. The kinds of package. Each package is in one.
 
 ```ts
 const FAMILY_GROUPS: FamilyGroup[];
@@ -11858,18 +11858,50 @@ const FAMILY_PITCH_JA: Record<string, string>;
 
 ### FAMILY_SCRIPT
 
-*constant*. The source of the classic script that provides the Help switch, the cloth choice and `familyLanguage`.
+*constant*. The source of the classic script that provides the shared text in both languages, the tabs, the Copy buttons, the Help switch, the cloth choice and `familyLanguage`.
 
 ```ts
 const FAMILY_SCRIPT: string;
 ```
 
-### FAMILY_SECOND_GROUP
+### FAMILY_SLOGAN
 
-*constant*. The id of the second group of each package that is in two.
+*constant*. One short sentence for each package, shown large under its name.
 
 ```ts
-const FAMILY_SECOND_GROUP: Record<string, string>;
+const FAMILY_SLOGAN: Record<string, string>;
+```
+
+### FAMILY_SLOGAN_JA
+
+*constant*. FAMILY_SLOGAN in Japanese.
+
+```ts
+const FAMILY_SLOGAN_JA: Record<string, string>;
+```
+
+### FAMILY_TAB_NAMES
+
+*constant*. The tab names. The name of "more" is its group's `more`.
+
+```ts
+const FAMILY_TAB_NAMES: Record<string, FamilyName>;
+```
+
+### FAMILY_TABS
+
+*constant*. The tabs of each kind's sites, in order, by group id.
+
+```ts
+const FAMILY_TABS: Record<string, string[]>;
+```
+
+### FAMILY_TABS_OPTIONAL
+
+*constant*. The tabs a site may leave out.
+
+```ts
+const FAMILY_TABS_OPTIONAL: string[];
 ```
 
 ### FAMILY_TEMPLATE_VERSION
@@ -11898,15 +11930,15 @@ function familyEmbedBuilder(config: Record<string, unknown>): unknown;
 
 ### familyFooter
 
-*function*. The footer: the page's note, the install line, the licence and the family, with this package's groups first and the package marked as the current one.
+*function*. The footer: the package's name and note, its credits, every package by kind with this one marked, and the licence.
 
 ```ts
-function familyFooter(options: { id: string }): string;
+function familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string; cards?: string }): string;
 ```
 
 ### familyGroupsFor
 
-*function*. The groups in the order a package's page lists them: its main group, its second, then the rest in the default order.
+*function*. The groups with the package's own first, then the rest in the default order.
 
 ```ts
 function familyGroupsFor(id: string): FamilyGroup[];
@@ -11936,6 +11968,14 @@ function familyHeader(options: { id: string; links?: readonly HeaderLink[]; curr
 function familyMissing(published: string[]): string[];
 ```
 
+### familyMore
+
+*function*. The "more" tab: every package of this one's kind, with its picture, name and slogan.
+
+```ts
+function familyMore(options: { id: string; cards?: string }): string;
+```
+
 ### familyRepo
 
 *function*. The repository address of a package.
@@ -11952,6 +11992,14 @@ function familyRepo(id: string): string;
 function familySite(id: string): string;
 ```
 
+### familyTabs
+
+*function*. The page's tabs and their content, in the order of the package's kind. A tab of the kind without content is an error, except those in `FAMILY_TABS_OPTIONAL`.
+
+```ts
+function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string }): string;
+```
+
 ### familyUnreviewed
 
 *function*. The line shown only in Japanese: saying that the Japanese has not yet been reviewed by a native speaker.
@@ -11960,16 +12008,35 @@ function familySite(id: string): string;
 function familyUnreviewed(options: { id: string }): string;
 ```
 
-### FamilyGroup
+### familyUse
 
-*interface*. A group of the footer's family list.
+*function*. The "use" tab: the install line, the links to the guides, API reference, repository and npm page, and the package's own embed panel and examples.
 
 ```ts
-interface FamilyGroup {
+function familyUse(options: { id: string; html?: string; docs?: string | null; api?: string }): string;
+```
+
+### withFamilyTabs
+
+*function*. The page with its tabs written in: each tab's content is in the page's source between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a `<!--tab:play-->` line.
+
+```ts
+function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string }): string;
+```
+
+### FamilyGroup
+
+*interface*. One kind of package. Its sites share the same tabs.
+
+```ts
+interface FamilyGroup extends FamilyName {
   id: string;
-  en: string;
-  ja: string;
+  /** The name of the tab that lists the rest of the kind. */
+  more: FamilyName;
+  /** The packages, in alphabetical order. */
   members: string[];
+  /** The parts that divide the "more" tab of a large kind. */
+  sections?: (FamilyName & { members: string[] })[];
 }
 ```
 
@@ -11985,12 +12052,35 @@ interface FamilyMember {
   name: string;
   /** The name in Japanese. */
   kana: string;
+  /** The Japanese name in two lines, for the footer, when it is too long for one. */
+  mark?: readonly string[];
   /** For a package that is not under MIT: the licence's name and the file that holds it. */
   licence?: { name: string; file: string };
   /** The repository's address, when it is not the family's usual one. */
   repo?: string;
   /** The demo site's address, when it is not the family's usual one. */
   site?: string;
+}
+```
+
+### FamilyName
+
+*interface*. A name in English and Japanese.
+
+```ts
+interface FamilyName {
+  en: string;
+  ja: string;
+}
+```
+
+### FamilyOwnTab
+
+*interface*. A view of the site's own, shown as a tab before "more".
+
+```ts
+interface FamilyOwnTab extends FamilyName {
+  id: string;
 }
 ```
 

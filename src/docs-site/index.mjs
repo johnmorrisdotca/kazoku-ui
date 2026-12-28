@@ -134,7 +134,8 @@ function frame(model, page, words, content) {
   const say = (html) => html
     .replace(/<(\w+)([^>]*?) data-say="(\w+)"([^>]*)><\/\1>/g, (whole, tag, before, key, after) => `<${tag}${before}${after}>${escapeHtml(all[key] ?? "")}</${tag}>`)
     .replace(/ data-say-label="(\w+)"/g, (whole, key) => ` aria-label="${escapeHtml(all[key] ?? "")}"`)
-    .replace(/ data-say-title="(\w+)"/g, (whole, key) => ` title="${escapeHtml(all[key] ?? "")}"`);
+    .replace(/ data-say-title="(\w+)"/g, (whole, key) => ` title="${escapeHtml(all[key] ?? "")}"`)
+    .replace(/( data-text-en="[^"]*" data-text-ja="([^"]*)")>[^<]*/g, (whole, texts, ja) => (lang === "ja" ? `${texts}>${ja}` : whole));
   const home = hrefFrom(pagePath(lang, page.path), pagePath(lang, "index.html"));
   const demo = posix.relative(posix.dirname(`docs/${pagePath(lang, page.path)}`), "index.html") + (lang === "ja" ? "?lang=ja" : "");
   const twins = Object.fromEntries(LANGS.map((other) => [other, hrefFrom(pagePath(lang, page.path), pagePath(other, page.path))]));
@@ -144,7 +145,7 @@ function frame(model, page, words, content) {
     .replace(/<h1>([\s\S]*?)<\/h1>/, (whole, inner) => `<p class="docs-brand"><a href="${home}">${inner}</a></p>`)
     .replace("<nav>", `<nav aria-label="${escapeHtml(words.siteLabel)}">`)
     .replace(/<button type="button" data-lang="(\w+)" lang="\w+">([\s\S]*?)<\/button>/g, (whole, code, label) => `<a href="${escapeHtml(twins[code])}" data-lang="${code}" lang="${code}" hreflang="${code}"${code === lang ? ` aria-current="true"` : ""}>${label}</a>`);
-  const footer = site.inFamily ? say(familyFooter({ id: site.id })) : `<footer><span>${escapeHtml(words.foot)}</span><span><code>npm install ${escapeHtml(site.pkg.name)}</code> · MIT © John Morris</span></footer>`;
+  const footer = site.inFamily ? say(familyFooter({ id: site.id, credits: site.credits?.en, creditsJa: site.credits?.ja, creditsHref: site.credits?.href ?? `${site.repoUrl}/blob/main/LICENSE` })) : `<footer><span>${escapeHtml(words.foot)}</span><span><code>npm install ${escapeHtml(site.pkg.name)}</code> · MIT © John Morris</span></footer>`;
   const unreviewed = lang === "ja" && site.inFamily ? familyUnreviewed({ id: site.id }).replace(" hidden>", ">") : "";
   const alternates = [...LANGS.map((other) => [other, other]), ["x-default", "en"]].map(([code, other]) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(addressOf(site.siteUrl, `docs/${pagePath(other, page.path)}`))}" />`);
   const englishRoot = hrefFrom(pagePath(lang, page.path), "index.html").replace(/index\.html$/, "") || "./";
