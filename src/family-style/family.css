@@ -283,7 +283,7 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-tabs button { flex: 1; border: 0; background: transparent; min-height: var(--control-height); font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; }
 .fam-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 /* The page's own tabs (familyTabs): one wide panel, a tab for each part of the site, the same for every site of a kind. */
-.fam-site { margin: 0 0 40px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.fam-site { margin: 0 0 40px; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: clip; }
 .fam-site > .fam-tabs { overflow-x: auto; scrollbar-width: none; }
 .fam-site > .fam-tabs [role="tab"] { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 18px; border-bottom: 3px solid transparent; font-size: 1.0625rem; font-weight: 600; white-space: nowrap; color: var(--muted); text-decoration: none; }
 .fam-site > .fam-tabs [role="tab"]:hover { color: var(--ink); }
