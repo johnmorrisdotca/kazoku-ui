@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-28
+
 ### Added
 
 - **Darekana is on npm.** Its header, footer and README line have the npm link. / Darekana を npm に公開しました。ヘッダー、フッター、README の紹介に npm へのリンクが付きます。
