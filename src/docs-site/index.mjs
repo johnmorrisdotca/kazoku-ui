@@ -134,7 +134,8 @@ function frame(model, page, words, content) {
   const say = (html) => html
     .replace(/<(\w+)([^>]*?) data-say="(\w+)"([^>]*)><\/\1>/g, (whole, tag, before, key, after) => `<${tag}${before}${after}>${escapeHtml(all[key] ?? "")}</${tag}>`)
     .replace(/ data-say-label="(\w+)"/g, (whole, key) => ` aria-label="${escapeHtml(all[key] ?? "")}"`)
-    .replace(/ data-say-title="(\w+)"/g, (whole, key) => ` title="${escapeHtml(all[key] ?? "")}"`);
+    .replace(/ data-say-title="(\w+)"/g, (whole, key) => ` title="${escapeHtml(all[key] ?? "")}"`)
+    .replace(/( data-text-en="[^"]*" data-text-ja="([^"]*)")>[^<]*/g, (whole, texts, ja) => (lang === "ja" ? `${texts}>${ja}` : whole));
   const home = hrefFrom(pagePath(lang, page.path), pagePath(lang, "index.html"));
   const demo = posix.relative(posix.dirname(`docs/${pagePath(lang, page.path)}`), "index.html") + (lang === "ja" ? "?lang=ja" : "");
   const twins = Object.fromEntries(LANGS.map((other) => [other, hrefFrom(pagePath(lang, page.path), pagePath(other, page.path))]));

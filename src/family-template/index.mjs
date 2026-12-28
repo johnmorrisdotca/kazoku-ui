@@ -86,20 +86,20 @@ export const FAMILY = [
   { id: "kuni", name: "Kuni", kana: "国" },
   { id: "meigen-sports", name: "Meigen Sports", kana: "名言" },
   { id: "nanori", name: "Nanori", kana: "名乗り" },
-  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
+  { id: "address-plus", name: "Address Plus", kana: "アドレスプラス", mark: ["アドレス", "プラス"], repo: "https://github.com/johnmorrisdotca/address-plus", site: "https://johnmorrisdotca.github.io/address-plus/" },
   { id: "dokokana", name: "Dokokana", kana: "どこかな" },
   { id: "hikidashi", name: "Hikidashi", kana: "引き出し" },
   { id: "kirimoji", name: "Kirimoji", kana: "切り文字" },
   { id: "korasiku", name: "Korasiku", kana: "コラシック" },
-  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン" },
-  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
-  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント" },
+  { id: "ludishtein", name: "Ludishtein", kana: "ルーディシュタイン", mark: ["ルーディ", "シュタイン"] },
+  { id: "rest-in-pieces", name: "REST in Pieces", kana: "レスト・イン・ピーシーズ", mark: ["レスト・イン・", "ピーシーズ"], repo: "https://github.com/spxis/rest-in-pieces", site: "https://spxis.github.io/rest-in-pieces/" },
+  { id: "sumilabu-client", name: "SumiLabu Client", kana: "スミラブ・クライアント", mark: ["スミラブ・", "クライアント"] },
   { id: "tane", name: "Tane", kana: "種" },
   { id: "asanova", name: "Asanova", kana: "アサノヴァ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
   { id: "dotastra", name: "Dotastra", kana: "ドタストラ", licence: { name: "OFL 1.1", file: "OFL.txt" } },
-  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント" },
+  { id: "kamon-font", name: "Kamon Font", kana: "家紋フォント", mark: ["家紋", "フォント"] },
   { id: "michroma-jp", name: "Microma JP", kana: "ミクロマ", licence: { name: "OFL 1.1", file: "NOTICE.md" } },
-  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター" },
+  { id: "moji-editor", name: "Moji Editor", kana: "文字エディター", mark: ["文字", "エディター"] },
   { id: "chikyu-earth", name: "Chikyu Earth", kana: "地球" },
   { id: "hoshi-stars", name: "Hoshi Stars", kana: "星" },
   { id: "uchusen-rockets", name: "Uchusen Rockets", kana: "宇宙船" },
@@ -501,6 +501,7 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
  * patches, the kazoku-ui theme switch, each on a labelled row, then the Help switch and the GitHub and npm pills.
  * The page imports the `define` modules of the menu, the language picker and the theme switch from kazoku-ui.
  * `links` adds pills before the Menu: [{ href, say, group?, also? }]. `say` is a key in the page's words.
+ * On a phone the links are at the top of the Menu instead, which has a copy of each; the language and the Menu share the name's row.
  * `group: "resources"` puts that link in kazoku-ui's Resources menu (`<kazoku-menu which="resources">`); the menu's button is the current page when one of its links is.
  * `current` is the file being built (`kids.html`, `constellation.html`, `docs/index.html`).
  * `settings` adds a row of the package's own to the Menu's settings, between the cloth patches and the theme switch: [{ say, html }], where `say` is a
@@ -540,7 +541,7 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
         <nav>
 ${pills.map((pill) => `          ${pill}\n`).join("")}          <kazoku-language-picker languages="en ja" address storage="${id}.page.lang"></kazoku-language-picker>
           <kazoku-menu which="menu" class="fam-menu">
-            ${menuRow("cloth", cloth)}
+${links.length === 0 ? "" : `            <div class="fam-menu-row fam-menu-pages">${links.map((link) => headerAnchor(link, current)).join("")}</div>\n`}            ${menuRow("cloth", cloth)}
 ${settings.map((row) => `            ${menuRow(escapeHtml(row.say), row.html)}\n`).join("")}            ${menuRow("menu_theme", `<kazoku-theme-switch address storage="johnmorrisdotca.theme"></kazoku-theme-switch>`)}
             <div class="fam-menu-row fam-menu-links"><button type="button" class="fam-button" data-help-switch aria-pressed="false" data-say="help" data-say-title="helpTip" style="min-width:68px"></button><a href="${repo(id)}">GitHub</a>${onNpm ? `<a href="${npm(id)}">npm</a>` : ""}</div>
           </kazoku-menu>
@@ -604,7 +605,9 @@ export function familyTabs({ id, panels, own = [], cards }) {
   const stray = Object.keys(content).filter((tab) => !order.includes(tab));
   if (stray.length > 0) throw new Error(`${id} has content for "${stray.join(", ")}", which is not a tab of a ${group.en} site`);
   const shown = order.filter((tab) => content[tab]?.trim());
-  const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="#${tab}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${both(names[tab].en, names[tab].ja)}</a>`).join("");
+  // The games' four tabs fit a phone; the other kinds' names are longer, so there the tab with the rest of the kind says "More".
+  const label = (tab) => (tab === "more" && group.id !== "games" ? `><span class="fam-long"${both(names[tab].en, names[tab].ja)}</span><span class="fam-short"${both("More", "ほか")}</span>` : both(names[tab].en, names[tab].ja));
+  const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="#${tab}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${label(tab)}</a>`).join("");
   const bodies = shown.map((tab, index) => `<section class="fam-page" role="tabpanel" id="${tab}" aria-labelledby="tab-${tab}"${index === 0 ? "" : " hidden"}>\n${content[tab]}\n</section>`).join("\n");
   return `<div class="fam-site" data-family-tabs>
 <div class="fam-tabs" role="tablist">${bar}</div>
@@ -627,14 +630,23 @@ export function withFamilyTabs(html, { id, own, cards, docs, api }) {
   return html.replace(found[0], () => familyTabs({ id, panels, own, cards }));
 }
 
+/** The pictures over each kind in the footer, in the footer's order: the games have two, over their two columns of names. */
+const FOOTER_PICTURES = { games: ["narabe", "kyuubu"], drawings: ["hata"], lookups: ["jisho"], text: ["hikidashi"], fonts: ["dotastra"], space: ["wakusei-planets"], developer: ["tane"] };
+
 /**
- * The footer: every package by kind, the site's own note, its credits with a link to the data behind them, and the licence.
- * `credits` and `creditsJa` are the credit line; `creditsHref` is the page that lists the data and credits.
+ * The footer: the package's name and note, its credits, every package by kind with this one marked, and the licence.
+ * `credits` and `creditsJa` are the credit line; `creditsHref` is the page that lists the data and credits. `cards` is the folder the pictures are in.
  */
-export function familyFooter({ id, credits, creditsJa, creditsHref }) {
+export function familyFooter({ id, credits, creditsJa, creditsHref, cards = `https://${OWNER}.github.io/kazoku-ui/cards/` }) {
   if (!credits?.trim() && !creditsHref) throw new Error(`${id}'s footer has no credits: pass credits, creditsHref or both`);
-  const { name, kana, licence } = member(id);
-  const kinds = FAMILY_GROUPS.map((group) => `<a href="https://${OWNER}.github.io/#${group.id}"${group.members.includes(id) ? ` aria-current="true"` : ""}><span${both(group.en, group.ja)}</span><span class="count">${group.members.length}</span></a>`).join("");
+  const { name, kana, licence, mark = [kana] } = member(id);
+  const kinds = Object.entries(FOOTER_PICTURES).map(([kind, pictures]) => {
+    const group = FAMILY_GROUPS.find((one) => one.id === kind);
+    const here = group.members.includes(id);
+    const images = pictures.map((one) => `<img src="${escapeHtml(cards)}${one}.webp" alt="" width="360" height="360" loading="lazy" decoding="async">`).join("");
+    const names = group.members.map((one) => `<li><a href="${site(one)}"${one === id ? ` aria-current="page"` : ""}>${escapeHtml(member(one).name)}</a></li>`).join("");
+    return `<section data-kind="${kind}"><a class="fam-kind" href="https://${OWNER}.github.io/#${kind}"${here ? ` aria-current="true"` : ""}><span class="fam-pics">${images}</span><span class="fam-stat"><b${both(group.en, group.ja)}</b><span class="fam-count">${group.members.length}${here ? `<em${both("You are here", "現在地")}</em>` : ""}</span></span></a><ul>${names}</ul></section>`;
+  }).join("\n            ");
   const file = licence === undefined ? { name: "MIT", file: "LICENSE" } : licence;
   const links = [
     `<a href="${repo(id)}/blob/main/${file.file}"${both(`${file.name} licence`, `${file.name} ライセンス`)}</a>`,
@@ -644,9 +656,15 @@ export function familyFooter({ id, credits, creditsJa, creditsHref }) {
   ];
   return `<footer class="fam-foot">
         <div class="fam-foot-top">
-          <div class="fam-about"><p class="fam-name">${escapeHtml(name)} <span lang="ja">${kana}</span></p><p data-say="foot"></p>${credits?.trim() ? `<p${both(credits, creditsJa)}</p>` : ""}</div>
-          <nav aria-label="All packages" data-label-en="All packages" data-label-ja="すべてのパッケージ">${kinds}</nav>
+          <p class="fam-mark" lang="ja" aria-hidden="true" data-size="${Math.max(...mark.map((line) => line.length))}">${mark.map((line) => `<span>${line}</span>`).join("")}</p>
+          <div class="fam-lead">
+            <p class="fam-one"><span${both(`${name} is one of `, `${name}は、John Morrisが公開する`)}</span><a href="https://${OWNER}.github.io/"${both(`${FAMILY.length} open-source packages`, `${FAMILY.length}のオープンソースパッケージ`)}</a><span${both(" by John Morris.", "のひとつです。")}</span></p>
+            <div class="fam-notes"><section><h2${both("About this page", "このページについて")}</h2><p data-say="foot"></p></section>${credits?.trim() ? `<section><h2${both("Credits", "クレジット")}</h2><p${both(credits, creditsJa)}</p></section>` : ""}</div>
+          </div>
         </div>
+        <nav class="fam-kinds" aria-label="All packages" data-label-en="All packages" data-label-ja="すべてのパッケージ">
+            ${kinds}
+        </nav>
         <div class="fam-end"><span>© John Morris</span>${links.join("")}</div>
       </footer>`;
 }

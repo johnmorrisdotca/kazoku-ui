@@ -76,19 +76,28 @@ test("the footer lists every package once, marks the one being read, and has no 
   assert.throws(() => template.familyFooter({ id: "no-such-package", credits: CREDITS }), /not in the family/);
 });
 
-test("the footer's list links only to the packages' own sites", () => {
-  const list = template.familyFooter({ id: "kirimoji", credits: CREDITS }).split("</nav>")[0]!;
-  for (const [, href] of list.matchAll(/<a href="([^"]*)"/g)) assert.match(href!, /^https:\/\/(johnmorrisdotca|spxis)\.github\.io\//);
+test("the footer's links to packages go to their own sites, and each kind to the page of every package", () => {
+  const list = template.familyFooter({ id: "kirimoji", credits: CREDITS }).split("<nav")[1]!.split("</nav>")[0]!;
+  for (const [, href] of list.matchAll(/<li><a href="([^"]*)"/g)) assert.match(href!, /^https:\/\/(johnmorrisdotca|spxis)\.github\.io\/[\w-]+\/$/);
+  assert.deepEqual([...list.matchAll(/class="fam-kind" href="https:\/\/johnmorrisdotca\.github\.io\/#(\w+)"/g)].map((kind) => kind[1]), ["games", "drawings", "lookups", "text", "fonts", "space", "developer"]);
+  assert.match(list, /href="[^"]*#text" aria-current="true">/);
+  assert.equal(list.match(/>You are here</g)?.length, 1);
 });
 
-test("the footer needs the credits, and shows them with the data page's button, the licence and the copyright line", () => {
+test("the footer needs the credits, and shows them with the data page's link, the licence and the copyright line", () => {
   assert.throws(() => template.familyFooter({ id: "hata" }), /no credits/);
   const html = template.familyFooter({ id: "hata", credits: 'Flags & "arms"', creditsJa: "旗と紋章", creditsHref: "credits.html" });
   assert.match(html, /data-text-en="Flags &amp; &quot;arms&quot;" data-text-ja="旗と紋章">Flags &amp; /);
-  assert.match(html, /<a class="fam-button" href="credits\.html"[^>]*>Data and credits<\/a>/);
-  assert.match(html, /LICENSE"[^>]*>MIT licence<\/a><span>© John Morris<\/span>/);
+  assert.match(html, /<div class="fam-end"><span>© John Morris<\/span><a href="[^"]*LICENSE"[^>]*>MIT licence<\/a><a href="credits\.html"[^>]*>Data and credits<\/a>/);
   assert.match(template.familyFooter({ id: "dotastra", credits: CREDITS }), />OFL[^<]* licence<\/a>/);
-  assert.doesNotMatch(template.familyFooter({ id: "hata", creditsHref: "credits.html" }), /<p><\/p>/);
+  assert.doesNotMatch(template.familyFooter({ id: "hata", creditsHref: "credits.html" }), />Credits<\/h2>/);
+});
+
+test("a long Japanese name stands in two lines that make up the whole name", () => {
+  for (const { kana, mark } of template.FAMILY as unknown as { kana: string; mark?: string[] }[]) {
+    if (mark !== undefined) assert.equal(mark.join(""), kana);
+    assert.ok(Math.max(...(mark ?? [kana]).map((line) => line.length)) <= 7, `${kana} needs a mark of two lines`);
+  }
 });
 
 test("a site has its kind's tabs in order, the first one open, and each tab names its content", () => {
@@ -225,9 +234,9 @@ test("family.css's muted text is at least 4.5:1 on the page and the surface, in 
 
 test("a package that is not MIT says so in its footer and its README block", async () => {
   const readme = await import("../src/family-readme/index.mjs");
-  assert.ok(template.familyFooter({ id: "asanova" }).includes('/asanova/blob/main/OFL.txt">OFL 1.1</a>'));
+  assert.ok(template.familyFooter({ id: "asanova", credits: CREDITS }).includes('/asanova/blob/main/OFL.txt" data-text-en="OFL 1.1 licence"'));
   assert.ok(readme.familyReadmeBlock("asanova").includes("Asanova is under OFL 1.1"));
-  assert.ok(template.familyFooter({ id: "kuni" }).includes('/kuni/blob/main/LICENSE" data-say="licence">'));
+  assert.ok(template.familyFooter({ id: "kuni", credits: CREDITS }).includes('/kuni/blob/main/LICENSE" data-text-en="MIT licence"'));
 });
 
 test("the colours worked out from a page's own keep their hue", () => {

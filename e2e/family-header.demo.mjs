@@ -11,7 +11,7 @@ const WORDS = { en: { slogan: "A slogan for the test.", pitch: "A test page.", n
 const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
 
 const html = `<!doctype html><html lang="en"><head>${familyHead({ id: "hata", title: "Header test", description: "The family header." })}<link rel="stylesheet" href="family.css" /></head>
-<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata" })}</main>
+<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata", credits: "Made for a test." })}</main>
 <script>${FAMILY_SCRIPT}</script><script type="module" src="family-header-page.js"></script></body></html>`;
 
 const script = `import "./dist/menu/define.js";

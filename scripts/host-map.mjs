@@ -64,7 +64,7 @@ const page = `<!doctype html>
         </a>
         <ul class="wall" id="wall">${FAMILY_GROUPS.flatMap((group) => group.members.map((id) => tile(id, group.id))).join("")}</ul>
       </div>
-      <footer class="fam-foot"><div class="fam-end"><span>© John Morris</span><a href="https://github.com/johnmorrisdotca">GitHub</a><a href="https://www.npmjs.com/~johnmorrisdotca">npm</a></div></footer>
+      <footer class="close"><div class="fam-end"><span>© John Morris</span><a href="https://github.com/johnmorrisdotca">GitHub</a><a href="https://www.npmjs.com/~johnmorrisdotca">npm</a></div></footer>
     </main>
     <script>${FAMILY_SCRIPT}
 var ABOUT = ${JSON.stringify(about).replace(/</g, "\\u003c")};

@@ -6,6 +6,8 @@ export interface FamilyMember {
   name: string;
   /** The name in Japanese. */
   kana: string;
+  /** The Japanese name in two lines, for the footer, when it is too long for one. */
+  mark?: readonly string[];
   /** For a package that is not under MIT: the licence's name and the file that holds it. */
   licence?: { name: string; file: string };
   /** The repository's address, when it is not the family's usual one. */
@@ -127,11 +129,11 @@ export function familyHeader(options: { id: string; links?: readonly HeaderLink[
  */
 export function familyUnreviewed(options: { id: string }): string;
 /**
- * The footer: every package by kind with this one marked, the site's own note, its credits with a link to the data behind them, and the licence.
- * @param options The package, its credit line in English and Japanese, and the page that lists its data and credits. A footer needs `credits` or `creditsHref`.
+ * The footer: the package's name and note, its credits, every package by kind with this one marked, and the licence.
+ * @param options The package, its credit line in English and Japanese, the page that lists its data and credits, and the folder of the card pictures. A footer needs `credits` or `creditsHref`.
  * @returns The footer's HTML.
  */
-export function familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string }): string;
+export function familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string; cards?: string }): string;
 /**
  * The page's tabs and their content, in the order of the package's kind. A tab of the kind without content is an error, except those in `FAMILY_TABS_OPTIONAL`.
  * @param options The package, the HTML of each tab by its id ("more" is written if absent), the site's own views, and the folder of the card pictures.
