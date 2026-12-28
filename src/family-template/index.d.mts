@@ -13,12 +13,24 @@ export interface FamilyMember {
   /** The demo site's address, when it is not the family's usual one. */
   site?: string;
 }
-/** A group of the footer's family list. */
-export interface FamilyGroup {
-  id: string;
+/** A name in English and Japanese. */
+export interface FamilyName {
   en: string;
   ja: string;
+}
+/** One kind of package. Its sites share the same tabs. */
+export interface FamilyGroup extends FamilyName {
+  id: string;
+  /** The name of the tab that lists the rest of the kind. */
+  more: FamilyName;
+  /** The packages, in alphabetical order. */
   members: string[];
+  /** The parts that divide the "more" tab of a large kind. */
+  sections?: (FamilyName & { members: string[] })[];
+}
+/** A view of the site's own, shown as a tab before "more". */
+export interface FamilyOwnTab extends FamilyName {
+  id: string;
 }
 /** One link of the header: a page tab, or, with `group: "resources"`, a link in the Resources menu. */
 export interface HeaderLink {
@@ -43,14 +55,12 @@ export type FamilyWordTable = Record<string, string>;
 
 /** The day the template was last changed. */
 export const FAMILY_TEMPLATE_VERSION: string;
-/** The packages, one row each, in the order of their main groups. */
+/** The packages, one row each, in the order of FAMILY_GROUPS. */
 export const FAMILY: FamilyMember[];
-/** The footer's groups of packages. */
+/** The kinds of package. Each package is in one. */
 export const FAMILY_GROUPS: FamilyGroup[];
-/** The id of the second group of each package that is in two. */
-export const FAMILY_SECOND_GROUP: Record<string, string>;
 /**
- * The groups in the order a package's page lists them: its main group, its second, then the rest in the default order.
+ * The groups with the package's own first, then the rest in the default order.
  * @param id A package's id. Any other value gets the default order.
  * @returns A new list of the groups.
  */
@@ -65,6 +75,14 @@ export const FAMILY_NOT_SITES: string[];
 export function familyMissing(published: string[]): string[];
 /** One short sentence for each package, shown large under its name. */
 export const FAMILY_SLOGAN: Record<string, string>;
+/** FAMILY_SLOGAN in Japanese. */
+export const FAMILY_SLOGAN_JA: Record<string, string>;
+/** The tabs of each kind's sites, in order, by group id. */
+export const FAMILY_TABS: Record<string, string[]>;
+/** The tabs a site may leave out. */
+export const FAMILY_TABS_OPTIONAL: string[];
+/** The tab names. The name of "more" is its group's `more`. */
+export const FAMILY_TAB_NAMES: Record<string, FamilyName>;
 /** One English line on each package. */
 export const FAMILY_PITCH: Record<string, string>;
 /** One Japanese line on each package. */
@@ -73,7 +91,7 @@ export const FAMILY_PITCH_JA: Record<string, string>;
 export const FAMILY_CLOTHS: Record<string, { felt: string; deep: string; ink: string }>;
 /** The built-in text of the shared header and footer, in both languages. */
 export const FAMILY_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
-/** The source of the classic script that provides the Help switch, the cloth choice and `familyLanguage`. */
+/** The source of the classic script that provides the shared text in both languages, the tabs, the Copy buttons, the Help switch, the cloth choice and `familyLanguage`. */
 export const FAMILY_SCRIPT: string;
 /** The words of the family embed builder, in both languages. */
 export const FAMILY_EMBED_BUILDER_WORDS: { en: FamilyWordTable; ja: FamilyWordTable };
@@ -109,11 +127,36 @@ export function familyHeader(options: { id: string; links?: readonly HeaderLink[
  */
 export function familyUnreviewed(options: { id: string }): string;
 /**
- * The footer: the page's note, the install line, the licence and the family, with this package's groups first and the package marked as the current one.
- * @param options The package.
+ * The footer: every package by kind with this one marked, the site's own note, its credits with a link to the data behind them, and the licence.
+ * @param options The package, its credit line in English and Japanese, and the page that lists its data and credits. A footer needs `credits` or `creditsHref`.
  * @returns The footer's HTML.
  */
-export function familyFooter(options: { id: string }): string;
+export function familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string }): string;
+/**
+ * The page's tabs and their content, in the order of the package's kind. A tab of the kind without content is an error, except those in `FAMILY_TABS_OPTIONAL`.
+ * @param options The package, the HTML of each tab by its id ("more" is written if absent), the site's own views, and the folder of the card pictures.
+ * @returns The HTML of the tabs. Each has its own address, such as `#how`.
+ */
+export function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string }): string;
+/**
+ * The page with its tabs written in: each tab's content is in the page's source between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a `<!--tab:play-->` line.
+ * @param html The page's source.
+ * @param options The package, the site's own views, the folder of the card pictures, and the addresses of its guides and API reference.
+ * @returns The page's HTML.
+ */
+export function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string; api?: string }): string;
+/**
+ * The "more" tab: every package of this one's kind, with its picture, name and slogan.
+ * @param options The package, and the folder of the card pictures.
+ * @returns The HTML.
+ */
+export function familyMore(options: { id: string; cards?: string }): string;
+/**
+ * The "use" tab: the install line, the links to the guides, API reference, repository and npm page, and the package's own embed panel and examples.
+ * @param options The package, its own HTML, and the addresses of its guides and API reference.
+ * @returns The HTML.
+ */
+export function familyUse(options: { id: string; html?: string; docs?: string; api?: string }): string;
 /**
  * The family embed builder, as a function that a site writes into a browser module with `toString()`.
  * @param config The maker, its options and the code a format writes.

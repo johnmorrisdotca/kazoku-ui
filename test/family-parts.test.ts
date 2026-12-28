@@ -9,7 +9,10 @@ const template = (await import(new URL("../src/family-template/index.mjs", impor
   FAMILY: { id: string }[];
   FAMILY_TEMPLATE_VERSION: string;
   familyHeader(options: { id: string; links?: Link[]; current?: string; settings?: { say: string; html: string }[] }): string;
-  familyFooter(options: { id: string }): string;
+  familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string }): string;
+  familyTabs(options: { id: string; panels: Record<string, string>; own?: { id: string; en: string; ja: string }[] }): string;
+  familyUse(options: { id: string; html?: string; api?: string }): string;
+  FAMILY_SCRIPT: string;
 };
 const readme = (await import(new URL("../src/family-readme/index.mjs", import.meta.url).href)) as {
   familyReadmeBlock(id: string): string;
@@ -58,37 +61,70 @@ test("every package has a slogan of its own, one sentence that fits a phone in t
 
 test("the header has the name, then the slogan, then the pitch", () => {
   const html = template.familyHeader({ id: "hata" });
-  const places = ["<h1>", 'data-say="slogan"', 'data-say="pitch"', 'data-say="name"'].map((part) => html.indexOf(part));
+  const places = ["<h1>", 'class="slogan"', 'data-say="pitch"', 'data-say="name"'].map((part) => html.indexOf(part));
   assert.ok(places[0] > 0);
   assert.deepEqual(places, [...places].sort((a, b) => a - b));
 });
 
-test("the footer marks the package being read, and no id is listed twice in FAMILY", () => {
-  assert.equal(template.familyFooter({ id: "chizu" }).match(/aria-current="page"/g)?.length, 1);
+const CREDITS = "Drawn from public-domain sources.";
+
+test("the footer lists every package once, marks the one being read, and has no line for a package's own page to add", () => {
+  const html = template.familyFooter({ id: "chizu", credits: CREDITS });
+  assert.equal(html.match(/aria-current="page"/g)?.length, 1);
+  assert.equal(html.match(/<li>/g)?.length, template.FAMILY.length);
   assert.equal(new Set(template.FAMILY.map((one) => one.id)).size, template.FAMILY.length);
-  assert.throws(() => template.familyFooter({ id: "no-such-package" }), /not in the family/);
+  assert.throws(() => template.familyFooter({ id: "no-such-package", credits: CREDITS }), /not in the family/);
 });
 
-test("the family list in the footer links only to the packages' own sites", () => {
-  const list = template.familyFooter({ id: "kirimoji" }).split('<span class="family">')[1];
-  for (const [, href] of list.matchAll(/<a href="([^"]*)"/g)) assert.match(href, /^https:\/\/(johnmorrisdotca|spxis)\.github\.io\//);
+test("the footer's list links only to the packages' own sites", () => {
+  const list = template.familyFooter({ id: "kirimoji", credits: CREDITS }).split("</nav>")[0]!;
+  for (const [, href] of list.matchAll(/<a href="([^"]*)"/g)) assert.match(href!, /^https:\/\/(johnmorrisdotca|spxis)\.github\.io\//);
 });
 
-test("the footer carries the copyright line after the licence link", () => {
-  assert.match(template.familyFooter({ id: "hata" }), /data-say="licence"><\/a> © John Morris<\/span>/);
+test("the footer needs the credits, and shows them with the data page's button, the licence and the copyright line", () => {
+  assert.throws(() => template.familyFooter({ id: "hata" }), /no credits/);
+  const html = template.familyFooter({ id: "hata", credits: 'Flags & "arms"', creditsJa: "旗と紋章", creditsHref: "credits.html" });
+  assert.match(html, /data-text-en="Flags &amp; &quot;arms&quot;" data-text-ja="旗と紋章">Flags &amp; /);
+  assert.match(html, /<a class="fam-button" href="credits\.html"[^>]*>Data and credits<\/a>/);
+  assert.match(html, /LICENSE"[^>]*>MIT licence<\/a><span>© John Morris<\/span>/);
+  assert.match(template.familyFooter({ id: "dotastra", credits: CREDITS }), />OFL[^<]* licence<\/a>/);
+  assert.doesNotMatch(template.familyFooter({ id: "hata", creditsHref: "credits.html" }), /<p><\/p>/);
+});
+
+test("a site has its kind's tabs in order, the first one open, and each tab names its content", () => {
+  const html = template.familyTabs({ id: "tsunagi", panels: { play: "<b>board</b>", how: "<p>rules</p>", use: template.familyUse({ id: "tsunagi" }) } });
+  assert.deepEqual([...html.matchAll(/role="tab" id="tab-(\w+)"/g)].map((tab) => tab[1]), ["play", "how", "more", "use"]);
+  assert.equal(html.match(/aria-selected="true"/g)?.length, 1);
+  assert.equal(html.match(/role="tabpanel"[^>]* hidden>/g)?.length, 3);
+  assert.match(html, />More games<\/a>/);
+  for (const heading of ["Board", "Cards and tiles", "Puzzles", "Dice"]) assert.ok(html.includes(`>${heading}</h2>`), heading);
+  assert.equal(html.match(/loading="lazy"/g)?.length, 19, "one picture for each game");
+});
+
+test("a tab without content stops the build, unless the kind allows it", () => {
+  assert.throws(() => template.familyTabs({ id: "tsunagi", panels: { play: "x", use: "x" } }), /nothing for its "How to play" tab/);
+  assert.throws(() => template.familyTabs({ id: "tsunagi", panels: { play: "x", how: "x", use: "x", lookup: "x" } }), /"lookup", which is not a tab/);
+  assert.doesNotMatch(template.familyTabs({ id: "dokokana", panels: { try: "x", works: "x", use: "x" } }), /id="tab-compare"/);
+});
+
+test("a site's own views come before the tab with the rest of its kind", () => {
+  const html = template.familyTabs({ id: "wakusei-planets", own: [{ id: "planets", en: "Planets", ja: "惑星" }], panels: { planets: "x", use: "x" } });
+  assert.deepEqual([...html.matchAll(/role="tab" id="tab-(\w+)"/g)].map((tab) => tab[1]), ["planets", "more", "use"]);
 });
 
 test("an application of the family has no npm pill and no install line, and says where it runs", () => {
-  const { FAMILY_APPS, FAMILY_WORDS } = template as unknown as { FAMILY_APPS: string[]; FAMILY_WORDS: Record<"en" | "ja", Record<string, string>> };
+  const { FAMILY_APPS } = template as unknown as { FAMILY_APPS: string[] };
   for (const id of FAMILY_APPS) {
     assert.doesNotMatch(template.familyHeader({ id }), /npmjs\.com/);
-    const footer = template.familyFooter({ id });
-    assert.doesNotMatch(footer, /npm install|Not on npm/);
-    assert.match(footer, /<span data-say="app"><\/span> · <a href=/);
+    assert.doesNotMatch(template.familyUse({ id }), /npm install|Not on npm|npmjs/);
+    assert.match(template.familyUse({ id }), /runs on your own computer/);
     assert.doesNotMatch(readme.familyReadmeBlock(id), new RegExp(`\\/${id}\\)[^\\n]*Not on npm`));
   }
-  assert.ok(FAMILY_WORDS.en.app && FAMILY_WORDS.ja.app);
-  assert.match(template.familyFooter({ id: "hata" }), /npm install @johnmorrisdotca\/hata/);
+  assert.match(template.familyUse({ id: "hata" }), /npm install @johnmorrisdotca\/hata/);
+});
+
+test("the shared script is valid JavaScript", () => {
+  assert.doesNotThrow(() => new Function(template.FAMILY_SCRIPT));
 });
 
 test("the README block is written from the list, found again, and replaced between its markers", () => {
@@ -96,7 +132,7 @@ test("the README block is written from the list, found again, and replaced betwe
   assert.match(block, /^<!-- family:start/);
   assert.match(block, /Hata is one of a family [^\n]+\[See them all\]\(https:\/\/johnmorrisdotca\.github\.io\/\)\.\n[^\n]+\n\nHata は、[^\n]+\[一覧ページ\]\(https:\/\/johnmorrisdotca\.github\.io\/\)/);
   assert.doesNotMatch(block, /one of [a-z-]+ packages|All (?!the )[a-z-]+ demos|\d 個の(パッケージ|デモ)/, "no number of packages, which would go out of date");
-  assert.match(block, /\*\*Games — board \/ ボードゲーム\*\*/);
+  assert.match(block, /\*\*Games \/ ゲーム\*\*/);
   assert.match(block, /flags as SVG\.\n {2}SVG の旗。/);
   assert.match(block, /\*\*This package is Hata\.\*\*[^\n]+\n\n\*\*このパッケージは Hata です。\*\*/);
   const text = `# Hata\n\n## Features / 特長\n\n## The family\n\n${block.replace("Hata is one", "old text is one")}\n\n## Licence\n`;
@@ -112,13 +148,12 @@ test("the README block is written from the list, found again, and replaced betwe
 
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
-  const listed = template.FAMILY.length + Object.keys(FAMILY_SECOND_GROUP).length;
+  const listed = template.FAMILY.length;
   assert.ok(block.length < listed * 187, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, listed, "one repository link for each listing");
   const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
   const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));
-  const twice = demos.filter((one) => FAMILY_SECOND_GROUP[one.id] !== undefined);
-  assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length + twice.length, "one demo link for each listing of a package with a demo site");
+  assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length, "one demo link for each listing of a package with a demo site");
   assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, listed, "one Japanese continuation each");
 });
 
@@ -130,7 +165,7 @@ test("every name in the family's list is a title, never the slug", () => {
 test("family.css is one file: its path is the file the subpath names, and copying it puts it beside the pages", () => {
   const css = readFileSync(style.familyCssPath(), "utf8");
   assert.match(css, /^\/\*\n \* family\.css: the one look/);
-  for (const needle of ["--page:", ".fam-button", ".fam-seg", ".fam-felt", "kazoku-menu", ".fam-menu-row", 'nav a[aria-current="page"]', ".lang button"]) assert.ok(css.includes(needle), needle);
+  for (const needle of ["--page:", ".fam-button", ".fam-seg", ".fam-felt", "kazoku-menu", ".fam-menu-row", 'nav a[aria-current="page"]', ".lang button", ".fam-site", ".fam-kin", ".fam-foot"]) assert.ok(css.includes(needle), needle);
   const folder = mkdtempSync(join(tmpdir(), "family-css-"));
   try {
     const copy = style.copyFamilyCss(join(folder, "site"));
@@ -146,38 +181,26 @@ test("familyMissing names a published package the list lacks, and excuses the li
   assert.deepEqual(familyMissing(["@johnmorrisdotca/nanori", "@johnmorrisdotca/new-thing"]), ["new-thing"]);
 });
 
-type Groups = { id: string; members: string[] }[];
-const { FAMILY_GROUPS, FAMILY_SECOND_GROUP, familyGroupsFor } = template as unknown as { FAMILY_GROUPS: Groups; FAMILY_SECOND_GROUP: Record<string, string>; familyGroupsFor(id: string): Groups };
+type Groups = { id: string; members: string[]; sections?: { members: string[] }[] }[];
+const { FAMILY_GROUPS, FAMILY_TABS, FAMILY_TAB_NAMES, familyGroupsFor } = template as unknown as { FAMILY_GROUPS: Groups; FAMILY_TABS: Record<string, string[]>; FAMILY_TAB_NAMES: Record<string, unknown>; familyGroupsFor(id: string): Groups };
 const groupIds = (groups: Groups): string[] => groups.map((group) => group.id);
 
-test("every package is in one or two groups, and FAMILY lists them in the order of their main groups", () => {
-  const main = FAMILY_GROUPS.flatMap((group) => group.members.filter((id) => FAMILY_SECOND_GROUP[id] !== group.id));
-  assert.deepEqual(main, template.FAMILY.map((one) => one.id));
-  const all = FAMILY_GROUPS.flatMap((group) => group.members);
-  assert.deepEqual(all.filter((id) => !main.includes(id)), [], "no member without a row in FAMILY");
-  for (const { id } of template.FAMILY) assert.equal(all.filter((member) => member === id).length, FAMILY_SECOND_GROUP[id] === undefined ? 1 : 2, id);
-  for (const [id, second] of Object.entries(FAMILY_SECOND_GROUP)) assert.ok(FAMILY_GROUPS.find((group) => group.id === second)?.members.includes(id), `${id} is listed in ${second}`);
-  for (const group of FAMILY_GROUPS) assert.deepEqual(group.members, [...group.members].sort(), group.id);
-  for (const group of FAMILY_GROUPS) assert.ok(group.members.length > 1, `${group.id} has one member`);
+test("every package is in exactly one group, in FAMILY's order, and every group has its tabs", () => {
+  assert.deepEqual(FAMILY_GROUPS.flatMap((group) => group.members), template.FAMILY.map((one) => one.id));
+  for (const group of FAMILY_GROUPS) {
+    assert.deepEqual(group.members, [...group.members].sort(), group.id);
+    if (group.sections) assert.deepEqual(group.sections.flatMap((section) => section.members).sort(), group.members, `${group.id}'s sections`);
+    for (const tab of FAMILY_TABS[group.id]!) assert.ok(tab === "more" || tab in FAMILY_TAB_NAMES, `${group.id}: ${tab}`);
+  }
 });
 
-test("a package's own groups come first, and the rest keep the default order", () => {
+test("a package's own group comes first in its README, and the rest keep the default order", () => {
   const usual = groupIds(FAMILY_GROUPS);
-  assert.deepEqual(usual.slice(0, 3), ["text", "developer", "geography"]);
-  const first = (own: string[]): string[] => [...own, ...usual.filter((id) => !own.includes(id))];
-  assert.deepEqual(groupIds(familyGroupsFor("sugoroku")), first(["board"]), "one group");
-  assert.deepEqual(groupIds(familyGroupsFor("kirimoji")), first(["text", "language"]), "two groups");
-  assert.deepEqual(groupIds(familyGroupsFor("tane")), first(["random", "developer"]), "the main group first, though the second comes before it by default");
-  assert.deepEqual(groupIds(familyGroupsFor("kamon-font")), first(["fonts", "icons"]), "the main group first");
+  assert.deepEqual(usual, ["games", "drawings", "lookups", "text", "developer", "fonts", "space"]);
+  assert.deepEqual(groupIds(familyGroupsFor("kirimoji")), ["text", ...usual.filter((id) => id !== "text")]);
   assert.deepEqual(groupIds(familyGroupsFor("no-such-package")), usual, "an unknown id");
   assert.deepEqual(groupIds(FAMILY_GROUPS), usual, "the list itself is not reordered");
-});
-
-test("the footer and the README block start with the package's groups, and mark it in both", () => {
-  const footer = template.familyFooter({ id: "kirimoji" });
-  assert.deepEqual([...footer.matchAll(/data-say="family_([a-z]+)"/g)].map((found) => found[1]), groupIds(familyGroupsFor("kirimoji")));
-  assert.equal(footer.match(/<a href="[^"]*\/kirimoji\/" aria-current="page"/g)?.length, 2);
-  assert.match(readme.familyReadmeBlock("kirimoji"), /\n\*\*Text tools [^\n]+\n\n(- [^\n]+\n {2}[^\n]+\n)+\n\*\*Language /);
+  assert.match(readme.familyReadmeBlock("kirimoji"), /\n\*\*Text tools [^\n]+\n\n(- [^\n]+\n {2}[^\n]+\n)+\n\*\*Games /);
 });
 
 // The family's light text colours are read as WCAG's contrast ratio against the grounds they sit on, so the light palette cannot slip below AA for normal text.
