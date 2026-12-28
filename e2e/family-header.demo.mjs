@@ -204,6 +204,7 @@ test("on a phone the language and the Menu stand beside the name, the links are 
     high.push(await page.locator("header").evaluate((el) => el.getBoundingClientRect().height));
     await opener(page).click();
     await expect(menu(page).locator('[data-say="docs"]')).toBeVisible();
+    await expect(menu(page).locator('[data-say="docs"]')).toHaveAttribute("href", lang === "ja" ? "docs/ja/index.html" : "docs/index.html");
     await expect(menu(page).locator('[data-say="api"]')).toBeVisible();
   }
   expect(high[1]).toBe(high[0]);

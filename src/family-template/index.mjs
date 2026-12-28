@@ -198,7 +198,7 @@ export const FAMILY_SLOGAN = {
   kirimoji: "Japanese text, split into words with their readings.",
   dokokana: "Find a Japanese name, however it is typed.",
   korokoro: "Real dice, with the odds of every roll.",
-  dotastra: "Letters made only of dots and bars.",
+  dotastra: "A space-age alphabet of bars and dots.",
   ludishtein: "Fuzzy matching in microseconds, even in a long list.",
   hikidashi: "Small tools for everyday Japanese text.",
   korasiku: "Thousands of names, found in any text.",
@@ -295,7 +295,7 @@ export const FAMILY_PITCH = {
   "asanova": "a single-case display font in two weights for Latin letters, hiragana and katakana, inspired by NASA's 1975 lettering",
   darekana: "Japanese family names, their readings, characters, crests and historical bearers",
   dokokana: "Japanese name search: finds a name however it is typed, in kanji, kana or Latin letters, also half typed or misspelled",
-  "dotastra": "a cipher-like alphabet of bars and round dots, A to Z and 0 to 9, in two font families of nine weights each",
+  "dotastra": "a sci-fi font imagined in childhood, inspired by V, Star Wars and Star Trek, and brought to life after Asanova and Microma JP. Most characters take two to four strokes, and the numbers and kana follow patterns you can memorize",
   "kamon-font": "Japanese family crests as an installable font and small web fonts, with a search and a builder",
   "michroma-jp": "a wide display font with Latin letters, hiragana and katakana, for ship names, hull markings and planet labels",
   "moji-editor": "an open-source glyph editor for fonts drawn from code: drag the lines and curves of a letter, compare drafts and make comparison sheets",
@@ -324,7 +324,7 @@ export const FAMILY_PITCH_JA = {
   "asanova": "欧文（大文字のみ）、ひらがな、カタカナがそろった見出し用書体で、太さは2種類あります。NASAの1975年の文字デザインをヒントにしています",
   darekana: "日本の名字の読み方、漢字の意味、家紋、歴史上の人物を調べます",
   dokokana: "漢字、かな、ローマ字のどれで入力しても、日本人の名前を見つけます。入力の途中でも、打ち間違いがあっても見つかります",
-  "dotastra": "棒と丸い点だけでできた、暗号のようなアルファベットのフォントです。A から Z と 0 から 9 を2つの書体で用意していて、それぞれ9つの太さがあります",
+  "dotastra": "『V』『スター・ウォーズ』『スター・トレック』に影響を受けて子どものころに考え、Asanova と Microma JP のあとに形にした、SF風のフォントです。ほとんどの文字は2〜4画で、数字やかなには覚えやすい決まりがあります",
   "kamon-font": "日本の家紋を収録したフォントです。パソコンにインストールでき、ウェブ用の小さなフォントもあります。検索と、家紋を並べるツールも付いています",
   "michroma-jp": "欧文、ひらがな、カタカナがそろった横長の見出し用書体で、船名や船体の文字、惑星名に使えます",
   "moji-editor": "コードで描くフォントのための、オープンソースのエディターです。文字の線や曲線をドラッグして直したり、下書きを比べたり、比較用の画像を作ったりできます",
@@ -404,7 +404,7 @@ export const FAMILY_SLOGAN_JA = {
   "sumilabu-client": "自分のコードから使える、チケットボード。",
   tane: "どこで動かしても、同じ乱数。",
   asanova: "宇宙時代の文字を、英語と日本語で。",
-  dotastra: "点と棒だけでできた文字。",
+  dotastra: "棒と点だけでできた、宇宙時代の文字。",
   "kamon-font": "キーボードで打てる日本の家紋。",
   "michroma-jp": "宇宙船や惑星に似合う、横長の文字。",
   "moji-editor": "線からフォントを描こう。",
@@ -686,6 +686,11 @@ export const FAMILY_SCRIPT = `(function familyText() {
     var name = root.lang === "ja" ? "data-text-ja" : "data-text-en";
     document.querySelectorAll("[data-text-en][data-text-ja]").forEach(function (el) { el.textContent = el.getAttribute(name); });
     document.querySelectorAll("[data-label-en][data-label-ja]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute(root.lang === "ja" ? "data-label-ja" : "data-label-en")); });
+    // Links to the guides open them in the page's language: docs/index.html and docs/ja/index.html.
+    document.querySelectorAll("header a[href], .fam-page a[href]").forEach(function (el) {
+      var found = /^((?:\\.{1,2}\\/)*docs\\/)(?:ja\\/)?((?:index\\.html)?(?:[?#].*)?)$/.exec(el.getAttribute("href"));
+      if (found !== null) el.setAttribute("href", found[1] + (root.lang === "ja" ? "ja/" : "") + found[2]);
+    });
   };
   new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ["lang"] });
   say();
