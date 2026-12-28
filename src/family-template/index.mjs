@@ -579,7 +579,7 @@ export function familyMore({ id, cards = `https://${OWNER}.github.io/kazoku-ui/c
 /** The "use" tab: the install line, `html` (the package's embed panel and code examples), and the links to its guides, API reference, repository and npm page. The install line and links come first, or where `html` has `<!--family:install-->`: a font's files go above them. */
 export function familyUse({ id, html = "", docs = "docs/index.html", api }) {
   const install = onNpmNow(id)
-    ? `<h2${both("Install", "インストール")}</h2>\n<p class="fam-install"><code>npm install @${OWNER}/${id}</code><button type="button" class="fam-button" data-copy="npm install @${OWNER}/${id}"${both("Copy", "コピー")}</button></p>`
+    ? `<h2${both("Install", "インストール")}</h2>\n<p class="fam-install"><code>npm install @${OWNER}/${id}</code><button type="button" class="fam-button" data-family-copy="npm install @${OWNER}/${id}"${both("Copy", "コピー")}</button></p>`
     : `<p${FAMILY_APPS.includes(id) ? both(FAMILY_WORDS.en.app, FAMILY_WORDS.ja.app) : both("Not on npm yet.", "npm ではまだ公開していません。")}</p>`;
   const links = [
     ...(docs === null ? [] : [`<a class="fam-button" href="${docs}"${both("Guides", "ガイド")}</a>`]),
@@ -696,9 +696,9 @@ export const FAMILY_SCRIPT = `(function familyText() {
   new MutationObserver(say).observe(root, { attributes: true, attributeFilter: ["lang"] });
   say();
   document.addEventListener("click", function (event) {
-    var button = event.target.closest === undefined ? null : event.target.closest("[data-copy]");
+    var button = event.target.closest === undefined ? null : event.target.closest("[data-family-copy]");
     if (button === null || !navigator.clipboard) return;
-    navigator.clipboard.writeText(button.getAttribute("data-copy")).then(function () {
+    navigator.clipboard.writeText(button.getAttribute("data-family-copy")).then(function () {
       button.textContent = root.lang === "ja" ? "コピーしました" : "Copied";
       setTimeout(function () { button.textContent = root.lang === "ja" ? "コピー" : "Copy"; }, 1600);
     }, function () { /* The line stays selectable. */ });

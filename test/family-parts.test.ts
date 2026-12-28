@@ -130,6 +130,9 @@ test("an application of the family has no npm pill and no install line, and says
     assert.doesNotMatch(readme.familyReadmeBlock(id), new RegExp(`\\/${id}\\)[^\\n]*Not on npm`));
   }
   assert.match(template.familyUse({ id: "hata" }), /npm install @johnmorrisdotca\/hata/);
+  // A page may have copy buttons of its own with data-copy: the shared script leaves them alone.
+  assert.match(template.familyUse({ id: "hata" }), /data-family-copy="npm install @johnmorrisdotca\/hata"/);
+  assert.doesNotMatch(template.FAMILY_SCRIPT, /data-copy/);
 });
 
 test("the shared script is valid JavaScript", () => {
