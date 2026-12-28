@@ -54,6 +54,11 @@ test("the footer marks the package being read, and no id is listed twice in FAMI
   assert.throws(() => template.familyFooter({ id: "no-such-package" }), /not in the family/);
 });
 
+test("the family list in the footer links only to the packages' own sites", () => {
+  const list = template.familyFooter({ id: "kirimoji" }).split('<span class="family">')[1];
+  for (const [, href] of list.matchAll(/<a href="([^"]*)"/g)) assert.match(href, /^https:\/\/(johnmorrisdotca|spxis)\.github\.io\//);
+});
+
 test("the footer carries the copyright line after the licence link", () => {
   assert.match(template.familyFooter({ id: "hata" }), /data-say="licence"><\/a> © John Morris<\/span>/);
 });

@@ -384,7 +384,7 @@ export function familyFooter({ id }) {
   return `<footer>
         <span data-say="foot"></span>
         <span>${onNpm ? `<code>npm install @${OWNER}/${id}</code>` : FAMILY_APPS.includes(id) ? `<span data-say="app"></span>` : "Not on npm yet"} · <a href="${repo(id)}/blob/main/${licence === undefined ? `LICENSE" data-say="licence">` : `${licence.file}">${licence.name}`}</a> © John Morris</span>
-        <span class="family"><span data-say="family"></span>${groups}<a href="https://itsutsu.com">itsutsu.com</a></span>
+        <span class="family"><span data-say="family"></span>${groups}</span>
       </footer>`;
 }
 
