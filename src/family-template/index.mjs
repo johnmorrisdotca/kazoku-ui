@@ -161,6 +161,64 @@ export function familyMissing(published) {
     .filter((id) => !FAMILY.some((one) => one.id === id) && !FAMILY_NOT_SITES.includes(id));
 }
 
+/** One short sentence for each package, shown large under its name. Every package in FAMILY has one: `familyHeader` refuses a package without. */
+export const FAMILY_SLOGAN = {
+  kirimoji: "Japanese text, split into words with their readings.",
+  dokokana: "Find a Japanese name, however it is typed.",
+  korokoro: "Real dice, with the odds of every roll.",
+  dotastra: "Letters made only of dots and bars.",
+  ludishtein: "Fuzzy matching in microseconds, even in a long list.",
+  hikidashi: "Small tools for everyday Japanese text.",
+  korasiku: "Thousands of names, found in any text.",
+  nanori: "Japanese names for tests, as common as in real life.",
+  "rest-in-pieces": "A practice API, slow and broken on demand.",
+  "sumilabu-client": "Your ticket board, from your own code.",
+  "address-plus": "Postal addresses, read and checked.",
+  chizu: "Maps of the world, country by country.",
+  hata: "Flags of every country, in their true proportions.",
+  kinshu: "The world's money, down to the coins.",
+  kuni: "Countries and their regions, in English and Japanese.",
+  bushu: "Find a kanji by its parts.",
+  jisho: "Look up a Japanese word by sound or by sight.",
+  kotoba: "Word lists and rules for word games.",
+  "hako-devices": "Computers and consoles, drawn to scale.",
+  "kamon-crests": "Japanese family crests, drawn from their geometry.",
+  "koyomi-calendars": "Calendar pages that turn, day by day.",
+  asanova: "Space-age letters in English and Japanese.",
+  "kamon-font": "Japanese family crests you can type.",
+  "michroma-jp": "Wide letters for ships and planets.",
+  "moji-editor": "Draw a font from its lines.",
+  "dougu-sports": "The ball, the gear and the trophy of every sport.",
+  "kyogijo-stadiums": "Sports fields, drawn to scale.",
+  "meigen-sports": "What they said, and what happened on this day.",
+  "senshu-jerseys": "Sports jerseys, front and back.",
+  "taisen-brackets": "A list of matches in, a tournament bracket out.",
+  "chikyu-earth": "A globe that turns at the Earth's real speed.",
+  "hoshi-stars": "Every star you can see without a telescope.",
+  "uchusen-rockets": "Rockets you can turn and take apart.",
+  "wakusei-planets": "The Sun, the planets and their moons, as they really turn.",
+  domino: "Dominoes and Mexican Train, at one table.",
+  gunjin: "Hidden ranks, passed across one device.",
+  narabe: "From gomoku to Go, on one board.",
+  sugoroku: "Backgammon, with the doubling cube.",
+  tenka: "Conquer the world, two to six players.",
+  "fuda-cards": "Collectible cards with real thickness and foil.",
+  hitotsu: "Match the colour, empty your hand.",
+  jarajara: "Mahjong tiles to draw, stack and match.",
+  kumimoji: "A fast crossword race, in English and kana.",
+  toranpu: "A deck of cards, and someone to play against.",
+  houseki: "Match the gems, watch them fall.",
+  jirai: "Minesweeper you never have to guess.",
+  karakuri: "Eight quick puzzles: pull, cut, slide and pour.",
+  kazu: "Sudoku and its number-puzzle cousins.",
+  kyuubu: "Twist a cube, from 2×2 to 7×7.",
+  meikyuu: "Mazes in squares, hexagons, triangles and circles.",
+  suido: "Turn the pipes until the water arrives.",
+  tobiishi: "Jump the pegs until one is left.",
+  tsunagi: "Connect the pairs. There is only one way.",
+  tane: "Random numbers that come out the same everywhere.",
+};
+
 /**
  * One line about each package, for the tooltips in the footer: lower case, no full stop, and no numbers that can go
  * out of date. It is separate from FAMILY so that packages' tests can still match a member's whole row.
@@ -313,7 +371,7 @@ const headerAnchor = (link, current) => `<a href="${escapeHtml(link.href)}" data
 const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-menu-label" data-say="${say}"></span>${control}</div>`;
 
 /**
- * The header: the name with its kana, the pitch (data-say="pitch"), a line on the name
+ * The header: the name with its kana, the slogan (data-say="slogan", from FAMILY_SLOGAN), the pitch (data-say="pitch"), a line on the name
  * (data-say="name", and a link to the README's "The name", data-say="nameLink"), the page links, the kazoku-ui language picker (a globe and the
  * current code) and the one Menu (kazoku-ui's `<kazoku-menu which="menu">`) that holds the page's settings: the cloth
  * patches, the kazoku-ui theme switch, each on a labelled row, then the Help switch and the GitHub and npm pills.
@@ -327,6 +385,8 @@ const menuRow = (say, control) => `<div class="fam-menu-row"><span class="fam-me
  * @returns { string } The header's HTML.
  */
 export function familyHeader({ id, links = [], current = "", settings = [] }) {
+  const slogan = FAMILY_SLOGAN[id];
+  if (!slogan) throw new Error(`${id} has no slogan: add one to FAMILY_SLOGAN`);
   const { name, kana } = member(id);
   const onNpm = onNpmNow(id);
   const resources = links.filter((link) => link.group === "resources");
@@ -349,6 +409,7 @@ export function familyHeader({ id, links = [], current = "", settings = [] }) {
   return `<header>
         <div class="intro">
           <h1>${name}<span lang="ja">${kana}</span></h1>
+          <p class="slogan" data-say="slogan">${escapeHtml(slogan)}</p>
           <p data-say="pitch"></p>
           <p class="name"><span data-say="name"></span> <a href="${repo(id)}#the-name" data-say="nameLink"></a></p>
         </div>

@@ -7,7 +7,7 @@ import { FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, familyFooter, familyHead,
 // the page links as pills, the language button, and one Menu that holds the table cloth, the theme, Help, GitHub and npm.
 
 const CSS = readFileSync(new URL("../src/family-style/family.css", import.meta.url), "utf8");
-const WORDS = { en: { pitch: "A test page.", name: "Named for a test.", nameLink: "The name", foot: "Made for a test.", docs: "Docs", api: "API" }, ja: { pitch: "テストのページです。", name: "テストの名前です。", nameLink: "名前", foot: "テスト用です。", docs: "ドキュメント", api: "API" } };
+const WORDS = { en: { slogan: "A slogan for the test.", pitch: "A test page.", name: "Named for a test.", nameLink: "The name", foot: "Made for a test.", docs: "Docs", api: "API" }, ja: { slogan: "テストの一言です。", pitch: "テストのページです。", name: "テストの名前です。", nameLink: "名前", foot: "テスト用です。", docs: "ドキュメント", api: "API" } };
 const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
 
 const html = `<!doctype html><html lang="en"><head>${familyHead({ id: "hata", title: "Header test", description: "The family header." })}<link rel="stylesheet" href="family.css" /></head>
@@ -185,7 +185,7 @@ test("the header's reserved room holds the longest family pitch on a narrow phon
   await open(page);
   const longest = (pitches) => Object.values(pitches).sort((a, b) => b.length - a.length)[0];
   const high = () => page.locator("header .intro").evaluate((el) => el.getBoundingClientRect().height);
-  const room = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 10.5);
+  const room = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize) * 17);
   for (const text of [longest(FAMILY_PITCH), longest(FAMILY_PITCH_JA), "A short line."]) {
     await page.locator("header [data-say=pitch]").evaluate((el, words) => { el.textContent = words; }, text);
     expect(await high(), text).toBe(room);
@@ -209,9 +209,9 @@ test("on a wide page a long pitch leaves the links at its right, at the top", as
   await open(page);
   const tops = () => page.evaluate(() => ["header", "header nav"].map((q) => Math.round(document.querySelector(q).getBoundingClientRect().top)));
   const [top, short] = await tops();
-  expect(short).toBe(top);
+  expect(short, "level with the middle of the name").toBe(top + 8);
   await page.locator("header [data-say=pitch]").evaluate((el) => { el.textContent = "A long line about the package. ".repeat(12); });
-  expect(await tops()).toEqual([top, top]);
+  expect(await tops()).toEqual([top, short]);
 });
 
 test("a line of the header is as tall in Japanese as in English", async ({ page }) => {
@@ -220,8 +220,7 @@ test("a line of the header is as tall in Japanese as in English", async ({ page 
     const measure = (text) => { line.textContent = text; return line.getBoundingClientRect().height; };
     return [measure("A test page."), measure("テストのページです。")];
   }));
-  expect(heights).toHaveLength(2);
+  expect(heights, "the slogan, the pitch and the line on the name").toHaveLength(3);
   for (const [english, japanese] of heights) expect(japanese).toBe(english);
-  // Close to an English font's own line, so that a header made for English keeps its height.
-  expect(heights[0][0]).toBeLessThanOrEqual(20);
+  expect(heights.map(([english]) => english)).toEqual((page.viewportSize()?.width ?? 0) < 480 ? [28, 22, 20] : [36, 24, 20]);
 });

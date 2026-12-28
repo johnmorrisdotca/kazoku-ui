@@ -48,6 +48,21 @@ test("a package's own settings go inside the Menu, between the cloth and the the
   assert.match(html, /<kazoku-language-picker languages="en ja" address storage="hata\.page\.lang"><\/kazoku-language-picker>\s*<kazoku-menu which="menu"/, "the picker is in the header beside the Menu, in its default form");
 });
 
+test("every package has a slogan of its own, one sentence that fits a phone in two or three lines", () => {
+  const { FAMILY_SLOGAN } = template as unknown as { FAMILY_SLOGAN: Record<string, string> };
+  const slogans = template.FAMILY.map(({ id }) => [id, FAMILY_SLOGAN[id] ?? ""] as const);
+  assert.deepEqual(slogans.filter(([, slogan]) => !slogan).map(([id]) => id), [], "packages without a slogan");
+  assert.equal(new Set(slogans.map(([, slogan]) => slogan)).size, slogans.length);
+  for (const [id, slogan] of slogans) assert.ok(slogan.length <= 60 && /[.?]$/.test(slogan), id);
+});
+
+test("the header has the name, then the slogan, then the pitch", () => {
+  const html = template.familyHeader({ id: "hata" });
+  const places = ["<h1>", 'data-say="slogan"', 'data-say="pitch"', 'data-say="name"'].map((part) => html.indexOf(part));
+  assert.ok(places[0] > 0);
+  assert.deepEqual(places, [...places].sort((a, b) => a - b));
+});
+
 test("the footer marks the package being read, and no id is listed twice in FAMILY", () => {
   assert.equal(template.familyFooter({ id: "chizu" }).match(/aria-current="page"/g)?.length, 1);
   assert.equal(new Set(template.FAMILY.map((one) => one.id)).size, template.FAMILY.length);

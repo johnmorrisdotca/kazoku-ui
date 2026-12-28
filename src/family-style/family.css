@@ -36,8 +36,8 @@
   --tray-height: 36px; --zoom-height: 43px;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. 10.5rem holds the longest family pitch and a name line at 320px wide; a page whose words run longer sets its own. */
-  --intro-room: 10.5rem; --intro-room-wide: 6.5rem;
+  /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. 17rem holds a slogan, the longest family pitch and a name line at 320px wide; a page whose words run longer sets its own. */
+  --intro-room: 17rem; --intro-room-wide: 9.5rem;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -76,11 +76,23 @@ label textarea, label input:not([type="range"], [type="checkbox"], [type="radio"
 button:disabled { opacity: .32; cursor: default; }
 [hidden] { display: none !important; }
 
-/* 3. The header: the name with its kana beside it, the pitch, a line on the name, the page links, and the Menu that holds the settings. */
-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+/* 3. The header: the name with its kana beside it, always in the ink colour, the slogan a step smaller, the pitch, a line on the name, the page links, and the Menu that holds the settings. */
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap; margin-bottom: 24px; }
 h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.01em; }
 h1 span { font-size: 1rem; color: var(--muted); margin-left: 6px; font-weight: 500; }
 header p { margin: 2px 0 0; color: var(--muted); }
+header .intro h1 { font-size: 3rem; line-height: 3.25rem; letter-spacing: -.03em; color: var(--ink); }
+header .intro h1 span { display: inline-block; font-size: 1.75rem; line-height: 1; font-weight: 400; letter-spacing: 0; margin-left: 14px; }
+header .intro .slogan { margin-top: 8px; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+header .intro [data-say="pitch"] { margin-top: 8px; max-width: 49rem; font-size: 1.0625rem; line-height: 1.5rem; color: var(--ink); }
+header .intro .name { margin-top: 4px; font-size: .875rem; line-height: 1.25rem; }
+@media (min-width: 1000px) { header > nav { margin-top: 8px; } }
+@media (max-width: 479px) {
+  header .intro h1 { font-size: 2.25rem; line-height: 2.5rem; }
+  header .intro h1 span { font-size: 1.25rem; margin-left: 10px; }
+  header .intro .slogan { font-size: 1.4375rem; line-height: 1.75rem; }
+  header .intro [data-say="pitch"] { font-size: 1rem; line-height: 1.375rem; }
+}
 .intro { min-height: var(--intro-room); }
 @media (min-width: 700px) { .intro { min-height: var(--intro-room-wide); } }
 /* A line of Japanese is taller than a line of English unless the height is set, and the page moved when the language changed. */

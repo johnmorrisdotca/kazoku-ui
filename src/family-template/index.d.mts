@@ -63,6 +63,8 @@ export const FAMILY_APPS: string[];
 export const FAMILY_NOT_SITES: string[];
 /** The ids in `published` that FAMILY does not list and FAMILY_NOT_SITES does not list. */
 export function familyMissing(published: string[]): string[];
+/** One short sentence for each package, shown large under its name. */
+export const FAMILY_SLOGAN: Record<string, string>;
 /** One English line on each package. */
 export const FAMILY_PITCH: Record<string, string>;
 /** One Japanese line on each package. */
