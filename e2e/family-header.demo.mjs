@@ -11,7 +11,7 @@ const WORDS = { en: { slogan: "A slogan for the test.", pitch: "A test page.", n
 const LINKS = [{ href: "docs/index.html", say: "docs" }, { href: "api.html", say: "api" }];
 
 const html = `<!doctype html><html lang="en"><head>${familyHead({ id: "hata", title: "Header test", description: "The family header." })}<link rel="stylesheet" href="family.css" /></head>
-<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<p>The page.</p>${familyFooter({ id: "hata", credits: "Made for a test.", cards: "cards/" })}</main>
+<body><main>${familyHeader({ id: "hata", links: LINKS, current: "api.html" })}<div class="fam-felt">The table.</div>${familyFooter({ id: "hata", credits: "Made for a test.", cards: "cards/" })}</main>
 <script>${FAMILY_SCRIPT}</script><script type="module" src="family-header-page.js"></script></body></html>`;
 
 const script = `import "./dist/menu/define.js";
@@ -84,6 +84,15 @@ test("the Menu's choices work and are kept", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(opener(page)).toHaveText("メニュー");
   await expect(menu(page).locator(".fam-menu-label")).toHaveText(["テーブルの色", "テーマ"]);
+});
+
+test("a page with no table has no table colour, and one chosen elsewhere changes nothing", async ({ page }) => {
+  await open(page, "?cloth=blue");
+  await page.locator(".fam-felt").evaluate((element) => element.remove());
+  await opener(page).click();
+  await expect(menu(page).locator(".fam-menu-cloth")).toBeHidden();
+  await expect(menu(page).locator("kazoku-theme-switch")).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--felt"))).toBe("#2f5d4a");
 });
 
 test("the Menu closes when the focus leaves it, and says メニュー in Japanese", async ({ page }) => {

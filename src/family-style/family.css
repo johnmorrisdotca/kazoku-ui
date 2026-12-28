@@ -368,6 +368,10 @@ a.fam-button { display: inline-flex; align-items: center; justify-content: cente
 .fam-felt nav a[aria-current="page"] { background: var(--felt-ink); color: var(--felt-deep); border-color: transparent; }
 .fam-hint { font-size: .85rem; opacity: .85; letter-spacing: .02em; text-align: center; min-height: 1.3em; }
 
+/* A page with no table: the Menu has no cloth to choose, and a cloth chosen on another site changes nothing here. */
+:root:not(:has(.fam-felt, .fam-menu-cloth[data-table])) { --felt: #2f5d4a !important; --felt-deep: #1f4135 !important; --felt-ink: #f3efe4 !important; }
+:root:not(:has(.fam-felt, .fam-menu-cloth[data-table])) .fam-menu-cloth { display: none; }
+
 /* 12. Code and notation. */
 code, kbd, pre { font-family: var(--mono); }
 pre { margin: 0; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); font-size: .85rem; line-height: 1.5; overflow-x: auto; max-width: 100%; }

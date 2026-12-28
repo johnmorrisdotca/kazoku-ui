@@ -12,6 +12,7 @@
 
 - **The docs site's browser test does not fetch the footer's pictures** (`templates/docs-site.demo.mjs`). A run opens hundreds of pages, and the host refused so many requests at once. / ドキュメントサイトのブラウザーテストは、フッターの絵を取りに行かなくなりました。1回のテストで数百ページを開くため、配信元に断られることがありました。
 - **A tab opened by its address keeps the header and the tabs in view** (`family.css`). `#use` used to scroll down to the tab's content. / アドレスでタブを開いたとき、ヘッダーとタブが見えるようになりました。これまでは `#use` で開くと、タブの中身まで画面が下がっていました。
+- **The Menu offers a table colour only where there is a table** (`familyHeader`, `family.css`): on a game's page, or a page with a `.fam-felt`. On other pages the choice changed nothing. / メニューの「テーブルの色」は、テーブルのあるページ（ゲーム、または `.fam-felt` のあるページ）だけに出ます。ほかのページでは、選んでも何も変わりませんでした。
 
 ### Changed
 
