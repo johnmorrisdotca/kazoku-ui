@@ -126,19 +126,14 @@ const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="c
 const languageTitle = (lang) => (lang === "en" ? "Language" : "Language / 言語");
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button in the list into a link to the page in that language. */
 const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button></div></div>`;
-/** The header, footer and language links of one page, from the family's template, with the words filled in here. */
-function frame(model, page, words, content) {
-  const { site } = model;
-  const lang = page.lang;
+/** The header and footer of a page, from the family's template, with the words filled in here. `home`, `demo` and `twins` are the page's own links to the docs' home, the demo and itself in each language. */
+function headerAndFooter(site, lang, words, { home, demo, twins }) {
   const all = { ...FAMILY_WORDS[lang], ...words, pitch: site.pitch[lang], name: site.nameLine[lang], foot: words.foot };
   const say = (html) => html
     .replace(/<(\w+)([^>]*?) data-say="(\w+)"([^>]*)><\/\1>/g, (whole, tag, before, key, after) => `<${tag}${before}${after}>${escapeHtml(all[key] ?? "")}</${tag}>`)
     .replace(/ data-say-label="(\w+)"/g, (whole, key) => ` aria-label="${escapeHtml(all[key] ?? "")}"`)
     .replace(/ data-say-title="(\w+)"/g, (whole, key) => ` title="${escapeHtml(all[key] ?? "")}"`)
     .replace(/( data-text-en="[^"]*" data-text-ja="([^"]*)")>[^<]*/g, (whole, texts, ja) => (lang === "ja" ? `${texts}>${ja}` : whole));
-  const home = hrefFrom(pagePath(lang, page.path), pagePath(lang, "index.html"));
-  const demo = posix.relative(posix.dirname(`docs/${pagePath(lang, page.path)}`), "index.html") + (lang === "ja" ? "?lang=ja" : "");
-  const twins = Object.fromEntries(LANGS.map((other) => [other, hrefFrom(pagePath(lang, page.path), pagePath(other, page.path))]));
   let header = site.inFamily ? familyHeader({ id: site.id, links: [{ href: demo, say: "demo" }] }) : `<header><div class="intro"><h1>${escapeHtml(site.name)}${site.kana ? `<span lang="ja">${escapeHtml(site.kana)}</span>` : ""}</h1><p data-say="pitch"></p></div><nav>${languageMenu(lang)}<a href="${escapeHtml(site.siteUrl)}" data-say="demo"></a><a href="${site.repoUrl}">GitHub</a><a href="https://www.npmjs.com/package/${site.pkg.name}">npm</a></nav></header>`;
   header = say(header)
     .replace(/<kazoku-language-picker[^>]*><\/kazoku-language-picker>/, languageMenu(lang))
@@ -146,6 +141,16 @@ function frame(model, page, words, content) {
     .replace("<nav>", `<nav aria-label="${escapeHtml(words.siteLabel)}">`)
     .replace(/<button type="button" data-lang="(\w+)" lang="\w+">([\s\S]*?)<\/button>/g, (whole, code, label) => `<a href="${escapeHtml(twins[code])}" data-lang="${code}" lang="${code}" hreflang="${code}"${code === lang ? ` aria-current="true"` : ""}>${label}</a>`);
   const footer = site.inFamily ? say(familyFooter({ id: site.id, credits: site.credits?.en, creditsJa: site.credits?.ja, creditsHref: site.credits?.href ?? `${site.repoUrl}/blob/main/LICENSE` })) : `<footer><span>${escapeHtml(words.foot)}</span><span><code>npm install ${escapeHtml(site.pkg.name)}</code> · MIT © John Morris</span></footer>`;
+  return { header, footer };
+}
+/** One page of the docs: its header, contents, text and footer. */
+function frame(model, page, words, content) {
+  const { site } = model;
+  const lang = page.lang;
+  const home = hrefFrom(pagePath(lang, page.path), pagePath(lang, "index.html"));
+  const demo = posix.relative(posix.dirname(`docs/${pagePath(lang, page.path)}`), "index.html") + (lang === "ja" ? "?lang=ja" : "");
+  const twins = Object.fromEntries(LANGS.map((other) => [other, hrefFrom(pagePath(lang, page.path), pagePath(other, page.path))]));
+  const { header, footer } = headerAndFooter(site, lang, words, { home, demo, twins });
   const unreviewed = lang === "ja" && site.inFamily ? familyUnreviewed({ id: site.id }).replace(" hidden>", ">") : "";
   const alternates = [...LANGS.map((other) => [other, other]), ["x-default", "en"]].map(([code, other]) => `<link rel="alternate" hreflang="${code}" href="${escapeHtml(addressOf(site.siteUrl, `docs/${pagePath(other, page.path)}`))}" />`);
   const englishRoot = hrefFrom(pagePath(lang, page.path), "index.html").replace(/index\.html$/, "") || "./";
@@ -425,8 +430,9 @@ function apiIndexPage(model) {
   const sections = model.reference.entries.map((entry) => `<section class="api-entry" id="${anchor(entry, "")}"><h2><a href="docs/api/${entry.slug}/index.html"><code>${escapeHtml(entry.importPath)}</code></a></h2>
         ${entry.names.map((one) => { const item = model.reference.items.find((candidate) => candidate.name === one.name && (candidate.entry === entry.key || candidate.alsoIn.includes(entry.importPath))); return item ? `<article id="${anchor(entry, one.name)}"><h3><a href="docs/${item.page}"><code>${escapeHtml(one.name)}</code></a>${kindBadge(words, item.kind)}</h3>${renderMarkdown(firstSentence(item.summary), { resolve: () => null })}</article>` : ""; }).join("\n        ")}
       </section>`).join("\n      ");
+  const { header, footer } = headerAndFooter(site, "en", words, { home: "docs/index.html", demo: "index.html", twins: { en: "api.html", ja: "docs/ja/index.html" } });
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-docs-root="docs/">
   <head>
     ${familyHeadFor(site, { title: `${title} · ${site.headline}`, description: words.apiIntro, ogTitle: site.headline })}${model.reference.entries.length === 0 ? `\n    <meta name="robots" content="noindex" />` : ""}
     <link rel="icon" href="${site.icon}" />
@@ -436,13 +442,16 @@ function apiIndexPage(model) {
   <body>
     <a class="docs-skip" href="#content">${escapeHtml(words.skip)}</a>
     <div class="docs-page">
+      ${header}
       <main id="content" class="docs-content" tabindex="-1">
         <p class="docs-crumbs"><a href="docs/index.html">${escapeHtml(fill(words.homeTitle, { name: site.name }))}</a></p>
         <h1>${escapeHtml(title)}</h1>
         <p>${escapeHtml(words.apiIntro)}</p>
         ${sections}
       </main>
+      ${footer}
     </div>
+    <script>${site.inFamily ? FAMILY_SCRIPT : ""}${docsScript(site.id, words)}</script>${site.inFamily && model.kazokuParts ? `\n    <script type="module" src="kazoku-parts.js"></script>` : ""}
   </body>
 </html>
 `;

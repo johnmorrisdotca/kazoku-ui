@@ -689,7 +689,7 @@ export const FAMILY_SCRIPT = `(function familyText() {
     document.querySelectorAll("[data-text-en][data-text-ja]").forEach(function (el) { el.textContent = el.getAttribute(name); });
     document.querySelectorAll("[data-label-en][data-label-ja]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute(root.lang === "ja" ? "data-label-ja" : "data-label-en")); });
     // Links to the guides open them in the page's language: docs/index.html and docs/ja/index.html.
-    document.querySelectorAll("header a[href], .fam-page a[href]").forEach(function (el) {
+    document.querySelectorAll("header a[href]:not([hreflang]), .fam-page a[href]:not([hreflang])").forEach(function (el) {
       var found = /^((?:\\.{1,2}\\/)*docs\\/)(?:ja\\/)?((?:index\\.html)?(?:[?#].*)?)$/.exec(el.getAttribute("href"));
       if (found !== null) el.setAttribute("href", found[1] + (root.lang === "ja" ? "ja/" : "") + found[2]);
     });

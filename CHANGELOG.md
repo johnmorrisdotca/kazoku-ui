@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-28
+
+### Fixed
+
+- **`api.html` has the family's header and footer** (`kazoku-docs-site`), like every other page of the docs. / `api.html` にも、ほかのドキュメントのページと同じ共通のヘッダーとフッターが付きます。
+- **A link that names its language keeps its address** (`FAMILY_SCRIPT`). The language menu's link to `docs/ja/` led to the English page. / 言語を指定したリンクの行き先を変えないようにしました。言語メニューの `docs/ja/` へのリンクが、英語のページを開いていました。
+
 ## [2.1.2] - 2026-12-28
 
 ### Fixed
