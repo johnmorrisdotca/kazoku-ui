@@ -87,7 +87,7 @@ A site's front page is in tabs, and every site of a kind has the same ones:
 
 The page's source has the content of each tab after a line with its id. `withFamilyTabs` writes the tabs, and stops if a required tab is empty. It adds the "more" tab, and the install line and links of the "use" tab.
 
-```html
+```html no-check
 <!--family:tabs-->
 <!--tab:play-->
 <div id="board"></div>

@@ -89,7 +89,7 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 ページの元のファイルには、タブの `id` を書いた行のあとに、そのタブの中身を書きます。`withFamilyTabs` がタブを書き出し、必要なタブが空なら止まります。`more` のタブと、`use` のタブのインストール方法とリンクは、自動で入ります。
 
-```html
+```html no-check
 <!--family:tabs-->
 <!--tab:play-->
 <div id="board"></div>
