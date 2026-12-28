@@ -81,6 +81,9 @@ test("the docs build writes guides, links and machine-readable files, and refuse
     assert.doesNotMatch(previous, />Close<\/button>/);
     assert.match(readFileSync(join(out, "docs/ja/guides/tutorial.html"), "utf8"), /<html lang="ja"/);
     assert.match(readFileSync(join(out, "docs/changelog.html"), "utf8"), /A change\./);
+    const api = readFileSync(join(out, "api.html"), "utf8");
+    assert.match(api, /<header>[\s\S]*<main id="content"[\s\S]*<\/main>\s*<footer/, "the one-page reference has the header and the footer of the docs");
+    assert.match(api, /<a href="docs\/ja\/index\.html" data-lang="ja"/);
     assert.match(readFileSync(join(out, "llms.txt"), "utf8"), /docs\/guides\/tutorial\.md/);
     const map = readFileSync(join(out, "sitemap.xml"), "utf8");
     assert.match(map, /<loc>https:\/\/johnmorrisdotca\.github\.io\/example\/docs\/ja\/<\/loc>/);
