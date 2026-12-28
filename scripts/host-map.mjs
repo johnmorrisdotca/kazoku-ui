@@ -33,6 +33,7 @@ const page = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="google-site-verification" content="ruhbxNDbKDK495ooizUOsdPzeQFtzRwS9-Lc32X0bWE" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Packages / パッケージ</title>
     <link rel="canonical" href="${HOST}" />

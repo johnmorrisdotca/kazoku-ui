@@ -289,7 +289,7 @@ textarea.fam-field { padding: 8px 10px; resize: vertical; }
 .fam-site > .fam-tabs [role="tab"]:hover { color: var(--ink); }
 .fam-site > .fam-tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
 .fam-site > .fam-tabs [role="tab"]:focus-visible { outline-offset: -4px; }
-.fam-page { padding: 28px 32px 36px; min-width: 0; }
+.fam-page { padding: 28px 32px 36px; min-width: 0; scroll-margin-top: 100vh; }
 .fam-page[hidden] { display: none; }
 .fam-page > :first-child { margin-top: 0; }
 .fam-page > .more > h2, .fam-page > section > .fam-panel > h2:not(.fam-sr) { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
@@ -367,6 +367,10 @@ a.fam-button { display: inline-flex; align-items: center; justify-content: cente
 .fam-felt nav a { color: var(--felt-ink); }
 .fam-felt nav a[aria-current="page"] { background: var(--felt-ink); color: var(--felt-deep); border-color: transparent; }
 .fam-hint { font-size: .85rem; opacity: .85; letter-spacing: .02em; text-align: center; min-height: 1.3em; }
+
+/* A page with no table: the Menu has no cloth to choose, and a cloth chosen on another site changes nothing here. */
+:root:not(:has(.fam-felt, .fam-menu-cloth[data-table])) { --felt: #2f5d4a !important; --felt-deep: #1f4135 !important; --felt-ink: #f3efe4 !important; }
+:root:not(:has(.fam-felt, .fam-menu-cloth[data-table])) .fam-menu-cloth { display: none; }
 
 /* 12. Code and notation. */
 code, kbd, pre { font-family: var(--mono); }
