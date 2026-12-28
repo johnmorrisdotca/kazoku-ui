@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Darekana is on npm.** Its header, footer and README line have the npm link. / Darekana を npm に公開しました。ヘッダー、フッター、README の紹介に npm へのリンクが付きます。
+
+### Fixed
+
+- **The docs site's browser test does not fetch the footer's pictures** (`templates/docs-site.demo.mjs`). A run opens hundreds of pages, and the host refused so many requests at once. / ドキュメントサイトのブラウザーテストは、フッターの絵を取りに行かなくなりました。1回のテストで数百ページを開くため、配信元に断られることがありました。
+
 ### Changed
 
 - **The agent template limits what a run may cost** (`templates/AGENTS.md`): normal speed, High effort at most, and short runs. / エージェント向けのひな型に、1回の作業で使う量の決まりを加えました。速さは標準、effort は High までとし、1回の作業を短くします。

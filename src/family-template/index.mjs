@@ -174,7 +174,7 @@ export function familyGroupsFor(id) {
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = ["darekana", "kamon-font"];
+export const FAMILY_NOT_ON_NPM = ["kamon-font"];
 
 /** The members of FAMILY that are applications, never npm packages. Their headers have no npm pill, and in place of the install line the footer says they run on the user's own computer. */
 export const FAMILY_APPS = ["moji-editor"];
