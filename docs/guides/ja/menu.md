@@ -22,6 +22,7 @@ description: ページ自身の操作のパネルを開くボタンが1つです
 </kazoku-menu>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/menu/define";
+  import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 </script>
 ```
 

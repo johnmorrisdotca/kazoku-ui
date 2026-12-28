@@ -22,6 +22,7 @@ Its links and buttons are the rows of a list, and Up, Down, Home and End move be
 </kazoku-menu>
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/menu/define";
+  import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 </script>
 ```
 
