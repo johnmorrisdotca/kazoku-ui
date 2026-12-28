@@ -7,7 +7,7 @@ description: 地球のマークと言語コードのボタンから言語の一�
 
 [English](../language-picker.md)
 
-`<kazoku-language-picker>`は、地球のマークと現在の言語コードを表示する一つのボタンです。どの言語のページを見ている人でも見つけられるように、ヘッダーに置きます。押すと一覧が開きます。一覧の見出しには、どの言語で表示していても、英語の「Language」が入ります。各言語は、その言語での名前で並びます。英語以外の言語には、名前の下に英語名も小さく表示します。`inline`を付けると、言語ごとのボタンを横に並べます。
+`<kazoku-language-picker>`は、地球のマークと現在の言語コードを表示する一つのボタンです。どの言語のページを見ている人でも見つけられるように、ヘッダーに置きます。押すと短い一覧が開きます。各言語は、その言語での名前で並びます。英語以外の言語には、名前の横に英語名も表示します。選んでいる言語にはチェックマークが付きます。`inline`を付けると、言語ごとのボタンを横に並べます。
 
 ![デモのヘッダー。言語の選択とテーマの切り替え](../../images/switches-light.webp)
 
@@ -29,7 +29,7 @@ description: 地球のマークと言語コードのボタンから言語の一�
 | 属性 | |
 |---|---|
 | `inline` | 一覧を開くボタンの代わりに、言語ごとのボタンを横に並べます。 |
-| `compact` | 既定の表示です。指定しているページもそのまま動きます。EnterかSpaceで一覧を開き、上下の矢印、Home、Endで移動し、Escape、閉じるボタン、一覧の外を押すと閉じます。 |
+| `compact` | 既定の表示です。指定しているページもそのまま動きます。EnterかSpaceで一覧を開き、上下の矢印、Home、Endで移動し、Escapeを押すか、一覧の外を押すと閉じます。 |
 | `languages` | 言語コード。空白かカンマで区切ります。例：`en ja fr`。有効なものだけが、重複なく、指定した順に並びます。既定は`en ja`。コードは小文字とダッシュで書きます（`pt-br`）。`ja_JP`や`EN`は`ja-jp`、`en`として読まれます。 |
 | `value` | 開始時の言語。あとから設定すると、それが適用されます。 |
 | `target` | `lang`を受け取る要素のCSSセレクター。既定はページの`<html>`。まず言語の選択自身のツリーの中を探します。`element.target = someElement`でも指定できます。 |
@@ -39,7 +39,7 @@ description: 地球のマークと言語コードのボタンから言語の一�
 
 **どの言語で始まるか**は、優先度の高い順に、アドレス、記憶、`value`、ユーザーの言語（`navigator.languages`。`ja-JP`を求めるブラウザーは`ja`になります）、対象の`lang`がいま示すもの、`languages`の最初のコード、です。タグは、それが示すコード、またはその主言語に一致します（`ja-JP`は`ja`）。ページが挙げなかったコードは、選ばれません。
 
-`element.value`で読み書きでき、`element.languages`は一覧、`element.names = { fr: "Français (Canada)" }`は名前の置き換え、`element.words = { group: "Choose a language" }`はグループのラベルの置き換えです。一覧の見出しには、グループのラベルとともに英語の「Language」が入ります。それぞれの名前には、読み上げに使う`lang`が付きます。
+`element.value`で読み書きでき、`element.languages`は一覧、`element.names = { fr: "Français (Canada)" }`は名前の置き換え、`element.words = { group: "Choose a language" }`はグループのラベルの置き換えです。読み上げでは、英語の「Language」とこのラベルが一覧の名前になります。それぞれの名前には、読み上げに使う`lang`が付きます。
 
 ## イベント
 
@@ -84,7 +84,7 @@ console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP"] }), Obje
 
 ## 概要
 
-`<kazoku-language-picker languages="en ja">` は、地球のマークと現在の言語コードを表示する一つのボタンです。押すと、ページが指定した言語の一覧が開きます。各言語は、その言語での名前で並び、英語以外の言語には英語名も下に表示します。`inline` を付けると、言語ごとのボタンを横に並べます。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
+`<kazoku-language-picker languages="en ja">` は、地球のマークと現在の言語コードを表示する一つのボタンです。押すと、ページが指定した言語の一覧が開きます。各言語は、その言語での名前で並び、英語以外の言語には英語名も横に表示します。`inline` を付けると、言語ごとのボタンを横に並べます。ページの `<html>` または `target` に `lang` を書き込み、アドレス（`address`、`?lang=ja`）と、指定すれば `localStorage`（`storage`）に選択を保存します。`kazoku-languagechange` で `{ lang, previous, reason, target }` を送ります。初期言語は、アドレス、保存した言語、ページの `value`、ブラウザーの言語、先頭のコードの順に決めます。翻訳は行わず、イベントに応じた処理はページ側で行います。
 
 ```html
 <kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>

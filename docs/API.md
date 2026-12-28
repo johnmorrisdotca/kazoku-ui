@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.0.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.1.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -1493,7 +1493,6 @@ interface MenuWords {
     settings: string;
     resources: string;
     menu: string;
-    close: string;
 }
 ```
 
@@ -1515,7 +1514,7 @@ const EVENT = "kazoku-menutoggle";
 
 ### MenuElement
 
-*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button. Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open). The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
+*class*. Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button. Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open). The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. Up, Down, Home and End move between its links and buttons.
 
 ```ts
 class MenuElement extends HTMLElement {

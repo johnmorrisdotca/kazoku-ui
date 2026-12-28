@@ -2,14 +2,23 @@
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-28
+
 ### Added
 
 - **Buttons and menus for React**, at `@johnmorrisdotca/kazoku-ui/react` with `react.css`: Radix UI with the family's look. It has buttons, rows of choices, tabs, menus, lists, fields, switches, dialogs and tips. React and Radix UI are optional peers, so a site without React does not install them. The [guide](docs/guides/react.md) has an example of each. / React 用のボタンとメニューを、`@johnmorrisdotca/kazoku-ui/react` と `react.css` に追加しました。Radix UI にファミリーの見た目を付けたもので、ボタン、選択肢の列、タブ、メニュー、リスト、入力欄、スイッチ、ダイアログ、ツールチップがあります。React と Radix UI は省略可能なピア依存なので、React を使わないサイトにはインストールされません。それぞれの例は[ガイド](docs/guides/ja/react.md)にあります。
 - **The must-have list refuses home-made buttons** (`templates/check-standard.mjs`): `family-buttons`. CSS in `demo/` that gives a button its own background or border fails. A button that is part of a game or a drawing, such as a card or a tile, is named in package.json's `family.ownButtons` with what it is. / 必須項目の確認で、自作のボタンを認めないようにしました（`family-buttons`）。`demo/` の CSS でボタンに独自の背景や枠を付けると、エラーになります。カードやタイルなど、ゲームや図の一部になっているボタンは、package.json の `family.ownButtons` に、何のボタンかを書いて登録します。
 
+### Changed
+
+- **The language list and the Menu look like the React menu, on every site** (`<kazoku-language-picker>`, `<kazoku-menu>`, the family header and the docs site): a short list as wide as its words, rows without underlines, a tick on the chosen language, lines between kinds of row. There is no title and no Close button; Escape or a press outside closes it. On a phone it opens under its button too, not as a sheet. Up, Down, Home and End move through the Menu. Take the new `templates/docs-site.demo.mjs`.
+- **Kazoku UI's own site keeps the theme and its links in one Menu**, as the packages do.
+- **A docs site starts with the same name size as its demo**, and on a phone its buttons stand beside the name.
+
 ### Fixed
 
 - **A quick double tap no longer zooms any page that uses `family.css`** (`touch-action: manipulation` on the document). Before, only a page with a page-frame element had this, so a front page without one zoomed on an iPhone.
+- **The language list opens in its place at once.** It was drawn beside its button for a moment, then moved.
 - **A slogan that takes two lines has lines of about the same length**, so no word is left alone on the second line.
 
 ## [2.0.0] - 2026-12-28

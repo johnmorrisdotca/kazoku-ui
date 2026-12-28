@@ -13,6 +13,10 @@ h1 { margin: 0; font-size: 1.25rem; }
 .sub { font-weight: 400; color: var(--muted); }
 .intro a { color: var(--accent); }
 .intro { margin: 2px 0 8px; color: var(--muted); font-size: 0.9rem; }
+.menu-row { justify-content: space-between; gap: 12px; padding: 5px 10px; color: var(--muted); }
+.parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); gap: 0 8px; margin: 0 0 12px; font-size: 0.85rem; }
+.parts a { display: flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; color: inherit; font-weight: 500; text-decoration: none; }
+.parts a:hover, .parts a:focus-visible { background: color-mix(in srgb, currentcolor 9%, transparent); }
 .tools { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
 .scene { position: relative; height: 380px; overflow: hidden; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); cursor: grab; user-select: none; -webkit-user-select: none; }
 .scene[data-grabbing="1"] { cursor: grabbing; }

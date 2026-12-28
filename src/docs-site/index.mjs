@@ -121,11 +121,11 @@ export { escapeHtml, slugOf } from "./text.mjs";
 export { DOCS_WORDS } from "./words.mjs";
 
 /** The day this file was last changed. */
-export const DOCS_SITE_VERSION = "2026-12-24-site-maps";
+export const DOCS_SITE_VERSION = "2026-12-28-menus";
 const GLOBE = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>`;
 const languageTitle = (lang) => (lang === "en" ? "Language" : "Language / 言語");
 /** A globe button with the page's language code, and the list it opens. `frame` turns each button in the list into a link to the page in that language. */
-const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><p>${languageTitle(lang)}</p><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button><button type="button" class="lang-close" popovertarget="docs-lang" popovertargetaction="hide">${lang === "ja" ? "閉じる" : "Close"}</button></div></div>`;
+const languageMenu = (lang) => `<div class="lang"><button type="button" class="lang-opener" lang="en" popovertarget="docs-lang" aria-label="${lang.toUpperCase()}, Language">${GLOBE}<span>${lang.toUpperCase()}</span></button><div id="docs-lang" popover role="dialog" aria-label="${languageTitle(lang)}"><button type="button" data-lang="en" lang="en"><span>English</span></button><button type="button" data-lang="ja" lang="ja"><span>日本語</span><span class="english" lang="en">Japanese</span></button></div></div>`;
 /** The header, footer and language links of one page, from the family's template, with the words filled in here. */
 function frame(model, page, words, content) {
   const { site } = model;

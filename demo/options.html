@@ -26,7 +26,14 @@
     <h1>Kazoku UI <span class="sub" data-say="title">options window</span></h1>
     <div class="tools">
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="options window" what-ja="オプションウィンドウ" description="A small options window that floats over a 3D view. Drag it, snap it to an edge, fold it away and reopen it; on a phone it stays out of the way." description-ja="3D表示の上に浮かぶ小さなオプションウィンドウです。ドラッグして動かし、端に寄せ、たたみ、また開けます。スマホでは邪魔になりません。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>

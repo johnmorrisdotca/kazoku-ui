@@ -26,7 +26,14 @@
     <h1>Kazoku UI <span class="sub" data-say="title">shared scene</span></h1>
     <div class="tools">
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="shared scene" what-ja="共有シーン" description="One scene, one camera and one clock for the layers of many packages, on one WebGL context: an Earth-sized sphere, a Moon at its true distance, a satellite and the stars, with date and speed controls." description-ja="多くのパッケージのレイヤーを、1つのWebGLコンテキストで、1つのシーン、1つのカメラ、1つの時計にまとめます。地球の大きさの球、月の距離にある球、人工衛星、星を、日時と速さを変えながら見られます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>

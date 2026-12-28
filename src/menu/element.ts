@@ -23,7 +23,7 @@ const CHEVRON = `<svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><pa
 /**
  * Parts: `opener` (the button) and `panel`. An `aria-current` on the element (meaning the current page is one of its links) is copied to the button.
  * Attributes: `which` (the button's label: `settings`, the default, `resources`, or `menu`; `menu` is the page's single Menu, shown with a chevron), `lang` (`en` or `ja`; else the page's), `open` (the panel starts open).
- * The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape, the Close button, or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. On a narrow window the panel is a sheet from the bottom.
+ * The page's controls are the element's children. They are shown in the panel and manage their own address and storage. Escape or a press outside closes the panel and returns focus to the button; moving the focus out of it with Tab closes it too. The panel is moved sideways to stay inside the window. Up, Down, Home and End move between its links and buttons.
  */
 export class MenuElement extends HTMLElement {
   static observedAttributes = ["which", "lang", "open", "aria-current"];
@@ -50,14 +50,14 @@ export class MenuElement extends HTMLElement {
   connectedCallback(): void {
     if (!this.#ready) {
       adoptStyles(this.#root, STYLES);
-      this.#root.innerHTML = `<button type="button" class="opener" part="opener" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">${GEAR}<span data-label></span></button><div id="panel" class="panel" part="panel" role="dialog" tabindex="-1" hidden><slot></slot><button type="button" class="close" data-close></button></div>`;
+      this.#root.innerHTML = `<button type="button" class="opener" part="opener" aria-haspopup="dialog" aria-expanded="false" aria-controls="panel">${GEAR}<span data-label></span></button><div id="panel" class="panel float" part="panel" role="dialog" tabindex="-1" hidden><slot></slot></div>`;
       this.#root.querySelector(".opener")?.addEventListener("click", () => this.#setOpen(!this.#open, true));
-      this.#root.querySelector("[data-close]")?.addEventListener("click", () => this.#setOpen(false, true));
       this.#ready = true;
     }
     this.#stop.push(watchScheme(this));
     this.#stop.push(followLanguage(this, () => this.#paint()));
     const onKey = (event: KeyboardEvent): void => {
+      if (this.#open) this.#move(event);
       if (!this.#open || event.key !== "Escape" || event.isComposing || event.keyCode === 229) return;
       event.preventDefault();
       this.#setOpen(false, true);
@@ -114,8 +114,6 @@ export class MenuElement extends HTMLElement {
     if (text) text.textContent = label;
     const panel = this.#root.querySelector("#panel");
     panel?.setAttribute("aria-label", label);
-    const close = this.#root.querySelector("[data-close]");
-    if (close) close.textContent = words.close;
   }
 
   #setOpen(next: boolean, focus: boolean): void {
@@ -132,12 +130,23 @@ export class MenuElement extends HTMLElement {
     this.dispatchEvent(new CustomEvent<MenuToggleDetail>(EVENT, { detail: { open: next, which: parseWhich(this.getAttribute("which")) }, bubbles: true, composed: true }));
   }
 
-  /** Moves the open panel sideways to keep it 8 px inside the window. The phone sheet is not moved. */
+  /** Up, Down, Home and End move between the links and buttons the page put in the panel. */
+  #move(event: KeyboardEvent): void {
+    const at = event.target;
+    if (event.defaultPrevented || !(at instanceof Element) || !this.contains(at) || at.matches("input, select, textarea, [role=radio]")) return;
+    const rows = [...this.querySelectorAll<HTMLElement>("a[href], button:not(:disabled)")].filter((row) => row.offsetParent !== null);
+    const now = rows.indexOf(at as HTMLElement);
+    const next = { ArrowDown: now + 1, ArrowUp: now < 0 ? rows.length - 1 : now - 1, Home: 0, End: rows.length - 1 }[event.key];
+    if (next === undefined || rows.length === 0) return;
+    event.preventDefault();
+    rows.at(next % rows.length)?.focus();
+  }
+
+  /** Moves the open panel sideways to keep it 8 px inside the window. */
   #place(): void {
     const panel = this.#root.querySelector<HTMLElement>("#panel");
     if (!panel || panel.hidden) return;
     panel.style.translate = "";
-    if (getComputedStyle(panel).position === "fixed") return;
     const box = panel.getBoundingClientRect();
     const width = document.documentElement.clientWidth;
     let shift = 0;

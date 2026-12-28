@@ -14,7 +14,14 @@
     <h1>Kazoku UI <span class="sub" data-say="sub">builder</span></h1>
     <div class="tools">
       <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="build a part and copy the code" what-ja="部品を作ってコードをコピー" description="Pick a part, set its options, see it work, and copy the code that makes it, for a plain page, a bundler or a framework." description-ja="部品を選んで設定し、動きを確かめて、そのコードをコピーできます。ふつうのページにも、バンドラーにも、フレームワークにも使えるコードです。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>

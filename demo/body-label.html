@@ -23,7 +23,14 @@
   <header class="top">
     <h1>Kazoku UI <span class="sub">a name on the globe</span></h1>
     <div class="tools">
-      <kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
     </div>
     <kazoku-page-header name="Kazoku UI" what="a name on the globe" what-ja="天体に書く名前" description="A body's name written on its globe, turning with it: in four styles, printed once, twice or all the way round, at the equator or near a pole, or always facing the reader." description-ja="天体の名前を、その球の表面に書いて、いっしょに回します。見た目は4種類から選べます。名前は1回・2回・ぐるりと一周、場所は赤道か極の近くにでき、いつも見る人のほうを向けることもできます。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   </header>

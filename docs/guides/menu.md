@@ -2,18 +2,20 @@
 title: A settings menu
 section: how-to
 order: 28
-description: One button that opens a panel of the page's own controls. On a phone the panel is a bottom sheet.
+description: One button that opens a panel of the page's own controls.
 ---
 
 `<kazoku-menu>` is one button, 36 px tall with a mouse and 44 px for touch. Put the page's own controls inside it, such as a theme switch, a help switch or a link, and the button opens them in a panel. Each control keeps its own address parameter and stored value. `MenuElement` is the class and `defineMenu` registers the tag.
 
-Escape, the Close button or a press outside closes the panel and returns focus to the button. Tabbing out of the panel closes it too. The panel shifts sideways to stay inside the window, and on a phone it is a bottom sheet.
+Its links and buttons are the rows of a list, and Up, Down, Home and End move between them. Escape or a press outside closes the panel and returns focus to the button. Tabbing out of the panel closes it too. The panel shifts sideways to stay inside the window.
 
 ## Use it
 
 ```html
 <kazoku-menu>
-  <p>Language, theme and help</p>
+  <kazoku-theme-switch></kazoku-theme-switch>
+  <hr>
+  <a href="docs/">Docs</a>
 </kazoku-menu>
 <kazoku-menu which="resources">
   <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>

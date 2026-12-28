@@ -3,7 +3,6 @@ export interface MenuWords {
   settings: string;
   resources: string;
   menu: string;
-  close: string;
 }
 
 export type Language = "en" | "ja" | "fr";
@@ -12,9 +11,9 @@ export type Language = "en" | "ja" | "fr";
 export type MenuWhich = "settings" | "resources" | "menu";
 
 export const WORDS: Record<Language, MenuWords> = {
-  en: { settings: "Settings", resources: "Resources", menu: "Menu", close: "Close" },
-  ja: { settings: "設定", resources: "資料", menu: "メニュー", close: "閉じる" },
-  fr: { settings: "Paramètres", resources: "Ressources", menu: "Menu", close: "Fermer" },
+  en: { settings: "Settings", resources: "Resources", menu: "Menu" },
+  ja: { settings: "設定", resources: "資料", menu: "メニュー" },
+  fr: { settings: "Paramètres", resources: "Ressources", menu: "Menu" },
 };
 
 /** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */

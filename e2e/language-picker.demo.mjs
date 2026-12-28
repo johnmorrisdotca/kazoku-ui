@@ -54,14 +54,14 @@ test("the globe, the default, opens a list of native names, with the English nam
   await expect(opener).toHaveAttribute("aria-expanded", "false");
   await expect(opener).toBeFocused();
   await opener.press("Space");
-  await expect(list.getByRole("heading")).toHaveText("Language");
+  await expect(list).toHaveAttribute("aria-label", "Language");
   await expect(list.locator('button[data-v="en"] span')).toHaveText(["English"]);
   await expect(list.locator('button[data-v="ja"] span[lang="ja"]')).toHaveText("日本語");
   await expect(list.locator('button[data-v="ja"] span[lang="en"]')).toHaveText("Japanese");
   await expect(list.locator('button[data-v="zh-tw"] span[lang="zh-tw"]')).toHaveText("繁體中文");
   await expect(list.locator('button[data-v="zh-tw"] span[lang="en"]')).toHaveText("Chinese (Taiwan)");
-  // Both names start at the same place in every row.
-  const starts = await list.locator(".group span").evaluateAll((spans) => spans.map((span) => Math.round(span.getBoundingClientRect().left)));
+  // Each language's own name starts at the same place.
+  const starts = await list.locator(".group button > span:first-child").evaluateAll((spans) => spans.map((span) => Math.round(span.getBoundingClientRect().left)));
   expect(new Set(starts).size).toBe(1);
   const box = await list.boundingBox();
   expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
@@ -78,7 +78,7 @@ test("the globe, the default, opens a list of native names, with the English nam
   expect(await heard(page)).toEqual([{ lang: "ja", previous: "en", reason: "user" }, { lang: "ja", previous: "en", reason: "external" }]);
 
   await japanese.press("Enter");
-  await expect(list.getByRole("heading")).toHaveText("Language / 言語");
+  await expect(list).toHaveAttribute("aria-label", "Language / 言語");
   await page.keyboard.press("Escape");
   await expect(list).toBeHidden();
   await expect(japanese).toBeFocused();
@@ -90,7 +90,7 @@ test("the globe, the default, opens a list of native names, with the English nam
   await expect(picker.getByRole("button", { name: "ZH-HANT, Language" })).toHaveText("ZH-HANT");
 });
 
-test("the list opens where the Menu's panel does: under its own button, or as a sheet from the bottom on a phone", async ({ page }) => {
+test("the list opens where the Menu's panel does, under its own button, as wide as its words and inside the window", async ({ page }) => {
   await page.goto("/family-look.html");
   const header = page.locator("header").first();
   const opener = header.locator(`${PICKER} .opener`);
@@ -100,20 +100,36 @@ test("the list opens where the Menu's panel does: under its own button, or as a 
     await button.click();
     await expect(panel).toBeVisible();
     const [from, to] = [await button.boundingBox(), await panel.boundingBox()];
-    const { width, height } = page.viewportSize();
-    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel.getByRole("button", { name: "Close" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
-    return width <= 700
-      ? { left: Math.round(to.x), right: Math.round(width - to.x - to.width), bottom: Math.round(height - to.y - to.height) }
-      : { gap: Math.round(to.y - from.y - from.height), right: Math.round(to.x + to.width - from.x - from.width) };
+    expect(to.x).toBeGreaterThanOrEqual(7.5);
+    expect(to.x + to.width).toBeLessThanOrEqual(page.viewportSize().width);
+    // The right edges line up, unless the list would leave the window on the left.
+    if (to.x > 8.5) expect(Math.abs(to.x + to.width - from.x - from.width)).toBeLessThanOrEqual(1);
+    return { gap: Math.round(to.y - from.y - from.height), width: Math.round(to.width) };
   };
-  const expected = await place(menu.locator(".opener"), menu.locator("#panel"));
-  expect(await place(opener, list)).toEqual(expected);
+  const menuAt = await place(menu.locator(".opener"), menu.locator("#panel"));
+  const listAt = await place(opener, list);
+  expect(listAt.gap).toBe(menuAt.gap);
+  expect(listAt.width).toBeLessThanOrEqual(260);
   await page.evaluate(() => window.scrollTo(0, 60));
-  expect(await place(opener, list)).toEqual(expected);
+  expect(await place(opener, list)).toEqual(listAt);
 });
 
-test("the list keeps its English title word with a custom label", async ({ page }) => {
+test("the list is under its button from the first frame, not beside it and then moved", async ({ page }) => {
+  await page.goto("/family-look.html");
+  const [first, later] = await page.locator(`header ${PICKER}`).first().evaluate(async (picker) => {
+    const left = () => Math.round(picker.shadowRoot.querySelector("#languages").getBoundingClientRect().left);
+    picker.shadowRoot.querySelector(".opener").click();
+    const at = left();
+    await new Promise((done) => setTimeout(done, 200));
+    return [at, left()];
+  });
+  expect(Math.abs(first - later)).toBeLessThanOrEqual(1);
+});
+
+test("the list is named in English and with a custom label", async ({ page }) => {
   await page.goto("/family-look.html");
   const picker = page.locator(`${PICKER}:not([inline])`);
   const opener = picker.getByRole("button", { name: "EN, Language" });
@@ -121,8 +137,8 @@ test("the list keeps its English title word with a custom label", async ({ page 
   await picker.evaluate((element) => { element.words = { group: "Pick one" }; });
   await opener.click();
   const list = picker.getByRole("dialog");
-  await expect(list.getByRole("heading")).toHaveText("Language / Pick one");
-  await list.getByRole("button", { name: "Close" }).click();
+  await expect(list).toHaveAttribute("aria-label", "Language / Pick one");
+  await page.keyboard.press("Escape");
   await expect(list).toBeHidden();
 });
 
