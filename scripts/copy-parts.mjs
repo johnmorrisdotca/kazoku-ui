@@ -8,3 +8,4 @@ for (const part of PARTS) {
   for (const file of readdirSync(join("src", part)).filter((name) => /\.(mjs|d\.mts|json)$/.test(name))) cpSync(join("src", part, file), join("dist", part, file));
 }
 cpSync(join("src", "family-style", "family.css"), join("dist", "family.css"));
+cpSync(join("src", "react", "react.css"), join("dist", "react.css"));

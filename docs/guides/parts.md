@@ -61,3 +61,4 @@ Each part has its own subpath. The table does not list them all; the [API refere
 | `@johnmorrisdotca/kazoku-ui/choice-buttons` | The options, keyboard handling, labels and `choiceFromSelect`, which replaces a `<select>` with the buttons. Can be imported on a server. |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons/element` | The `ChoiceButtonsElement` class (needs a browser). |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons/define` | Registers `<kazoku-choice-buttons>` if the tag is not already registered. |
+| `@johnmorrisdotca/kazoku-ui/react` | Radix UI with the family's look, for a site built with React: `Button`, `ToggleGroup`, `Tabs`, `Menu`, `Select`, `Input`, `Switch`, `Dialog` and `Tooltip`. React and Radix UI are optional peers. |

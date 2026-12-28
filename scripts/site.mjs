@@ -1,5 +1,6 @@
 // Builds the static demo for GitHub Pages into ./site: the page, its script and styles, and the compiled library beside them.
 import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { build } from "esbuild";
 import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles, plexLicences } from "./fonts.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
@@ -21,6 +22,9 @@ for (const file of ["three.module.js", "three.core.js"]) cpSync(`node_modules/th
 // The collection picker's "Did you mean" (the demo's import map points here).
 cpSync("node_modules/@johnmorrisdotca/ludishtein/dist", "site/vendor/ludishtein", { recursive: true, filter: (from) => !/\.d\.ts$/.test(from) });
 await demoModels("site/vendor/models");
+// The page of the React parts: React and Radix UI in one file, for the demo only.
+await build({ entryPoints: ["demo/react.jsx"], bundle: true, minify: true, format: "esm", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, outfile: "site/react.js", logLevel: "warning" });
+rmSync("site/react.jsx");
 // The demo's fonts (IBM Plex, SIL OFL 1.1), from the demo's own address.
 mkdirSync("site/fonts", { recursive: true });
 writeFileSync("site/fonts/plex.css", plexCss());

@@ -559,6 +559,12 @@
       "import": "./dist/docs-site/index.mjs",
       "default": "./dist/docs-site/index.mjs"
     },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js",
+      "default": "./dist/react/index.js"
+    },
+    "./react.css": "./dist/react.css",
     "./biome.json": "./biome.json"
   },
   "files": [
@@ -575,11 +581,14 @@
     "@johnmorrisdotca/ludishtein": "^1.1.0"
   },
   "peerDependencies": {
-    "three": ">=0.160.0",
-    "marked": ">=15.0.0",
-    "typescript": ">=5.0.0",
     "esbuild": ">=0.25.0",
-    "pagefind": ">=1.0.0"
+    "marked": ">=15.0.0",
+    "pagefind": ">=1.0.0",
+    "radix-ui": ">=1.6.0",
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0",
+    "three": ">=0.160.0",
+    "typescript": ">=5.0.0"
   },
   "peerDependenciesMeta": {
     "three": {
@@ -595,6 +604,15 @@
       "optional": true
     },
     "pagefind": {
+      "optional": true
+    },
+    "radix-ui": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
       "optional": true
     }
   },
@@ -628,10 +646,15 @@
     "@johnmorrisdotca/wakusei-planets": "1.5.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.0.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "^0.28.0",
     "marked": "^18.0.0",
     "pagefind": "^1.5.2",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "three": "0.186.1",
     "typescript": "^5.9.0",
     "vitest": "5.1.2"

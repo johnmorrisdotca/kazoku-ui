@@ -224,6 +224,7 @@ A part with a custom element has two more subpaths, not listed in the table: `/e
 | `@johnmorrisdotca/kazoku-ui/address-state` | Choices stored in the address: read, write and subscribe to URL parameters with `replaceState`. No custom element. Can be imported on a server.<br>`replaceState` を使い、選択をアドレスに保存します。URL パラメーターの読み書きと変更の購読ができます。要素はなく、サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/recent-searches` | History parsing, filtering, deduplication and labels. Can be imported on a server.<br>履歴の読み取り、絞り込み、重複の除去、ラベルです。サーバーでも読み込めます。 |
 | `@johnmorrisdotca/kazoku-ui/choice-buttons` | The options, the keyboard handling, the labels and `choiceFromSelect`, which replaces a `<select>` with the buttons. Can be imported on a server.<br>選択肢、キーでの選択の移動、ラベル、`<select>` をボタンに置き換える `choiceFromSelect` です。サーバーでも読み込めます。 |
+| `@johnmorrisdotca/kazoku-ui/react` | Radix UI with the family's look, for React. Styles: `react.css`.<br>React 用の、ファミリーの見た目を付けた Radix UI です。スタイルは `react.css` です。 |
 
 ## Size / サイズ
 
@@ -356,6 +357,7 @@ Each part has its own subpath, with three files: the pure code, the element and 
 | [The interface parts](docs/guides/interface.md)<br>[インターフェース部品](docs/guides/ja/interface.md) | The shared interface parts<br>共通のインターフェース部品 |
 | [Options window](docs/guides/options-window.md)<br>[オプションの窓](docs/guides/ja/options-window.md) | A small floating window for a package's controls<br>パッケージの操作を入れる小さな窓 |
 | [Page header and credits](docs/guides/page-frame.md)<br>[ページの見出しとクレジット](docs/guides/ja/page-frame.md) | The page header and credits<br>ページの見出しとクレジット |
+| [Buttons and menus for React](docs/guides/react.md)<br>[React 用のボタンとメニュー](docs/guides/ja/react.md) | Radix UI with the family's look<br>ファミリーの見た目を付けた Radix UI |
 | [A flat pan and zoom](docs/guides/pan-zoom.md)<br>[平面のパン／ズーム](docs/guides/ja/pan-zoom.md) | Pan and zoom for flat charts and maps<br>平面の図や地図の移動とズーム |
 | [Replay bar](docs/guides/replay-bar.md)<br>[リプレイバー](docs/guides/ja/replay-bar.md) | Play, pause and repeat<br>再生、一時停止、くり返し |
 | [Stack layout](docs/guides/stack-layout.md)<br>[カードの山の配置](docs/guides/ja/stack-layout.md) | The positions of the cards in a stack<br>カードの山の配置 |

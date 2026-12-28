@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Kazoku UI: buttons and menus for React</title>
+  <meta name="description" content="Radix UI with the family's look, for sites built with React." />
+  <link rel="stylesheet" href="dist/family.css" />
+  <link rel="stylesheet" href="dist/react.css" />
+  <style>
+    .part { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 18px 0; border-top: 1px solid var(--rule); }
+    .part h2 { margin: 0; font-size: 1rem; }
+    .part > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+    @media (max-width: 600px) { .part { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kazoku UI <span class="sub">for React</span></h1>
+  <kazoku-page-header name="Kazoku UI" what="buttons and menus for React" what-ja="React 用のボタンとメニュー" description="Radix UI with the family's look, for sites built with React." description-ja="React で作るサイトのための、ファミリーの見た目を付けた Radix UI です。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  <div id="parts"></div>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. The parts on this page are Radix UI (WorkOS), also MIT-licensed." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページの部品に使っているRadix UI（WorkOS）も、MITライセンスです。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="react.js"></script>
+</body>
+</html>
