@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-29
+
 ### Added
 
 - **Tabs with paths.** `withFamilyTabs` and `familyTabs` take `paths: true`: each tab gets a page of its own, `how/` instead of `#how`, with its own title. `familyTabPages` writes the pages. Without it, nothing changes. / **タブごとのページ。** `withFamilyTabs` と `familyTabs` に `paths: true` を付けると、タブのアドレスが `#how` から `how/` に変わり、タブごとに専用のタイトルを持つページができます。ページは `familyTabPages` で書き出します。付けなければ、これまでと同じです。
