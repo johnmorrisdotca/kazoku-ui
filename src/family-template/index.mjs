@@ -596,9 +596,9 @@ export function familyUse({ id, html = "", docs = "docs/index.html", api }) {
 
 /**
  * The page's tabs and their content, in the order of its kind (FAMILY_TABS). `panels` has the HTML of each tab, by tab id; "more" is written here if it is not given.
- * `own` adds the site's own views before "more": [{ id, en, ja }], each with its panel. Each tab has its own address (#how).
+ * `own` adds the site's own views before "more": [{ id, en, ja }], each with its panel. Each tab has its own address: #how, or with `paths` a page of its own, how/ (familyTabPages writes them).
  */
-export function familyTabs({ id, panels, own = [], cards }) {
+export function familyTabs({ id, panels, own = [], cards, paths = false }) {
   const group = groupOf(id);
   const kind = FAMILY_TABS[group.id];
   const content = { more: familyMore({ id, cards }), ...panels };
@@ -611,9 +611,9 @@ export function familyTabs({ id, panels, own = [], cards }) {
   const shown = order.filter((tab) => content[tab]?.trim());
   // The games' four tabs fit a phone; the other kinds' names are longer, so there the tab with the rest of the kind says "More".
   const label = (tab) => (tab === "more" && group.id !== "games" ? `><span class="fam-long"${both(names[tab].en, names[tab].ja)}</span><span class="fam-short"${both("More", "その他")}</span>` : both(names[tab].en, names[tab].ja));
-  const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="#${tab}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${label(tab)}</a>`).join("");
+  const bar = shown.map((tab, index) => `<a role="tab" id="tab-${tab}" href="${!paths ? `#${tab}` : index === 0 ? "./" : `${tab}/`}" aria-controls="${tab}" aria-selected="${index === 0}"${index === 0 ? "" : ` tabindex="-1"`}${label(tab)}</a>`).join("");
   const bodies = shown.map((tab, index) => `<section class="fam-page" role="tabpanel" id="${tab}" aria-labelledby="tab-${tab}"${index === 0 ? "" : " hidden"}>\n${content[tab]}\n</section>`).join("\n");
-  return `<div class="fam-site" data-family-tabs>
+  return `<div class="fam-site" data-family-tabs${paths ? `="paths"` : ""}>
 <div class="fam-tabs" role="tablist">${bar}</div>
 ${bodies}
 </div>`;
@@ -622,8 +622,9 @@ ${bodies}
 /**
  * The page with its tabs written in. The page's source holds each tab's content between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a line that names the tab:
  * `<!--tab:play-->`. The content of "use" goes under the install line and links that every package has. `docs` and `api` are the addresses of the guides and the API reference; a site without guides passes `docs: null`.
+ * With `paths`, the page also gets a <base>, so that its links and files still resolve when the address has moved to how/.
  */
-export function withFamilyTabs(html, { id, own, cards, docs, api }) {
+export function withFamilyTabs(html, { id, own, cards, docs, api, paths = false }) {
   const found = /<!--family:tabs-->([\s\S]*?)<!--\/family:tabs-->/.exec(html);
   if (found === null) throw new Error(`${id}'s page has no <!--family:tabs--> … <!--/family:tabs-->`);
   const parts = found[1].split(/<!--tab:([\w-]+)-->/);
@@ -631,7 +632,30 @@ export function withFamilyTabs(html, { id, own, cards, docs, api }) {
   const panels = {};
   for (let at = 1; at < parts.length; at += 2) panels[parts[at]] = parts[at + 1].trim();
   for (const tab of ["use", "download"]) if (FAMILY_TABS[groupOf(id).id].includes(tab)) panels[tab] = familyUse({ id, html: panels[tab], docs, api });
-  return html.replace(found[0], () => familyTabs({ id, panels, own, cards }));
+  const page = html.replace(found[0], () => familyTabs({ id, panels, own, cards, paths }));
+  if (!paths) return page;
+  if (!/<head>(?:(?!<base\b)[\s\S])*?<\/head>/.test(page)) throw new Error(`${id}'s page needs a <head> without a <base> of its own, for tabs with paths`);
+  return page.replace("<head>", `<head>\n    <base href="./" />`);
+}
+
+/**
+ * The pages of a site whose tabs have paths, from its finished front page (withFamilyTabs with `paths`): [{ tab, path, html }], one for each tab but the first.
+ * Write each at `path` + "index.html" in the built site, before the site map. Each page opens on its own tab and has its own title.
+ */
+export function familyTabPages(html) {
+  if (!html.includes(`data-family-tabs="paths"`)) throw new Error("the page's tabs have no paths: pass paths: true to withFamilyTabs");
+  if (!html.includes(`<base href="./" />`)) throw new Error("the page has no <base href=\"./\" />");
+  const tabs = [...html.matchAll(/<a role="tab" id="tab-([\w-]+)"[^>]*>(?:<span class="fam-long"[^>]*>)?([^<]+)</g)].map(([, id, name]) => ({ id, name }));
+  return tabs.slice(1).map(({ id: tab, name }) => ({
+    tab,
+    path: `${tab}/`,
+    html: html
+      .replace(`<base href="./" />`, `<base href="../" />`)
+      .replace(/<title>/, () => `<title>${name} · `)
+      .replace(/(<meta property="og:title" content=")/, (start) => `${start}${name} · `)
+      .replace(/(<a role="tab" id="tab-([\w-]+)"[^>]*?) aria-selected="(?:true|false)"(?: tabindex="-1")?/g, (_all, start, id) => `${start} aria-selected="${id === tab}"${id === tab ? "" : ` tabindex="-1"`}`)
+      .replace(/(<section class="fam-page" role="tabpanel" id="([\w-]+)" aria-labelledby="[^"]*")(?: hidden)?>/g, (_all, start, id) => `${start}${id === tab ? "" : " hidden"}>`),
+  }));
 }
 
 /** The pictures over each kind in the footer, in the footer's order: the games have two, over their two columns of names. */
@@ -712,6 +736,17 @@ export const FAMILY_SCRIPT = `(function familyText() {
   if (box === null) return;
   var bar = box.querySelector("[role=tablist]");
   var tabs = Array.prototype.slice.call(bar.querySelectorAll("[role=tab]"));
+  var paths = box.getAttribute("data-family-tabs") === "paths";
+  // With paths, the tab whose address the page's own begins with: the longest one, so that a page below the first tab's keeps the first.
+  // A page that opens something over a tab, at an address of its own, keeps the address beneath it in history.state.under.
+  var byPath = function () {
+    var under = history.state === null ? undefined : history.state.under;
+    var here = typeof under === "string" ? new URL(under, location.href).pathname : location.pathname;
+    return tabs.reduce(function (best, tab) {
+      var path = new URL(tab.href).pathname;
+      return here.indexOf(path) === 0 && path.length > new URL(best.href).pathname.length ? tab : best;
+    }, tabs[0]);
+  };
   var open = function (tab) {
     if (tab.getAttribute("aria-selected") === "true") return;
     tabs.forEach(function (one) {
@@ -727,11 +762,12 @@ export const FAMILY_SCRIPT = `(function familyText() {
   };
   // The address names a tab, or something inside one: that tab opens.
   var follow = function (first) {
+    if (paths) open(byPath());
     var name = "";
     try { name = decodeURIComponent(location.hash.slice(1)); } catch (error) { /* Not a name: the first tab stays. */ }
     var target = name === "" ? null : document.getElementById(name);
     var page = target === null ? null : target.closest(".fam-page");
-    if (page === null || !box.contains(page)) { if (name === "" && !first) open(tabs[0]); return; }
+    if (page === null || !box.contains(page)) { if (name === "" && !first && !paths) open(tabs[0]); return; }
     open(document.getElementById("tab-" + page.id));
     if (target !== page) target.scrollIntoView();
   };
@@ -739,7 +775,7 @@ export const FAMILY_SCRIPT = `(function familyText() {
     tab.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (tab.getAttribute("aria-selected") !== "true") history.pushState(history.state, "", tab.getAttribute("href"));
+      if (tab.getAttribute("aria-selected") !== "true") history.pushState(paths ? null : history.state, "", paths ? tab.href + location.search : tab.getAttribute("href"));
       open(tab);
     });
     tab.addEventListener("keydown", function (event) {
@@ -751,6 +787,13 @@ export const FAMILY_SCRIPT = `(function familyText() {
       next.focus({ preventScroll: true });
       next.click();
     });
+  });
+  // The page's <base> would send a link to a place on this page (#rules) to the front page.
+  if (paths) document.addEventListener("click", function (event) {
+    var link = event.target.closest === undefined ? null : event.target.closest("a[href^='#']");
+    if (link === null || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    location.hash = link.getAttribute("href");
   });
   globalThis.addEventListener("hashchange", function () { follow(false); });
   globalThis.addEventListener("popstate", function () { follow(false); });

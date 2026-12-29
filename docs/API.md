@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.2.1, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.3.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -11792,10 +11792,10 @@ function familyCssPath(): string;
 
 ## `@johnmorrisdotca/kazoku-ui/family-template`
 
-30 values and 7 types.
+31 values and 7 types.
 
 ```js
-import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_SLOGAN, FAMILY_SLOGAN_JA, FAMILY_TAB_NAMES, FAMILY_TABS, FAMILY_TABS_OPTIONAL, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyGroupsFor, familyHead, familyHeader, familyMissing, familyMore, familyRepo, familySite, familyTabs, familyUnreviewed, familyUse, withFamilyTabs } from '@johnmorrisdotca/kazoku-ui/family-template';
+import { FAMILY, FAMILY_APPS, FAMILY_CLOTHS, FAMILY_EMBED_BUILDER_WORDS, FAMILY_GROUPS, FAMILY_NOT_ON_NPM, FAMILY_NOT_SITES, FAMILY_PITCH, FAMILY_PITCH_JA, FAMILY_SCRIPT, FAMILY_SLOGAN, FAMILY_SLOGAN_JA, FAMILY_TAB_NAMES, FAMILY_TABS, FAMILY_TABS_OPTIONAL, FAMILY_TEMPLATE_VERSION, FAMILY_WORDS, familyEmbedBuilder, familyFooter, familyGroupsFor, familyHead, familyHeader, familyMissing, familyMore, familyRepo, familySite, familyTabPages, familyTabs, familyUnreviewed, familyUse, withFamilyTabs } from '@johnmorrisdotca/kazoku-ui/family-template';
 ```
 
 ### FAMILY
@@ -12006,12 +12006,20 @@ function familyRepo(id: string): string;
 function familySite(id: string): string;
 ```
 
+### familyTabPages
+
+*function*. The pages of a site whose tabs have paths, from its finished front page: one for each tab but the first, opened on that tab, with its own title.
+
+```ts
+function familyTabPages(html: string): { tab: string; path: string; html: string }[];
+```
+
 ### familyTabs
 
 *function*. The page's tabs and their content, in the order of the package's kind. A tab of the kind without content is an error, except those in `FAMILY_TABS_OPTIONAL`.
 
 ```ts
-function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string }): string;
+function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string; paths?: boolean }): string;
 ```
 
 ### familyUnreviewed
@@ -12035,7 +12043,7 @@ function familyUse(options: { id: string; html?: string; docs?: string | null; a
 *function*. The page with its tabs written in: each tab's content is in the page's source between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a `<!--tab:play-->` line.
 
 ```ts
-function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string }): string;
+function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string; paths?: boolean }): string;
 ```
 
 ### FamilyGroup
