@@ -162,10 +162,10 @@ const EVENT = "kazoku-viewchange";
 
 ### formatAddress
 
-*function*. Returns a query string (with its `?`, or empty) that stores `choices` and keeps every other parameter of `search`. A choice at its starting value is left out, so an unchanged view has a plain address. Set `leaveYaw` while the view turns by itself to leave the angle, tilt and roll in the address as they are (they would change every frame). `startZoom` is the zoom the view opens at (1, Fit, unless the page starts elsewhere). `startPace` is the pace the page starts at (1 unless the page sets another). Only that pace is left out, so a page that starts at 1440 still stores a chosen 1.
+*function*. Returns a query string (with its `?`, or empty) that stores `choices` and keeps every other parameter of `search`. A choice at its starting value is left out, so an unchanged view has a plain address. Set `leaveYaw` while the view turns by itself to leave the angle, tilt and roll in the address as they are (they would change every frame). `startZoom` is the zoom the view opens at (1, Fit, unless the page starts elsewhere). `startPace` is the pace the page starts at (1 unless the page sets another). Only that pace is left out, so a page that starts at 1440 still stores a chosen 1. `starts` gives the page's starting axis and directions for Tilt and Roll. By default these are `angle` and `right`.
 
 ```ts
-function formatAddress(search: string, choices: AddressChoices, keys?: AddressKeys, leaveYaw?: boolean, startZoom?: number, startPace?: number): string;
+function formatAddress(search: string, choices: AddressChoices, keys?: AddressKeys, leaveYaw?: boolean, startZoom?: number, startPace?: number, starts?: Pick<AddressChoices, "axis" | "tiltDirection" | "rollDirection">): string;
 ```
 
 ### languageOf
@@ -378,10 +378,13 @@ const TILT_ACROSS = 60;
 
 ### tumbleRates
 
-*function*. Degrees a second for a tumble. The three rates differ, and each drifts on its own incommensurate wave, so the motion does not repeat. `speed` is the size of the angle's rate. A sign below 0 reverses that axis.
+*function*. Degrees a second for a tumble. The three rates differ, and each drifts on its own incommensurate wave, so the motion does not repeat. `speed` is the size of the angle's rate. Tilt and Roll use it too unless given separate speeds. A sign below 0 reverses that axis.
 
 ```ts
-function tumbleRates(seconds: number, speed: number, signs: TumbleSigns): TumbleSigns;
+function tumbleRates(seconds: number, speed: number, signs: TumbleSigns, speeds?: {
+    tiltSpeed?: number;
+    rollSpeed?: number;
+}): TumbleSigns;
 ```
 
 ### TURN_ACROSS
@@ -573,12 +576,15 @@ interface AddressChoices {
     yaw: number;
     tilt: number;
     zoom: number;
-    /** The auto-turn speed as a multiple of the element's `speed`: the number on the selected button. */
+    /** Angle's auto-turn speed as a multiple of the element's `speed`. */
     pace?: number;
+    /** The speeds for Tilt and Roll. Omit to keep a key, or pass `null` to remove it. */
+    tiltPace?: number | null;
+    rollPace?: number | null;
     /** The Auto-turn direction. `formatAddress` writes a direction, removes the key for `null` (the page's own starting direction), and leaves the key unchanged when this is omitted. */
     direction?: Direction | null;
     roll?: number;
-    /** The axis of Auto-turn. `angle`, the default, is left out of the address. When omitted, the key is unchanged. */
+    /** The axis of Auto-turn. The starting axis is left out of the address. When omitted, the key is unchanged. */
     axis?: TurnAxis | null;
     /** Tilt's direction. `null` removes it from the address; when omitted, the key is unchanged. */
     tiltDirection?: Direction | null;
@@ -610,6 +616,9 @@ interface AddressKeys {
     tiltDirection?: string;
     /** The key for the direction of roll's auto-turn. `rollDirection` by default. */
     rollDirection?: string;
+    /** The keys for the tilt and roll speeds. `tiltPace` and `rollPace` by default. */
+    tiltPace?: string;
+    rollPace?: string;
 }
 ```
 
@@ -838,6 +847,9 @@ interface ViewController {
     tiltSign: number;
     /** Roll's direction (1 or -1) while `turnAxis` is `all`. */
     rollSign: number;
+    /** The speeds for Tilt and Roll in a tumble, before the drift. Each defaults to the size of `speed`. */
+    tiltSpeed?: number;
+    rollSpeed?: number;
     readonly limits: Limits;
     /** Selector for what a pointer press ignores inside the view (see `ViewControllerOptions.ignore`). Can be changed at any time. */
     ignore: string;
@@ -921,6 +933,9 @@ interface ViewControllerOptions {
     turnable?: boolean;
     /** The speed of the automatic turn in degrees a second. The default is `TURN_SPEED` (12, one turn in 30 seconds). The sign gives the direction of the active axis. */
     speed?: number;
+    /** Speeds in degrees a second for Tilt and Roll in a tumble. Each defaults to the size of `speed`. */
+    tiltSpeed?: number;
+    rollSpeed?: number;
     /** The axis of the automatic turn. `angle` (yaw) by default. */
     turnAxis?: TurnAxis;
     limits?: Partial<Limits>;
@@ -1084,7 +1099,7 @@ const TAG = "kazoku-view-controls";
 
 ### ViewControlsElement
 
-*class*. Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1 is the scene's natural size). `fit-scale` (the page's drawing scale at Fit, zoom 1). `ignore` (a selector for what a pointer press ignores inside the view; buttons, links and form controls by default). `autoplay` (turn by itself from the start, unless the user prefers reduced motion). `autoplay-for` (stop the turn after this many seconds, whether `autoplay`, the Play button, a direction, pace or axis button, or `play()` started it). `speed` (degrees a second at a pace of 1; a negative value turns left). `direction` (`left` or `right`, the Auto-turn direction. The user's choice, from the Left and Right buttons or the address, is written here and stored in the address as `direction`. The turn continues from the current angle at the same speed). `pace` (the auto-turn speed as a multiple of `speed`, 1 by default. The user's choice, from the buttons or the opening address, is written here and stored in the address as `pace`). `paces` (the speeds on the buttons, `0.125 0.25 0.5 1` by default). `anchor` (`x,y`, the point the zoom buttons and keys zoom about, in pixels from the view's centre at Fit). `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips). `controls` (`basic`, the default, or `advanced`, which controls are shown. Both show the zoom readout, and the speed while the view turns. The user's choice with the More button is stored in localStorage, under `kazoku-view-controls` or the key `storage` names, and takes precedence). `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`, where the controls sit. All but classic have the zoom slider). `stop-turn` (a press, the wheel or a key on the view stops the automatic turn). `double-press` (`off` disables the double-click and double-tap zoom; otherwise the view fires a cancelable `kazoku-doublepress` and then zooms to 2× and back). `immersive` (a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling). `zooming` (`always`, the default, `focus` (the wheel zooms only once the view has focus), `buttons` (no wheel or pinch) or `none` (no user zoom, and no zoom controls)). `tilt-step` (round a drag's tilt to a multiple of this many degrees). `object-size` (`w,h`, the object's size at Fit in pixels if it is smaller than the view, so a pan keeps a quarter of it in view). `free-pan` (the view moves at any zoom, including zoomed out, by up to this fraction of its size either way; a bare attribute means 0.5; for a 3D space whose zoom is far below 1). `grab-radius` (exact grab: the on-screen radius of the object in pixels, or `fit`; a drag then keeps the touched point under the pointer). `flat` (the view cannot turn). `tilt-max`, `zoom-min`, `zoom-max`. `address` (store the choices in the page's address). `address-keys` (`yaw:a,tilt:b`). `theme` (light or dark). `overlay` (sit over the bottom of a positioned parent). `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving. It does not change the angle, and a still view requests no frames).
+*class*. Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1 is the scene's natural size). `fit-scale` (the page's drawing scale at Fit, zoom 1). `ignore` (a selector for what a pointer press ignores inside the view; buttons, links and form controls by default). `autoplay` (turn by itself from the start, unless the user prefers reduced motion). `autoplay-for` (stop the turn after this many seconds, whether `autoplay`, the Play button, a direction, pace or axis button, or `play()` started it). `speed` (degrees a second at a pace of 1; a negative value turns left). `direction` (`left` or `right`, the Auto-turn direction. The user's choice, from the Left and Right buttons or the address, is written here and stored in the address as `direction`. The turn continues from the current angle at the same speed). `pace` (the auto-turn speed as a multiple of `speed`, 1 by default. The user's choice, from the buttons or the opening address, is written here and stored in the address as `pace`). `paces` (the speeds on the buttons, `0.125 0.25 0.5 1` by default). `axis` (`angle`, `tilt`, `roll` or `all`). `roll` and `roll-max` (the starting roll and its limit). `tilt-direction` and `roll-direction` (left or right). `tilt-pace` and `roll-pace` (the speeds for those axes, starting at `pace` unless set separately). `pace-labels="multipliers"` shows 0.5×, 1× and 2× in More, or the steps in `paces`. `anchor` (`x,y`, the point the zoom buttons and keys zoom about, in pixels from the view's centre at Fit). `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips). `controls` (`basic`, the default, or `advanced`, which controls are shown. Both show the zoom readout, and the speed while the view turns. The user's choice with the More button is stored in localStorage, under `kazoku-view-controls` or the key `storage` names, and takes precedence). `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`, where the controls sit. All but classic have the zoom slider). `stop-turn` (a press, the wheel or a key on the view stops the automatic turn). `double-press` (`off` disables the double-click and double-tap zoom; otherwise the view fires a cancelable `kazoku-doublepress` and then zooms to 2× and back). `immersive` (a plain wheel zooms about the pointer, and a finger drag turns and tips instead of scrolling). `zooming` (`always`, the default, `focus` (the wheel zooms only once the view has focus), `buttons` (no wheel or pinch) or `none` (no user zoom, and no zoom controls)). `tilt-step` (round a drag's tilt to a multiple of this many degrees). `object-size` (`w,h`, the object's size at Fit in pixels if it is smaller than the view, so a pan keeps a quarter of it in view). `free-pan` (the view moves at any zoom, including zoomed out, by up to this fraction of its size either way; a bare attribute means 0.5; for a 3D space whose zoom is far below 1). `grab-radius` (exact grab: the on-screen radius of the object in pixels, or `fit`; a drag then keeps the touched point under the pointer). `flat` (the view cannot turn). `tilt-max`, `zoom-min`, `zoom-max`. `address` (store the choices in the page's address). `address-keys` (`yaw:a,tilt:b`). `theme` (light or dark). `overlay` (sit over the bottom of a positioned parent). `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving. It does not change the angle, and a still view requests no frames).
 
 ```ts
 class ViewControlsElement extends HTMLElement {
