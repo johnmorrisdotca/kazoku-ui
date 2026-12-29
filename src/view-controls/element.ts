@@ -277,7 +277,8 @@ export class ViewControlsElement extends HTMLElement {
       if (value !== null && Number.isFinite(Number(value))) c.set({ [name]: Number(value) });
     } else if (name === "axis") {
       if (this.#writing) return;
-      this.#starts.axis = this.#axis = parseAxis(value) ?? "angle";
+      this.#axis = parseAxis(value) ?? "angle";
+      this.#starts.axis = this.#axis;
       this.#speed();
       this.#show();
     } else if (name === "zoom") c.setStartZoom(this.#startZoom());
@@ -299,15 +300,21 @@ export class ViewControlsElement extends HTMLElement {
     } else if (name === "direction") {
       if (this.#writing) return;
       this.#pageDirection = parseDirection(value) ?? null;
-      this.#start = this.#direction = this.#startDirection();
+      this.#direction = this.#startDirection();
+      this.#start = this.#direction;
       this.#speed();
       this.#show();
     }
     else if (name === "tilt-direction" || name === "roll-direction") {
       if (this.#writing) return;
       const way = parseDirection(value) ?? "right";
-      if (name === "tilt-direction") this.#starts.tiltDirection = this.#tiltWay = way;
-      else this.#starts.rollDirection = this.#rollWay = way;
+      if (name === "tilt-direction") {
+        this.#tiltWay = way;
+        this.#starts.tiltDirection = this.#tiltWay;
+      } else {
+        this.#rollWay = way;
+        this.#starts.rollDirection = this.#rollWay;
+      }
       this.#speed();
       this.#show();
     }
@@ -572,8 +579,8 @@ export class ViewControlsElement extends HTMLElement {
     if (this.#axis === "tilt" || this.#axis === "all") this.#tiltPace = pace;
     if (this.#axis === "roll" || this.#axis === "all") this.#rollPace = pace;
     // Keep the other axes at their old speeds when a change to Angle would move them too.
-    if (this.#axis === "tilt" || this.#axis === "all" || this.#tiltPace !== this.#pace) this.#writeAttribute("tilt-pace", String(this.#tiltPace));
-    if (this.#axis === "roll" || this.#axis === "all" || this.#rollPace !== this.#pace) this.#writeAttribute("roll-pace", String(this.#rollPace));
+    this.#writeAttribute("tilt-pace", this.#startTiltPace === undefined && this.#tiltPace === this.#pace ? null : String(this.#tiltPace));
+    this.#writeAttribute("roll-pace", this.#startRollPace === undefined && this.#rollPace === this.#pace ? null : String(this.#rollPace));
     this.#speed();
     this.#show();
     if (this.hasAttribute("address")) this.#save();

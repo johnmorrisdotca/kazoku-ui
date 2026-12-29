@@ -145,6 +145,7 @@ test("the three multiplier buttons keep each axis's speed through a tumble and a
   await expect(bar).toHaveAttribute("roll-pace", "2");
   await button(page, "axis-all").click();
   expect(await rate()).toBe(6);
+  expect(await bar.evaluate((el) => [el.controller.tiltSpeed, el.controller.rollSpeed])).toEqual([12, 24]);
   await expect.poll(() => {
     const params = new URL(page.url()).searchParams;
     return ["axis", "pace", "tiltPace", "rollPace", "tiltDirection", "speed"].map((key) => params.get(key));
@@ -162,12 +163,30 @@ test("the three multiplier buttons keep each axis's speed through a tumble and a
   expect(await rate()).toBe(6);
   await button(page, "axis-all").click();
   await speed(page, 0.5).click();
-  await expect(bar).toHaveAttribute("tilt-pace", "0.5");
-  await expect(bar).toHaveAttribute("roll-pace", "0.5");
+  expect(await bar.evaluate((el) => [el.getAttribute("tilt-pace"), el.getAttribute("roll-pace")])).toEqual([null, null]);
   await expect.poll(() => {
     const params = new URL(page.url()).searchParams;
     return [params.get("tiltPace"), params.get("rollPace")];
   }).toEqual([null, null]);
+});
+
+test("All keeps a choice that differs from the page's own Tilt speed", async ({ page }) => {
+  await ready(page, "?controls=advanced");
+  const bar = page.locator(BAR);
+  await bar.evaluate((el) => el.setAttribute("tilt-pace", "0.5"));
+  await button(page, "axis-all").click();
+  await speed(page, 1).click();
+  await expect(bar).toHaveAttribute("tilt-pace", "1");
+  await expect(page).toHaveURL(/tiltPace=1(&|$)/);
+});
+
+test("after Angle returns to its start, Tilt and Roll follow a new page speed", async ({ page }) => {
+  await ready(page, "?controls=advanced");
+  const bar = page.locator(BAR);
+  await speed(page, 0.5).click();
+  await speed(page, 1).click();
+  await bar.evaluate((el) => el.setAttribute("pace", "0.25"));
+  expect(await bar.evaluate((el) => [el.controller.speed, el.controller.tiltSpeed, el.controller.rollSpeed])).toEqual([3, 3, 3]);
 });
 
 test("the turn speeds say how long one turn of the view takes, change the turn's speed and keep it turning, and are kept in the attribute and the address", async ({ page }) => {

@@ -39,7 +39,7 @@ On a page, `bind` connects the controller to an element's pointer, pinch, wheel 
 ```js no-run
 import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 
-const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, zoom, panX, panY, turning, drag }
+const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, roll, orientation, zoom, panX, panY, turning }
 const unbind = view.bind(document.getElementById("scene")); // pointer, pinch, wheel, keys
 myPlayButton.onclick = () => view.toggle();
 myZoomIn.onclick = () => view.zoomBy(1.4);
@@ -53,7 +53,7 @@ Auto-turn is idle while the view cannot be seen (scrolled out of view or in a hi
 
 | Member | What it does |
 |---|---|
-| `state` | The current `{ yaw, tilt, zoom, panX, panY, turning, drag }`. |
+| `state` | The current `{ yaw, tilt, roll, orientation, zoom, panX, panY, turning }`. |
 | `set(next, final?, reason?)` | Changes any part of the state. |
 | `play(seconds?)`, `pause()`, `toggle()` | Control Auto-turn, with an optional time limit in seconds. |
 | `turnAxis`, `speed`, `tiltSpeed`, `rollSpeed` | With `turnAxis` set to `all`, set separate speeds for Tilt and Roll in degrees per second. Each defaults to the size of `speed`. The three rates drift as the view turns. |

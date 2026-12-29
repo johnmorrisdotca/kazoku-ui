@@ -11,8 +11,15 @@ const which = $("which");
 const model = modelFor($("scene"), { onready: () => { which.hidden = false; } });
 
 function apply(s) {
-  model.draw(s);
-  card.style.transform = `rotateZ(${s.roll ?? 0}deg) rotateX(${s.tilt}deg) rotateY(${s.yaw}deg)`;
+  const fullTurn = controls.controller.limits.tiltMax >= 90;
+  model.draw(s, fullTurn);
+  if (fullTurn) {
+    const { x, y, z, w } = s.orientation;
+    const angle = 2 * Math.atan2(Math.hypot(x, y, z), w);
+    card.style.transform = `rotate3d(${x}, ${y}, ${z}, ${angle}rad)`;
+  } else {
+    card.style.transform = `rotateZ(${s.roll ?? 0}deg) rotateX(${s.tilt}deg) rotateY(${s.yaw}deg)`;
+  }
   zoomer.style.transform = s.zoom === 1 && s.panX === 0 && s.panY === 0 ? "" : `translate(${s.panX}px, ${s.panY}px) scale(${s.zoom})`;
   $("scene").dataset.grabbing = s.reason === "drag" && !s.final ? "1" : "";
   $("readout").textContent = `yaw ${Math.round(s.yaw)}  tilt ${Math.round(s.tilt)}  roll ${Math.round(s.roll ?? 0)}  zoom ${s.zoom.toFixed(2)}  pan ${Math.round(s.panX)}, ${Math.round(s.panY)}  ${s.turning ? "turning" : "still"}`;

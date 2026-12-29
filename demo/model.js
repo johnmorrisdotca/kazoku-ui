@@ -1,3 +1,5 @@
+import { eulerFromQuat, wrapYaw } from "./dist/view-controls/index.js";
+
 // Puts a real 3D model in a demo scene, over the flat picture that is there from the start: the Space Shuttle (Uchusen Rockets) or Saturn (Wakusei Planets).
 // The flat picture stays when the model cannot load or the browser has no WebGL, and when `kazoku-demo-model` is `flat` in localStorage (the tests that are not about the model).
 const flat = () => {
@@ -5,6 +7,14 @@ const flat = () => {
 };
 const at = new URL("./vendor/models/", import.meta.url).href;
 const load = { shuttle: () => import("./vendor/models/shuttle.js"), saturn: () => import("./vendor/models/saturn.js") };
+
+// The models apply yaw first and roll last. Invert the pose and negate its angles to reverse the order.
+function modelAngles({ x, y, z, w }) {
+  const { yaw, tilt, roll } = eulerFromQuat({ x: -x, y: -y, z: -z, w });
+  // At a pole only the combined turn is defined.
+  if (Math.abs(tilt) > 89.999999) return { yaw: wrapYaw(2 * Math.atan2(y, w) * 180 / Math.PI), tilt: -tilt, roll: 0 };
+  return { yaw: -yaw, tilt: -tilt, roll: -roll };
+}
 
 const MAKE = {
   shuttle(scene) {
@@ -22,7 +32,17 @@ const MAKE = {
     // A square as wide as the scene, so a close zoom fills it; at 1x the planet still fits the scene's height.
     const side = () => Math.max(scene.clientWidth, scene.clientHeight);
     const size = () => el.style.setProperty("--wakusei-size", `${side()}px`);
-    return { el, size, settle: 0, ready: () => el.state === "live", draw: (s) => el.setView({ yaw: s.yaw, tilt: s.tilt, roll: s.roll ?? 0, zoom: (s.zoom * Math.min(scene.clientWidth, scene.clientHeight)) / side(), panX: s.panX, panY: s.panY }) };
+    const draw = (s) => {
+      // A full turn needs the planet's pole on the vertical axis before yaw.
+      if (Boolean(s.fullTurn) !== el.hasAttribute("pitch")) {
+        for (const name of ["pitch", "tilt"]) {
+          if (s.fullTurn) el.setAttribute(name, "0");
+          else el.removeAttribute(name);
+        }
+      }
+      el.setView({ yaw: s.yaw, tilt: s.tilt, roll: s.roll ?? 0, zoom: (s.zoom * Math.min(scene.clientWidth, scene.clientHeight)) / side(), panX: s.panX, panY: s.panY });
+    };
+    return { el, size, settle: 0, ready: () => el.state === "live", draw };
   },
 };
 
@@ -64,5 +84,8 @@ export function modelFor(scene, { onready } = {}) {
     watch.observe(next.el, { attributes: true, attributeFilter: ["data-state"] });
     check();
   };
-  return { show, draw: (next) => { state = next; made?.draw(state); } };
+  return { show, draw: (next, fullTurn = false) => {
+    state = fullTurn ? { ...next, ...modelAngles(next.orientation), fullTurn } : next;
+    made?.draw(state);
+  } };
 }

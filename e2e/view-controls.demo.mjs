@@ -760,6 +760,20 @@ test("Centre goes at once for a reader who prefers reduced motion, and Home does
   expect([h.zoom, h.panX, h.panY, h.yaw, h.tilt, h.roll]).toEqual([1, 0, 0, 0, 0, 0]);
 });
 
+test("the flat picture keeps its up axis through a pole", async ({ page }) => {
+  await ready(page, "?tilt-max=90&tilt=89&axis=tilt");
+  const up = () => page.locator(BAR).evaluate((el) => {
+    const transform = getComputedStyle(document.querySelector("#card")).transform;
+    return { roll: Math.abs(el.state.roll), z: new window.DOMMatrix(transform).m23 };
+  });
+  expect((await up()).z).toBeGreaterThan(0.99);
+  await button(page, "play").click();
+  await expect.poll(async () => {
+    const { roll, z } = await up();
+    return roll > 170 && z > 0.9;
+  }).toBe(true);
+});
+
 test("the three axes can be set by hand, and auto-turn All moves every one", async ({ page }) => {
   await ready(page, "?tilt-max=40&roll-max=180");
   await page.locator(`${BAR} #yaw`).fill("30");

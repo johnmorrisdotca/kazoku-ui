@@ -46,6 +46,21 @@ test("each axis keeps its pace, even while the view turns", () => {
   assert.deepEqual(parseAddress("?tiltPace=Infinity&rollPace="), {});
 });
 
+test("a new speed key leaves an older mapping alone on reading and writing", () => {
+  const keys = parseKeys("yaw:tiltPace,zoom:rollPace");
+  const search = formatAddress("", { ...plain, yaw: 40, zoom: 2, tiltPace: null, rollPace: 0.5 }, keys);
+  assert.equal(search, "?tiltPace=40&rollPace=2");
+  assert.deepEqual(parseAddress(search, keys), { yaw: 40, zoom: 2 });
+  const renamed = parseKeys("yaw:tiltPace,tiltPace:tip");
+  assert.deepEqual(parseAddress("?tiltPace=40&tip=0.5", renamed), { yaw: 40, tiltPace: 0.5 });
+});
+
+test("small steps stay distinct from zero and from the starting pace", () => {
+  const choices = { ...plain, pace: 0.0004, tiltPace: 0.0004, rollPace: 0.00001 };
+  const search = formatAddress("", choices, undefined, false, 1, 0);
+  assert.deepEqual(parseAddress(search), { pace: 0.0004, tiltPace: 0.0004, rollPace: 0.00001 });
+});
+
 test("the page can start on a different axis and direction", () => {
   const starts = { axis: "tilt", tiltDirection: "left", rollDirection: "left" } as const;
   const choices = { ...plain, axis: "angle", tiltDirection: "right", rollDirection: "right" } as const;

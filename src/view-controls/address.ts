@@ -50,6 +50,20 @@ export interface AddressChoices {
 
 const rounded = (value: number, places: number): number => Number(value.toFixed(places));
 
+// A page may already use either new name for an older choice.
+function paceKeys(keys: AddressKeys) {
+  const used = new Set([
+    keys.yaw, keys.tilt, keys.zoom, keys.drag ?? "drag", keys.speed ?? "pace", keys.direction ?? "direction",
+    keys.roll ?? "roll", keys.axis ?? "axis", keys.tiltDirection ?? "tiltDirection", keys.rollDirection ?? "rollDirection",
+  ]);
+  const tiltPace = keys.tiltPace ?? "tiltPace";
+  const rollPace = keys.rollPace ?? "rollPace";
+  return {
+    tiltPace: used.has(tiltPace) ? undefined : tiltPace,
+    rollPace: used.has(rollPace) || rollPace === tiltPace ? undefined : rollPace,
+  };
+}
+
 /** Read the choices from a query string (`?yaw=40`, with or without the `?`). Missing or invalid values are left out of the result. */
 export function parseAddress(search: string, keys: AddressKeys = DEFAULT_KEYS, limits: Limits = DEFAULT_LIMITS): Partial<AddressChoices> {
   const params = new URLSearchParams(search);
@@ -75,10 +89,13 @@ export function parseAddress(search: string, keys: AddressKeys = DEFAULT_KEYS, l
   const named = parsePace(said);
   const value = named !== undefined ? PACE_FACTOR[named] : said === null || said.trim() === "" ? Number.NaN : Number(said);
   if (Number.isFinite(value)) out.pace = value;
-  const tiltPace = number(keys.tiltPace ?? "tiltPace");
-  const rollPace = number(keys.rollPace ?? "rollPace");
-  if (tiltPace !== undefined) out.tiltPace = tiltPace;
-  if (rollPace !== undefined) out.rollPace = rollPace;
+  const paces = paceKeys(keys);
+  for (const name of ["tiltPace", "rollPace"] as const) {
+    const key = paces[name];
+    if (key === undefined) continue;
+    const pace = number(key);
+    if (pace !== undefined) out[name] = pace;
+  }
   const direction = parseDirection(params.get(keys.direction ?? "direction"));
   if (direction !== undefined) out.direction = direction;
   const tiltDirection = parseDirection(params.get(keys.tiltDirection ?? "tiltDirection"));
@@ -110,10 +127,12 @@ export function formatAddress(search: string, choices: AddressChoices, keys: Add
   set(keys.drag ?? "drag", undefined);
   // The pace key changes only when the caller passes a pace. The page's starting pace is left out.
   const paceKey = keys.speed ?? "pace";
-  if (choices.pace !== undefined) set(paceKey, Math.abs(choices.pace - startPace) < 0.0005 ? undefined : String(rounded(choices.pace, 3)));
+  if (choices.pace !== undefined) set(paceKey, choices.pace === startPace || !Number.isFinite(choices.pace) ? undefined : String(choices.pace));
+  const paces = paceKeys(keys);
   for (const name of ["tiltPace", "rollPace"] as const) {
+    const key = paces[name];
     const pace = choices[name];
-    if (pace !== undefined) set(keys[name] ?? name, pace === null || !Number.isFinite(pace) ? undefined : String(rounded(pace, 3)));
+    if (key !== undefined && pace !== undefined) set(key, pace === null || !Number.isFinite(pace) ? undefined : String(pace));
   }
   if (choices.direction !== undefined) set(keys.direction ?? "direction", choices.direction === null ? undefined : choices.direction);
   if (choices.axis !== undefined) set(keys.axis ?? "axis", choices.axis === null || choices.axis === (starts.axis ?? "angle") ? undefined : choices.axis);

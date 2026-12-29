@@ -48,6 +48,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   let centring = 0;
   let stepping = false;
   let tiltPhase = 0;
+  let swingReach: number | undefined;
   let fitScale = positive(options.fitScale) ?? 1;
   let start: "fit" | number = positive(options.zoom) ?? "fit";
   let atStart = true;
@@ -154,7 +155,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     state.panX = held.panX;
     state.panY = held.panY;
     if (state.yaw !== previousYaw || state.tilt !== previousTilt || state.roll !== previousRoll) pose();
-    if (state.tilt !== previousTilt) tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
+    if (state.tilt !== previousTilt) swingReach = undefined;
   };
 
   const centre = (): Point => {
@@ -199,19 +200,32 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     if (limit > 0 && turned >= limit) controller.pause();
   };
 
+  const swing = (degrees: number): void => {
+    const reach = tiltReach();
+    if (reach !== swingReach) {
+      const phase = Math.asin(clamp(state.tilt / (reach || 1), -1, 1));
+      // The same tilt occurs twice per swing. Keep the returning half when the limit changes.
+      tiltPhase = swingReach !== undefined && Math.cos(tiltPhase) < 0 ? Math.PI - phase : phase;
+      swingReach = reach;
+    }
+    tiltPhase += (degrees * Math.PI) / 180;
+    state.tilt = pendulumTilt(tiltPhase, reach);
+    pose();
+  };
+
+  const spin = (yaw: number, tilt: number, roll: number): void => {
+    swingReach = undefined;
+    state.orientation = spinLocal(state.orientation, yaw, tilt, roll);
+    const euler = eulerFromQuat(state.orientation);
+    state.yaw = euler.yaw;
+    state.tilt = euler.tilt;
+    state.roll = euler.roll;
+  };
+
   /** Tilt swings back and forth within the limit. With a limit of 90 degrees or more (and not upright) it rolls over the pole using the quaternion, so the up axis never flips. */
   const stepTilt = (dt: number, rate: number): void => {
-    if (limits.tiltMax >= 90 && !controller.upright) {
-      state.orientation = spinLocal(state.orientation, 0, rate * dt, 0);
-      const euler = eulerFromQuat(state.orientation);
-      state.yaw = euler.yaw;
-      state.tilt = euler.tilt;
-      state.roll = euler.roll;
-      return;
-    }
-    tiltPhase += (rate * dt * Math.PI) / 180;
-    state.tilt = pendulumTilt(tiltPhase, tiltReach());
-    pose();
+    if (limits.tiltMax >= 90 && !controller.upright) spin(0, rate * dt, 0);
+    else swing(rate * dt);
   };
 
   const nextRoll = (degrees: number): number => {
@@ -229,18 +243,12 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     const signs = { yaw: controller.speed, tilt: controller.tiltSign, roll: controller.rollSign };
     const rates = tumbleRates(turned, Math.abs(controller.speed), signs, controller);
     if (limits.tiltMax >= 90) {
-      state.orientation = spinLocal(state.orientation, rates.yaw * dt, rates.tilt * dt, rates.roll * dt);
-      const euler = eulerFromQuat(state.orientation);
-      state.yaw = euler.yaw;
-      state.tilt = euler.tilt;
-      state.roll = euler.roll;
+      spin(rates.yaw * dt, rates.tilt * dt, rates.roll * dt);
       return;
     }
     state.yaw = wrapYaw(state.yaw + rates.yaw * dt);
     state.roll = nextRoll(rates.roll * dt);
-    tiltPhase += (rates.tilt * dt * Math.PI) / 180;
-    state.tilt = pendulumTilt(tiltPhase, limits.tiltMax);
-    pose();
+    swing(rates.tilt * dt);
   };
 
   const controller: ViewController = {
@@ -411,7 +419,6 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     },
   };
 
-  tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
   if (options.initial?.orientation === undefined) pose();
 
   let unbind: (() => void) | undefined;

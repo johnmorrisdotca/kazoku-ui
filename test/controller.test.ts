@@ -1109,6 +1109,25 @@ test("a limited tilt starts where the view already is and a zoom keeps the swing
   assert.ok(view.state.tilt < before);
 });
 
+test("a new tilt limit keeps the current angle and the direction of the swing", () => {
+  const { view, clock } = make({ turnAxis: "tilt", speed: 10, initial: { tilt: 15 } });
+  view.play();
+  clock.step(16);
+  clock.step(100);
+  const before = view.state.tilt;
+  view.limits.tiltMax = 60;
+  view.set({});
+  clock.step(100);
+  assert.ok(view.state.tilt > before && view.state.tilt < before + 1.1);
+
+  view.speed = 90;
+  for (let step = 0; step < 10; step += 1) clock.step(100);
+  const returning = view.state.tilt;
+  view.limits.tiltMax = 70;
+  clock.step(100);
+  assert.ok(view.state.tilt < returning && view.state.tilt > returning - 11);
+});
+
 test("All keeps the roll within its limit during a swing", () => {
   const { view, clock } = make({ turnAxis: "all", speed: 12, limits: { rollMax: 10 }, initial: { roll: 9 } });
   view.rollSpeed = 60;

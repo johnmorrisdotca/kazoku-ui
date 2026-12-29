@@ -41,7 +41,7 @@ view.destroy();
 ```js no-run
 import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 
-const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, zoom, panX, panY, turning, drag }
+const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, roll, orientation, zoom, panX, panY, turning }
 const unbind = view.bind(document.getElementById("scene")); // pointer, pinch, wheel, keys
 myPlayButton.onclick = () => view.toggle();
 myZoomIn.onclick = () => view.zoomBy(1.4);
@@ -55,7 +55,7 @@ myZoomIn.onclick = () => view.zoomBy(1.4);
 
 | メンバー | |
 |---|---|
-| `state` | 現在の`{ yaw, tilt, zoom, panX, panY, turning, drag }`。 |
+| `state` | 現在の`{ yaw, tilt, roll, orientation, zoom, panX, panY, turning }`。 |
 | `set(next, final?, reason?)` | 状態のどれかを変えます。 |
 | `play(seconds?)`、`pause()`、`toggle()` | 自動回転。秒数の上限を付けられます。 |
 | `turnAxis`, `speed`, `tiltSpeed`, `rollSpeed` | `turnAxis`が`all`のとき、傾きとロールの速さを1秒あたりの度数で指定できます。指定がなければ`speed`の絶対値を使います。各軸の速さは少しずつ変わります。 |
