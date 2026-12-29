@@ -41,6 +41,7 @@ for (const layout of LAYOUTS) {
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
       await page.goto(`/?layout=${layout}&controls=${level}&zoom-min=0.25&zoom-max=16`);
+      await expect(page.locator(`${BAR} .bar`)).toBeVisible();
       await page.evaluate(() => globalThis.localStorage.clear());
       await page.goto(`/?layout=${layout}&controls=${level}&zoom-min=0.25&zoom-max=16`);
       await expect(page.locator(`${BAR} .bar`)).toBeVisible();

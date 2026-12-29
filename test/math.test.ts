@@ -174,6 +174,10 @@ test("wrap, a pendulum and a tumble stay finite, and rolling over does not flip 
   assert.ok(Math.abs(back.roll + 15) < 1e-6);
   const start = tumbleRates(0, 30, { yaw: 1, tilt: -1, roll: 1 });
   const later = tumbleRates(2 / 0.17, 30, { yaw: 1, tilt: -1, roll: 1 });
+  const mixed = tumbleRates(0, 30, { yaw: 1, tilt: -1, roll: 1 }, { tiltSpeed: 15, rollSpeed: 60 });
+  assert.deepEqual(mixed, { yaw: start.yaw, tilt: start.tilt / 2, roll: start.roll * 2 });
+  const invalid = tumbleRates(0, 30, { yaw: 1, tilt: -1, roll: 1 }, { tiltSpeed: Number.NaN, rollSpeed: Number.POSITIVE_INFINITY });
+  assert.ok(Object.values(invalid).every(Number.isFinite));
   assert.ok(start.tilt < 0 && start.yaw > 0 && start.roll > 0);
   assert.notDeepEqual(start, later);
   for (const rates of [start, later]) for (const value of Object.values(rates)) assert.ok(Number.isFinite(value));

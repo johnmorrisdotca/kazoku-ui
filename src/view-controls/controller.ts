@@ -48,6 +48,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
   let centring = 0;
   let stepping = false;
   let tiltPhase = 0;
+  let swingReach: number | undefined;
   let fitScale = positive(options.fitScale) ?? 1;
   let start: "fit" | number = positive(options.zoom) ?? "fit";
   let atStart = true;
@@ -143,6 +144,9 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     const panX = Number.isFinite(next.panX) ? next.panX : state.panX;
     const panY = Number.isFinite(next.panY) ? next.panY : state.panY;
     const held = clampPan({ ...next, yaw, panX, panY, roll, zoom: clamp(zoom, limits.zoomMin, limits.zoomMax), tilt: clamp(tilt, -limits.tiltMax, limits.tiltMax) }, size(), controller.objectSize, controller.freePan);
+    const previousYaw = state.yaw;
+    const previousTilt = state.tilt;
+    const previousRoll = state.roll;
     state.yaw = controller.turnable ? wrapYaw(held.yaw) : state.yaw;
     state.tilt = controller.turnable ? held.tilt : state.tilt;
     state.roll = controller.turnable ? roll : state.roll;
@@ -150,8 +154,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     state.zoom = held.zoom;
     state.panX = held.panX;
     state.panY = held.panY;
-    pose();
-    tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
+    if (state.yaw !== previousYaw || state.tilt !== previousTilt || state.roll !== previousRoll) pose();
+    if (state.tilt !== previousTilt) swingReach = undefined;
   };
 
   const centre = (): Point => {
@@ -183,8 +187,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     if (gap === 0) return;
     const rate = controller.speed;
     if (controller.turnAxis === "tilt") stepTilt(dt, rate);
-    else if (controller.turnAxis === "roll") stepRoll(dt, rate);
-    else if (controller.turnAxis === "all") stepAll(dt);
+    else if (controller.turnAxis === "roll") {
+      state.roll = nextRoll(rate * dt);
+      pose();
+    } else if (controller.turnAxis === "all") stepAll(dt);
     else {
       state.yaw = wrapYaw(state.yaw + rate * dt);
       pose();
@@ -194,25 +200,38 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     if (limit > 0 && turned >= limit) controller.pause();
   };
 
-  /** Tilt swings back and forth within the limit. With a limit of 90 degrees or more (and not upright) it rolls over the pole using the quaternion, so the up axis never flips. */
-  const stepTilt = (dt: number, rate: number): void => {
-    if (limits.tiltMax >= 90 && !controller.upright) {
-      state.orientation = spinLocal(state.orientation, 0, rate * dt, 0);
-      const euler = eulerFromQuat(state.orientation);
-      state.yaw = euler.yaw;
-      state.tilt = euler.tilt;
-      state.roll = euler.roll;
-      return;
+  const swing = (degrees: number): void => {
+    const reach = tiltReach();
+    if (reach !== swingReach) {
+      const phase = Math.asin(clamp(state.tilt / (reach || 1), -1, 1));
+      // The same tilt occurs twice per swing. Keep the returning half when the limit changes.
+      tiltPhase = swingReach !== undefined && Math.cos(tiltPhase) < 0 ? Math.PI - phase : phase;
+      swingReach = reach;
     }
-    tiltPhase += (rate * dt * Math.PI) / 180;
-    state.tilt = pendulumTilt(tiltPhase, tiltReach());
+    tiltPhase += (degrees * Math.PI) / 180;
+    state.tilt = pendulumTilt(tiltPhase, reach);
     pose();
   };
 
-  const stepRoll = (dt: number, rate: number): void => {
+  const spin = (yaw: number, tilt: number, roll: number): void => {
+    swingReach = undefined;
+    state.orientation = spinLocal(state.orientation, yaw, tilt, roll);
+    const euler = eulerFromQuat(state.orientation);
+    state.yaw = euler.yaw;
+    state.tilt = euler.tilt;
+    state.roll = euler.roll;
+  };
+
+  /** Tilt swings back and forth within the limit. With a limit of 90 degrees or more (and not upright) it rolls over the pole using the quaternion, so the up axis never flips. */
+  const stepTilt = (dt: number, rate: number): void => {
+    if (limits.tiltMax >= 90 && !controller.upright) spin(0, rate * dt, 0);
+    else swing(rate * dt);
+  };
+
+  const nextRoll = (degrees: number): number => {
     const max = limits.rollMax;
-    state.roll = max >= 180 ? wrapYaw((state.roll ?? 0) + rate * dt) : clamp((state.roll ?? 0) + rate * dt, -max, max);
-    pose();
+    const roll = (state.roll ?? 0) + degrees;
+    return max >= 180 ? wrapYaw(roll) : clamp(roll, -max, max);
   };
 
   const stepAll = (dt: number): void => {
@@ -222,26 +241,22 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       return;
     }
     const signs = { yaw: controller.speed, tilt: controller.tiltSign, roll: controller.rollSign };
-    const rates = tumbleRates(turned, Math.abs(controller.speed), signs);
+    const rates = tumbleRates(turned, Math.abs(controller.speed), signs, controller);
     if (limits.tiltMax >= 90) {
-      state.orientation = spinLocal(state.orientation, rates.yaw * dt, rates.tilt * dt, rates.roll * dt);
-      const euler = eulerFromQuat(state.orientation);
-      state.yaw = euler.yaw;
-      state.tilt = euler.tilt;
-      state.roll = euler.roll;
+      spin(rates.yaw * dt, rates.tilt * dt, rates.roll * dt);
       return;
     }
     state.yaw = wrapYaw(state.yaw + rates.yaw * dt);
-    state.roll = wrapYaw((state.roll ?? 0) + rates.roll * dt);
-    tiltPhase += (rates.tilt * dt * Math.PI) / 180;
-    state.tilt = pendulumTilt(tiltPhase, limits.tiltMax);
-    pose();
+    state.roll = nextRoll(rates.roll * dt);
+    swing(rates.tilt * dt);
   };
 
   const controller: ViewController = {
     state,
     turnable: options.turnable ?? true,
     speed: options.speed ?? TURN_SPEED,
+    tiltSpeed: options.tiltSpeed,
+    rollSpeed: options.rollSpeed,
     turnAxis: options.turnAxis ?? "angle",
     upright: options.upright ?? false,
     tiltSign: 1,
@@ -403,6 +418,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       unbind?.();
     },
   };
+
+  if (options.initial?.orientation === undefined) pose();
 
   let unbind: (() => void) | undefined;
 
