@@ -155,6 +155,24 @@ test("the size of an entry is the entry file alone, and what it loads on demand 
   }
 });
 
+test("a file that an entry shares with a part loaded later counts with the entry when it is imported at once", async () => {
+  const root = mkdtempSync(join(tmpdir(), "docs-size-"));
+  try {
+    mkdirSync(join(root, "src"), { recursive: true });
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "@example/shared", version: "1.0.0", exports: { ".": "./dist/index.js" } }));
+    const rows = Array.from({ length: 400 }, (_, i) => `"row ${i} ${(i * 2654435761) % 99991}"`).join(",");
+    writeFileSync(join(root, "src", "shared.ts"), `export const rows = [${rows}];\n`);
+    writeFileSync(join(root, "src", "later.ts"), 'import { rows } from "./shared.ts";\nexport const last = rows[399];\n');
+    writeFileSync(join(root, "src", "index.ts"), 'import { rows } from "./shared.ts";\nexport const first = () => rows[0];\nexport const load = () => import("./later.ts");\n');
+    const entry = (await docs.measureBundles(root)).entries["."]!;
+    assert.ok(entry.minified > 4000, `the shared rows load with the entry (${entry.minified} bytes)`);
+    assert.equal(entry.chunks?.count, 1);
+    assert.ok(entry.chunks!.minified < 400, `only the small part waits (${entry.chunks!.minified} bytes)`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("both languages have the words for an entry that loads files on demand", () => {
   for (const language of ["en", "ja"] as const) for (const key of ["size", "sizeChunks", "sizeLazy"]) assert.ok(docs.DOCS_WORDS[language][key], `${language} ${key}`);
   for (const key of ["{size}", "{count}", "{total}", "{largest}"]) for (const language of ["en", "ja"] as const) assert.ok(docs.DOCS_WORDS[language].sizeChunks!.includes(key), `${language} ${key}`);

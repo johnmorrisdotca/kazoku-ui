@@ -201,6 +201,15 @@ test("the header's reserved room holds the longest family pitch on a narrow phon
   }
 });
 
+test("the header keeps less room at the widths where its words take fewer lines", async ({ page }) => {
+  await open(page);
+  await page.locator("header [data-say=pitch]").evaluate((el) => { el.textContent = "A short line."; });
+  for (const [width, rems] of [[359, 17], [360, 15], [479, 15], [480, 17], [600, 13], [699, 13]]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.locator("header .intro").evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(document.documentElement).fontSize)), `${width}px`).toBe(rems);
+  }
+});
+
 test("on a phone the language and the Menu stand beside the name, the links are in the Menu, and the page stays where it is", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const high = [];

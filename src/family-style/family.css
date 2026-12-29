@@ -39,6 +39,9 @@
   /* Room kept for the header's words in the longer of the two languages, so that switching moves nothing below. 17rem holds a slogan, the longest family pitch and a name line at 320px wide; a page whose words run longer sets its own. */
   --intro-room: 17rem; --intro-room-wide: 9.5rem;
 }
+/* The same words take fewer lines at these widths, so less room is kept. From 480px the name and the slogan are larger and need all of it again. */
+@media (min-width: 360px) and (max-width: 479px) { :root { --intro-room: 15rem; } }
+@media (min-width: 600px) and (max-width: 699px) { :root { --intro-room: 13rem; } }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --page: #141614; --ink: #ece8dc; --muted: #a09d93; --rule: #3a3d38;

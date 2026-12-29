@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.1.3, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.1.4, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -11793,7 +11793,7 @@ const FAMILY: FamilyMember[];
 
 ### FAMILY_APPS
 
-*constant*. The ids of members that are applications, which are never npm packages: they get no npm pill, and the footer says they run on the user's own computer.
+*constant*. The ids of members that are applications, run from npm with `npx`: in place of the install line, the "use" tab says that they run on the user's own computer and has the `npx` line.
 
 ```ts
 const FAMILY_APPS: string[];
@@ -12267,7 +12267,7 @@ function importLineOf(item: unknown): string;
 
 ### measureBundles
 
-*function*. Bundle and minify each entry point with code splitting, as a user's bundler would, and gzip it. `minified` and `gzip` cover only the entry file; code loaded on demand (`import()`) is counted in `chunks`.
+*function*. Bundle and minify each entry point with code splitting, as a user's bundler would, and gzip it. `minified` and `gzip` cover the entry file and the shared files it imports at once; code loaded on demand (`import()`) is counted in `chunks`.
 
 ```ts
 function measureBundles(root: string): Promise<{ measured: string; entries: Record<string, { minified: number; gzip: number; chunks?: { count: number; minified: number; gzip: number; largestGzip: number } }> }>;
