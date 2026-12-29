@@ -29,10 +29,29 @@ test("while it turns by itself the angle is left as it was", () => {
 
 test("keys are configurable", () => {
   const keys = parseKeys("yaw:a, zoom:z,bogus:x,tilt:");
-  assert.deepEqual(keys, { yaw: "a", tilt: "tilt", zoom: "z", speed: "pace", direction: "direction", roll: "roll", axis: "axis", tiltDirection: "tiltDirection", rollDirection: "rollDirection" });
+  assert.deepEqual(keys, { yaw: "a", tilt: "tilt", zoom: "z", speed: "pace", direction: "direction", roll: "roll", axis: "axis", tiltDirection: "tiltDirection", rollDirection: "rollDirection", tiltPace: "tiltPace", rollPace: "rollPace" });
   const search = formatAddress("", { yaw: 30, tilt: 5, zoom: 2 }, keys);
   assert.equal(search, "?a=30&tilt=5&z=2");
   assert.deepEqual(parseAddress(search, keys), { yaw: 30, tilt: 5, zoom: 2 });
+});
+
+test("each axis keeps its pace, even while the view turns", () => {
+  const keys = parseKeys("tiltPace:t,rollPace:r");
+  const choices = { ...plain, axis: "all", pace: 0.5, tiltPace: 1, rollPace: 2, rollDirection: "left" } as const;
+  const search = formatAddress("?roll=10&speed=3600", choices, keys, true);
+  assert.deepEqual(parseAddress(search, keys), { roll: 10, axis: "all", pace: 0.5, tiltPace: 1, rollPace: 2, rollDirection: "left" });
+  assert.equal(new URLSearchParams(search).get("speed"), "3600");
+  assert.equal(formatAddress(search, plain, keys, true), search);
+  assert.equal(formatAddress(search, { ...choices, tiltPace: null, rollPace: null }, keys, true), "?roll=10&speed=3600&pace=0.5&axis=all&rollDirection=left");
+  assert.deepEqual(parseAddress("?tiltPace=Infinity&rollPace="), {});
+});
+
+test("the page can start on a different axis and direction", () => {
+  const starts = { axis: "tilt", tiltDirection: "left", rollDirection: "left" } as const;
+  const choices = { ...plain, axis: "angle", tiltDirection: "right", rollDirection: "right" } as const;
+  const search = formatAddress("", choices, undefined, false, 1, 1, starts);
+  assert.deepEqual(parseAddress(search), { axis: "angle", tiltDirection: "right", rollDirection: "right" });
+  assert.equal(formatAddress(search, { ...plain, ...starts }, undefined, false, 1, 1, starts), "");
 });
 
 test("an old drag=turn is ignored on reading and leaves the address when it is written", () => {

@@ -14,7 +14,8 @@ description: "The view-controls element in full: what users get, every attribute
 - **A simple bar with two levels.** The default, `controls="basic"`, shows one slider and the Auto-turn axis chips (Angle, Tilt, Roll or All). The slider changes the axis selected by the chips (with All, it changes the angle). Next are Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it to return to Fit), Fit and a small More button. More adds the speed buttons (4 min, 2 min, 1 min and 30 s per turn), the turn direction, Front and the pan pad, and the choice is remembered.
 - **Mouse and touch.** A left drag or a one-finger drag rotates the view at every zoom level (one finger does not tilt, so the page can still scroll at Fit). Shift with a drag, or a two-finger twist, rolls. The wheel or a two-finger swipe pans the view, and Shift with the wheel pans sideways. The wheel with Ctrl, Command or Alt, or a pinch, zooms about the pointer. To pan by dragging, hold Ctrl or Command, use the middle or right button, hold Space (the pointer becomes a hand) or drag with two fingers. A plain left drag does not change the roll. At Fit there is nowhere to pan, so the wheel scrolls the page. Once zoomed in, the wheel pans the view, and a new scroll that starts at the edge of the panning range scrolls the page again. With `free-pan`, all of these pan the view at any zoom level, including zoomed out, and the view takes every touch.
 - **A pinch always goes to the view.** Over a bound view, a trackpad pinch (Ctrl or Command with the wheel) is captured at every zoom level, including both ends of the range, so the browser never zooms the whole page. Safari's pinch events (`gesturestart`, `gesturechange` and `gestureend`) are captured in the same way, and their scale zooms the view. At either end of the range, the plain wheel and Alt with the wheel can still scroll the page.
-- **The speed buttons show the time for one full turn.** They are the family's [speed buttons](speed-buttons.md) at 0.125, 0.25, 0.5 and 1 times `speed`, labelled 4 min, 2 min, 1 min and 30 s (4分 to 30秒 under 1周 in Japanese). A screen reader says, for example, "The view turns once in 30 seconds", so that they are not confused with a clock's `1×` speed buttons. While the view is turning at the basic level, one small button shows "One turn in" above the time, and pressing it selects the next speed. The choice is stored in the `pace` attribute and in the address as `?pace=0.5`. For faster turns, list the speeds in `paces` (`paces="1 4 8"`); each is still labelled with its time.
+- **Speed on each axis.** Choose an axis, then pick its speed in More. All shows the speed for Angle. Choosing a speed on All sets the same multiplier for all three axes.
+- **By default the speed buttons show the time for one full turn.** They are the family's [speed buttons](speed-buttons.md) at 0.125, 0.25, 0.5 and 1 times `speed`, labelled 4 min, 2 min, 1 min and 30 s (4分 to 30秒 under 1周 in Japanese). A screen reader says, for example, "The view turns once in 30 seconds", so that they are not confused with a clock's `1×` speed buttons. While the view is turning at the basic level, one small button shows "One turn in" above the time, and pressing it selects the next speed. The speed for Angle is stored in the `pace` attribute and in the address as `?pace=0.5`. For faster turns, list the speeds in `paces` (`paces="1 4 8"`); For 0.5×, 1× and 2×, use `pace-labels="multipliers"`.
 - **Other controls never stop or reset the turn.** Zoom, tilt, pan, Fit and Front all leave Auto-turn running (Front only sets the angle to 0, and the turn continues from there). Dragging the angle slider or the view pauses the turn until the user lets go. Only the Auto-turn button stops it.
 - **Choosing how to turn also starts the turn.** When the view is still, pressing an axis (Angle, Tilt, Roll or All), a direction (Left or Right) or a speed starts it turning, just as the Auto-turn button does, even for users who prefer reduced motion. While the view is turning, a press only changes how it turns. Values set by the page, read from the address or passed to `set()` do not start it.
 - **Keys on the view:** the arrow keys rotate and tilt, Shift with Left or Right rolls, `+` and `-` zoom, and `0` or Home returns to Front and Fit.
@@ -86,10 +87,12 @@ One `init` event is sent shortly after the element connects, with the starting v
 | `autoplay-for` | The number of seconds after which a turn stops by itself. It applies to turns started by `autoplay`, the Auto-turn button, a press of an axis, direction or speed, or `play()`. `play(seconds)` takes its own limit. |
 | `speed` | Degrees per second at a pace of 1. Default 12, one turn in 30 seconds (30 before 0.33). A negative number turns to the left. |
 | `direction` | The direction of Auto-turn for the angle, `left` or `right`. The Left and Right buttons set whichever axis is turning (all three when All is on). Stored in the address as `direction`. The user's choice, from the buttons or from the address the page opened with, is written to this attribute. If omitted, the sign of `speed` decides. |
-| `axis` | The axis that Auto-turn drives: `angle` (the default), `tilt`, `roll` or `all`. `all` is a tumble, with three rates that drift so that the motion does not repeat. All four buttons are always on the bar. Stored in the address as `axis` (omitted for `angle`). The user's choice, from the buttons or the address, is written to this attribute. |
-| `tilt-direction`, `roll-direction` | The direction of those axes, `left` or `right`. Stored as `tiltDirection` and `rollDirection` when not `right`. The user's choice, from the buttons or the address, is written to these attributes. |
-| `pace` | The Auto-turn speed as a multiple of `speed`: default 1, with 0.125, 0.25 and 0.5 on the default buttons. The user's choice, from the buttons or the address (`?pace=2`), is written to this attribute and stored in the address, so reading the attribute gives the pace the user sees. The page's own starting value is the last value the page set. The buttons are the family's [speed buttons](speed-buttons.md). |
-| `paces` | The speeds offered by the buttons: `0.125 0.25 0.5 1` by default. Any numbers work (`paces="1 4 8"`), each labelled with its turn time. |
+| `axis` | The axis that Auto-turn drives: `angle` (the default), `tilt`, `roll` or `all`. `all` is a tumble, with three rates that drift so that the motion does not repeat. All four buttons are always on the bar. Stored in the address as `axis` (omitted for the starting axis). The user's choice, from the buttons or the address, is written to this attribute. |
+| `tilt-direction`, `roll-direction` | The direction of those axes, `left` or `right`. Stored as `tiltDirection` and `rollDirection` when they differ from the starting directions. The user's choice, from the buttons or the address, is written to these attributes. |
+| `pace` | Angle’s speed as a multiple of `speed`. The default is 1. The controls write the choice to this attribute and to `pace` in the address. |
+| `tilt-pace`, `roll-pace` | The speeds for Tilt and Roll. Each starts at `pace` unless set separately. The controls write the choices to these attributes and to `tiltPace` and `rollPace` in the address. |
+| `paces` | The speeds offered by the buttons: `0.125 0.25 0.5 1` by default. Any numbers work (`paces="1 4 8"`), with a turn time on each button by default. |
+| `pace-labels="multipliers"` | Show 0.5×, 1× and 2× in More. Use `paces` to set your own multipliers. |
 | `controls` | `basic` (the default) or `advanced`. The level the user chose with More is remembered in `localStorage` and takes precedence. Changing the attribute later changes the level immediately, and the host's `data-level` attribute gives the current level. |
 | `layout` | `classic` (the default), `horizontal`, `vertical` or `compact`: see [Layouts and the zoom slider](layouts-and-zoom.md). |
 | `storage` | The `localStorage` key where the level is stored (`kazoku-view-controls`). |
@@ -105,7 +108,7 @@ The methods are `play()`, `pause()`, `front()`, `fit()`, `centre()`, `set({ yaw,
 
 ## The address
 
-Only the user's choices are stored: angle, tilt, roll, the axis, the tilt and roll directions, zoom, Auto-turn speed (`pace=0.5` or `pace=0.125`) and direction (`direction=left` or `direction=right`). A value equal to its starting value is removed from the address. For the speed, the starting value is 1 unless the page's `pace` attribute says otherwise, in which case a chosen 1 is stored as `pace=1`. A `speed` parameter used by your page is never touched. The pan (which is in pixels for one particular screen) and whether the view is turning are not stored.
+Only the user's choices are stored: angle, tilt, roll, the axis, the tilt and roll directions, zoom, the three speeds (`pace`, `tiltPace` and `rollPace`) and direction (`direction=left` or `direction=right`). A value equal to its starting value is removed from the address. For Angle, the starting value is 1 unless the page's `pace` attribute says otherwise, in which case a chosen 1 is stored as `pace=1`. A `speed` parameter used by your page is never touched. The pan (which is in pixels for one particular screen) and whether the view is turning are not stored.
 
 ```js
 import { DEFAULT_KEYS, formatAddress, parseAddress, parseKeys } from "@johnmorrisdotca/kazoku-ui/view-controls";
@@ -117,8 +120,8 @@ console.log(JSON.stringify(DEFAULT_KEYS));
 console.log(JSON.stringify(parseKeys("yaw:a,zoom:z")));
 // ?x=1&yaw=40&tilt=10&zoom=2
 // {"yaw":40,"zoom":2}
-// {"yaw":"yaw","tilt":"tilt","zoom":"zoom","speed":"pace","direction":"direction","roll":"roll","axis":"axis","tiltDirection":"tiltDirection","rollDirection":"rollDirection"}
-// {"yaw":"a","tilt":"tilt","zoom":"z","speed":"pace","direction":"direction","roll":"roll","axis":"axis","tiltDirection":"tiltDirection","rollDirection":"rollDirection"}
+// {"yaw":"yaw","tilt":"tilt","zoom":"zoom","speed":"pace","direction":"direction","roll":"roll","axis":"axis","tiltDirection":"tiltDirection","rollDirection":"rollDirection","tiltPace":"tiltPace","rollPace":"rollPace"}
+// {"yaw":"a","tilt":"tilt","zoom":"z","speed":"pace","direction":"direction","roll":"roll","axis":"axis","tiltDirection":"tiltDirection","rollDirection":"rollDirection","tiltPace":"tiltPace","rollPace":"rollPace"}
 ```
 
 ## Opening at the scene's natural size
@@ -144,7 +147,7 @@ The rotation calculations are pure functions in `view-controls`, without the DOM
 | `spinLocal(q, yaw, tilt, roll)` | `q` rotated by those angles about its own axes. Small steps pass through the poles without a jump. |
 | `upVector(q)` | The view's up axis after applying `q`. |
 | `pendulumTilt(phase, amplitude)` | The tilt during Auto-turn's swing, within `amplitude` degrees, so a limited tilt never goes over the top. |
-| `tumbleRates(seconds, speed, signs)` | Degrees per second on each axis for a tumble (`axis="all"`). Each axis follows its own drifting wave, so the motion does not repeat. |
+| `tumbleRates(seconds, speed, signs, speeds?)` | Degrees per second on each axis for a tumble (`axis="all"`). Set `speeds.tiltSpeed` and `speeds.rollSpeed` for separate speeds. Each axis follows its own drifting wave, so the motion does not repeat. |
 | `rateSign(value)` | -1 or 1: the direction of a rate (0 counts as 1). |
 | `parseAxis(text)` | `angle`, `tilt`, `roll` or `all` from an attribute value, else `undefined`. |
 
@@ -197,7 +200,7 @@ To control a view without the element, see [The view controller and its arithmet
 `<kazoku-view-controls>` rotates, tilts, zooms and pans a view that your page draws: it reports the view, and your page draws it. The sections above cover every attribute, the event, the address and the gesture test.
 
 - **A simple bar with two levels.** `controls="basic"` (the default) shows the angle slider, Auto-turn, zoom out and in with a **zoom readout** (`2.4×`; tap it for Fit), Fit and More. More, or `controls="advanced"`, adds the turn speeds, Left and Right, Front and, when zoomed in, the pan pad. The user's choice with More is remembered and overrides the attribute.
-- **Auto-turn** shows how long one turn takes (4 min to 30 s). The user chooses its speed (`pace`) and direction (`direction`), which are kept in the attributes and the address. Other controls never stop or reset the turn; only the Auto-turn button stops it. If the view is still, pressing an axis, direction or speed also starts it turning. Nothing is drawn while the view is off screen or the tab is hidden.
+- **Auto-turn** usually shows how long one turn takes (4 min to 30 s). The user chooses each axis’s speed and direction, which are kept in the attributes and the address. Other controls never stop or reset the turn; only the Auto-turn button stops it. If the view is still, pressing an axis, direction or speed also starts it turning. Nothing is drawn while the view is off screen or the tab is hidden.
 - **The wheel pans the view** once it is zoomed in; at Fit it scrolls the page.
 
   | Gesture | How |
@@ -267,8 +270,10 @@ The [full table above](#attributes) has every attribute (including `ignore`, `an
 | `lang` | `en`, `ja` or `fr`. Default: the nearest ancestor's `lang`, else English. |
 | `yaw`, `tilt`, `zoom` | The starting angle, tilt and zoom (`fit`, the default, or a number where 1 is the scene's natural size, used with `fit-scale`). |
 | `speed` | Degrees per second at a pace of 1 (12). A negative number turns to the left. |
-| `direction`, `pace` | The Auto-turn direction (`left` or `right`) and its speed as a multiple of `speed` (1). The user's choice, from the buttons or the address, is written to these attributes and stored in the address; it is never treated as the page's own starting value. |
+| `direction`, `pace` | Angle’s Auto-turn direction (`left` or `right`) and its speed as a multiple of `speed` (1). The user's choice, from the buttons or the address, is written to these attributes and stored in the address; it is never treated as the page's own starting value. |
+| `tilt-pace`, `roll-pace` | The speeds for Tilt and Roll. |
 | `paces` | The speeds offered by the buttons, `0.125 0.25 0.5 1` by default. |
+| `pace-labels="multipliers"` | Show 0.5×, 1× and 2× in More. Use `paces` to set your own multipliers. |
 | `controls`, `layout` | `basic` or `advanced`; `classic`, `horizontal`, `vertical` or `compact`. |
 | `autoplay` | Turns by itself from the start, unless the user prefers reduced motion. |
 | `flat` | The view cannot rotate: a drag pans it. |

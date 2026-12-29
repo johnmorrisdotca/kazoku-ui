@@ -1079,6 +1079,48 @@ test("with freePan the wheel, a pinch and the zoom keys move a zoomed-out view, 
   }
 });
 
+test("All uses each axis's own speed and direction, with the same drift as a shared speed", () => {
+  const run = (tiltSpeed: number, rollSpeed: number) => {
+    const { view, clock } = make({ turnAxis: "all", speed: 12, tiltSpeed, rollSpeed });
+    view.tiltSign = -1;
+    view.play();
+    clock.step(16);
+    clock.step(100);
+    return view.state;
+  };
+  const same = run(12, 12);
+  const mixed = run(6, 24);
+  assert.equal(mixed.yaw, same.yaw);
+  assert.ok(mixed.tilt < 0 && mixed.tilt > same.tilt);
+  assert.ok(Math.abs((mixed.roll ?? 0) - 2 * (same.roll ?? 0)) < 1e-9);
+  assert.ok(Object.values(mixed.orientation).every(Number.isFinite));
+});
+
+test("a limited tilt starts where the view already is and a zoom keeps the swing going", () => {
+  const { view, clock } = make({ turnAxis: "tilt", speed: 90, initial: { tilt: 24 } });
+  view.play();
+  clock.step(16);
+  clock.step(100);
+  assert.ok(view.state.tilt > 24);
+  for (let step = 0; step < 4; step += 1) clock.step(100);
+  const before = view.state.tilt;
+  view.zoomBy(2);
+  clock.step(100);
+  assert.ok(view.state.tilt < before);
+});
+
+test("All keeps the roll within its limit during a swing", () => {
+  const { view, clock } = make({ turnAxis: "all", speed: 12, limits: { rollMax: 10 }, initial: { roll: 9 } });
+  view.rollSpeed = 60;
+  view.play();
+  clock.step(16);
+  clock.step(100);
+  assert.equal(view.state.roll, 10);
+  view.rollSign = -1;
+  clock.step(100);
+  assert.ok((view.state.roll ?? 0) < 10);
+});
+
 test("an upright view turns Tilt back before the pole, rolls only when Roll is chosen, and keeps All to the angle", () => {
   const run = (extra: Parameters<typeof make>[0], seconds: number) => {
     const { view, clock } = make({ speed: 60, limits: { tiltMax: 90 }, initial: { yaw: 2, tilt: 75, roll: 0 }, ...extra });

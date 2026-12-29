@@ -126,6 +126,50 @@ test("a screen reader is told the zoom once it settles, and not on load", async 
 
 const speed = (page, value) => page.locator(`${BAR} kazoku-speed-buttons button[data-v="${value}"]`);
 
+test("the three multiplier buttons keep each axis's speed through a tumble and a reload", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await ready(page, "?controls=advanced&pace-labels=multipliers&speed=3600");
+  const bar = page.locator(BAR);
+  const rate = () => bar.evaluate((el) => el.controller.speed);
+  await expect(page.locator(`${BAR} kazoku-speed-buttons button`)).toHaveText(["0.5×", "1×", "2×"]);
+  expect((await stateOf(page)).turning).toBe(false);
+  await speed(page, 0.5).click();
+  await expect(bar).toHaveAttribute("pace", "0.5");
+  await button(page, "axis-tilt").click();
+  await expect(speed(page, 1)).toHaveAttribute("aria-pressed", "true");
+  await button(page, "turn-left").click();
+  expect(await rate()).toBe(-12);
+  await button(page, "axis-roll").click();
+  await speed(page, 2).click();
+  expect(await rate()).toBe(24);
+  await expect(bar).toHaveAttribute("roll-pace", "2");
+  await button(page, "axis-all").click();
+  expect(await rate()).toBe(6);
+  await expect.poll(() => {
+    const params = new URL(page.url()).searchParams;
+    return ["axis", "pace", "tiltPace", "rollPace", "tiltDirection", "speed"].map((key) => params.get(key));
+  }).toEqual(["all", "0.5", "1", "2", "left", "3600"]);
+  await page.reload();
+  await expect(bar).toHaveAttribute("tilt-pace", "1");
+  await expect(bar).toHaveAttribute("roll-pace", "2");
+  await expect(button(page, "axis-all")).toHaveAttribute("aria-pressed", "true");
+  expect((await stateOf(page)).turning).toBe(false);
+  await button(page, "axis-tilt").click();
+  expect(await rate()).toBe(-12);
+  await button(page, "axis-roll").click();
+  expect(await rate()).toBe(24);
+  await button(page, "axis-angle").click();
+  expect(await rate()).toBe(6);
+  await button(page, "axis-all").click();
+  await speed(page, 0.5).click();
+  await expect(bar).toHaveAttribute("tilt-pace", "0.5");
+  await expect(bar).toHaveAttribute("roll-pace", "0.5");
+  await expect.poll(() => {
+    const params = new URL(page.url()).searchParams;
+    return [params.get("tiltPace"), params.get("rollPace")];
+  }).toEqual([null, null]);
+});
+
 test("the turn speeds say how long one turn of the view takes, change the turn's speed and keep it turning, and are kept in the attribute and the address", async ({ page }) => {
   await ready(page, "?controls=advanced");
   const rate = () => page.evaluate(() => document.querySelector("kazoku-view-controls").controller.speed);

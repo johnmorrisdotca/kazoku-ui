@@ -31,6 +31,9 @@ export interface ViewControllerOptions {
   turnable?: boolean;
   /** The speed of the automatic turn in degrees a second. The default is `TURN_SPEED` (12, one turn in 30 seconds). The sign gives the direction of the active axis. */
   speed?: number;
+  /** Speeds in degrees a second for Tilt and Roll in a tumble. Each defaults to the size of `speed`. */
+  tiltSpeed?: number;
+  rollSpeed?: number;
   /** The axis of the automatic turn. `angle` (yaw) by default. */
   turnAxis?: TurnAxis;
   limits?: Partial<Limits>;
@@ -91,6 +94,9 @@ export interface ViewController {
   tiltSign: number;
   /** Roll's direction (1 or -1) while `turnAxis` is `all`. */
   rollSign: number;
+  /** The speeds for Tilt and Roll in a tumble, before the drift. Each defaults to the size of `speed`. */
+  tiltSpeed?: number;
+  rollSpeed?: number;
   readonly limits: Limits;
   /** Selector for what a pointer press ignores inside the view (see `ViewControllerOptions.ignore`). Can be changed at any time. */
   ignore: string;

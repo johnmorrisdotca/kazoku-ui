@@ -143,6 +143,9 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     const panX = Number.isFinite(next.panX) ? next.panX : state.panX;
     const panY = Number.isFinite(next.panY) ? next.panY : state.panY;
     const held = clampPan({ ...next, yaw, panX, panY, roll, zoom: clamp(zoom, limits.zoomMin, limits.zoomMax), tilt: clamp(tilt, -limits.tiltMax, limits.tiltMax) }, size(), controller.objectSize, controller.freePan);
+    const previousYaw = state.yaw;
+    const previousTilt = state.tilt;
+    const previousRoll = state.roll;
     state.yaw = controller.turnable ? wrapYaw(held.yaw) : state.yaw;
     state.tilt = controller.turnable ? held.tilt : state.tilt;
     state.roll = controller.turnable ? roll : state.roll;
@@ -150,8 +153,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     state.zoom = held.zoom;
     state.panX = held.panX;
     state.panY = held.panY;
-    pose();
-    tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
+    if (state.yaw !== previousYaw || state.tilt !== previousTilt || state.roll !== previousRoll) pose();
+    if (state.tilt !== previousTilt) tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
   };
 
   const centre = (): Point => {
@@ -183,8 +186,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     if (gap === 0) return;
     const rate = controller.speed;
     if (controller.turnAxis === "tilt") stepTilt(dt, rate);
-    else if (controller.turnAxis === "roll") stepRoll(dt, rate);
-    else if (controller.turnAxis === "all") stepAll(dt);
+    else if (controller.turnAxis === "roll") {
+      state.roll = nextRoll(rate * dt);
+      pose();
+    } else if (controller.turnAxis === "all") stepAll(dt);
     else {
       state.yaw = wrapYaw(state.yaw + rate * dt);
       pose();
@@ -209,10 +214,10 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     pose();
   };
 
-  const stepRoll = (dt: number, rate: number): void => {
+  const nextRoll = (degrees: number): number => {
     const max = limits.rollMax;
-    state.roll = max >= 180 ? wrapYaw((state.roll ?? 0) + rate * dt) : clamp((state.roll ?? 0) + rate * dt, -max, max);
-    pose();
+    const roll = (state.roll ?? 0) + degrees;
+    return max >= 180 ? wrapYaw(roll) : clamp(roll, -max, max);
   };
 
   const stepAll = (dt: number): void => {
@@ -222,7 +227,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       return;
     }
     const signs = { yaw: controller.speed, tilt: controller.tiltSign, roll: controller.rollSign };
-    const rates = tumbleRates(turned, Math.abs(controller.speed), signs);
+    const rates = tumbleRates(turned, Math.abs(controller.speed), signs, controller);
     if (limits.tiltMax >= 90) {
       state.orientation = spinLocal(state.orientation, rates.yaw * dt, rates.tilt * dt, rates.roll * dt);
       const euler = eulerFromQuat(state.orientation);
@@ -232,7 +237,7 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       return;
     }
     state.yaw = wrapYaw(state.yaw + rates.yaw * dt);
-    state.roll = wrapYaw((state.roll ?? 0) + rates.roll * dt);
+    state.roll = nextRoll(rates.roll * dt);
     tiltPhase += (rates.tilt * dt * Math.PI) / 180;
     state.tilt = pendulumTilt(tiltPhase, limits.tiltMax);
     pose();
@@ -242,6 +247,8 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
     state,
     turnable: options.turnable ?? true,
     speed: options.speed ?? TURN_SPEED,
+    tiltSpeed: options.tiltSpeed,
+    rollSpeed: options.rollSpeed,
     turnAxis: options.turnAxis ?? "angle",
     upright: options.upright ?? false,
     tiltSign: 1,
@@ -403,6 +410,9 @@ export function createViewController(options: ViewControllerOptions = {}): ViewC
       unbind?.();
     },
   };
+
+  tiltPhase = Math.asin(clamp(state.tilt / (tiltReach() || 1), -1, 1));
+  if (options.initial?.orientation === undefined) pose();
 
   let unbind: (() => void) | undefined;
 

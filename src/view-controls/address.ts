@@ -21,20 +21,26 @@ export interface AddressKeys {
   tiltDirection?: string;
   /** The key for the direction of roll's auto-turn. `rollDirection` by default. */
   rollDirection?: string;
+  /** The keys for the tilt and roll speeds. `tiltPace` and `rollPace` by default. */
+  tiltPace?: string;
+  rollPace?: string;
 }
 
-export const DEFAULT_KEYS: AddressKeys = { yaw: "yaw", tilt: "tilt", zoom: "zoom", speed: "pace", direction: "direction", roll: "roll", axis: "axis", tiltDirection: "tiltDirection", rollDirection: "rollDirection" };
+export const DEFAULT_KEYS: AddressKeys = { yaw: "yaw", tilt: "tilt", zoom: "zoom", speed: "pace", direction: "direction", roll: "roll", axis: "axis", tiltDirection: "tiltDirection", rollDirection: "rollDirection", tiltPace: "tiltPace", rollPace: "rollPace" };
 
 export interface AddressChoices {
   yaw: number;
   tilt: number;
   zoom: number;
-  /** The auto-turn speed as a multiple of the element's `speed`: the number on the selected button. */
+  /** Angle's auto-turn speed as a multiple of the element's `speed`. */
   pace?: number;
+  /** The speeds for Tilt and Roll. Omit to keep a key, or pass `null` to remove it. */
+  tiltPace?: number | null;
+  rollPace?: number | null;
   /** The Auto-turn direction. `formatAddress` writes a direction, removes the key for `null` (the page's own starting direction), and leaves the key unchanged when this is omitted. */
   direction?: Direction | null;
   roll?: number;
-  /** The axis of Auto-turn. `angle`, the default, is left out of the address. When omitted, the key is unchanged. */
+  /** The axis of Auto-turn. The starting axis is left out of the address. When omitted, the key is unchanged. */
   axis?: TurnAxis | null;
   /** Tilt's direction. `null` removes it from the address; when omitted, the key is unchanged. */
   tiltDirection?: Direction | null;
@@ -69,6 +75,10 @@ export function parseAddress(search: string, keys: AddressKeys = DEFAULT_KEYS, l
   const named = parsePace(said);
   const value = named !== undefined ? PACE_FACTOR[named] : said === null || said.trim() === "" ? Number.NaN : Number(said);
   if (Number.isFinite(value)) out.pace = value;
+  const tiltPace = number(keys.tiltPace ?? "tiltPace");
+  const rollPace = number(keys.rollPace ?? "rollPace");
+  if (tiltPace !== undefined) out.tiltPace = tiltPace;
+  if (rollPace !== undefined) out.rollPace = rollPace;
   const direction = parseDirection(params.get(keys.direction ?? "direction"));
   if (direction !== undefined) out.direction = direction;
   const tiltDirection = parseDirection(params.get(keys.tiltDirection ?? "tiltDirection"));
@@ -82,8 +92,9 @@ export function parseAddress(search: string, keys: AddressKeys = DEFAULT_KEYS, l
  * Returns a query string (with its `?`, or empty) that stores `choices` and keeps every other parameter of `search`. A choice at its starting value is left out, so an unchanged view has a plain address.
  * Set `leaveYaw` while the view turns by itself to leave the angle, tilt and roll in the address as they are (they would change every frame). `startZoom` is the zoom the view opens at (1, Fit, unless the page starts elsewhere).
  * `startPace` is the pace the page starts at (1 unless the page sets another). Only that pace is left out, so a page that starts at 1440 still stores a chosen 1.
+ * `starts` gives the page's starting axis and directions for Tilt and Roll. By default these are `angle` and `right`.
  */
-export function formatAddress(search: string, choices: AddressChoices, keys: AddressKeys = DEFAULT_KEYS, leaveYaw = false, startZoom = 1, startPace = 1): string {
+export function formatAddress(search: string, choices: AddressChoices, keys: AddressKeys = DEFAULT_KEYS, leaveYaw = false, startZoom = 1, startPace = 1, starts: Pick<AddressChoices, "axis" | "tiltDirection" | "rollDirection"> = {}): string {
   const params = new URLSearchParams(search);
   const set = (key: string, value: string | undefined): void => {
     if (value === undefined) params.delete(key);
@@ -100,10 +111,16 @@ export function formatAddress(search: string, choices: AddressChoices, keys: Add
   // The pace key changes only when the caller passes a pace. The page's starting pace is left out.
   const paceKey = keys.speed ?? "pace";
   if (choices.pace !== undefined) set(paceKey, Math.abs(choices.pace - startPace) < 0.0005 ? undefined : String(rounded(choices.pace, 3)));
+  for (const name of ["tiltPace", "rollPace"] as const) {
+    const pace = choices[name];
+    if (pace !== undefined) set(keys[name] ?? name, pace === null || !Number.isFinite(pace) ? undefined : String(rounded(pace, 3)));
+  }
   if (choices.direction !== undefined) set(keys.direction ?? "direction", choices.direction === null ? undefined : choices.direction);
-  if (choices.axis !== undefined) set(keys.axis ?? "axis", choices.axis === null || choices.axis === "angle" ? undefined : choices.axis);
-  if (choices.tiltDirection !== undefined) set(keys.tiltDirection ?? "tiltDirection", choices.tiltDirection === null || choices.tiltDirection === "right" ? undefined : choices.tiltDirection);
-  if (choices.rollDirection !== undefined) set(keys.rollDirection ?? "rollDirection", choices.rollDirection === null || choices.rollDirection === "right" ? undefined : choices.rollDirection);
+  if (choices.axis !== undefined) set(keys.axis ?? "axis", choices.axis === null || choices.axis === (starts.axis ?? "angle") ? undefined : choices.axis);
+  for (const name of ["tiltDirection", "rollDirection"] as const) {
+    const way = choices[name];
+    if (way !== undefined) set(keys[name] ?? name, way === null || way === (starts[name] ?? "right") ? undefined : way);
+  }
   const text = params.toString();
   return text === "" ? "" : `?${text}`;
 }

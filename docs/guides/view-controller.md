@@ -49,13 +49,14 @@ Auto-turn is idle while the view cannot be seen (scrolled out of view or in a hi
 
 ## Options and members
 
-`createViewController` takes `initial`, `turnable`, `speed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. All timing comes from `clock`, so a test can pass its own and step the controller.
+`createViewController` takes `initial`, `turnable`, `speed`, `turnAxis`, `tiltSpeed`, `rollSpeed`, `limits`, `zoom` (`"fit"` or a number), `fitScale`, `ignore`, `anchor`, `keyTilt`, `stopTurn`, `tiltStep`, `grabRadius`, `objectSize`, `freePan`, `size`, `onChange` and `clock`. All timing comes from `clock`, so a test can pass its own and step the controller.
 
 | Member | What it does |
 |---|---|
 | `state` | The current `{ yaw, tilt, zoom, panX, panY, turning, drag }`. |
 | `set(next, final?, reason?)` | Changes any part of the state. |
 | `play(seconds?)`, `pause()`, `toggle()` | Control Auto-turn, with an optional time limit in seconds. |
+| `turnAxis`, `speed`, `tiltSpeed`, `rollSpeed` | With `turnAxis` set to `all`, set separate speeds for Tilt and Roll in degrees per second. Each defaults to the size of `speed`. The three rates drift as the view turns. |
 | `front()`, `fit()`, `centre(animate?)` | Reset the angle to 0, reset the zoom to Fit, or move the object back to the middle. |
 | `zoomAt(next, at?, final?)`, `zoomBy(factor, at?)` | Zoom about a given point, or else the anchor or the middle of the view. |
 | `panBy(stepsX, stepsY)` | Pans by multiples of a fraction of the view's size. |
@@ -80,7 +81,7 @@ console.log(Object.keys(DEFAULT_KEYS).join(" "));
 // button, a, input, select, textarea, label, [data-kazoku-ignore]
 // {"tiltMax":30,"rollMax":180,"zoomMin":0.1,"zoomMax":50}
 // kazoku-view-controls kazoku-viewchange kazoku-view-controls
-// yaw tilt zoom speed direction roll axis tiltDirection rollDirection
+// yaw tilt zoom speed direction roll axis tiltDirection rollDirection tiltPace rollPace
 ```
 
 ## Zooming about your own point

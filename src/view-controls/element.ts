@@ -14,7 +14,7 @@ import { turnOnlyInSight } from "./sight.ts";
 import "../speed-buttons/define.ts";
 import type { SpeedButtonsElement, SpeedChangeDetail } from "../speed-buttons/element.ts";
 import { EVENT as SPEED_EVENT } from "../speed-buttons/index.ts";
-import { nearestStep, parseSpeed, parseSteps, speedValue } from "../speed-buttons/steps.ts";
+import { DEFAULT_STEPS, nearestStep, parseSpeed, parseSteps, speedValue } from "../speed-buttons/steps.ts";
 import { parseSway } from "./sway.ts";
 import { HTML } from "./template.ts";
 import { STYLES } from "./styles.ts";
@@ -37,6 +37,8 @@ const THUMB = 28;
  * Attributes: `for` (the id of the view to bind). `lang` (en, ja or fr; else the page's). `yaw`, `tilt` (the starting view). `zoom` (`fit`, the default, or a scale where 1
  * is the scene's natural size). `fit-scale` (the page's drawing scale at Fit, zoom 1). `ignore` (a selector for what a pointer press ignores inside the view;
  * buttons, links and form controls by default). `autoplay` (turn by itself from the start, unless the user prefers reduced motion). `autoplay-for` (stop the turn after this many seconds, whether `autoplay`, the Play button, a direction, pace or axis button, or `play()` started it). `speed` (degrees a second at a pace of 1; a negative value turns left). `direction` (`left` or `right`, the Auto-turn direction. The user's choice, from the Left and Right buttons or the address, is written here and stored in the address as `direction`. The turn continues from the current angle at the same speed). `pace` (the auto-turn speed as a multiple of `speed`, 1 by default. The user's choice, from the buttons or the opening address, is written here and stored in the address as `pace`). `paces` (the speeds on the buttons, `0.125 0.25 0.5 1` by default).
+ * `axis` (`angle`, `tilt`, `roll` or `all`). `roll` and `roll-max` (the starting roll and its limit). `tilt-direction` and `roll-direction` (left or right).
+ * `tilt-pace` and `roll-pace` (the speeds for those axes, starting at `pace` unless set separately). `pace-labels="multipliers"` shows 0.5×, 1× and 2× in More, or the steps in `paces`.
  * `anchor` (`x,y`, the point the zoom buttons and keys zoom about, in pixels from the view's centre at Fit). `key-tilt` (`drag`, the default, or `wheel`: which way Arrow Up tips).
  * `controls` (`basic`, the default, or `advanced`, which controls are shown. Both show the zoom readout, and the speed while the view turns. The user's choice with the More button is stored in localStorage, under `kazoku-view-controls` or the key `storage` names, and takes precedence).
  * `layout` (`classic`, the default, `horizontal`, `vertical` or `compact`, where the controls sit. All but classic have the zoom slider).
@@ -44,7 +46,7 @@ const THUMB = 28;
  * or dark). `overlay` (sit over the bottom of a positioned parent). `sway` (`off`, the default, `gentle` or `more`: a small drift of the picture while the view is already moving. It does not change the angle, and a still view requests no frames).
  */
 export class ViewControlsElement extends HTMLElement {
-  static observedAttributes = ["for", "lang", "yaw", "tilt", "roll", "zoom", "fit-scale", "ignore", "anchor", "key-tilt", "stop-turn", "upright", "double-press", "immersive", "zooming", "tilt-step", "grab-radius", "object-size", "free-pan", "sway", "speed", "direction", "tilt-direction", "roll-direction", "axis", "pace", "paces", "controls", "layout", "flat", "tilt-max", "roll-max", "zoom-min", "zoom-max", "address-keys"];
+  static observedAttributes = ["for", "lang", "yaw", "tilt", "roll", "zoom", "fit-scale", "ignore", "anchor", "key-tilt", "stop-turn", "upright", "double-press", "immersive", "zooming", "tilt-step", "grab-radius", "object-size", "free-pan", "sway", "speed", "direction", "tilt-direction", "roll-direction", "axis", "pace", "tilt-pace", "roll-pace", "paces", "pace-labels", "controls", "layout", "flat", "tilt-max", "roll-max", "zoom-min", "zoom-max", "address-keys"];
 
   #root: ShadowRoot;
   #controller: ViewController | undefined;
@@ -71,12 +73,17 @@ export class ViewControlsElement extends HTMLElement {
   /** The zoom the slider shows now; NaN until it has shown one, and again when the marks are redrawn for new limits. */
   #zoomShown = Number.NaN;
   #pace = 1;
+  #tiltPace = 1;
+  #rollPace = 1;
+  #startTiltPace: number | undefined;
+  #startRollPace: number | undefined;
   /** The current turn direction, and the page's starting direction (its `direction`, else the sign of its `speed`). The address stores a direction only if it differs from the start. */
   #direction: Direction = "right";
   #start: Direction | undefined;
   /** The `direction` attribute as the page last set it (`null` for none), read before the controls write the user's choice to it. `undefined` until first read. */
   #pageDirection: Direction | null | undefined;
   #axis: TurnAxis = "angle";
+  #starts: { axis: TurnAxis; tiltDirection: Direction; rollDirection: Direction } = { axis: "angle", tiltDirection: "right", rollDirection: "right" };
   #tiltWay: Direction = "right";
   #rollWay: Direction = "right";
   #writing = false;
@@ -183,25 +190,30 @@ export class ViewControlsElement extends HTMLElement {
       const value = Number(this.getAttribute(key));
       if (this.hasAttribute(key) && Number.isFinite(value)) start[key] = value;
     }
-    const { pace, direction, axis, tiltDirection, rollDirection, ...chosen } = this.hasAttribute("address") ? parseAddress(globalThis.location?.search ?? "", this.#keys, c.limits) : {};
+    const { pace, tiltPace, rollPace, direction, axis, tiltDirection, rollDirection, ...chosen } = this.hasAttribute("address") ? parseAddress(globalThis.location?.search ?? "", this.#keys, c.limits) : {};
     Object.assign(start, chosen);
-    this.#axis = axis ?? parseAxis(this.getAttribute("axis")) ?? this.#axis;
-    if (tiltDirection) this.#tiltWay = tiltDirection;
-    else {
-      const tiltWay = parseDirection(this.getAttribute("tilt-direction"));
-      if (tiltWay !== undefined) this.#tiltWay = tiltWay;
+    if (this.#start === undefined) {
+      this.#starts.axis = parseAxis(this.getAttribute("axis")) ?? "angle";
+      this.#starts.tiltDirection = parseDirection(this.getAttribute("tilt-direction")) ?? "right";
+      this.#starts.rollDirection = parseDirection(this.getAttribute("roll-direction")) ?? "right";
     }
-    if (rollDirection) this.#rollWay = rollDirection;
-    else {
-      const rollWay = parseDirection(this.getAttribute("roll-direction"));
-      if (rollWay !== undefined) this.#rollWay = rollWay;
-    }
+    this.#axis = axis ?? parseAxis(this.getAttribute("axis")) ?? "angle";
+    this.#tiltWay = tiltDirection ?? parseDirection(this.getAttribute("tilt-direction")) ?? "right";
+    this.#rollWay = rollDirection ?? parseDirection(this.getAttribute("roll-direction")) ?? "right";
     c.turnable = !this.hasAttribute("flat");
     this.#level = parseLevel(this.#remembered()) ?? parseLevel(this.getAttribute("controls")) ?? "basic";
-    this.#startPace ??= speedValue(this.getAttribute("pace")) ?? 1;
+    if (this.#startPace === undefined) {
+      this.#startPace = speedValue(this.getAttribute("pace")) ?? 1;
+      this.#startTiltPace = speedValue(this.getAttribute("tilt-pace"));
+      this.#startRollPace = speedValue(this.getAttribute("roll-pace"));
+    }
     this.#pace = this.#nearestPace(pace ?? parseSpeed(this.getAttribute("pace"), this.#paces()) ?? 1);
+    this.#tiltPace = this.#nearestPace(tiltPace ?? speedValue(this.getAttribute("tilt-pace")) ?? this.#pace);
+    this.#rollPace = this.#nearestPace(rollPace ?? speedValue(this.getAttribute("roll-pace")) ?? this.#pace);
     // A pace from the address is the user's choice, like a button press. Write it to the attribute, where a page reads it, and leave the page's starting pace unchanged.
-    if (pace !== undefined) this.#writePace(this.#pace);
+    if (pace !== undefined) this.#writeAttribute("pace", String(this.#pace));
+    if (tiltPace !== undefined) this.#writeAttribute("tilt-pace", String(this.#tiltPace));
+    if (rollPace !== undefined) this.#writeAttribute("roll-pace", String(this.#rollPace));
     // Read the start only once. When the element is moved and reconnected, the attribute holds the user's choice, not the page's starting direction.
     const first = this.#start === undefined;
     // the page's own direction, read before a choice from the address is written over it
@@ -264,7 +276,8 @@ export class ViewControlsElement extends HTMLElement {
     else if (name === "yaw" || name === "tilt" || name === "roll") {
       if (value !== null && Number.isFinite(Number(value))) c.set({ [name]: Number(value) });
     } else if (name === "axis") {
-      this.#axis = parseAxis(value) ?? "angle";
+      if (this.#writing) return;
+      this.#starts.axis = this.#axis = parseAxis(value) ?? "angle";
       this.#speed();
       this.#show();
     } else if (name === "zoom") c.setStartZoom(this.#startZoom());
@@ -281,6 +294,7 @@ export class ViewControlsElement extends HTMLElement {
       if (this.#direction === (this.#start ?? start)) this.#direction = start;
       this.#start = start;
       this.#speed();
+      this.#labelSpeeds();
       this.#show();
     } else if (name === "direction") {
       if (this.#writing) return;
@@ -292,15 +306,32 @@ export class ViewControlsElement extends HTMLElement {
     else if (name === "tilt-direction" || name === "roll-direction") {
       if (this.#writing) return;
       const way = parseDirection(value) ?? "right";
-      if (name === "tilt-direction") this.#tiltWay = way;
-      else this.#rollWay = way;
+      if (name === "tilt-direction") this.#starts.tiltDirection = this.#tiltWay = way;
+      else this.#starts.rollDirection = this.#rollWay = way;
       this.#speed();
       this.#show();
     }
-    else if (name === "pace" || name === "paces") {
+    else if (name === "tilt-pace" || name === "roll-pace") {
+      if (this.#writing) return;
+      const start = speedValue(value);
+      if (name === "tilt-pace") {
+        this.#startTiltPace = start;
+        this.#tiltPace = this.#nearestPace(start ?? this.#pace);
+      } else {
+        this.#startRollPace = start;
+        this.#rollPace = this.#nearestPace(start ?? this.#pace);
+      }
+      this.#speed();
+      this.#show();
+    }
+    else if (name === "pace" || name === "paces" || name === "pace-labels") {
+      if (this.#writing) return;
       this.#pace = this.#nearestPace(parseSpeed(this.getAttribute("pace"), this.#paces()) ?? this.#pace);
+      this.#tiltPace = this.#nearestPace(speedValue(this.getAttribute("tilt-pace")) ?? this.#pace);
+      this.#rollPace = this.#nearestPace(speedValue(this.getAttribute("roll-pace")) ?? this.#pace);
       // A pace the page sets (or 1, if it removes it) is the new starting pace. A button press also sets the attribute, but with `#writing` set, so it does not count.
-      if (name === "pace" && !this.#writing) this.#startPace = value === null ? 1 : (speedValue(value) ?? this.#startPace);
+      if (name === "pace") this.#startPace = value === null ? 1 : (speedValue(value) ?? this.#startPace);
+      if (name === "pace-labels") this.#labelSpeeds();
       this.#speed();
       this.#show();
     }
@@ -424,9 +455,11 @@ export class ViewControlsElement extends HTMLElement {
       const { value, reason } = (event as CustomEvent<SpeedChangeDetail>).detail;
       if (reason === "user") this.#choosePace(value);
     });
-    // Pressing the selected pace fires no change event, so start the turn on any click.
+    // Pressing the selected pace fires no change event. On All it can still change Tilt and Roll.
     speeds.addEventListener("click", (event) => {
-      if (event.composedPath()[0] instanceof HTMLButtonElement) this.play();
+      if (!(event.composedPath()[0] instanceof HTMLButtonElement)) return;
+      if (this.#axis === "all" && (this.#tiltPace !== this.#pace || this.#rollPace !== this.#pace)) this.#choosePace(speeds.value);
+      this.play();
     });
     on("pace-now", () => {
       speeds.step(1);
@@ -515,27 +548,35 @@ export class ViewControlsElement extends HTMLElement {
     }
   }
 
-  /** The speeds on the buttons: the `paces` attribute, `0.125 0.25 0.5 1` by default. */
+  /** The speeds on the buttons. A page can set its own steps for either kind of label. */
   #paces(): number[] {
-    return parseSteps(this.getAttribute("paces"), TURN_PACES);
+    return parseSteps(this.getAttribute("paces"), this.getAttribute("pace-labels") === "multipliers" ? DEFAULT_STEPS : TURN_PACES);
   }
 
   #nearestPace(value: number): number {
     return nearestStep(value, this.#paces()) ?? 1;
   }
 
-  /** Apply the pace on the pressed button and write it to the `pace` attribute and the address. */
-  #choosePace(pace: number): void {
-    this.#pace = pace;
-    this.#speed();
-    this.#writePace(pace);
-    this.#show();
-    if (this.hasAttribute("address")) this.#save();
+  /** All shows the angle's pace. A press on All sets all three paces, like a direction press. */
+  #activePace(): number {
+    if (this.#axis === "tilt") return this.#tiltPace;
+    if (this.#axis === "roll") return this.#rollPace;
+    return this.#pace;
   }
 
-  /** Write the user's pace to the `pace` attribute without making it the page's starting pace. */
-  #writePace(pace: number): void {
-    this.#writeAttribute("pace", String(pace));
+  #choosePace(pace: number): void {
+    if (this.#axis === "angle" || this.#axis === "all") {
+      this.#pace = pace;
+      this.#writeAttribute("pace", String(pace));
+    }
+    if (this.#axis === "tilt" || this.#axis === "all") this.#tiltPace = pace;
+    if (this.#axis === "roll" || this.#axis === "all") this.#rollPace = pace;
+    // Keep the other axes at their old speeds when a change to Angle would move them too.
+    if (this.#axis === "tilt" || this.#axis === "all" || this.#tiltPace !== this.#pace) this.#writeAttribute("tilt-pace", String(this.#tiltPace));
+    if (this.#axis === "roll" || this.#axis === "all" || this.#rollPace !== this.#pace) this.#writeAttribute("roll-pace", String(this.#rollPace));
+    this.#speed();
+    this.#show();
+    if (this.hasAttribute("address")) this.#save();
   }
 
   /** Write the user's choice to an attribute (`null` removes it), flagged so it is not treated as a change by the page. */
@@ -590,23 +631,13 @@ export class ViewControlsElement extends HTMLElement {
     if (axis === "tilt") this.#tiltWay = direction;
     else if (axis === "roll") this.#rollWay = direction;
     else this.#direction = direction;
-    if (this.getAttribute(name) !== direction) {
-      this.#writing = true;
-      this.setAttribute(name, direction);
-      this.#writing = false;
-    }
+    this.#writeAttribute(name, direction);
   }
 
-  /** Choose the axis for Auto-turn and the slider. Angle is the default, so it removes the attribute. */
+  /** Choose the axis for Auto-turn and the slider. */
   #chooseAxis(axis: TurnAxis): void {
     this.#axis = axis;
-    const written = axis === "angle" ? null : axis;
-    if (this.getAttribute("axis") !== written) {
-      this.#writing = true;
-      if (written === null) this.removeAttribute("axis");
-      else this.setAttribute("axis", written);
-      this.#writing = false;
-    }
+    this.#writeAttribute("axis", axis === "angle" ? null : axis);
     this.#speed();
     this.#show();
     if (this.hasAttribute("address")) this.#save();
@@ -630,14 +661,22 @@ export class ViewControlsElement extends HTMLElement {
   /** Set the turn speed in degrees a second: the size of the `speed` attribute (default `TURN_SPEED`, 12) times the pace, negative when the active axis turns left. */
   #speed(): void {
     const c = this.#ensure();
-    const size = Math.abs(Number(this.getAttribute("speed")) || TURN_SPEED) * this.#pace;
+    const size = Math.abs(Number(this.getAttribute("speed")) || TURN_SPEED);
     c.turnAxis = this.#axis;
     c.tiltSign = this.#tiltWay === "left" ? -1 : 1;
     c.rollSign = this.#rollWay === "left" ? -1 : 1;
-    c.speed = size * (this.#activeWay() === "left" ? -1 : 1);
-    // the buttons show the time per turn, which depends on `speed`, so redraw their labels
+    c.tiltSpeed = size * this.#tiltPace;
+    c.rollSpeed = size * this.#rollPace;
+    c.speed = size * this.#activePace() * (this.#activeWay() === "left" ? -1 : 1);
+  }
+
+  #labelSpeeds(): void {
     const speeds = this.#root.querySelector<SpeedButtonsElement>("kazoku-speed-buttons");
-    if (speeds?.format) speeds.format = (step) => this.#turnTime(step);
+    if (speeds) {
+      const multipliers = this.getAttribute("pace-labels") === "multipliers";
+      speeds.format = multipliers ? null : (step) => this.#turnTime(step);
+      speeds.setAttribute("label", multipliers ? this.#labels.autoTurn : this.#labels.speed);
+    }
   }
 
   /** Immersive if either the bar or the bound element sets it. */
@@ -746,9 +785,7 @@ export class ViewControlsElement extends HTMLElement {
     set('[data-g="axes"]', words.axis);
     const speeds = this.#root.querySelector<SpeedButtonsElement>("kazoku-speed-buttons");
     speeds?.setAttribute("lang", language);
-    speeds?.setAttribute("label", words.speed);
-    // The turn speeds say how long one turn of the view takes ("30 s"), not a bare 1×, so they are not read as the speed of time.
-    if (speeds) speeds.format = (step) => this.#turnTime(step);
+    this.#labelSpeeds();
     set('[data-b="left"]', words.panLeft);
     set('[data-b="right"]', words.panRight);
     set('[data-b="up"]', words.panUp);
@@ -816,9 +853,9 @@ export class ViewControlsElement extends HTMLElement {
     const speeds = q<SpeedButtonsElement>("kazoku-speed-buttons");
     const paces = this.#paces();
     if (speeds.getAttribute("steps") !== paces.join(" ")) speeds.setAttribute("steps", paces.join(" "));
-    this.#pace = this.#nearestPace(this.#pace);
-    if (speeds.value !== this.#pace) speeds.value = this.#pace;
-    const pace = this.#turnTime(this.#pace);
+    const active = this.#activePace();
+    if (speeds.value !== active) speeds.value = active;
+    const pace = this.#turnTime(active);
     write(q('[data-o="pace"]'), pace.text);
     const way = this.#activeWay();
     q<HTMLButtonElement>('[data-b="turn-left"]').setAttribute("aria-pressed", String(way === "left"));
@@ -872,11 +909,13 @@ export class ViewControlsElement extends HTMLElement {
       return formatAddress(search, {
         ...s,
         pace: this.#pace,
+        tiltPace: this.#tiltPace === this.#nearestPace(this.#startTiltPace ?? this.#pace) ? null : this.#tiltPace,
+        rollPace: this.#rollPace === this.#nearestPace(this.#startRollPace ?? this.#pace) ? null : this.#rollPace,
         direction: this.#direction === (this.#start ?? this.#direction) ? null : this.#direction,
         axis: this.#axis,
-        tiltDirection: this.#tiltWay === "right" ? null : this.#tiltWay,
-        rollDirection: this.#rollWay === "right" ? null : this.#rollWay,
-      }, this.#keys, s.turning, this.#ensure().startZoom, this.#nearestPace(this.#startPace ?? 1));
+        tiltDirection: this.#tiltWay,
+        rollDirection: this.#rollWay,
+      }, this.#keys, s.turning, this.#ensure().startZoom, this.#nearestPace(this.#startPace ?? 1), this.#starts);
     });
   }
 }
