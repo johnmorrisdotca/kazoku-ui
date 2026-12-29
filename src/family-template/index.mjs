@@ -174,9 +174,9 @@ export function familyGroupsFor(id) {
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = ["kamon-font"];
+export const FAMILY_NOT_ON_NPM = [];
 
-/** The members of FAMILY that are applications, never npm packages. Their headers have no npm pill, and in place of the install line the footer says they run on the user's own computer. */
+/** The members of FAMILY that are applications: run from npm with `npx`, never installed into a project. In place of the install line, the "use" tab says that they run on the user's own computer and has the `npx` line. */
 export const FAMILY_APPS = ["moji-editor"];
 
 /** Packages under the scope that have no demo site and so are not in FAMILY, such as the shared library. */
@@ -451,7 +451,7 @@ export const FAMILY_WORDS = {
   ja: { family: "ファミリー：", licence: "MIT", app: "自分のパソコンで動くアプリです", menu_language: "言語", menu_theme: "テーマ", help: "説明", helpTip: "各項目の下に、その使い方を短く表示します", cloth: "テーブルの色", cloth_green: "緑", cloth_blue: "青", cloth_red: "赤", cloth_black: "黒", cloth_wood: "木目", ...Object.fromEntries(FAMILY_GROUPS.map((group) => [`family_${group.id}`, group.ja])) },
 };
 
-const onNpmNow = (id) => !FAMILY_NOT_ON_NPM.includes(id) && !FAMILY_APPS.includes(id);
+const onNpmNow = (id) => !FAMILY_NOT_ON_NPM.includes(id);
 const escapeHtml = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const member = (id) => {
   const found = FAMILY.find((one) => one.id === id);
@@ -579,9 +579,11 @@ export function familyMore({ id, cards = `https://${OWNER}.github.io/kazoku-ui/c
 
 /** The "use" tab: the install line, `html` (the package's embed panel and code examples), and the links to its guides, API reference, repository and npm page. The install line and links come first, or where `html` has `<!--family:install-->`: a font's files go above them. */
 export function familyUse({ id, html = "", docs = "docs/index.html", api }) {
+  const app = FAMILY_APPS.includes(id);
+  const command = `${app ? "npx" : "npm install"} @${OWNER}/${id}`;
   const install = onNpmNow(id)
-    ? `<h2${both("Install", "インストール")}</h2>\n<p class="fam-install"><code>npm install @${OWNER}/${id}</code><button type="button" class="fam-button" data-family-copy="npm install @${OWNER}/${id}"${both("Copy", "コピー")}</button></p>`
-    : `<p${FAMILY_APPS.includes(id) ? both(FAMILY_WORDS.en.app, FAMILY_WORDS.ja.app) : both("Not on npm yet.", "npm ではまだ公開していません。")}</p>`;
+    ? `<h2${app ? both("Start it", "起動方法") : both("Install", "インストール")}</h2>\n${app ? `<p${both(`${FAMILY_WORDS.en.app}.`, `${FAMILY_WORDS.ja.app}。`)}</p>\n` : ""}<p class="fam-install"><code>${command}</code><button type="button" class="fam-button" data-family-copy="${command}"${both("Copy", "コピー")}</button></p>`
+    : `<p${both("Not on npm yet.", "npm ではまだ公開していません。")}</p>`;
   const links = [
     ...(docs === null ? [] : [`<a class="fam-button" href="${docs}"${both("Guides", "ガイド")}</a>`]),
     ...(api === undefined ? [] : [`<a class="fam-button" href="${api}"${both("API reference", "APIリファレンス（英語）")}</a>`]),

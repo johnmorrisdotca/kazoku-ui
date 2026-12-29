@@ -8,8 +8,8 @@ import { entryPointsOf } from "./reference.mjs";
 import { sizeText } from "./text.mjs";
 
 /**
- * { measured, entries: { ".": { minified, gzip, chunks? }, … } } for the package in `root`. Each entry is bundled with splitting, so `minified` and `gzip` are the entry file alone, which is what a page downloads
- * to load it; files loaded on demand (`import()`) are chunks, counted in `chunks`: `{ count, minified, gzip, largestGzip }`, present only when there are some.
+ * { measured, entries: { ".": { minified, gzip, chunks? }, … } } for the package in `root`. Each entry is bundled with splitting. `minified` and `gzip` are what a page downloads to load it: the entry file and
+ * the shared files it imports at once, each gzipped by itself. Files loaded on demand (`import()`) are chunks, counted in `chunks`: `{ count, minified, gzip, largestGzip }`, present only when there are some.
  */
 export async function measureBundles(root) {
   const site = packageOf(root);
@@ -20,10 +20,13 @@ export async function measureBundles(root) {
     // A part loaded later has an entry point of its own, so the entry's output is the one built from its file. The paths are from the working directory.
     const wanted = realpathSync(entry.file);
     const own = Object.entries(built.metafile.outputs).find(([, output]) => output.entryPoint !== undefined && realpathSync(resolve(output.entryPoint)) === wanted)?.[0];
-    const files = built.outputFiles.map((file) => ({ own: file.path.endsWith(`/${own}`), bytes: file.contents }));
-    const main = files.find((file) => file.own) ?? files[0];
-    const lazy = files.filter((file) => file !== main).map((file) => ({ minified: file.bytes.length, gzip: gzipSync(file.bytes, { level: 9 }).length }));
-    entries[entry.key] = { minified: main.bytes.length, gzip: gzipSync(main.bytes, { level: 9 }).length };
+    const atOnce = new Set([own]);
+    for (const name of atOnce) for (const one of built.metafile.outputs[name].imports) if (one.kind === "import-statement" && !one.external) atOnce.add(one.path);
+    const paths = new Set([...atOnce].map((name) => resolve(name)));
+    const files = built.outputFiles.map((file) => ({ atOnce: paths.has(file.path), minified: file.contents.length, gzip: gzipSync(file.contents, { level: 9 }).length }));
+    const first = files.filter((file) => file.atOnce);
+    const lazy = files.filter((file) => !file.atOnce);
+    entries[entry.key] = { minified: first.reduce((sum, one) => sum + one.minified, 0), gzip: first.reduce((sum, one) => sum + one.gzip, 0) };
     if (lazy.length > 0) entries[entry.key].chunks = { count: lazy.length, minified: lazy.reduce((sum, one) => sum + one.minified, 0), gzip: lazy.reduce((sum, one) => sum + one.gzip, 0), largestGzip: Math.max(...lazy.map((one) => one.gzip)) };
   }
   return { measured: `esbuild ${esbuild.version}, bundled with splitting, minified, ES2020, gzip level 9`, entries };

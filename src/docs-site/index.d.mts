@@ -127,7 +127,7 @@ export function docsProblems(root: string, model?: DocsModel): string[];
  */
 export function runExamples(model: DocsModel, options?: { log?: (line: string) => void }): Promise<Map<string, string>>;
 /**
- * Bundle and minify each entry point with code splitting, as a user's bundler would, and gzip it. `minified` and `gzip` cover only the entry file; code loaded on demand (`import()`) is counted in `chunks`.
+ * Bundle and minify each entry point with code splitting, as a user's bundler would, and gzip it. `minified` and `gzip` cover the entry file and the shared files it imports at once; code loaded on demand (`import()`) is counted in `chunks`.
  * @param root The package's folder.
  * @returns The sizes by entry point.
  */

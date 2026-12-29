@@ -69,7 +69,7 @@ export const FAMILY_GROUPS: FamilyGroup[];
 export function familyGroupsFor(id: string): FamilyGroup[];
 /** The ids of packages that are not on npm yet. */
 export const FAMILY_NOT_ON_NPM: string[];
-/** The ids of members that are applications, which are never npm packages: they get no npm pill, and the footer says they run on the user's own computer. */
+/** The ids of members that are applications, run from npm with `npx`: in place of the install line, the "use" tab says that they run on the user's own computer and has the `npx` line. */
 export const FAMILY_APPS: string[];
 /** Packages under the scope that have no demo site and so are not in FAMILY, such as the shared library. */
 export const FAMILY_NOT_SITES: string[];

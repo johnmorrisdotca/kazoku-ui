@@ -106,7 +106,7 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 `familyFooter` には、パッケージの名前と説明、クレジット、7つの種類に分けた全パッケージが入り、今読んでいるものに印が付きます。`credits` と `creditsJa`、または `creditsHref` を渡してください。どれもないとエラーになります。種類の一覧は `FAMILY_GROUPS` で、パッケージが入る種類は1つだけです。`familyGroupsFor(id)` は、そのパッケージの種類を先頭にした一覧を返します。README のブロックもこの順番です。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。
 
-一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージの一行説明）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（npm には公開しないアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。`FAMILY_SLOGAN` と `FAMILY_SLOGAN_JA` は、名前の下に出る短いひとことです。フッターのパッケージの数は、この一覧から数えます。README のブロックには、すぐ古くなる数は書かず、すべてのパッケージの一覧ページにリンクします。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
+一覧は `FAMILY` で、`FAMILY_PITCH` と `FAMILY_PITCH_JA`（各パッケージの一行説明）、`FAMILY_NOT_ON_NPM`、`FAMILY_APPS`（インストールせず `npx` で起動するアプリ）、`FAMILY_NOT_SITES`、`FAMILY_CLOTHS` が付きます。`familyMissing(names)` は、公開済みなのに一覧にないパッケージを返します。kazoku-ui はこれで npm を確かめます。`FAMILY_SLOGAN` と `FAMILY_SLOGAN_JA` は、名前の下に出る短いひとことです。フッターのパッケージの数は、この一覧から数えます。README のブロックには、すぐ古くなる数は書かず、すべてのパッケージの一覧ページにリンクします。`familyRepo` と `familySite` はパッケージのリポジトリとデモのアドレスを返します。`FAMILY_EMBED_BUILDER_WORDS` と `familyEmbedBuilder` はファミリーの埋め込みビルダーです。`FAMILY_TEMPLATE_VERSION` はテンプレートを最後に変えた日です。
 
 新しいパッケージは、**ここ**の一覧に1回だけ足し、次のリリースに入れます。各サイトは、次の kazoku-ui でそれを受け取ります。
 

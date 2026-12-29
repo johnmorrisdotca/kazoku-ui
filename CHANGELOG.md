@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [2.1.4] - 2026-12-28
+
+### Changed
+
+- **Moji Editor and Kamon Font are on npm.** Both have the npm link in the header and the footer. An application (`FAMILY_APPS`) has its `npx` line in place of the install line. / Moji Editor と Kamon Font を npm に公開しました。どちらもヘッダーとフッターに npm へのリンクが付きます。アプリ（`FAMILY_APPS`）には、インストールコマンドの代わりに `npx` のコマンドが表示されます。
+
+### Fixed
+
+- **A smaller gap under the header on phones** (`family.css`). Between 360 and 479px wide the header keeps 15rem for its words instead of 17rem, and between 600 and 699px 13rem. / スマートフォンで、ヘッダーの下のすき間を小さくしました。ヘッダーの文章のために空けておく高さは、幅 360〜479px で 17rem から 15rem に、600〜699px で 13rem になりました。
+- **A bundle size counts everything that loads at once** (`kazoku-docs-site size`). A shared file that the entry imports was counted as loaded on demand, so some sizes read too small. / 最初に読み込まれるファイルを、すべてサイズに含めるようにしました。エントリーが読み込む共通のファイルを「必要に応じて読み込まれるファイル」として数えていたため、実際より小さく表示されることがありました。
+
 ## [2.1.3] - 2026-12-28
 
 ### Fixed

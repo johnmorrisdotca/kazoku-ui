@@ -121,11 +121,12 @@ test("a site's own views come before the tab with the rest of its kind", () => {
   assert.deepEqual([...html.matchAll(/role="tab" id="tab-(\w+)"/g)].map((tab) => tab[1]), ["planets", "more", "use"]);
 });
 
-test("an application of the family has no npm pill and no install line, and says where it runs", () => {
+test("an application of the family is started with npx, not installed, and says where it runs", () => {
   const { FAMILY_APPS } = template as unknown as { FAMILY_APPS: string[] };
   for (const id of FAMILY_APPS) {
-    assert.doesNotMatch(template.familyHeader({ id }), /npmjs\.com/);
-    assert.doesNotMatch(template.familyUse({ id }), /npm install|Not on npm|npmjs/);
+    assert.match(template.familyHeader({ id }), new RegExp(`npmjs\\.com/package/@johnmorrisdotca/${id}"`));
+    assert.doesNotMatch(template.familyUse({ id }), /npm install|Not on npm/);
+    assert.match(template.familyUse({ id }), new RegExp(`data-family-copy="npx @johnmorrisdotca/${id}"`));
     assert.match(template.familyUse({ id }), /runs on your own computer/);
     assert.doesNotMatch(readme.familyReadmeBlock(id), new RegExp(`\\/${id}\\)[^\\n]*Not on npm`));
   }
