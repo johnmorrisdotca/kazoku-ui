@@ -68,6 +68,7 @@ const TAGLINES = {
   "sumilabu-client": ["a ticket and telemetry client", "チケットとテレメトリーのクライアント"],
   "kyogijo-stadiums": ["sports venues drawn to scale", "縮尺どおりに描いた競技場"],
   "taisen-brackets": ["tournament brackets as SVG", "SVG のトーナメント表"],
+  "tatemono-towers": ["towers and buildings drawn to scale", "縮尺どおりに描いた塔や建物"],
   "dougu-sports": ["sports emblems and gear as SVG", "SVG のスポーツのエンブレムと用具"],
   "senshu-jerseys": ["sports jerseys and kits as SVG", "SVG のスポーツ用ジャージとユニフォーム"],
   "fuda-cards": ["frames for collectible cards", "コレクション用のカード枠"],
