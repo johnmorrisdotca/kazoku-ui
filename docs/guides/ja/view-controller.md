@@ -41,7 +41,7 @@ view.destroy();
 ```js no-run
 import { createViewController } from "@johnmorrisdotca/kazoku-ui/view-controls";
 
-const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, zoom, panX, panY, turning, drag }
+const view = createViewController({ onChange: (state) => draw(state) }); // { yaw, tilt, roll, orientation, zoom, panX, panY, turning }
 const unbind = view.bind(document.getElementById("scene")); // pointer, pinch, wheel, keys
 myPlayButton.onclick = () => view.toggle();
 myZoomIn.onclick = () => view.zoomBy(1.4);
@@ -51,13 +51,14 @@ myZoomIn.onclick = () => view.zoomBy(1.4);
 
 ## オプションとメンバー
 
-`createViewController`は、`initial`、`turnable`、`speed`、`limits`、`zoom`（`"fit"`か数値）、`fitScale`、`ignore`、`anchor`、`keyTilt`、`stopTurn`、`tiltStep`、`grabRadius`、`objectSize`、`freePan`、`size`、`onChange`、`clock`を受け取ります。`clock`は時間が入ってくる唯一の場所です。テストでは自前のものを渡し、コントローラーを手で回します。
+`createViewController`は、`initial`、`turnable`、`speed`、`turnAxis`、`tiltSpeed`、`rollSpeed`、`limits`、`zoom`（`"fit"`か数値）、`fitScale`、`ignore`、`anchor`、`keyTilt`、`stopTurn`、`tiltStep`、`grabRadius`、`objectSize`、`freePan`、`size`、`onChange`、`clock`を受け取ります。`clock`は時間が入ってくる唯一の場所です。テストでは自前のものを渡し、コントローラーを手で回します。
 
 | メンバー | |
 |---|---|
-| `state` | 現在の`{ yaw, tilt, zoom, panX, panY, turning, drag }`。 |
+| `state` | 現在の`{ yaw, tilt, roll, orientation, zoom, panX, panY, turning }`。 |
 | `set(next, final?, reason?)` | 状態のどれかを変えます。 |
 | `play(seconds?)`、`pause()`、`toggle()` | 自動回転。秒数の上限を付けられます。 |
+| `turnAxis`, `speed`, `tiltSpeed`, `rollSpeed` | `turnAxis`が`all`のとき、傾きとロールの速さを1秒あたりの度数で指定できます。指定がなければ`speed`の絶対値を使います。各軸の速さは少しずつ変わります。 |
 | `front()`、`fit()`、`centre(animate?)` | 角度を0に、ズームを全体表示に、オブジェクトを中央に戻します。 |
 | `zoomAt(next, at?, final?)`、`zoomBy(factor, at?)` | 指定した点（なければアンカー、それもなければビューの中心）を中心にズームします。 |
 | `panBy(stepsX, stepsY)` | ビューの大きさの何分の1かずつ動かします。 |
@@ -82,7 +83,7 @@ console.log(Object.keys(DEFAULT_KEYS).join(" "));
 // button, a, input, select, textarea, label, [data-kazoku-ignore]
 // {"tiltMax":30,"rollMax":180,"zoomMin":0.1,"zoomMax":50}
 // kazoku-view-controls kazoku-viewchange kazoku-view-controls
-// yaw tilt zoom speed direction roll axis tiltDirection rollDirection
+// yaw tilt zoom speed direction roll axis tiltDirection rollDirection tiltPace rollPace
 ```
 
 ## 自分で決めた点を中心にズームする

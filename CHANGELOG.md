@@ -5,6 +5,11 @@
 ### Fixed
 
 - **The renderer restores the page's poster** when it drops a still from the cache. If the page has already changed the picture, the renderer leaves it alone. / レンダラーは、静止画をキャッシュから外すときに、ページの元の画像に戻します。ページがすでに画像を変えていた場合は、そのままにします。
+## [2.2.0] - 2026-12-28
+
+### Added
+
+- **Auto-turn.** Set a separate speed for Angle, Tilt and Roll. Use `pace-labels="multipliers"` for 0.5×, 1× and 2× in More. / **自動回転。** 角度、傾き、ロールの速さを別々に選べます。`pace-labels="multipliers"` を付けると、「詳細」に 0.5 倍、1 倍、2 倍のボタンが出ます。
 
 ## [2.1.4] - 2026-12-28
 

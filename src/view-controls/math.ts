@@ -260,15 +260,15 @@ export interface TumbleSigns {
 
 /**
  * Degrees a second for a tumble. The three rates differ, and each drifts on its own incommensurate wave, so the motion does not repeat.
- * `speed` is the size of the angle's rate. A sign below 0 reverses that axis.
+ * `speed` is the size of the angle's rate. Tilt and Roll use it too unless given separate speeds. A sign below 0 reverses that axis.
  */
-export function tumbleRates(seconds: number, speed: number, signs: TumbleSigns): TumbleSigns {
+export function tumbleRates(seconds: number, speed: number, signs: TumbleSigns, speeds?: { tiltSpeed?: number; rollSpeed?: number }): TumbleSigns {
   const t = finite(seconds);
   const base = finite(speed);
   const wave = (hz: number, phase: number): number => 1 + 0.08 * Math.sin(t * hz + phase);
   return {
     yaw: base * rateSign(signs.yaw) * wave(0.17 * Math.PI, 0.4),
-    tilt: base * rateSign(signs.tilt) * 0.61 * wave(0.13 * Math.E, 1.7),
-    roll: base * rateSign(signs.roll) * 0.43 * wave(0.11 * Math.SQRT2, 2.5),
+    tilt: finite(speeds?.tiltSpeed ?? base) * rateSign(signs.tilt) * 0.61 * wave(0.13 * Math.E, 1.7),
+    roll: finite(speeds?.rollSpeed ?? base) * rateSign(signs.roll) * 0.43 * wave(0.11 * Math.SQRT2, 2.5),
   };
 }
