@@ -102,15 +102,18 @@ The page's source has the content of each tab after a line with its id. `withFam
 
 ### Tabs with paths
 
-`paths: true` gives each tab a page of its own, `how/` instead of `#how`, with its own title, so that a search engine lists it and a shared link names it. `familyTabPages` writes those pages from the finished front page:
+`paths: true` gives each tab a page of its own, `how/` instead of `#how`, with its own title, so that a search engine lists it and a shared link names it. `familyTabPages` makes those pages from the finished front page:
 
 ```js
+import { familyTabPages, withFamilyTabs } from "@johnmorrisdotca/kazoku-ui/family-template";
+
+const source = "<html><head><title>Tsunagi</title></head><body><!--family:tabs--><!--tab:play-->Board<!--tab:how-->Rules<!--/family:tabs--></body></html>";
+// site/index.html
 const front = withFamilyTabs(source, { id: "tsunagi", paths: true });
-writeFileSync("site/index.html", front);
-for (const { path, html } of familyTabPages(front)) {
-  mkdirSync(`site/${path}`, { recursive: true });
-  writeFileSync(`site/${path}index.html`, html);
-}
+// site/how/index.html and the others
+const pages = familyTabPages(front);
+console.log(pages.map(({ path }) => `${path}index.html`).join(" "));
+// how/index.html more/index.html use/index.html
 ```
 
 Write them before the site map. Each page has a `<base>`, so links and files keep the addresses they have on the front page. Changing tabs changes the path without loading the page again, and Back returns. A page of your own below a tab's folder keeps that tab open. When a window over a tab has an address of its own, put the tab's address in `history.state.under`, and that tab stays open beneath it. The page's own scripts read `location.pathname` instead of `location.hash`.

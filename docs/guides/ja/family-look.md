@@ -107,12 +107,15 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 `paths: true` を付けると、タブのアドレスが `#how` から `how/` に変わり、タブごとに専用のタイトルを持つページができます。そのため、ページは検索結果に載り、共有したリンクにもそのタイトルが表示されます。各ページは、できあがったトップページから `familyTabPages` で作ります。
 
 ```js
+import { familyTabPages, withFamilyTabs } from "@johnmorrisdotca/kazoku-ui/family-template";
+
+const source = "<html><head><title>Tsunagi</title></head><body><!--family:tabs--><!--tab:play-->Board<!--tab:how-->Rules<!--/family:tabs--></body></html>";
+// site/index.html
 const front = withFamilyTabs(source, { id: "tsunagi", paths: true });
-writeFileSync("site/index.html", front);
-for (const { path, html } of familyTabPages(front)) {
-  mkdirSync(`site/${path}`, { recursive: true });
-  writeFileSync(`site/${path}index.html`, html);
-}
+// site/how/index.html and the others
+const pages = familyTabPages(front);
+console.log(pages.map(({ path }) => `${path}index.html`).join(" "));
+// how/index.html more/index.html use/index.html
 ```
 
 サイトマップより先に書き出してください。どのページにも `<base>` が入るので、リンクやファイルのアドレスはトップページと同じ書き方のままで使えます。タブを切り替えると、ページを再読み込みせずにアドレスが変わり、「戻る」で前のタブに戻れます。タブのフォルダーより下に独自のページを置くと、そのページではそのタブが開いた状態になります。タブに重ねて開くウィンドウに独自のアドレスを付けるときは、`history.state.under` に下のタブのアドレスを入れてください。下のタブは開いたままになります。ページ側のスクリプトでは、`location.hash` の代わりに `location.pathname` を読んでください。
