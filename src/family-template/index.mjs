@@ -78,6 +78,7 @@ export const FAMILY = [
   { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
+  { id: "tatemono-towers", name: "Tatemono Towers", kana: "建物" },
   { id: "bushu", name: "Bushu", kana: "部首" },
   { id: "darekana", name: "Darekana", kana: "誰かな" },
   { id: "jisho", name: "Jisho", kana: "辞書" },
@@ -126,7 +127,7 @@ export const FAMILY_GROUPS = [
     en: "Drawings",
     ja: "図とイラスト",
     more: { en: "More drawings", ja: "ほかの図とイラスト" },
-    members: ["chizu", "dougu-sports", "fuda-cards", "hako-devices", "hata", "kamon-crests", "koyomi-calendars", "kyogijo-stadiums", "senshu-jerseys", "taisen-brackets"],
+    members: ["chizu", "dougu-sports", "fuda-cards", "hako-devices", "hata", "kamon-crests", "koyomi-calendars", "kyogijo-stadiums", "senshu-jerseys", "taisen-brackets", "tatemono-towers"],
   },
   {
     id: "lookups",
@@ -174,7 +175,7 @@ export function familyGroupsFor(id) {
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = [];
+export const FAMILY_NOT_ON_NPM = ["tatemono-towers"];
 
 /** The members of FAMILY that are applications: run from npm with `npx`, never installed into a project. In place of the install line, the "use" tab says that they run on the user's own computer and has the `npx` line. */
 export const FAMILY_APPS = ["moji-editor"];
@@ -225,6 +226,7 @@ export const FAMILY_SLOGAN = {
   "meigen-sports": "What they said, and what happened on this day.",
   "senshu-jerseys": "Sports jerseys, front and back.",
   "taisen-brackets": "A list of matches in, a tournament bracket out.",
+  "tatemono-towers": "Real towers and buildings, to scale.",
   "chikyu-earth": "A globe that turns at the Earth's real speed.",
   "hoshi-stars": "Every star you can see without a telescope.",
   "uchusen-rockets": "Rockets you can turn and take apart.",
@@ -305,6 +307,7 @@ export const FAMILY_PITCH = {
   "sumilabu-client": "a client for the SumiLabu ticket board and telemetry, with typed calls, a sender whose errors never stop your program, and the sumilabu-task command",
   "kyogijo-stadiums": "sports fields, rinks, courts and ballparks drawn to scale as SVG, with the teams and the score on them",
   "taisen-brackets": "tournament brackets for any sport, drawn as SVG from a list of matches",
+  "tatemono-towers": "real towers, monuments and buildings in metres, each as a 3D model and a drawing to scale, compared beside a person, with the source of every shape and height",
   "dougu-sports": "sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D rotation",
   "senshu-jerseys": "sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D rotation",
   "fuda-cards": "frames for collectible cards, with real thickness, foil, stacks, wear and a binder, as two web components",
@@ -339,6 +342,7 @@ export const FAMILY_PITCH_JA = {
   "sumilabu-client": "SumiLabuのチケットボードとテレメトリー用のクライアントです。型の付いた呼び出し、失敗しても呼び出し元を止めない送信機能、sumilabu-taskコマンドがあります",
   "fuda-cards": "コレクション用のカード枠。実物のような厚み、箔押し、カードの山、使い込んだ傷み、バインダーを、2つのWebコンポーネントで再現します",
   jisho: "日本語の単語を読みや表記から引け、2,999字の漢字の学年、JLPTレベル、読み、形の似た漢字の組も収録",
+  "tatemono-towers": "実在の塔、記念物、建物を、メートル単位の3Dモデルと縮尺どおりの図で収録。人と並べて大きさを比べられ、形と高さの出典も分かります",
 };
 
 /**
@@ -386,6 +390,7 @@ export const FAMILY_SLOGAN_JA = {
   "kyogijo-stadiums": "競技場を、縮尺どおりの図で。",
   "senshu-jerseys": "スポーツのユニフォームを、前からも後ろからも。",
   "taisen-brackets": "試合の一覧から、トーナメント表を。",
+  "tatemono-towers": "実物の塔や建物を、同じ縮尺で。",
   bushu: "部品から漢字を探そう。",
   darekana: "この名字を名乗るのは、だれかな？",
   jisho: "読みからも表記からも引ける日本語辞書。",
