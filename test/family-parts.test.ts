@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
@@ -174,7 +174,7 @@ test("the README block is written from the list, found again, and replaced betwe
   assert.match(block, /Hata is one of a family [^\n]+\[See them all\]\(https:\/\/johnmorrisdotca\.github\.io\/\)\.\n[^\n]+\n\nHata は、[^\n]+\[一覧ページ\]\(https:\/\/johnmorrisdotca\.github\.io\/\)/);
   assert.doesNotMatch(block, /one of [a-z-]+ packages|All (?!the )[a-z-]+ demos|\d 個の(パッケージ|デモ)/, "no number of packages, which would go out of date");
   assert.match(block, /\*\*Games \/ ゲーム\*\*/);
-  assert.match(block, /flags as SVG\.\n {2}SVG の旗。/);
+  assert.match(block, /\*\*\[Hata\]\([^)]+\)\*\* 旗 \| Flags as SVG<br>SVG の旗 \| \[Demo\]\([^)]+\) \|/, "the package's own row is bold");
   assert.match(block, /\*\*This package is Hata\.\*\*[^\n]+\n\n\*\*このパッケージは Hata です。\*\*/);
   const text = `# Hata\n\n## Features / 特長\n\n## The family\n\n${block.replace("Hata is one", "old text is one")}\n\n## Licence\n`;
   const next = `# Hata\n\n## Features / 特長\n\n## The family / ファミリー\n\n${block}\n\n## Licence\n`;
@@ -190,12 +190,22 @@ test("the README block is written from the list, found again, and replaced betwe
 test("the README block stays short: every package's README carries it, and a README has a size budget", () => {
   const block = readme.familyReadmeBlock("hata");
   const listed = template.FAMILY.length;
-  assert.ok(block.length < listed * 187, `the bilingual block is ${block.length} characters`);
+  assert.ok(block.length < listed * 300, `the bilingual block is ${block.length} characters`);
   assert.equal(block.match(/\]\(https:\/\/github\.com\/[^/)]+\/[^)]+\)/g)?.length, listed, "one repository link for each listing");
   const { familySite, familyRepo } = template as unknown as Record<"familySite" | "familyRepo", (id: string) => string>;
   const demos = (template.FAMILY as { id: string }[]).filter((one) => familySite(one.id) !== familyRepo(one.id));
-  assert.equal(block.match(/\[demo\]\(/g)?.length, demos.length, "one demo link for each listing of a package with a demo site");
-  assert.equal(block.match(/^- .*\n {2}.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].*。$/gmu)?.length, listed, "one Japanese continuation each");
+  assert.equal(block.match(/\[Demo\]\(/g)?.length, demos.length, "one demo link for each listing of a package with a demo site");
+  const rows = block.split("\n").filter((line) => line.startsWith("|"));
+  assert.ok(rows.every((row) => row.match(/(?<!\\)\|/g)?.length === 4), "three columns in every row");
+  assert.equal(rows.filter((row) => /<br>.*[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}].* \|/u.test(row)).length, listed, "one Japanese line each");
+  const pictures = [...block.matchAll(/<img src="https:\/\/johnmorrisdotca\.github\.io\/kazoku-ui\/cards\/([^"]+)"/g)].map((match) => match[1] as string);
+  assert.equal(pictures.length, listed, "one picture each");
+  for (const picture of pictures) assert.ok(existsSync(new URL(`../demo/cards/${picture}`, import.meta.url)), `${picture} is in demo/cards`);
+  for (const id of ["ludishtein", "rest-in-pieces"]) {
+    const plain = readme.familyReadmeBlock(id);
+    assert.doesNotMatch(plain, /<img/, `${id}'s README has no room for the pictures`);
+    assert.ok(plain.length < listed * 190, `the block without pictures is ${plain.length} characters`);
+  }
 });
 
 test("every name in the family's list is a title, never the slug", () => {
@@ -241,7 +251,7 @@ test("a package's own group comes first in its README, and the rest keep the def
   assert.deepEqual(groupIds(familyGroupsFor("kirimoji")), ["text", ...usual.filter((id) => id !== "text")]);
   assert.deepEqual(groupIds(familyGroupsFor("no-such-package")), usual, "an unknown id");
   assert.deepEqual(groupIds(FAMILY_GROUPS), usual, "the list itself is not reordered");
-  assert.match(readme.familyReadmeBlock("kirimoji"), /\n\*\*Text tools [^\n]+\n\n(- [^\n]+\n {2}[^\n]+\n)+\n\*\*Games /);
+  assert.match(readme.familyReadmeBlock("kirimoji"), /\n\| \*\*Text tools [^\n]+\n(\| <img [^\n]+\n)+\| \*\*Games /);
 });
 
 // The family's light text colours are read as WCAG's contrast ratio against the grounds they sit on, so the light palette cannot slip below AA for normal text.

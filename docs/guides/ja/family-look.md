@@ -130,7 +130,7 @@ console.log(pages.map(({ path }) => `${path}index.html`).join(" "));
 
 ## READMEのブロック
 
-`kazoku-family-readme` は、READMEの「The family」の見出しの下にある `<!-- family:start -->` と `<!-- family:end -->` の間を、同じ一覧から書き直します。`--check` は、ブロックが書かれるはずのものと違うと失敗します。`familyReadmeBlock(id)` がブロック、`withFamilyBlock(readme, id)` がREADMEの文章にそれを入れ（マーカーがなければ `null`）、`familyBlockOf(readme)` が今あるブロックを読み出し、`FAMILY_BLOCK_START` と `FAMILY_BLOCK_END` がそのマーカーです。
+`kazoku-family-readme` は、READMEの「The family」の見出しの下にある `<!-- family:start -->` と `<!-- family:end -->` の間を、同じ一覧から書き直します。`--check` は、ブロックが書かれるはずのものと違うと失敗します。`familyReadmeBlock(id)` がブロック、`withFamilyBlock(readme, id)` がREADMEの文章にそれを入れ（マーカーがなければ `null`）、`familyBlockOf(readme)` が今あるブロックを読み出し、`FAMILY_BLOCK_START` と `FAMILY_BLOCK_END` がそのマーカーです。ブロックは一つの表で、1行に1パッケージずつ、絵、名前（漢字やかなの表記つき）、英語と日本語の短い説明、デモへのリンクが並びます。そのREADMEのパッケージは、名前が太字になります。npm に表示されるのは README の最初の 65,536 文字までなので、説明は短くし、特に長い README（`ludishtein` と `rest-in-pieces`）では絵を省いています。
 
 ## ドキュメントサイト
 

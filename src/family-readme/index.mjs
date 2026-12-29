@@ -13,6 +13,7 @@
 import { FAMILY, FAMILY_NOT_ON_NPM, familyGroupsFor, familyRepo, familySite } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";
+const CARDS = `https://${OWNER}.github.io/kazoku-ui/cards/`;
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
 export const FAMILY_BLOCK_END = "<!-- family:end -->";
 
@@ -77,26 +78,32 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
+// npm shows only the first 65,536 characters of a README. These two have no room for the pictures, so their list goes without.
+const WITHOUT_PICTURES = ["ludishtein", "rest-in-pieces"];
+
 /** The block for the package `id`: markers included, no trailing newline. */
 export function familyReadmeBlock(id) {
   const own = FAMILY.find((one) => one.id === id);
   if (own === undefined) throw new Error(`${id} is not in the family`);
-  const lines = familyGroupsFor(id).flatMap((group) => [
-    `**${group.en === group.ja ? group.en : `${group.en} / ${group.ja}`}**`,
-    "",
-    ...group.members.map((memberId) => {
-      const one = FAMILY.find((entry) => entry.id === memberId);
-      const tagline = TAGLINES[one.id];
-      if (tagline === undefined) throw new Error(`${one.id} has no line in TAGLINES (src/family-readme/index.mjs)`);
-      const [en, ja] = tagline;
-      const unpublished = FAMILY_NOT_ON_NPM.includes(one.id);
-      return [
-        `- [${one.name}](${familyRepo(one.id)}) (${one.kana})${familySite(one.id) === familyRepo(one.id) ? "" : `, [demo](${familySite(one.id)})`}: ${en}.${unpublished ? " Not on npm yet." : ""}`,
-        `  ${ja}。${unpublished ? "npm ではまだ公開していません。" : ""}`,
-      ].join("\n");
-    }),
-    "",
-  ]);
+  // One table for every group, so that the columns line up all the way down. A group starts with a row that has only its name.
+  // The picture shares the name's cell: in a cell of its own it shrinks to nothing on a phone.
+  const lines = [
+    "| Package / パッケージ | What it does / 内容 | Demo |",
+    "| :-- | :-- | :-- |",
+    ...familyGroupsFor(id).flatMap((group) => [
+      `| **${group.en === group.ja ? group.en : `${group.en} / ${group.ja}`}** | | |`,
+      ...group.members.map((memberId) => {
+        const one = FAMILY.find((entry) => entry.id === memberId);
+        const tagline = TAGLINES[one.id];
+        if (tagline === undefined) throw new Error(`${one.id} has no line in TAGLINES (src/family-readme/index.mjs)`);
+        const [en, ja] = tagline;
+        const unpublished = FAMILY_NOT_ON_NPM.includes(one.id);
+        const link = `[${one.name}](${familyRepo(one.id)})`;
+        const demo = familySite(one.id) === familyRepo(one.id) ? "" : `[Demo](${familySite(one.id)}) `;
+        return `| ${WITHOUT_PICTURES.includes(id) ? "" : `<img src="${CARDS}${one.id}.webp" width="40" align="middle" alt=""> `}${one.id === id ? `**${link}**` : link} ${one.kana} | ${en[0].toUpperCase()}${en.slice(1)}${unpublished ? ". Not on npm yet." : ""}<br>${ja}${unpublished ? "。npm ではまだ公開していません。" : ""} | ${demo}|`;
+      }),
+    ]),
+  ];
   return [
     FAMILY_BLOCK_START,
     `${own.name} is one of a family of small packages, all made for the same site. [See them all](https://${OWNER}.github.io/).`,
