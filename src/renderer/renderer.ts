@@ -19,6 +19,7 @@ interface Internal {
   item: Item3D;
   img: HTMLImageElement | null;
   ownImg: boolean;
+  picture: { url: string; poster: string | null } | undefined;
   scene: Scene3D | undefined;
   assets: AssetScope | undefined;
   live: boolean;
@@ -45,13 +46,17 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   const sideOf = (v: Internal): number => stillSideFor(stillAskedFor(v.host), stillSize, limits);
   /** The cache key of a view's still: the item's key, plus the size if it is not the default. */
   const keyOf = (v: Internal): string => v.frozenKey ?? stillKeyFor(v.item.key, sideOf(v), stillSize);
-  const byKey = (key: string): Internal[] => [...views].filter((v) => keyOf(v) === key);
   const stills = createStillCache({
     ...(options.stillBytes === undefined ? {} : { maxBytes: options.stillBytes }),
-    onEvict: (key) => {
-      for (const v of byKey(key)) {
+    onEvict: (key, still) => {
+      for (const v of views) {
         if (v.frozenKey === key) v.frozenKey = undefined;
-        if (v.img !== null && !v.live) v.img.removeAttribute("src");
+        if (v.live || v.img === null || v.picture?.url !== still.url) continue;
+        const { poster } = v.picture;
+        v.picture = undefined;
+        if (v.img.getAttribute("src") !== still.url) continue;
+        if (poster === null) v.img.removeAttribute("src");
+        else v.img.setAttribute("src", poster);
       }
     },
   });
@@ -215,7 +220,15 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
 
   function paintStill(v: Internal): Still | undefined {
     const still = stills.get(keyOf(v));
-    if (v.img !== null && still !== undefined && v.img.getAttribute("src") !== still.url) v.img.src = still.url;
+    if (v.img !== null && still !== undefined) {
+      const src = v.img.getAttribute("src");
+      if (src !== still.url) {
+        // A new still can replace another still directly, as when the view freezes.
+        const poster = src === v.picture?.url ? v.picture.poster : src;
+        v.picture = { url: still.url, poster: v.ownImg ? null : poster };
+        v.img.src = still.url;
+      }
+    }
     return still;
   }
 
@@ -495,6 +508,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
         item: item as Item3D,
         img,
         ownImg: own,
+        picture: undefined,
         scene: undefined,
         assets: undefined,
         live: false,

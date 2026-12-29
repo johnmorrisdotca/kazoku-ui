@@ -379,6 +379,29 @@ test("the stills stay within their byte budget, and a view whose still was let g
   expect(again.had).toBe(false);
 });
 
+test("evicting a shared still restores the page's poster and leaves a newer picture alone", async ({ page }) => {
+  await ready(page);
+  const result = await page.evaluate(async () => {
+    const { renderer, views } = window.kazokuDemo;
+    const item = { ...views[0].item, key: "shared-poster" };
+    const poster = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+    const images = [new Image(), new Image()];
+    for (const img of images) {
+      img.src = poster;
+      const view = renderer.view(document.createElement("div"), item, { still: img });
+      await view.showStill();
+    }
+    const own = renderer.view(document.createElement("div"), item);
+    const still = await own.showStill();
+    const generated = own.host.querySelector("img");
+    const shared = [...images, generated].every((img) => img.getAttribute("src") === still.url);
+    images[1].src = `${poster}#new`;
+    renderer.stills.delete(item.key);
+    return { shared, restored: images[0].getAttribute("src") === poster, changed: images[1].getAttribute("src") === `${poster}#new`, cleared: !generated.hasAttribute("src") };
+  });
+  expect(result).toEqual({ shared: true, restored: true, changed: true, cleared: true });
+});
+
 test("a click on a view takes the renderer, and the view controls then move that view", async ({ page }) => {
   await ready(page);
   await quiet(page);

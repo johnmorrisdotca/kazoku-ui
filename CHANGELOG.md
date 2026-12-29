@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The renderer restores the page's poster** when it drops a still from the cache. If the page has already changed the picture, the renderer leaves it alone. / 静止画がキャッシュから消えると、元の画像に戻ります。ページがすでに画像を変えていたら、そのままにします。
+
 ## [2.1.4] - 2026-12-28
 
 ### Changed
