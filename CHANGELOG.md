@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-29
+
 ### Added
 
 - **Tatemono Towers is in the family.** `tatemono-towers` (建物) is listed under “Drawings” / 「図とイラスト」 in headers, footers and README blocks. It is not on npm yet, so its line says so. / Tatemono Towers（建物）をファミリーに追加しました。ヘッダー、フッター、README の一覧では「図とイラスト」に載ります。まだ npm で公開していないため、そのことも表示されます。
