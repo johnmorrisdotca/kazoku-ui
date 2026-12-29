@@ -1173,8 +1173,8 @@ test("without upright, Tilt still rolls over the pole as it did", () => {
   const { view, clock } = make({ speed: 60, turnAxis: "tilt", limits: { tiltMax: 90 }, initial: { yaw: 2, tilt: 75, roll: 0 } });
   view.play();
   clock.step(16);
-  for (let i = 0; i < 40; i += 1) clock.step(100);
-  assert.notEqual(view.state.roll, 0);
+  for (let i = 0; i < 10; i += 1) clock.step(100);
+  assert.ok(Math.abs(view.state.roll ?? 0) > 179);
 });
 
 test("zooming: always zooms by hand, buttons leaves the wheel and the pinch to the page, none zooms by no hand, focus waits for the focus", () => {
