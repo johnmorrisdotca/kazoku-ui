@@ -2,9 +2,13 @@
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-29
+
 ### Fixed
 
 - **The renderer restores the page's poster** when it drops a still from the cache. If the page has already changed the picture, the renderer leaves it alone. / レンダラーは、静止画をキャッシュから外すときに、ページの元の画像に戻します。ページがすでに画像を変えていた場合は、そのままにします。
+- **A search box written in the page** can set `per-group` without an error. / ページに直接書いた検索ボックスで `per-group` を指定しても、エラーにならなくなりました。
+
 ## [2.2.0] - 2026-12-28
 
 ### Added
