@@ -113,7 +113,7 @@ for (const { path, html } of familyTabPages(front)) {
 }
 ```
 
-Write them before the site map. Each page has a `<base>`, so links and files keep the addresses they have on the front page. Changing tabs changes the path without loading the page again, and Back returns. A page of your own below a tab's folder keeps that tab open. The page's own scripts read `location.pathname` instead of `location.hash`.
+Write them before the site map. Each page has a `<base>`, so links and files keep the addresses they have on the front page. Changing tabs changes the path without loading the page again, and Back returns. A page of your own below a tab's folder keeps that tab open. When a window over a tab has an address of its own, put the tab's address in `history.state.under`, and that tab stays open beneath it. The page's own scripts read `location.pathname` instead of `location.hash`.
 
 ## Footer, head and text
 

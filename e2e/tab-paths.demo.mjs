@@ -4,7 +4,7 @@ import { FAMILY_SCRIPT, familyTabPages, withFamilyTabs } from "../src/family-tem
 // A site whose tabs have paths, served under a folder as GitHub Pages does.
 const ROOT = "http://paths.test/tsunagi/";
 const front = withFamilyTabs(
-  `<!doctype html><html lang="en"><head>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8" />
     <title>Tsunagi</title></head><body style="font-size:20px"><!--family:tabs-->
 <!--tab:play--><p>board <img src="dot.svg" alt="dot"></p>
 <!--tab:how--><p><a href="#last">To the last rule</a></p><div style="height:3000px"></div><h3 id="last">Last rule</h3>
@@ -58,4 +58,18 @@ test("a link to a place on the page stays on it, under the page's base", async (
   await expect(page).toHaveURL(`${ROOT}how/#last`);
   await expect(page.getByRole("heading", { name: "Last rule" })).toBeInViewport();
   await expect(chosen(page)).toHaveText("How to play");
+});
+
+test("a window with an address of its own keeps the tab beneath it open", async ({ page }) => {
+  await page.goto(`${ROOT}how/`);
+  await page.evaluate((root) => {
+    history.pushState({ under: location.pathname }, "", `${root}piece/king/`);
+    history.pushState({ under: `${new URL(root).pathname}how/` }, "", `${root}piece/queen/`);
+  }, ROOT);
+  await page.goBack();
+  await expect(page).toHaveURL(`${ROOT}piece/king/`);
+  await expect(chosen(page)).toHaveText("How to play");
+  await page.getByRole("tab", { name: "Use it" }).click();
+  await expect(chosen(page)).toHaveText("Use it");
+  expect(await page.evaluate(() => history.state)).toBe(null);
 });

@@ -738,10 +738,13 @@ export const FAMILY_SCRIPT = `(function familyText() {
   var tabs = Array.prototype.slice.call(bar.querySelectorAll("[role=tab]"));
   var paths = box.getAttribute("data-family-tabs") === "paths";
   // With paths, the tab whose address the page's own begins with: the longest one, so that a page below the first tab's keeps the first.
+  // A page that opens something over a tab, at an address of its own, keeps the address beneath it in history.state.under.
   var byPath = function () {
+    var under = history.state === null ? undefined : history.state.under;
+    var here = typeof under === "string" ? new URL(under, location.href).pathname : location.pathname;
     return tabs.reduce(function (best, tab) {
       var path = new URL(tab.href).pathname;
-      return location.pathname.indexOf(path) === 0 && path.length > new URL(best.href).pathname.length ? tab : best;
+      return here.indexOf(path) === 0 && path.length > new URL(best.href).pathname.length ? tab : best;
     }, tabs[0]);
   };
   var open = function (tab) {
@@ -759,7 +762,7 @@ export const FAMILY_SCRIPT = `(function familyText() {
   };
   // The address names a tab, or something inside one: that tab opens.
   var follow = function (first) {
-    if (paths && !first) open(byPath());
+    if (paths) open(byPath());
     var name = "";
     try { name = decodeURIComponent(location.hash.slice(1)); } catch (error) { /* Not a name: the first tab stays. */ }
     var target = name === "" ? null : document.getElementById(name);
@@ -772,7 +775,7 @@ export const FAMILY_SCRIPT = `(function familyText() {
     tab.addEventListener("click", function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      if (tab.getAttribute("aria-selected") !== "true") history.pushState(history.state, "", paths ? tab.href + location.search : tab.getAttribute("href"));
+      if (tab.getAttribute("aria-selected") !== "true") history.pushState(paths ? null : history.state, "", paths ? tab.href + location.search : tab.getAttribute("href"));
       open(tab);
     });
     tab.addEventListener("keydown", function (event) {
