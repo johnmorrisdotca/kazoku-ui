@@ -19,7 +19,7 @@ interface Internal {
   item: Item3D;
   img: HTMLImageElement | null;
   ownImg: boolean;
-  picture: { url: string; poster: string | null } | undefined;
+  picture: { key: string; url: string; poster: string | null } | undefined;
   scene: Scene3D | undefined;
   assets: AssetScope | undefined;
   live: boolean;
@@ -51,7 +51,7 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
     onEvict: (key, still) => {
       for (const v of views) {
         if (v.frozenKey === key) v.frozenKey = undefined;
-        if (v.live || v.img === null || v.picture?.url !== still.url) continue;
+        if (v.img === null || v.picture?.key !== key || v.picture.url !== still.url) continue;
         const { poster } = v.picture;
         v.picture = undefined;
         if (v.img.getAttribute("src") !== still.url) continue;
@@ -219,14 +219,17 @@ export function createSharedRenderer<T extends ThreeLike = ThreeLike>(options: S
   }
 
   function paintStill(v: Internal): Still | undefined {
-    const still = stills.get(keyOf(v));
+    const key = keyOf(v);
+    const still = stills.get(key);
     if (v.img !== null && still !== undefined) {
       const src = v.img.getAttribute("src");
       if (src !== still.url) {
         // A new still can replace another still directly, as when the view freezes.
         const poster = src === v.picture?.url ? v.picture.poster : src;
-        v.picture = { url: still.url, poster: v.ownImg ? null : poster };
+        v.picture = { key, url: still.url, poster: v.ownImg ? null : poster };
         v.img.src = still.url;
+      } else if (v.picture?.url === src) {
+        v.picture.key = key;
       }
     }
     return still;

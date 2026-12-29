@@ -385,10 +385,12 @@ test("evicting a shared still restores the page's poster and leaves a newer pict
     const { renderer, views } = window.kazokuDemo;
     const item = { ...views[0].item, key: "shared-poster" };
     const poster = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-    const images = [new Image(), new Image()];
+    const images = [new Image(), new Image(), new Image()];
+    const supplied = [];
     for (const img of images) {
       img.src = poster;
       const view = renderer.view(document.createElement("div"), item, { still: img });
+      supplied.push(view);
       await view.showStill();
     }
     const own = renderer.view(document.createElement("div"), item);
@@ -396,10 +398,50 @@ test("evicting a shared still restores the page's poster and leaves a newer pict
     const generated = own.host.querySelector("img");
     const shared = [...images, generated].every((img) => img.getAttribute("src") === still.url);
     images[1].src = `${poster}#new`;
+    const focused = await supplied[2].focus();
     renderer.stills.delete(item.key);
-    return { shared, restored: images[0].getAttribute("src") === poster, changed: images[1].getAttribute("src") === `${poster}#new`, cleared: !generated.hasAttribute("src") };
+    supplied[2].host.querySelector("canvas").dispatchEvent(new Event("webglcontextlost", { cancelable: true }));
+    return {
+      shared,
+      restored: images[0].getAttribute("src") === poster,
+      changed: images[1].getAttribute("src") === `${poster}#new`,
+      cleared: !generated.hasAttribute("src"),
+      fallback: focused && renderer.stats.lost && images[2].style.visibility === "" && images[2].getAttribute("src") === poster,
+    };
   });
-  expect(result).toEqual({ shared: true, restored: true, changed: true, cleared: true });
+  expect(result).toEqual({ shared: true, restored: true, changed: true, cleared: true, fallback: true });
+});
+
+test("refocusing one view keeps another view's identical frozen frame", async ({ page }) => {
+  await ready(page);
+  const result = await page.evaluate(async () => {
+    const { renderer, views } = window.kazokuDemo;
+    const item = { ...views[0].item, key: "same-frame" };
+    const first = renderer.view(document.createElement("div"), item);
+    const second = renderer.view(document.createElement("div"), item);
+    await first.focus();
+    first.blur({ freeze: true });
+    const frozen = await first.showStill();
+    const frame = frozen.url;
+    const firstImg = first.host.querySelector("img");
+    const img = second.host.querySelector("img");
+    renderer.stills.set(item.key, frozen);
+    await second.showStill();
+    await second.focus();
+    // Keep the bytes identical across browsers and across the change of cache key.
+    second.host.querySelector("canvas").toDataURL = () => frame;
+    second.blur({ freeze: true });
+    renderer.stills.delete(item.key);
+    const keptAfterDelete = firstImg.getAttribute("src") === frame && img.getAttribute("src") === frame;
+    await first.focus();
+    return {
+      frozen: frame.startsWith("data:image/png"),
+      keptAfterDelete,
+      firstCleared: first.live && !firstImg.hasAttribute("src"),
+      secondKept: img.getAttribute("src") === frame,
+    };
+  });
+  expect(result).toEqual({ frozen: true, keptAfterDelete: true, firstCleared: true, secondKept: true });
 });
 
 test("a click on a view takes the renderer, and the view controls then move that view", async ({ page }) => {
