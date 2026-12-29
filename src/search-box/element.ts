@@ -237,7 +237,8 @@ export class SearchBoxElement extends HTMLElement {
   }
 
   attributeChangedCallback(name: string): void {
-    if (!this.isConnected) return;
+    // a box written in the page gets its attributes before it is drawn
+    if (!this.isConnected || !this.#root.querySelector("#grid")) return;
     if (name === "shortcut") {
       this.#unlisten();
       this.#listen();
