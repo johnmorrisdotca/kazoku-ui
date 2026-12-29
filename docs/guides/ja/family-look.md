@@ -102,6 +102,21 @@ console.log(header.includes('aria-current="page"'), header.includes('data-say="d
 
 `own` を使うと、サイト独自のタブを `more` の前に追加できます（`own: [{ id: "map", en: "Map", ja: "地図" }]`）。ガイドのないサイトは `docs: null` を渡します。タブは、専用のアドレス（`#how`）か、中にある要素のアドレスで開きます。開くと、ページに `family-tab` イベントが届き、`detail.tab` にタブの `id` が入ります。`familyTabs` は、ページの代わりに、タブの中身をオブジェクトで受け取ります。`familyMore` と `familyUse` は、タブを1つずつ書き出します。元になる一覧は `FAMILY_TABS`、`FAMILY_TABS_OPTIONAL`、`FAMILY_TAB_NAMES` です。
 
+### タブごとのページ
+
+`paths: true` を付けると、タブのアドレスが `#how` から `how/` に変わり、タブごとに題名の付いたページができます。検索結果に載り、共有したリンクにも題名が出ます。各ページは、できあがったトップページから `familyTabPages` で作ります。
+
+```js
+const front = withFamilyTabs(source, { id: "tsunagi", paths: true });
+writeFileSync("site/index.html", front);
+for (const { path, html } of familyTabPages(front)) {
+  mkdirSync(`site/${path}`, { recursive: true });
+  writeFileSync(`site/${path}index.html`, html);
+}
+```
+
+サイトマップより先に書き出してください。どのページにも `<base>` が入るので、リンクやファイルのアドレスはトップページと同じ書き方のままで使えます。タブを切り替えると、ページを読み直さずにアドレスだけが変わり、「戻る」で前のタブに戻れます。タブのフォルダーの下に独自のページを置くと、そのタブが開きます。ページ側のスクリプトでは、`location.hash` の代わりに `location.pathname` を読んでください。
+
 ## フッター、head、言葉
 
 `familyFooter` には、パッケージの名前と説明、クレジット、7つの種類に分けた全パッケージが入り、今読んでいるものに印が付きます。`credits` と `creditsJa`、または `creditsHref` を渡してください。どれもないとエラーになります。種類の一覧は `FAMILY_GROUPS` で、パッケージが入る種類は1つだけです。`familyGroupsFor(id)` は、そのパッケージの種類を先頭にした一覧を返します。README のブロックもこの順番です。`familyHead` は共通の `<head>` の行を、`familyUnreviewed` は日本語がまだ母語話者に確認されていないことを伝える一行を書きます。`FAMILY_SCRIPT` は、ページの言葉の表から `data-say` の要素を埋め、選んだ言語を保存し、ヘルプの切り替えとテーブルの色を動かす通常のスクリプトです。`FAMILY_WORDS` はテンプレート自身の文言（日英の2言語）で、ページ独自の表がその上に重なります。

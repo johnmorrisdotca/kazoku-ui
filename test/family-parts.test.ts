@@ -10,7 +10,9 @@ const template = (await import(new URL("../src/family-template/index.mjs", impor
   FAMILY_TEMPLATE_VERSION: string;
   familyHeader(options: { id: string; links?: Link[]; current?: string; settings?: { say: string; html: string }[] }): string;
   familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string }): string;
-  familyTabs(options: { id: string; panels: Record<string, string>; own?: { id: string; en: string; ja: string }[] }): string;
+  familyTabs(options: { id: string; panels: Record<string, string>; own?: { id: string; en: string; ja: string }[]; paths?: boolean }): string;
+  withFamilyTabs(html: string, options: { id: string; docs?: string | null; paths?: boolean }): string;
+  familyTabPages(html: string): { tab: string; path: string; html: string }[];
   familyUse(options: { id: string; html?: string; api?: string }): string;
   FAMILY_SCRIPT: string;
 };
@@ -108,6 +110,32 @@ test("a site has its kind's tabs in order, the first one open, and each tab name
   assert.match(html, />More games<\/a>/);
   for (const heading of ["Board", "Cards and tiles", "Puzzles", "Dice"]) assert.ok(html.includes(`>${heading}</h2>`), heading);
   assert.equal(html.match(/loading="lazy"/g)?.length, 19, "one picture for each game");
+});
+
+const SOURCE = `<html><head>\n    <title>Tsunagi</title>\n    <meta property="og:title" content="Tsunagi" /></head><body><!--family:tabs-->\n<!--tab:play-->\n<p>board</p>\n<!--tab:how-->\n<p>rules</p>\n<!--/family:tabs--></body></html>`;
+
+test("with paths, each tab but the first has a page of its own, opened on it, with its own title", () => {
+  const front = template.withFamilyTabs(SOURCE, { id: "tsunagi", paths: true });
+  assert.deepEqual([...front.matchAll(/role="tab" id="tab-\w+" href="([^"]+)"/g)].map((tab) => tab[1]), ["./", "how/", "more/", "use/"]);
+  assert.match(front, /<head>\s*<base href="\.\/" \/>/);
+  const pages = template.familyTabPages(front);
+  assert.deepEqual(pages.map(({ path }) => path), ["how/", "more/", "use/"]);
+  for (const { tab, html } of pages) {
+    assert.match(html, /<base href="\.\.\/" \/>/);
+    assert.deepEqual([...html.matchAll(/id="tab-(\w+)"[^>]*aria-selected="true"/g)].map((one) => one[1]), [tab]);
+    assert.deepEqual([...html.matchAll(/role="tabpanel" id="(\w+)" aria-labelledby="[^"]*">/g)].map((one) => one[1]), [tab], "only its own content is shown");
+    assert.equal(html.match(/tabindex="-1"/g)?.length, 3);
+  }
+  assert.match(pages[0].html, /<title>How to play · Tsunagi<\/title>/);
+  assert.match(pages[1].html, /<meta property="og:title" content="More games · Tsunagi" \/>/);
+});
+
+test("tabs keep their # addresses unless paths are asked for, and pages need paths", () => {
+  const front = template.withFamilyTabs(SOURCE, { id: "tsunagi" });
+  assert.match(front, /href="#how"/);
+  assert.doesNotMatch(front, /<base/);
+  assert.throws(() => template.familyTabPages(front), /have no paths/);
+  assert.throws(() => template.withFamilyTabs(SOURCE.replace("<head>", `<head><base href="/" />`), { id: "tsunagi", paths: true }), /without a <base>/);
 });
 
 test("a tab without content stops the build, unless the kind allows it", () => {

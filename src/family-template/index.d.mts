@@ -136,17 +136,28 @@ export function familyUnreviewed(options: { id: string }): string;
 export function familyFooter(options: { id: string; credits?: string; creditsJa?: string; creditsHref?: string; cards?: string }): string;
 /**
  * The page's tabs and their content, in the order of the package's kind. A tab of the kind without content is an error, except those in `FAMILY_TABS_OPTIONAL`.
- * @param options The package, the HTML of each tab by its id ("more" is written if absent), the site's own views, and the folder of the card pictures.
- * @returns The HTML of the tabs. Each has its own address, such as `#how`.
+ * @param options The package, the HTML of each tab by its id ("more" is written if absent), the site's own views, the folder of the card pictures, and `paths` for tabs with a page of their own.
+ * @returns The HTML of the tabs. Each has its own address: `#how`, or `how/` with `paths`.
  */
-export function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string }): string;
+export function familyTabs(options: { id: string; panels: Readonly<Record<string, string>>; own?: readonly FamilyOwnTab[]; cards?: string; paths?: boolean }): string;
 /**
  * The page with its tabs written in: each tab's content is in the page's source between `<!--family:tabs-->` and `<!--/family:tabs-->`, after a `<!--tab:play-->` line.
  * @param html The page's source.
- * @param options The package, the site's own views, the folder of the card pictures, and the addresses of its guides and API reference. `docs: null` is for a site without guides.
+ * @param options The package, the site's own views, the folder of the card pictures, and the addresses of its guides and API reference. `docs: null` is for a site without guides. `paths` gives each tab a page of its own, which `familyTabPages` writes, and the page a `<base>`.
  * @returns The page's HTML.
  */
-export function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string }): string;
+export function withFamilyTabs(html: string, options: { id: string; own?: readonly FamilyOwnTab[]; cards?: string; docs?: string | null; api?: string; paths?: boolean }): string;
+/**
+ * The pages of a site whose tabs have paths, from its finished front page: one for each tab but the first, opened on that tab, with its own title.
+ * @param html The front page, written by `withFamilyTabs` with `paths`.
+ * @returns Each page's tab, its folder in the built site (`how/`) and its HTML, to write there as `index.html`.
+ * @example
+ * for (const { path, html } of familyTabPages(page)) {
+ *   mkdirSync(`site/${path}`, { recursive: true });
+ *   writeFileSync(`site/${path}index.html`, html);
+ * }
+ */
+export function familyTabPages(html: string): { tab: string; path: string; html: string }[];
 /**
  * The "more" tab: every package of this one's kind, with its picture, name and slogan.
  * @param options The package, and the folder of the card pictures.

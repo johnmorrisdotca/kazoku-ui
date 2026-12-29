@@ -100,6 +100,21 @@ The page's source has the content of each tab after a line with its id. `withFam
 
 `own` adds a site's own tabs before "more": `own: [{ id: "map", en: "Map", ja: "地図" }]`. `docs: null` is for a site without guides. A tab opens from its address (`#how`) or the address of anything in it, and the page gets a `family-tab` event with `detail.tab`. `familyTabs` takes the content of the tabs as an object instead of a page, and `familyMore` and `familyUse` write one tab each. `FAMILY_TABS`, `FAMILY_TABS_OPTIONAL` and `FAMILY_TAB_NAMES` are the lists behind them.
 
+### Tabs with paths
+
+`paths: true` gives each tab a page of its own, `how/` instead of `#how`, with its own title, so that a search engine lists it and a shared link names it. `familyTabPages` writes those pages from the finished front page:
+
+```js
+const front = withFamilyTabs(source, { id: "tsunagi", paths: true });
+writeFileSync("site/index.html", front);
+for (const { path, html } of familyTabPages(front)) {
+  mkdirSync(`site/${path}`, { recursive: true });
+  writeFileSync(`site/${path}index.html`, html);
+}
+```
+
+Write them before the site map. Each page has a `<base>`, so links and files keep the addresses they have on the front page. Changing tabs changes the path without loading the page again, and Back returns. A page of your own below a tab's folder keeps that tab open. The page's own scripts read `location.pathname` instead of `location.hash`.
+
 ## Footer, head and text
 
 `familyFooter` has the package's name and note, its credits, and every package under seven kinds with the current one marked. Pass `credits` and `creditsJa`, `creditsHref`, or all three; without any it throws. `FAMILY_GROUPS` is the list of kinds, and each package is in one. `familyGroupsFor(id)` returns them with the package's own first, which is the order of the README block. `familyHead` returns the shared `<head>` lines, and `familyUnreviewed` a note that a native speaker has not yet checked the Japanese. `FAMILY_SCRIPT` is a classic script that fills every `data-say` element from the page's text table, stores the language and runs the Help switch and table colours. `FAMILY_WORDS` has the template's own text in both languages; a page's table overrides it.
