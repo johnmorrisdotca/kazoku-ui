@@ -1,8 +1,9 @@
-import { BASE_STYLES } from "../shared/base.ts";
+import { ICON_SIZE, PLAIN_STYLES } from "../shared/base.ts";
 
 // The panel: a picker, the size buttons, the tabs, then the picture beside the code. The layout stacks when the panel is narrow (a container query on the host, so it
 // depends on the panel's width, not the window's). The preview element is scaled down to fit its box and is never cut off.
-export const STYLES = `${BASE_STYLES}
+export const STYLES = `${PLAIN_STYLES}
+.icon, .items svg ${ICON_SIZE}
 :host { display: block; box-sizing: border-box; width: 100%; justify-self: stretch; container-type: inline-size; --_preview-bg: var(--kazoku-preview-bg, var(--_surface)); --_preview-w: var(--kazoku-preview-width, 260px); }
 :host([hidden]) { display: none; }
 .panel { display: grid; gap: 12px; min-width: 0; }

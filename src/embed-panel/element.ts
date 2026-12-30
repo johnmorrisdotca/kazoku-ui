@@ -20,6 +20,7 @@ const SVG = "http://www.w3.org/2000/svg";
 
 function icon(doc: Document, path: string): SVGElement {
   const svg = doc.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "icon");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
   const shape = doc.createElementNS(SVG, "path");
