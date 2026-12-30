@@ -10,10 +10,11 @@
 //   <!-- family:start (…) -->  …  <!-- family:end -->
 //
 // The package's own name comes from package.json. The block gives no number of packages, which would go out of date; it links to the page that lists them.
-import { FAMILY, FAMILY_NOT_ON_NPM, familyGroupsFor, familyRepo, familySite } from "../family-template/index.mjs";
+import { FAMILY, FAMILY_NOT_ON_NPM, familyGroupsFor, familyRepo } from "../family-template/index.mjs";
 
 const OWNER = "johnmorrisdotca";
 const CARDS = `https://${OWNER}.github.io/kazoku-ui/cards/`;
+const NUMBERS = `https://${OWNER}.github.io/kazoku-ui/numbers/`;
 export const FAMILY_BLOCK_START = "<!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->";
 export const FAMILY_BLOCK_END = "<!-- family:end -->";
 
@@ -78,7 +79,7 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
-// npm shows only the first 65,536 characters of a README. These two have no room for the pictures, so their list goes without.
+// npm shows only the first 65,536 characters of a README. These two have no room for the pictures, so their list has only names and descriptions.
 const WITHOUT_PICTURES = ["ludishtein", "rest-in-pieces"];
 
 /** The block for the package `id`: markers included, no trailing newline. */
@@ -87,20 +88,21 @@ export function familyReadmeBlock(id) {
   if (own === undefined) throw new Error(`${id} is not in the family`);
   // One table for every group, so that the columns line up all the way down. A group starts with a row that has only its name.
   // The picture shares the name's cell: in a cell of its own it shrinks to nothing on a phone.
+  // The version and the downloads are pictures too (scripts/npm-numbers.mjs), so they stay up to date in a README that has already been published.
+  const pictures = !WITHOUT_PICTURES.includes(id);
   const lines = [
-    "| Package / パッケージ | What it does / 内容 | Demo |",
-    "| :-- | :-- | :-- |",
+    `| Name / 名前 | Description / 説明 |${pictures ? " Version | Downloads<br>last month |" : ""}`,
+    `| :-- | :-- |${pictures ? " :-- | --: |" : ""}`,
     ...familyGroupsFor(id).flatMap((group) => [
-      `| **${group.en === group.ja ? group.en : `${group.en} / ${group.ja}`}** | | |`,
+      `| **${group.en === group.ja ? group.en : `${group.en} / ${group.ja}`}** | |${pictures ? " | |" : ""}`,
       ...group.members.map((memberId) => {
         const one = FAMILY.find((entry) => entry.id === memberId);
         const tagline = TAGLINES[one.id];
         if (tagline === undefined) throw new Error(`${one.id} has no line in TAGLINES (src/family-readme/index.mjs)`);
         const [en, ja] = tagline;
         const unpublished = FAMILY_NOT_ON_NPM.includes(one.id);
-        const link = `[${one.name}](${familyRepo(one.id)})`;
-        const demo = familySite(one.id) === familyRepo(one.id) ? "" : `[Demo](${familySite(one.id)}) `;
-        return `| ${WITHOUT_PICTURES.includes(id) ? "" : `<img src="${CARDS}${one.id}.webp" width="40" align="middle" alt=""> `}${one.id === id ? `**${link}**` : link} ${one.kana} | ${en[0].toUpperCase()}${en.slice(1)}${unpublished ? ". Not on npm yet." : ""}<br>${ja}${unpublished ? "。npm ではまだ公開していません。" : ""} | ${demo}|`;
+        const number = (kind, alt) => unpublished ? "" : `![${alt}](${NUMBERS}${one.id}-${kind}.svg)`;
+        return `| ${pictures ? `<img src="${CARDS}${one.id}.webp" width="40" align="middle" alt=""> ` : ""}**[${one.name}](${familyRepo(one.id)})** ${one.kana} | ${en[0].toUpperCase()}${en.slice(1)}${unpublished ? ". Not on npm yet." : ""}<br>${ja}${unpublished ? "。npm ではまだ公開していません。" : ""} |${pictures ? ` ${number("v", "version")} | ${number("d", "downloads")} |` : ""}`;
       }),
     ]),
   ];

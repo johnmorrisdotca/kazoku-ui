@@ -2,12 +2,12 @@
 
 ## [Unreleased]
 
-## [2.5.0] - 2026-12-29
+## [2.5.0] - 2026-12-30
 
 ### Changed
 
-- **The family list in every README is a table.** `kazoku-family-readme` writes one row for each package: its picture, its name, what it does in English and Japanese, and its demo. It was a long list of bullets. The next run rewrites the block. / **README のファミリーの一覧を表にしました。** `kazoku-family-readme` は、パッケージごとに、絵、名前、英語と日本語の説明、デモへのリンクを1行に並べます。これまでは長い箇条書きでした。次に実行すると、このブロックが書き換わります。
-- **Tatemono Towers is on npm**, so its line no longer says that it is not. / Tatemono Towers を npm で公開したので、「まだ公開していません」の表示をなくしました。
+- **The family list in every README is a table.** `kazoku-family-readme` writes one row for each package: its picture, its name, what it does in English and Japanese, its version on npm and last month's downloads. The numbers are redrawn once a day. It was a long list of bullets. The next run rewrites the block. / **すべての README で、ファミリーの一覧を表にしました。** `kazoku-family-readme` は、パッケージごとに、絵、名前、英語と日本語の説明、npm のバージョン、先月のダウンロード数を1行に並べます。数字は1日に1回新しくなります。これまでは長い箇条書きでした。次にこのコマンドを実行すると、README の一覧が書き換わります。
+- **Tatemono Towers is on npm**, so its line no longer says that it is not. / Tatemono Towers を npm で公開したので、その行の「まだ公開していません」を消しました。
 
 ### Fixed
 
