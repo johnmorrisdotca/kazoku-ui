@@ -9,8 +9,7 @@ const LIVE = "https://johnmorrisdotca.github.io/kazoku-ui/numbers/";
 export function numberSvg(text) {
   const widths = [...text].map((c) => (/\d/.test(c) ? 8 : 4));
   const width = Math.max(1, widths.reduce((sum, w) => sum + w, 0));
-  let at = 0;
-  const xs = widths.map((w) => (at += w) - w / 2).join(" ");
+  const xs = widths.map((w, i) => widths.slice(0, i).reduce((sum, one) => sum + one, w / 2)).join(" ");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="18" viewBox="0 0 ${width} 18"><text x="${xs}" y="14" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14" fill="#747c85">${text}</text></svg>\n`;
 }
 
