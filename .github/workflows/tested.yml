@@ -1,0 +1,48 @@
+name: Tested already
+# Says whether exactly these files have already passed the repo's checks on their pull request, so that main does not run them a second time.
+# A repo's ci.yml calls this first, and its heavy jobs run unless the answer is "yes" (see docs/release-workflow.md):
+#
+#   tested:
+#     uses: johnmorrisdotca/kazoku-ui/.github/workflows/tested.yml@<a commit or a release tag>
+#     permissions: { actions: read, contents: read }
+#   check:
+#     needs: tested
+#     if: needs.tested.outputs.same != 'yes'
+#
+# The answer is "yes" only for a merge on main whose files are the same, to the byte, as the pull request's last commit, when that commit's run succeeded.
+# Anything else, and any question GitHub does not answer, is "no": the checks run.
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: The file name of the repo's CI workflow
+        type: string
+        default: ci.yml
+    outputs:
+      same:
+        description: "yes when the pull request's run already passed on these files, otherwise no"
+        value: ${{ jobs.look.outputs.same }}
+jobs:
+  look:
+    name: Have these files passed already?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      same: ${{ steps.look.outputs.same }}
+    steps:
+      - name: Compare the merge with its pull request
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_WORKFLOW: ${{ inputs.workflow }}
+        run: |
+          answer() { echo "same=$1" >> "$GITHUB_OUTPUT"; echo "$2"; exit 0; }
+          [ "$GITHUB_EVENT_NAME $GITHUB_REF" = "push refs/heads/main" ] || answer no "Not a push to main: the checks run."
+          ask() { gh api "repos/$GITHUB_REPOSITORY/$1" --jq "$2" 2>/dev/null || true; }
+          tree="$(ask "git/commits/$GITHUB_SHA" .tree.sha)"
+          head="$(ask "git/commits/$GITHUB_SHA" '.parents[1].sha // ""')"
+          [ -n "$tree" ] && [ -n "$head" ] || answer no "Not a merge of a pull request: the checks run."
+          [ "$(ask "git/commits/$head" .tree.sha)" = "$tree" ] || answer no "The merge brings in other changes than the pull request's: the checks run."
+          passed="$(ask "actions/workflows/$CI_WORKFLOW/runs?head_sha=$head&event=pull_request&status=success&per_page=1" .total_count)"
+          [ "${passed:-0}" -ge 1 ] 2>/dev/null || answer no "No successful run of $CI_WORKFLOW on $head: the checks run."
+          answer yes "$CI_WORKFLOW passed on $head, which has exactly these files. The checks are not run again."

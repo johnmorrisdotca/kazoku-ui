@@ -72,4 +72,23 @@ Only when the repo is being touched anyway, one agent per repo:
 1. Replace the repo's `release.yml` with the call above. Keep the file name `release.yml`, so its npmjs.com entry stays valid.
 2. A repo with no trusted publisher yet (fuda-cards) needs the entry added first on npmjs.com: workflow filename `release.yml`.
 3. Delete the steps the repo's old file had; the check script (`pnpm check`) must itself build and test what is published.
-4. CI and Pages are not shared yet.
+4. CI and Pages are not shared yet, except for the question below.
+
+## Testing each version once
+
+A pull request's run and the run on `main` after the merge usually test the same files. `.github/workflows/tested.yml` lets a repo skip the second run. Its `ci.yml` calls the workflow first, and every heavy job waits for the answer:
+
+```yaml
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true   # a newer push to a pull request ends the older run
+jobs:
+  tested:
+    uses: johnmorrisdotca/kazoku-ui/.github/workflows/tested.yml@<commit or release-tag>
+    permissions: { actions: read, contents: read }
+  check:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
+```
+
+The answer is `yes` only when the merge on `main` has exactly the files of the pull request's last commit, and that commit's run succeeded. If `main` had moved on, the files differ and every check runs. The checks also run when GitHub does not answer. The run on `main` still ends green, so a release with `require-ci-workflow: ci.yml` finds it and only builds and publishes.
