@@ -29,7 +29,8 @@ button:disabled { opacity: 0.4; cursor: default; }
 @media (forced-colors: active) { button[aria-pressed="true"], button[aria-checked="true"], button[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `;
 
-export const BASE_STYLES = `${CONTROL_VARS}
+/** The base styles without a size for pictures, for a part that shows a picture the page gives it. */
+export const PLAIN_STYLES = `${CONTROL_VARS}
 :host {
   --_ink: var(--kazoku-ink, #1b1b1f);
   --_surface: var(--kazoku-surface, #ffffff);
@@ -62,5 +63,9 @@ export const BASE_STYLES = `${CONTROL_VARS}
 button, summary, select, label, [role="button"], [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], input[type="range"], input[type="checkbox"], input[type="radio"], .group, .lbl { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-${CONTROL_STYLES}svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+${CONTROL_STYLES}`;
+
+export const ICON_SIZE = "{ width: 18px; height: 18px; fill: currentColor; flex: none; }";
+
+export const BASE_STYLES = `${PLAIN_STYLES}svg ${ICON_SIZE}
 `;

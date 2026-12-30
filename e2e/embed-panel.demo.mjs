@@ -60,6 +60,28 @@ test("each tab shows its way of putting the badge in a page", async ({ page }) =
   await expect(page.locator(`${P} [part="note"]`)).toBeHidden();
 });
 
+test("an SVG preview keeps its own size and colour, and the Copy icon stays an icon", async ({ page }) => {
+  await ready(page);
+  const sizes = await page.evaluate(async () => {
+    const panel = document.querySelector('[data-testid="panel"]');
+    panel.size = 160;
+    panel.preview = () => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 10 10");
+      svg.setAttribute("width", "160");
+      svg.setAttribute("height", "120");
+      svg.setAttribute("fill", "#ff0000");
+      svg.setAttribute("data-own", "");
+      return svg;
+    };
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    const own = getComputedStyle(panel.shadowRoot.querySelector("[data-own]"));
+    const icon = getComputedStyle(panel.shadowRoot.querySelector('[part="copy"] svg'));
+    return { own: [own.width, own.height, own.fill], icon: [icon.width, icon.height] };
+  });
+  expect(sizes).toEqual({ own: ["160px", "120px", "rgb(255, 0, 0)"], icon: ["18px", "18px"] });
+});
+
 test("drawing the panel again never scrolls the page to it", async ({ page }) => {
   await ready(page);
   await page.evaluate(() => {
