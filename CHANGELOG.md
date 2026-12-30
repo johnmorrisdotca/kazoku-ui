@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Each version is tested once.** The shared workflow `tested.yml` tells a package's checks on `main` that the pull request already passed with exactly the same files, so they do not run again. / **同じ内容のテストは1回だけにしました。** 共有ワークフロー `tested.yml` は、プルリクエストでまったく同じファイルがすでにテストに通っているかを調べます。通っていれば、`main` ではテストをくり返しません。
+
 ## [2.5.0] - 2026-12-30
 
 ### Changed
