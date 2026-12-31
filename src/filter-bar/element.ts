@@ -47,6 +47,7 @@ export class FilterBarElement extends HTMLElement {
   #view: PanelView | undefined;
   #words: Partial<FilterWords> = {};
   #started = false;
+  #opened = false;
   #styled = false;
   #writer = createAddressWriter({ delay: 0 });
   #stop: (() => void) | undefined;
@@ -175,10 +176,14 @@ export class FilterBarElement extends HTMLElement {
     if (!this.isConnected || this.#started || this.#groups.length === 0) return;
     this.#started = true;
     this.#value = cleanValue(this.#groups, this.#value);
-    this.#start = this.#value;
-    if (this.hasAttribute("address")) this.#value = cleanValue(this.#groups, { ...this.#value, ...readAddress(this.#groups, globalThis.location?.search ?? "") });
+    // A bar that is moved in the page starts again, and keeps the choices it first opened with.
+    const first = !this.#opened;
+    this.#opened = true;
+    if (first) this.#start = this.#value;
+    if (first && this.hasAttribute("address")) this.#value = cleanValue(this.#groups, { ...this.#value, ...readAddress(this.#groups, globalThis.location?.search ?? "") });
     this.#build();
-    if (this.hasAttribute("address")) this.#reportAddress();
+    if (first && this.hasAttribute("address")) this.#reportAddress();
+    if (!first) this.#write();
     queueMicrotask(() => {
       if (this.#started) this.#dispatch();
     });

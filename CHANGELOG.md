@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **The filter bar can be moved in the page.** A choice made before the move keeps its chip, and Clear still removes it. / **絞り込みバーをページの中で移動できるようにしました。** 移動する前に選んだ条件のチップが残り、「すべて解除」で外せます。
+
 ## [2.7.0] - 2026-12-31
 
 ### Added

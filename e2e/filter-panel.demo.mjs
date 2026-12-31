@@ -93,6 +93,21 @@ test("a group the page opened with a choice has no chip for it, and goes back to
   await expect.poll(() => decoded(page)).not.toContain("status=");
 });
 
+test("moved in the page, the bar keeps its choices, their chips and Clear", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  await option(page, "type", "tower").click();
+  const before = await chips(page).allTextContents();
+  expect(before).toHaveLength(1);
+  await bar(page).evaluate((node) => document.body.append(node));
+  await expect(chips(page)).toHaveText(before);
+  await expect(option(page, "type", "tower")).toHaveAttribute("aria-pressed", "true");
+  expect(decoded(page)).toContain("type=tower");
+  await clear(page).click();
+  await expect(chips(page)).toHaveCount(0);
+  await expect(count(page)).toHaveText("42 of 48");
+});
+
 test("each option shows its count, and one with none cannot be pressed", async ({ page }) => {
   await ready(page);
   await opener(page).click();
