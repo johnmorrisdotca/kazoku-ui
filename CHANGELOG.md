@@ -6,6 +6,10 @@
 
 - **Each version is tested once.** The shared workflow `tested.yml` tells a package's checks on `main` that the pull request already passed with exactly the same files, so they do not run again. / **同じ内容のテストは1回だけにしました。** 共有ワークフロー `tested.yml` は、プルリクエストでまったく同じファイルがすでにテストに通っているかを調べます。通っていれば、`main` ではテストをくり返しません。
 
+### Fixed
+
+- **A link to a two-language heading works on the docs site.** A heading written `English / 日本語` gets the same address as on GitHub, so one link works in both places. / **英語と日本語を並べた見出しへのリンクが、ドキュメントサイトでも開けるようになりました。** `English / 日本語` のような見出しのアドレスを GitHub と同じにしたので、同じリンクがどちらでも使えます。
+
 ## [2.5.0] - 2026-12-30
 
 ### Changed

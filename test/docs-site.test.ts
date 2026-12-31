@@ -27,6 +27,7 @@ test("the generator reads front matter as YAML does, and renders a run of tabbed
   assert.equal((html.match(/class="docs-tabs"/g) ?? []).length, 1);
   assert.equal((html.match(/docs-tab-name/g) ?? []).length, 2);
   assert.equal(docs.slugOf("A Heading, here!"), "a-heading-here");
+  assert.equal(docs.slugOf("Where it runs / 動く所"), "where-it-runs--動く所");
 });
 
 test("a package in the family is read from its package.json and docs/site.json, and a guide with bad front matter is named", () => {
