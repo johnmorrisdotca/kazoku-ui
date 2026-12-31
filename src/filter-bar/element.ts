@@ -212,7 +212,7 @@ export class FilterBarElement extends HTMLElement {
         this.#set({ ...this.#value, [group.id]: panelToggle(group, this.#value[group.id] ?? [], option, this.#start[group.id]) });
       },
       range: (group, from, to, done) => {
-        const read = joinRange(from, to);
+        const read = joinRange(from, to, group.range?.digits);
         // A range that cannot be used is left alone while it is being typed; once typed, it is reported and no range is used.
         if ("problem" in read && !done) return;
         if ("problem" in read) this.#view?.report(group.id, read.problem);

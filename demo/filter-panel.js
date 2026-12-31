@@ -17,7 +17,7 @@ const GROUPS = [
   { id: "city", label: "City", labelJa: "都市", multiple: true, limit: 5, find: true, sort: "count", options: options(CITIES) },
   { id: "type", label: "Type", labelJa: "種類", multiple: true, options: options(TYPES) },
   { id: "height", label: "Height", labelJa: "高さ", range: { min: 0, max: 400, unit: "m" }, options: [preset("-99", "Under 100 m", "100m未満"), preset("100-199", "100–199 m", "100〜199m"), preset("200-", "200 m and over", "200m以上")] },
-  { id: "year", label: "Built", labelJa: "完成", range: { min: 1900, max: 2030, unitJa: "年" }, options: [preset("-1979", "Before 1980", "1979年まで"), preset("1980-1999", "1980–1999", "1980〜1999年"), preset("2000-", "2000 and later", "2000年以降")] },
+  { id: "year", label: "Built", labelJa: "完成", range: { min: 1900, max: 2030, unitJa: "年", digits: 4 }, options: [preset("-1979", "Before 1980", "1979年まで"), preset("1980-1999", "1980–1999", "1980〜1999年"), preset("2000-", "2000 and later", "2000年以降")] },
   { id: "material", label: "Material", labelJa: "素材", multiple: true, folded: true, options: options(MATERIALS) },
   { id: "roof", label: "Roof", labelJa: "屋根", multiple: true, folded: true, options: options(ROOFS) },
 ];

@@ -254,6 +254,22 @@ test("a range that starts above its end is reported once typed, not swapped, and
   await expect.poll(() => decoded(page)).toContain("height=300-350");
 });
 
+test("a year half typed is not used, and the bar says why once the box is left", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  const from = box(page, "year", "from");
+  await from.pressSequentially("199");
+  await expect(chips(page)).toHaveCount(0);
+  await expect(row(page, "year").getByRole("alert")).toHaveCount(0);
+  await from.blur();
+  await expect(row(page, "year").getByRole("alert")).toHaveText("Enter all 4 digits.");
+  await expect(from).toHaveValue("199");
+  await from.press("End");
+  await from.pressSequentially("0");
+  await expect(row(page, "year").getByRole("alert")).toHaveCount(0);
+  await expect(chips(page)).toHaveText([/^Built: ≥ 1990/]);
+});
+
 test("an impossible range in the address shows its numbers and why", async ({ page }) => {
   await ready(page, "?year=2000-1900");
   await expect(count(page)).toHaveText("42 of 48");

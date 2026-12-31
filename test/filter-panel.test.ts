@@ -29,6 +29,8 @@ test("the two boxes make a range value, or say what is wrong", () => {
   assert.deepEqual(joinRange("300", "100"), { problem: "order" });
   assert.deepEqual(joinRange("-5", ""), { problem: "number" });
   assert.deepEqual(joinRange("", "?"), { problem: "number" });
+  assert.deepEqual(joinRange("198", "", 4), { problem: "digits" });
+  assert.deepEqual(joinRange("1985", "", 4), { value: "1985-" });
 });
 
 test("a group with a range keeps one value: an option or a range", () => {

@@ -6,7 +6,7 @@
 
 ### Added
 
-- **The filter panel handles many choices.** A group can have a box that finds an option by name (`find`), list its options by count (`sort: "count"`), or be a button in a last row, More filters, that opens one group at a time (`folded`). / **選択肢の多い絞り込みパネルを使いやすくしました。** 名前で選択肢を探す検索欄（`find`）、件数の多い順の並び（`sort: "count"`）、最後の行「その他の条件」にあるボタンから1つずつ開くグループ（`folded`）を使えます。
+- **The filter panel handles many choices.** A group can have a box that finds an option by name (`find`), list its options by count (`sort: "count"`), or be a button in a last row, More filters, that opens one group at a time (`folded`). A range can say how many `digits` its numbers have, so a year half typed is not used. / **選択肢の多い絞り込みパネルを使いやすくしました。** 名前で選択肢を探す検索欄（`find`）、件数の多い順の並び（`sort: "count"`）、最後の行「その他の条件」にあるボタンから1つずつ開くグループ（`folded`）を使えます。範囲には数の桁数（`digits`）を指定でき、入力途中の年は使いません。
 
 ### Fixed
 

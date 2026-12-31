@@ -17,7 +17,12 @@ export interface FilterRange {
   toPlaceholder?: string;
   unit?: string;
   unitJa?: string;
+  /** The digits a whole number has, such as 4 for a year. A shorter number is still being typed and is not used. */
+  digits?: number;
 }
+
+/** What is wrong with a range's boxes: the first is above the second, one holds no number of 0 or more, or one has too few digits. */
+export type RangeProblem = "order" | "number" | "digits";
 
 /** A chip for something the page holds itself, such as its search text, shown with the panel layout's chips. */
 export interface FilterChip {
@@ -78,10 +83,11 @@ export function readRange(value: string): { from?: number; to?: number } | null 
   return { ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) };
 }
 
-/** The range value for what the two boxes hold, `""` when both are empty. `order` when the first is above the second, `number` when a box holds something that is not a number of 0 or more. */
-export function joinRange(from: string, to: string): { value: string } | { problem: "order" | "number" } {
+/** The range value for what the two boxes hold, `""` when both are empty. `order` when the first is above the second, `number` when a box holds something that is not a number of 0 or more, `digits` when a number is shorter than `digits`. */
+export function joinRange(from: string, to: string, digits = 0): { value: string } | { problem: RangeProblem } {
   const [a, b] = [from, to].map((text) => (text.trim() === "" ? undefined : Number(text)));
   if ([a, b].some((n) => n !== undefined && !(Number.isFinite(n) && n >= 0))) return { problem: "number" };
+  if ([from, to].some((text) => text.trim() !== "" && text.trim().length < digits)) return { problem: "digits" };
   if (a !== undefined && b !== undefined && a > b) return { problem: "order" };
   return { value: a === undefined && b === undefined ? "" : `${a ?? ""}-${b ?? ""}` };
 }

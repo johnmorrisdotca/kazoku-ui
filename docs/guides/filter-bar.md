@@ -127,6 +127,7 @@ const year = {
 | Field | What it does |
 | --- | --- |
 | `min`, `max` | Set on the boxes, and shown as their placeholders. They are hints: a number outside them is still used. |
+| `digits` | The digits a whole number has, such as 4 for a year. A shorter number is not used while it is typed, and the part says so when the user leaves the box. |
 | `fromPlaceholder`, `toPlaceholder` | Other text in an empty box. |
 | `unit`, `unitJa` | Shown after the boxes and in the chip, such as `m`. `unitJa` is used in Japanese. |
 

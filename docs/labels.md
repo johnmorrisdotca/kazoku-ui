@@ -137,6 +137,7 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `atMost` | ≤ {to} | 〜{to} | up to {to} |
 | `badOrder` | “From” cannot be more than “To”. | 「下限」が「上限」より大きくなっています。 | "kagen" ga "jōgen" yori ōkiku natte imasu, the lower limit is larger than the upper limit |
 | `badNumber` | Enter a number, 0 or more. | 0以上の数を入力してください。 | zero ijō no kazu o nyūryoku shite kudasai, please enter a number of 0 or more |
+| `badDigits` | Enter all {n} digits. | {n}桁で入力してください。 | {n} keta de nyūryoku shite kudasai, please enter it with {n} digits (for a year half typed) |
 
 ## Favourites
 

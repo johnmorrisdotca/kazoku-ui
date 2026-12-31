@@ -1,6 +1,6 @@
 // The panel layout of <kazoku-filter-bar>: one line (the page's search field, a Filters button, the count of matches and Clear), the chosen filters as chips, and a panel with a row for each group.
 // The line and the panel stay in place; only the rows are drawn again, so the page's search field and the focus do not move. The element keeps the choices and this draws them.
-import { activeChips, chosenText, countText, fill, groupLabel, optionLabel, optionMatches, optionOrder, sameValue, type FilterChip, type FilterCounts, type FilterGroup, type FilterValue } from "./model.ts";
+import { activeChips, chosenText, countText, fill, groupLabel, optionLabel, optionMatches, optionOrder, sameValue, type FilterChip, type FilterCounts, type FilterGroup, type FilterValue, type RangeProblem } from "./model.ts";
 import type { FilterWords, Language } from "./words.ts";
 
 /** What the panel asks the element to do. */
@@ -43,7 +43,7 @@ export class PanelView {
   #expanded = new Set<string>();
   #found = new Map<string, string>();
   #unfolded = "";
-  #problems = new Map<string, "order" | "number">();
+  #problems = new Map<string, RangeProblem>();
   #drawn = "";
   #state: PanelState | undefined;
 
@@ -107,7 +107,7 @@ export class PanelView {
   }
 
   /** Says what is wrong with a group's boxes. `text` fills them, when the user did not type it. */
-  report(id: string, problem: "order" | "number", text?: readonly [string, string]): void {
+  report(id: string, problem: RangeProblem, text?: readonly [string, string]): void {
     this.#problems.set(id, problem);
     if (text !== undefined) {
       this.#boxes(id).forEach((box, at) => {
@@ -358,7 +358,7 @@ export class PanelView {
     const chosen = state.value[group.id] ?? [];
     const problem = this.#problems.get(group.id);
     const error = row.querySelector<HTMLElement>(".f-error");
-    const said = problem === undefined ? "" : problem === "order" ? state.words.badOrder : state.words.badNumber;
+    const said = problem === undefined ? "" : problem === "order" ? state.words.badOrder : problem === "digits" ? fill(state.words.badDigits, group.range?.digits ?? 0) : state.words.badNumber;
     if (error !== null) {
       if (error.textContent !== said) error.textContent = said;
       error.hidden = said === "";

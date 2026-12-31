@@ -4635,6 +4635,8 @@ interface FilterRange {
     toPlaceholder?: string;
     unit?: string;
     unitJa?: string;
+    /** The digits a whole number has, such as 4 for a year. A shorter number is still being typed and is not used. */
+    digits?: number;
 }
 ```
 
@@ -4700,6 +4702,8 @@ interface FilterWords {
     badOrder: string;
     /** Under the boxes when one holds something that is not a number of 0 or more. */
     badNumber: string;
+    /** Under a range's boxes when a number is too short, as "198" is for a year. {n} is the number of digits. */
+    badDigits: string;
 }
 ```
 
