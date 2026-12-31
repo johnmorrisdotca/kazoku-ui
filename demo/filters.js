@@ -19,8 +19,8 @@ const STARS = [
   ["Pavo", "くじゃく座", "sep", "south", "animal"], ["Pegasus", "ペガスス座", "oct", "north", "animal"], ["Cassiopeia", "カシオペヤ座", "nov", "north", "person"], ["Andromeda", "アンドロメダ座", "nov", "north", "person"],
 ].map(([name, nameJa, month, sky, kind]) => ({ name, nameJa, month, sky, kind }));
 const SAY = {
-  en: { title: "filter bar", intro: "Choose Month, Sky or Kind. On a narrow screen one Filters button opens a sheet. The page shows the list; the bar only reports the choices.", count: (n) => `${n} constellation${n === 1 ? "" : "s"}`, none: "No constellation matches." },
-  ja: { title: "絞り込みバー", intro: "「月」「空」「種類」から選んで絞り込みます。画面が狭いときは、「絞り込み」ボタンでシートが開きます。一覧を表示するのはページ側で、バーは選んだ内容を知らせるだけです。", count: (n) => `${n}件の星座`, none: "一致する星座はありません。" },
+  en: { title: "filter bar", intro: "Choose Month, Sky or Kind. On a narrow screen one Filters button opens a sheet. The page shows the list; the bar only reports the choices.", panel: "The panel layout: one search line and one panel of filters", count: (n) => `${n} constellation${n === 1 ? "" : "s"}`, none: "No constellation matches." },
+  ja: { title: "絞り込みバー", intro: "「月」「空」「種類」から選んで絞り込みます。画面が狭いときは、「絞り込み」ボタンでシートが開きます。一覧を表示するのはページ側で、バーは選んだ内容を知らせるだけです。", panel: "パネル表示：検索欄の行と、条件をまとめたパネル", count: (n) => `${n}件の星座`, none: "一致する星座はありません。" },
 };
 const language = () => (document.documentElement.lang === "ja" ? "ja" : "en");
 const bar = $("bar");

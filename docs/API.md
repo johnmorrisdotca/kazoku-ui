@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.6.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.7.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -4435,10 +4435,10 @@ function defineRuby(registry?: CustomElementRegistry): boolean;
 
 ## `@johnmorrisdotca/kazoku-ui/filter-bar`
 
-14 values and 5 types.
+15 values and 8 types.
 
 ```js
-import { chipLabel, chipText, cleanValue, countActive, EVENT, groupLabel, languageOf, optionLabel, readAddress, TAG, toggleValue, WORDS, wordsFor, writeAddress } from '@johnmorrisdotca/kazoku-ui/filter-bar';
+import { chipLabel, chipText, cleanValue, countActive, EVENT, groupLabel, languageOf, optionLabel, readAddress, readRange, TAG, toggleValue, WORDS, wordsFor, writeAddress } from '@johnmorrisdotca/kazoku-ui/filter-bar';
 ```
 
 ### chipLabel
@@ -4516,6 +4516,17 @@ const optionLabel: (option: FilterOption, language: Language) => string;
 function readAddress(groups: readonly FilterGroup[], search: string): FilterValue;
 ```
 
+### readRange
+
+*function*. The numbers of a range value such as `100-300`, `100-` or `-300`. `null` for other text, and for a range whose start is above its end.
+
+```ts
+function readRange(value: string): {
+    from?: number;
+    to?: number;
+} | null;
+```
+
 ### TAG
 
 *constant*
@@ -4556,9 +4567,29 @@ const wordsFor: (language: Language, overrides?: Partial<FilterWords>) => Filter
 function writeAddress(search: string, groups: readonly FilterGroup[], value: Readonly<Record<string, readonly string[] | undefined>>, start?: Readonly<Record<string, readonly string[] | undefined>>): string;
 ```
 
+### FilterChip
+
+*interface*. A chip for something the page holds itself, such as its search text, shown with the panel layout's chips.
+
+```ts
+interface FilterChip {
+    id: string;
+    label: string;
+    labelJa?: string;
+}
+```
+
+### FilterCounts
+
+*type*. The panel layout's number on each option, by group id and then option value. In a group that is here, an option that is not listed counts as 0. A group that is not here shows no numbers.
+
+```ts
+type FilterCounts = Readonly<Record<string, Readonly<Record<string, number>> | undefined>>;
+```
+
 ### FilterGroup
 
-*interface*. One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip, where the full `label` is too wide. The phone sheet and the menu use the full name.
+*interface*. One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip, where the full `label` is too wide. The phone sheet and the menu use the full name. A group with `range` takes one value, which is one of its options or a range such as `1980-1999`, `1980-` or `-1999`. `limit` is how many options the panel layout shows before its More button (10).
 
 ```ts
 interface FilterGroup {
@@ -4569,6 +4600,8 @@ interface FilterGroup {
     chipLabelJa?: string;
     options: readonly FilterOption[];
     multiple?: boolean;
+    limit?: number;
+    range?: FilterRange;
 }
 ```
 
@@ -4581,6 +4614,21 @@ interface FilterOption {
     value: string;
     label: string;
     labelJa?: string;
+}
+```
+
+### FilterRange
+
+*interface*. From and to number boxes for a group, in the panel layout: years, metres, a count. The numbers are 0 or more. `min`, `max` and the placeholders are hints on the boxes, and without a placeholder a box shows `min` or `max`. `unit` follows the boxes and the chip, and `unitJa` in Japanese.
+
+```ts
+interface FilterRange {
+    min?: number;
+    max?: number;
+    fromPlaceholder?: string;
+    toPlaceholder?: string;
+    unit?: string;
+    unitJa?: string;
 }
 ```
 
@@ -4614,6 +4662,32 @@ interface FilterWords {
     close: string;
     /** Added to the phone button's name for screen readers, for the active filters; `{n}` is the number. */
     active: string;
+    /** The panel layout's count of matches; `{n}` is `resultCount` and `{total}` is `totalCount`. */
+    of: string;
+    /** The same when the page gives no total; `{n}` is the number. */
+    results: string;
+    /** The button that shows the rest of a long group's options; `{n}` is how many are hidden. */
+    more: string;
+    /** The same button once they are all shown. */
+    less: string;
+    /** A chip's name for screen readers; `{filter}` is the chip's text. */
+    remove: string;
+    /** The name of the list of chosen filters, for screen readers. */
+    chosenList: string;
+    /** Before the first box of a range. */
+    from: string;
+    /** Before the second box of a range. */
+    to: string;
+    /** A range with both ends; `{from}` and `{to}` are the numbers. */
+    between: string;
+    /** A range with a start only; `{from}` is the number. */
+    atLeast: string;
+    /** A range with an end only; `{to}` is the number. */
+    atMost: string;
+    /** Under the boxes when the first number is above the second. */
+    badOrder: string;
+    /** Under the boxes when one holds something that is not a number of 0 or more. */
+    badNumber: string;
 }
 ```
 
@@ -4645,6 +4719,8 @@ const EVENT = "kazoku-filterchange";
 
 *class*. Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip only; the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount` (the number on the sheet's "Show N" button) and `words` (overrides for the built-in labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part does not filter or draw the page's list.
 
+With `layout="panel"`: `totalCount` (the "of 340" beside `resultCount`), `counts` (the number on each option, by group id and value), `extraChips` (chips for what the page holds itself, such as its search text), the `open` attribute (the panel is showing), and the slots `search` (the page's search field) and `panel` (the page's own rows at the end of the panel).
+
 ```ts
 class FilterBarElement extends HTMLElement {
     #private;
@@ -4656,9 +4732,18 @@ class FilterBarElement extends HTMLElement {
     /** The choices by group id. Reading gives a copy, so set the property to change it. Setting it drops values the groups do not allow, redraws, updates the address and fires a change event. */
     get value(): FilterValue;
     set value(value: Readonly<Record<string, readonly string[] | undefined>>);
-    /** The number of results for the current choices, shown on the sheet's "Show N" button; `undefined` gives a button with no number. */
+    /** The number of results for the current choices: on the sheet's "Show N" button, and in the panel layout's count. `undefined` gives a button with no number and no count. */
     get resultCount(): number | undefined;
     set resultCount(count: number | undefined);
+    /** The number of items before any filter, for the panel layout's "12 of 340". */
+    get totalCount(): number | undefined;
+    set totalCount(total: number | undefined);
+    /** The panel layout's number on each option. An option at 0 that is not chosen cannot be pressed. */
+    get counts(): FilterCounts;
+    set counts(counts: FilterCounts);
+    /** The panel layout's chips for what the page holds itself. Removing one fires the change event with its id in `removed`. */
+    get extraChips(): readonly FilterChip[];
+    set extraChips(chips: readonly FilterChip[]);
     /** Overrides the built-in labels. */
     set words(words: Partial<FilterWords>);
     connectedCallback(): void;
@@ -4683,6 +4768,10 @@ const TAG = "kazoku-filter-bar";
 interface FilterChangeDetail {
     /** The current choices by group id. Every group is present, with an empty list if nothing is chosen. */
     value: FilterValue;
+    /** `true` when the user pressed the panel layout's Clear button, so the page empties what it holds itself, such as its search field. */
+    cleared?: boolean;
+    /** The `id` of one of the page's `extraChips` that the user removed. */
+    removed?: string;
 }
 ```
 

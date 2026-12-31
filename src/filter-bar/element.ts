@@ -1,12 +1,15 @@
 // <kazoku-filter-bar>: the filters of a list. On a desktop each filter is a small chip that shows its choice ("Month: any", "Month: Jan", "Month: 2 chosen") and opens a checkbox menu (the menu-button
 // pattern: Down opens it, the arrows, Home and End move, Space or Enter ticks and leaves it open, Escape closes it and returns to the chip). On a phone one Filters button, with a badge for the filters
-// that are on, opens a bottom sheet with every filter as a row of toggle buttons. The page does the filtering: it listens for `kazoku-filterchange` and shows the matches.
-import { createAddressWriter } from "../address-state/address.ts";
+// that are on, opens a bottom sheet with every filter as a row of toggle buttons. With `layout="panel"` there is one line and one panel instead, on any width (panel.ts). The page does the filtering: it listens
+// for `kazoku-filterchange` and shows the matches.
+import { createAddressWriter, readParam } from "../address-state/address.ts";
 import { adoptStyles } from "../shared/adopt.ts";
 import { followLanguage, languageFor, type Language } from "../shared/language.ts";
 import { watchScheme } from "../shared/scheme.ts";
 import { EVENT, TAG } from "./index.ts";
-import { chipLabel, chipText, cleanValue, countActive, fill, groupLabel, optionLabel, readAddress, sameValue, toggleValue, writeAddress, type FilterGroup, type FilterValue } from "./model.ts";
+import { chipLabel, chipText, cleanValue, countActive, fill, groupLabel, joinRange, optionLabel, panelToggle, readAddress, readRange, sameValue, splitRange, toggleValue, writeAddress, type FilterChip, type FilterCounts, type FilterGroup, type FilterValue } from "./model.ts";
+import { PANEL_STYLES } from "./panel-styles.ts";
+import { PanelView, type PanelActions, type PanelState } from "./panel.ts";
 import { STYLES } from "./styles.ts";
 import { type FilterWords, wordsFor } from "./words.ts";
 
@@ -16,21 +19,32 @@ export { EVENT, TAG };
 export interface FilterChangeDetail {
   /** The current choices by group id. Every group is present, with an empty list if nothing is chosen. */
   value: FilterValue;
+  /** `true` when the user pressed the panel layout's Clear button, so the page empties what it holds itself, such as its search field. */
+  cleared?: boolean;
+  /** The `id` of one of the page's `extraChips` that the user removed. */
+  removed?: string;
 }
 
 /**
  * Properties: `groups` (`[{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }]`; a group takes one choice unless `multiple` is true; `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip only; the sheet and the menu keep `label`), `value` (`{ [groupId]: string[] }`), `resultCount`
  * (the number on the sheet's "Show N" button) and `words` (overrides for the built-in labels). Attributes: `address` (keep the choices in the address, one key for each group id, values joined with commas, so
  * `?month=jan,feb`), `label` (the bar's name), `lang` (`en` or `ja`), `theme` (`light` or `dark`). The part does not filter or draw the page's list.
+ *
+ * With `layout="panel"`: `totalCount` (the "of 340" beside `resultCount`), `counts` (the number on each option, by group id and value), `extraChips` (chips for what the page holds itself, such as its search text), the
+ * `open` attribute (the panel is showing), and the slots `search` (the page's search field) and `panel` (the page's own rows at the end of the panel).
  */
 export class FilterBarElement extends HTMLElement {
-  static observedAttributes = ["lang", "label", "address"];
+  static observedAttributes = ["lang", "label", "address", "layout", "open"];
 
   #root: ShadowRoot;
   #groups: readonly FilterGroup[] = [];
   #value: FilterValue = {};
   #start: FilterValue = {};
   #count: number | undefined;
+  #total: number | undefined;
+  #counts: FilterCounts = {};
+  #extra: readonly FilterChip[] = [];
+  #view: PanelView | undefined;
   #words: Partial<FilterWords> = {};
   #started = false;
   #styled = false;
@@ -68,19 +82,50 @@ export class FilterBarElement extends HTMLElement {
 
   set value(value: Readonly<Record<string, readonly string[] | undefined>>) {
     const before = this.#value;
+    this.#view?.forget();
     this.#value = this.#groups.length === 0 ? Object.fromEntries(Object.entries(value).map(([id, list]) => [id, [...(list ?? [])]])) : cleanValue(this.#groups, value);
     if (!this.#started) return;
     this.#paint();
     if (!sameValue(this.#groups, before, this.#value)) this.#changed();
   }
 
-  /** The number of results for the current choices, shown on the sheet's "Show N" button; `undefined` gives a button with no number. */
+  /** The number of results for the current choices: on the sheet's "Show N" button, and in the panel layout's count. `undefined` gives a button with no number and no count. */
   get resultCount(): number | undefined {
     return this.#count;
   }
 
   set resultCount(count: number | undefined) {
     this.#count = typeof count === "number" && Number.isFinite(count) ? count : undefined;
+    this.#paint();
+  }
+
+  /** The number of items before any filter, for the panel layout's "12 of 340". */
+  get totalCount(): number | undefined {
+    return this.#total;
+  }
+
+  set totalCount(total: number | undefined) {
+    this.#total = typeof total === "number" && Number.isFinite(total) ? total : undefined;
+    this.#paint();
+  }
+
+  /** The panel layout's number on each option. An option at 0 that is not chosen cannot be pressed. */
+  get counts(): FilterCounts {
+    return this.#counts;
+  }
+
+  set counts(counts: FilterCounts) {
+    this.#counts = counts ?? {};
+    this.#paint();
+  }
+
+  /** The panel layout's chips for what the page holds itself. Removing one fires the change event with its id in `removed`. */
+  get extraChips(): readonly FilterChip[] {
+    return this.#extra;
+  }
+
+  set extraChips(chips: readonly FilterChip[]) {
+    this.#extra = Array.isArray(chips) ? chips.slice() : [];
     this.#paint();
   }
 
@@ -93,7 +138,7 @@ export class FilterBarElement extends HTMLElement {
   connectedCallback(): void {
     if (!this.#styled) {
       const outer = this.getRootNode();
-      adoptStyles(this.#root, STYLES, this.nonce || (outer instanceof ShadowRoot ? (outer.host as HTMLElement).nonce : "") || "");
+      adoptStyles(this.#root, STYLES + PANEL_STYLES, this.nonce || (outer instanceof ShadowRoot ? (outer.host as HTMLElement).nonce : "") || "");
       this.#styled = true;
     }
     const stopScheme = watchScheme(this);
@@ -121,6 +166,7 @@ export class FilterBarElement extends HTMLElement {
   attributeChangedCallback(name: string): void {
     if (!this.#started) return;
     if (name === "address") this.#write();
+    else if (name === "open") this.#paint();
     else this.#build();
   }
 
@@ -132,9 +178,52 @@ export class FilterBarElement extends HTMLElement {
     this.#start = this.#value;
     if (this.hasAttribute("address")) this.#value = cleanValue(this.#groups, { ...this.#value, ...readAddress(this.#groups, globalThis.location?.search ?? "") });
     this.#build();
+    if (this.hasAttribute("address")) this.#reportAddress();
     queueMicrotask(() => {
       if (this.#started) this.#dispatch();
     });
+  }
+
+  /** A range in the address that starts above its end is not used; its boxes show it and say why. */
+  #reportAddress(): void {
+    if (this.#view === undefined) return;
+    for (const group of this.#groups) {
+      const text = group.range === undefined ? null : readParam(group.id, globalThis.location?.search ?? "");
+      const ends = text === null ? null : splitRange(text);
+      if (ends !== null && readRange(text ?? "") === null) this.#view.report(group.id, "order", ends);
+    }
+    this.#paint();
+  }
+
+  #state(): PanelState {
+    const words = this.#labels();
+    return { groups: this.#groups, value: this.#value, start: this.#start, counts: this.#counts, extra: this.#extra, count: this.#count, total: this.#total, open: this.hasAttribute("open"), name: this.getAttribute("label") || words.filters, language: this.#language(), words };
+  }
+
+  #actions(): PanelActions {
+    return {
+      toggle: (group, option) => {
+        this.#view?.forget(group.id);
+        this.#set({ ...this.#value, [group.id]: panelToggle(group, this.#value[group.id] ?? [], option, this.#start[group.id]) });
+      },
+      range: (group, from, to, done) => {
+        const read = joinRange(from, to);
+        // A range that cannot be used is left alone while it is being typed; once typed, it is reported and no range is used.
+        if ("problem" in read && !done) return;
+        if ("problem" in read) this.#view?.report(group.id, read.problem);
+        else this.#view?.forget(group.id);
+        const chosen = "value" in read && read.value !== "" ? [read.value] : this.#start[group.id];
+        const value = cleanValue(this.#groups, { ...this.#value, [group.id]: chosen });
+        if (sameValue(this.#groups, this.#value, value)) this.#paint();
+        else this.#set(value);
+      },
+      clear: () => {
+        this.#view?.forget();
+        this.#set(this.#start, { cleared: true });
+      },
+      removeOwn: (id) => this.#dispatch({ removed: id }),
+      open: (open) => this.toggleAttribute("open", open),
+    };
   }
 
   #language(): Language {
@@ -306,6 +395,15 @@ export class FilterBarElement extends HTMLElement {
   #build(): void {
     if (!this.#started) return;
     this.#open = undefined;
+    if (this.getAttribute("layout") === "panel") {
+      if (this.#view === undefined) {
+        this.#view = new PanelView(this.ownerDocument, this.#actions());
+        this.#root.replaceChildren(this.#view.node);
+      }
+      this.#view.build(this.#state());
+      return;
+    }
+    this.#view = undefined;
     const language = this.#language();
     const words = this.#labels();
     const bar = this.#el("div", "bar");
@@ -329,6 +427,7 @@ export class FilterBarElement extends HTMLElement {
 
   /** Updates the chosen state in place, so focus does not move. */
   #paint(): void {
+    if (this.#started && this.#view !== undefined) this.#view.paint(this.#state());
     if (!this.#started || this.#root.querySelector(".sheet") === null) return;
     const language = this.#language();
     const words = this.#labels();
@@ -365,11 +464,11 @@ export class FilterBarElement extends HTMLElement {
     this.#set({ ...this.#value, [group.id]: toggleValue(group, this.#value[group.id] ?? [], option) });
   }
 
-  #set(value: Readonly<Record<string, readonly string[] | undefined>>): void {
+  #set(value: Readonly<Record<string, readonly string[] | undefined>>, why: Omit<FilterChangeDetail, "value"> = {}): void {
     this.#value = cleanValue(this.#groups, value);
     this.#paint();
     this.#write();
-    this.#dispatch();
+    this.#dispatch(why);
   }
 
   #write(): void {
@@ -385,7 +484,7 @@ export class FilterBarElement extends HTMLElement {
     this.#dispatch();
   }
 
-  #dispatch(): void {
-    this.dispatchEvent(new CustomEvent<FilterChangeDetail>(EVENT, { detail: { value: this.value }, bubbles: true, composed: true }));
+  #dispatch(why: Omit<FilterChangeDetail, "value"> = {}): void {
+    this.dispatchEvent(new CustomEvent<FilterChangeDetail>(EVENT, { detail: { value: this.value, ...why }, bubbles: true, composed: true }));
   }
 }

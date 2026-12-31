@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kazoku UI: filter panel</title>
+  <meta name="description" content="Filters for a list in one panel: a search line, a Filters button, the count of matches, chips for the choices and number ranges." />
+  <link rel="stylesheet" href="demo.css" />
+  <link rel="stylesheet" href="filters.css" />
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Kazoku UI <span class="sub" data-say="title">filter panel</span></h1>
+    <div class="tools">
+      <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
+    </div>
+    <kazoku-page-header name="Kazoku UI" what="filter panel" what-ja="絞り込みパネル" description="Filters for a list in one panel: a search line, a Filters button, the count of matches, chips for the choices and number ranges." description-ja="一覧の絞り込みを1つのパネルにまとめます。検索欄、「絞り込み」ボタン、件数、選んだ条件のチップ、数値の範囲指定を備えています。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  </header>
+  <section class="panel-demo" aria-label="Filter panel" data-testid="panel-demo">
+    <p class="intro"><span data-say="note">With layout="panel", one line holds the page's own search field, a Filters button, the count of matches and Clear, and one panel holds every filter. The buildings in this list are made up.</span> <a href="filters.html" data-say="other">The bar with chips and a sheet</a></p>
+    <kazoku-filter-bar id="panel-bar" layout="panel" address data-testid="panel-bar">
+      <input type="search" slot="search" id="panel-search" autocomplete="off" data-testid="panel-search" />
+      <div class="panel-sort" slot="panel" role="group" aria-labelledby="sort-name">
+        <span id="sort-name" data-say="sort">Sort</span>
+        <button type="button" class="pill" data-sort="name" aria-pressed="true" data-say="byName">Name</button>
+        <button type="button" class="pill" data-sort="height" aria-pressed="false" data-say="byHeight">Height</button>
+      </div>
+    </kazoku-filter-bar>
+    <p id="panel-none" data-say="none" data-testid="panel-none" hidden>No building matches.</p>
+    <ul class="stars" id="panel-list" data-testid="panel-list"></ul>
+  </section>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. The buildings on this page are made up." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページの建物は架空のものです。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<script type="module" src="frame.js"></script>
+<script type="module" src="filter-panel.js"></script>
+</body>
+</html>

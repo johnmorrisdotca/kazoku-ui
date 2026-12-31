@@ -121,6 +121,19 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `clear` | Clear all | すべて解除 | subete kaijo, release all (turns every filter off) |
 | `close` | Close | 閉じる | tojiru, close (closes the sheet) |
 | `active` | {n} active | {n}項目を指定中 | {n} kōmoku o shitei-chū, {n} items specified (said by a screen reader after the phone's button, for the filters that are on) |
+| `of` | {n} of {total} | {total}件中{n}件 | {total} ken chū {n} ken, {n} out of {total} (the panel layout's count) |
+| `results` | Matches: {n} | {n}件 | {n} ken, {n} items (the same when the page gives no total) |
+| `more` | More ({n}) | もっと見る（あと{n}件） | motto miru (ato {n} ken), see more ({n} to go) |
+| `less` | Fewer | 表示を減らす | hyōji o herasu, show less |
+| `remove` | Remove {filter} | 「{filter}」を解除 | "{filter}" o kaijo, release "{filter}" (a chip's name for screen readers) |
+| `chosenList` | Chosen filters | 選択中の条件 | sentaku-chū no jōken, the conditions now chosen |
+| `from` | From | 下限 | kagen, lower limit (before a range's first box) |
+| `to` | To | 上限 | jōgen, upper limit (before a range's second box) |
+| `between` | {from}–{to} | {from}〜{to} | a range with both ends |
+| `atLeast` | ≥ {from} | {from}〜 | from {from} (suits years, metres and counts) |
+| `atMost` | ≤ {to} | 〜{to} | up to {to} |
+| `badOrder` | “From” cannot be more than “To”. | 「下限」が「上限」より大きくなっています。 | "kagen" ga "jōgen" yori ōkiku natte imasu, the lower limit is larger than the upper limit |
+| `badNumber` | Enter a number, 0 or more. | 0以上の数を入力してください。 | zero ijō no kazu o nyūryoku shite kudasai, please enter a number of 0 or more |
 
 ## Favourites
 

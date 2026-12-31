@@ -16,14 +16,40 @@ export interface FilterWords {
   close: string;
   /** Added to the phone button's name for screen readers, for the active filters; `{n}` is the number. */
   active: string;
+  /** The panel layout's count of matches; `{n}` is `resultCount` and `{total}` is `totalCount`. */
+  of: string;
+  /** The same when the page gives no total; `{n}` is the number. */
+  results: string;
+  /** The button that shows the rest of a long group's options; `{n}` is how many are hidden. */
+  more: string;
+  /** The same button once they are all shown. */
+  less: string;
+  /** A chip's name for screen readers; `{filter}` is the chip's text. */
+  remove: string;
+  /** The name of the list of chosen filters, for screen readers. */
+  chosenList: string;
+  /** Before the first box of a range. */
+  from: string;
+  /** Before the second box of a range. */
+  to: string;
+  /** A range with both ends; `{from}` and `{to}` are the numbers. */
+  between: string;
+  /** A range with a start only; `{from}` is the number. */
+  atLeast: string;
+  /** A range with an end only; `{to}` is the number. */
+  atMost: string;
+  /** Under the boxes when the first number is above the second. */
+  badOrder: string;
+  /** Under the boxes when one holds something that is not a number of 0 or more. */
+  badNumber: string;
 }
 
 export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, FilterWords> = {
-  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} active" },
-  ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中" },
-  fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}" },
+  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} active", of: "{n} of {total}", results: "Matches: {n}", more: "More ({n})", less: "Fewer", remove: "Remove {filter}", chosenList: "Chosen filters", from: "From", to: "To", between: "{from}–{to}", atLeast: "≥ {from}", atMost: "≤ {to}", badOrder: "“From” cannot be more than “To”.", badNumber: "Enter a number, 0 or more." },
+  ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中", of: "{total}件中{n}件", results: "{n}件", more: "もっと見る（あと{n}件）", less: "表示を減らす", remove: "「{filter}」を解除", chosenList: "選択中の条件", from: "下限", to: "上限", between: "{from}〜{to}", atLeast: "{from}〜", atMost: "〜{to}", badOrder: "「下限」が「上限」より大きくなっています。", badNumber: "0以上の数を入力してください。" },
+  fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}", of: "{n} sur {total}", results: "Résultats\u00a0: {n}", more: "Afficher plus ({n})", less: "Afficher moins", remove: "Retirer «\u00a0{filter}\u00a0»", chosenList: "Filtres choisis", from: "De", to: "À", between: "{from}–{to}", atLeast: "≥\u00a0{from}", atMost: "≤\u00a0{to}", badOrder: "«\u00a0De\u00a0» ne peut pas dépasser «\u00a0À\u00a0».", badNumber: "Saisissez un nombre égal ou supérieur à 0." },
 };
 
 /** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */
