@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-31
+
+### Added
+
+- **Four packages in the family list.** Fune Ships, Hito People, Ikimono Animals and Tsumiki Bricks are in the Drawings group. The last three are marked as not on npm yet. / **ファミリーの一覧に4つのパッケージを加えました。** Fune Ships、Hito People、Ikimono Animals、Tsumiki Bricks を「図とイラスト」に追加しました。Fune Ships 以外の3つは、npm ではまだ公開していないと表示します。
+
 ## [2.8.1] - 2026-12-31
 
 ### Fixed
