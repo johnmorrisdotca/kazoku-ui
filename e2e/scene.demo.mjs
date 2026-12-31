@@ -45,17 +45,21 @@ const holding = (page) => page.evaluate(() => {
 /**
  * The stage's picture, taken only while the page held still: the same draw count, camera, moment and box before and after the screenshot, and nothing waiting to be drawn.
  * A screenshot taken while the page drew or moved is not the picture of any one frame, so it is taken again; the wait is on the page's own numbers, and a page that never holds still fails with them.
+ * On a loaded machine the browser can still hand over the frame before the one the page has drawn, so a picture counts only when the next screenshot of the same draw is the same.
  */
 const picture = async (page) => {
   const stage = page.locator('[data-testid="stage"]');
   const seen = [];
   const deadline = Date.now() + 30_000;
+  let last = null;
   while (Date.now() < deadline) {
     await shown(page);
     const before = await holding(page);
     const image = await stage.screenshot();
     const after = await holding(page);
-    if (before === after && !JSON.parse(after).pending) return image;
+    const held = before === after && !JSON.parse(after).pending;
+    if (held && last?.after === after && last.image.equals(image)) return image;
+    last = held ? { after, image } : null;
     seen.push({ before, after });
   }
   throw new Error(`the page did not hold still for a picture in 30 s: ${JSON.stringify(seen.slice(-2))}`);
