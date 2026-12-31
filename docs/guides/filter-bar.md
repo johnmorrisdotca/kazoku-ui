@@ -48,7 +48,7 @@ At 700 px wide or less, a single Filters button replaces the chips. Its badge sh
 
 ## Groups and the value
 
-A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple? }`.
+A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple?, limit?, range? }`. `limit` and the range boxes are for the panel layout.
 
 - `chipLabel` and `chipLabelJa` give a shorter name for the chip when the full one is too wide (`Best month` on the sheet, `Month` on the chip). The sheet and menu show `label`, and so does the chip if there is no `chipLabel`.
 - A group allows one choice unless `multiple` is true. Selecting the chosen option of a single-choice group again clears it.
@@ -61,23 +61,108 @@ A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, 
 
 With the `address` attribute, each group's choices are stored under its id, joined with commas: `?month=jan,feb&kind=animal`. The bar reads the address on start. Other parameters are kept, and a group without a choice has no key. However, if a group started with a choice and the user clears it, the key remains as `kind=`, so that a reload does not restore the initial choice.
 
+## The panel layout
+
+With `layout="panel"` the part is the same at every width:
+
+- One line with your own search field, a Filters button with a badge for the number of chips, the count of matches ("12 of 340") and Clear, which shows only when something is on.
+- The chosen filters as chips under the line. Pressing a chip removes it.
+- One panel, opened by Filters, with a row for each group: its name, then its options as toggle buttons with a count on each. An option with a count of 0 that is not chosen is disabled. Escape closes the panel and returns to the Filters button.
+
+The part follows its own width, so in a narrow side column the group's name moves above its options.
+
+```html
+<kazoku-filter-bar id="bar" layout="panel" address>
+  <input type="search" slot="search" aria-label="Search" placeholder="Search" />
+</kazoku-filter-bar>
+
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/filter-bar/define";
+  import { readRange } from "@johnmorrisdotca/kazoku-ui/filter-bar";
+
+  const bar = document.querySelector("#bar");
+  const search = bar.querySelector("input");
+  const things = [{ name: "Old tower", type: "tower", height: 80 }, { name: "New bridge", type: "bridge", height: 210 }];
+  const types = ["tower", "bridge"];
+
+  function show() {
+    const { type, height } = bar.value;
+    const { from = 0, to = Infinity } = readRange(height[0] ?? "") ?? {};
+    const named = things.filter((thing) => thing.name.toLowerCase().includes(search.value.toLowerCase()));
+    const tall = named.filter((thing) => thing.height >= from && thing.height <= to);
+    const found = tall.filter((thing) => type.length === 0 || type.includes(thing.type));
+    bar.resultCount = found.length;
+    bar.totalCount = things.length;
+    bar.counts = { type: Object.fromEntries(types.map((one) => [one, tall.filter((thing) => thing.type === one).length])) };
+    bar.extraChips = search.value ? [{ id: "search", label: `Search: ${search.value}` }] : [];
+  }
+
+  bar.groups = [
+    { id: "type", label: "Type", multiple: true, options: types.map((value) => ({ value, label: value })) },
+    { id: "height", label: "Height", range: { min: 0, max: 900, unit: "m" }, options: [] },
+  ];
+  bar.addEventListener("kazoku-filterchange", (event) => {
+    if (event.detail.cleared || event.detail.removed === "search") search.value = "";
+    show();
+  });
+  search.addEventListener("input", show);
+  show();
+</script>
+```
+
+Your page still filters the list and counts the matches. For the numbers on a group, count with every other filter applied and that group's own choice left out, so its other options stay on offer.
+
+### Ranges
+
+A group with `range` has two number boxes, from and to. Its `options` are ready-made choices and may be `[]`.
+
+```js
+{ id: "year", label: "Built", labelJa: "完成",
+  range: { min: 1900, max: 2030, unitJa: "年" },
+  options: [{ value: "-1979", label: "Before 1980" }, { value: "1980-1999", label: "1980 to 1999" }] }
+```
+
+| Field | What it does |
+| --- | --- |
+| `min`, `max` | Set on the boxes, and shown as their placeholders. They are hints: a number outside them is still used. |
+| `fromPlaceholder`, `toPlaceholder` | Other text in an empty box. |
+| `unit`, `unitJa` | Shown after the boxes and in the chip, such as `m`. `unitJa` is used in Japanese. |
+
+The group has one value: the `value` of an option, or a range written `from-to`, `from-` or `-to`, such as `height=100-300` in the address. `multiple` does not apply. An option whose `value` is a range fills the boxes, and typing the same numbers chooses it. The boxes take effect as the user types. Numbers are 0 or more. `readRange("100-")` gives `{ from: 100 }`.
+
+If the first number is above the second when the user presses Enter or leaves the box, the part says so under the boxes and uses no range for that group. It never swaps them. The same range in the address is not used either, and the boxes show it with the message.
+
+### Long groups, and the page's own rows
+
+A group shows its first 10 options, or `limit` of them, and any chosen one after those, then a More button. Put your own controls, such as sort buttons, at the end of the panel with `slot="panel"`.
+
+### A group that starts with a choice
+
+Set `value` before `groups`, such as `{ status: ["standing"] }`. That choice has no chip, Clear returns to it, and in a group of one choice, pressing the chosen option or removing another chip returns to it too.
+
 ## Attributes, properties and the event
 
 | Name | What it does |
 | --- | --- |
 | `groups` | The filters, as above. Property only. |
 | `value` | The choices, by group id. Property only; reading it returns a copy. |
-| `resultCount` | The number on the sheet's Show N button. Without it the button says Show results. Property only. |
+| `resultCount` | The number of matches: on the sheet's Show N button, and in the panel layout's line. Without it the button says Show results and the line has no count. Property only. |
+| `layout` | `panel` for the panel layout. Without it, chips and a sheet. |
+| `totalCount` | Panel layout: the "of 340" in the count. Property only. |
+| `counts` | Panel layout: the number on each option, as `{ groupId: { value: n } }`. In a group that is listed, an option that is not counts as 0. Property only. |
+| `extraChips` | Panel layout: chips for what your page holds itself, as `[{ id, label, labelJa? }]`. Property only. |
+| `open` | Panel layout: the panel is showing. |
+| `slot="search"`, `slot="panel"` | Panel layout: your search field, and your own rows at the end of the panel. |
 | `words` | Your own labels, such as `{ clear: "Reset" }`. Property only. |
 | `address` | Stores the choices in the address. |
 | `label` | The name of the bar, the phone button and the sheet. Default: Filters. |
 | `lang`, `theme` | `en`, `ja` or `fr`; `light` or `dark`. Default: the page's. |
 
-The `detail` of `kazoku-filterchange` is `{ value }`, including every group. The event is sent once when the bar starts (with the choices from the address), after each choice and when the page sets `value` or `groups`. It bubbles and crosses shadow roots.
+The `detail` of `kazoku-filterchange` is `{ value }`, including every group. In the panel layout it also has `cleared: true` when the user pressed Clear, and `removed` with the `id` of an extra chip the user removed. The event is sent once when the bar starts (with the choices from the address), after each choice and when the page sets `value` or `groups`. It bubbles and crosses shadow roots.
 
 ## Styling and labels
 
-The bar's colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, in light and dark. Its parts are `bar`, `chips`, `chip`, `chip-button`, `menu`, `item`, `opener`, `sheet`, `choice`, `clear`, `show` and `close`. Its styles are a constructable stylesheet, so they work with a strict `style-src`. The page's strings are inserted as text, not HTML. Reduced motion turns off the sheet animation. The English and Japanese labels are listed in [labels](../labels.md).
+The bar's colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `--kazoku-accent`, in light and dark. Its parts are `bar`, `chips`, `chip`, `chip-button`, `menu`, `item`, `opener`, `sheet`, `choice`, `clear`, `show` and `close`. The panel layout has `line`, `opener`, `badge`, `count`, `clear`, `chips`, `chip`, `panel`, `row`, `choice`, `more`, `range` and `error`. Its styles are a constructable stylesheet, so they work with a strict `style-src`. The page's strings are inserted as text, not HTML. Reduced motion turns off the sheet animation. The English and Japanese labels are listed in [labels](../labels.md).
 
 ## Imports
 
@@ -85,4 +170,4 @@ The bar's colours are `--kazoku-ink`, `--kazoku-surface`, `--kazoku-line` and `-
 | --- | --- |
 | `filter-bar/define` | Runs `defineFilterBar()`, which registers `<kazoku-filter-bar>` if the tag is not already registered. |
 | `filter-bar/element` | The `FilterBarElement` class, to register yourself. |
-| `filter-bar` | The functions without DOM code: `cleanValue`, `toggleValue`, `countActive`, `chipText`, `groupLabel`, `optionLabel`, `readAddress`, `writeAddress`, `WORDS`, `wordsFor`, `languageOf`, the tag `TAG` and the event name `EVENT`. |
+| `filter-bar` | The functions without DOM code: `cleanValue`, `toggleValue`, `countActive`, `chipText`, `groupLabel`, `optionLabel`, `readRange`, `readAddress`, `writeAddress`, `WORDS`, `wordsFor`, `languageOf`, the tag `TAG` and the event name `EVENT`. |
