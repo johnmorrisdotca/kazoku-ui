@@ -231,6 +231,32 @@ test("the range boxes give from-to, from- and -to, and a preset fills them", asy
   await expect(box(page, "height", "to")).toHaveValue("");
 });
 
+test("a press right after typing in a range box counts: Clear, a chip, an option and Filters", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  const to = box(page, "year", "to");
+  await to.fill("1985");
+  await expect(chips(page)).toHaveCount(1);
+  await clear(page).click();
+  await expect(to).toHaveValue("");
+  await expect(chips(page)).toHaveCount(0);
+  await expect.poll(() => decoded(page)).not.toContain("year=");
+  await to.fill("1985");
+  await chips(page).first().click();
+  await expect(to).toHaveValue("");
+  await expect(chips(page)).toHaveCount(0);
+  await to.pressSequentially("198");
+  await option(page, "type", "tower").locator(".f-n").click();
+  await expect(option(page, "type", "tower")).toHaveAttribute("aria-pressed", "true");
+  await to.fill("1985");
+  await clear(page).click();
+  await expect(to).toHaveValue("");
+  await expect(row(page, "year").getByRole("alert")).toHaveCount(0);
+  await to.fill("1985");
+  await opener(page).click();
+  await expect(panel(page)).toBeHidden();
+});
+
 test("a range that starts above its end is reported once typed, not swapped, and not used", async ({ page }) => {
   await ready(page);
   await opener(page).click();
