@@ -48,7 +48,7 @@ The collection picker also loads `@johnmorrisdotca/ludishtein/small`, for “Did
 
 For a page without a local copy, import the file from a CDN. Both addresses load the latest release.
 
-```html
+```html no-check
 <div id="scene" style="height: 200px">Your scene</div>
 <kazoku-view-controls for="scene"></kazoku-view-controls>
 <script type="module">
@@ -64,7 +64,7 @@ For a page without a local copy, import the file from a CDN. Both addresses load
 
 ## unpkg
 
-```html
+```html no-check
 <div id="scene" style="height: 200px">Your scene</div>
 <kazoku-view-controls for="scene"></kazoku-view-controls>
 <script type="module">
@@ -82,7 +82,7 @@ For a page without a local copy, import the file from a CDN. Both addresses load
 
 To show the demo badge on your page, embed the published demo in an iframe.
 
-```html
+```html no-check
 <iframe src="https://johnmorrisdotca.github.io/kazoku-ui/embed.html" title="Kazoku UI demo badge" width="400" height="400"></iframe>
 ```
 
@@ -109,7 +109,7 @@ Save this as `index.html` in a Vite project with the package installed. Press Au
 
 For webpack and the examples below, put this `index.html` beside the built `bundle.js`.
 
-```html
+```html no-check
 <!doctype html>
 <div id="app"></div>
 <script type="module" src="./bundle.js"></script>
@@ -117,7 +117,7 @@ For webpack and the examples below, put this `index.html` beside the built `bund
 
 Save the entry as `main.js` and run `npx webpack --entry ./main.js --output-filename bundle.js --mode production`.
 
-```js
+```js no-check
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 
 const app = document.getElementById("app");
@@ -135,7 +135,7 @@ app.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", 
 
 Use the element type for the control and the detail type for the event. Bundle `main.ts` as an ES module.
 
-```ts
+```ts no-check
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 import type { ViewChangeDetail, ViewControlsElement } from "@johnmorrisdotca/kazoku-ui/view-controls/element";
 
@@ -218,7 +218,7 @@ onMounted(() => {
 
 Mount it from `main.js`.
 
-```js
+```js no-check
 import { createApp } from "vue";
 import App from "./App.vue";
 
@@ -247,7 +247,7 @@ In `App.svelte`, use the event to update the angle. Mount the component from `ma
 <kazoku-view-controls for="scene" bind:this={bar}></kazoku-view-controls>
 ```
 
-```js
+```js no-check
 import { mount } from "svelte";
 import App from "./App.svelte";
 

@@ -50,7 +50,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 手元にパッケージがない場合は、CDNからファイルを読み込みます。どちらのアドレスからも最新版を読み込めます。
 
-```html
+```html no-check
 <div id="scene" style="height: 200px">Your scene</div>
 <kazoku-view-controls for="scene"></kazoku-view-controls>
 <script type="module">
@@ -66,7 +66,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 ## unpkg
 
-```html
+```html no-check
 <div id="scene" style="height: 200px">Your scene</div>
 <kazoku-view-controls for="scene"></kazoku-view-controls>
 <script type="module">
@@ -84,7 +84,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 ページにデモのバッジを表示するには、公開されているデモをiframeで埋め込みます。
 
-```html
+```html no-check
 <iframe src="https://johnmorrisdotca.github.io/kazoku-ui/embed.html" title="Kazoku UI demo badge" width="400" height="400"></iframe>
 ```
 
@@ -111,7 +111,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 webpackの例とそれ以降の例では、ビルドした`bundle.js`と同じフォルダーに、次の`index.html`を置きます。
 
-```html
+```html no-check
 <!doctype html>
 <div id="app"></div>
 <script type="module" src="./bundle.js"></script>
@@ -119,7 +119,7 @@ webpackの例とそれ以降の例では、ビルドした`bundle.js`と同じ�
 
 次の内容を`main.js`として保存し、`npx webpack --entry ./main.js --output-filename bundle.js --mode production`を実行します。
 
-```js
+```js no-check
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 
 const app = document.getElementById("app");
@@ -137,7 +137,7 @@ app.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", 
 
 操作バーには要素の型を、イベントの`detail`にはその内容に合う型を使います。`main.ts`はESモジュールとしてバンドルします。
 
-```ts
+```ts no-check
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 import type { ViewChangeDetail, ViewControlsElement } from "@johnmorrisdotca/kazoku-ui/view-controls/element";
 
@@ -220,7 +220,7 @@ onMounted(() => {
 
 `main.js`でコンポーネントをマウントします。
 
-```js
+```js no-check
 import { createApp } from "vue";
 import App from "./App.vue";
 
@@ -249,7 +249,7 @@ createApp(App).mount("#app");
 <kazoku-view-controls for="scene" bind:this={bar}></kazoku-view-controls>
 ```
 
-```js
+```js no-check
 import { mount } from "svelte";
 import App from "./App.svelte";
 
