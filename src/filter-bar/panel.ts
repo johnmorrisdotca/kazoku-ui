@@ -305,12 +305,8 @@ export class PanelView {
   }
 
   #paintRow(row: HTMLElement, group: FilterGroup, state: PanelState): void {
-    const chosen = state.value[group.id] ?? [];
-    const counts = state.counts[group.id];
-    const limit = group.limit ?? LIMIT;
-    const expanded = this.#expanded.has(group.id);
-    const text = group.options.length > limit && group.find === true ? (this.#found.get(group.id) ?? "").trim() : "";
     if (group.folded === true) {
+      const chosen = state.value[group.id] ?? [];
       const open = this.#unfolded === group.id;
       row.hidden = !open;
       const names = chosenText(group, chosen, state.language);
@@ -321,6 +317,19 @@ export class PanelView {
         fold.classList.toggle("on", chosen.length > 0);
       }
     }
+    // Rows nobody can see are drawn when they open: a page may have thousands of options.
+    if (state.open && !row.hidden) this.#paintOptions(row, group, state);
+    if (group.range === undefined) return;
+    this.#paintRange(row, group, state);
+  }
+
+  #paintOptions(row: HTMLElement, group: FilterGroup, state: PanelState): void {
+    const chosen = state.value[group.id] ?? [];
+    const counts = state.counts[group.id];
+    const limit = group.limit ?? LIMIT;
+    const expanded = this.#expanded.has(group.id);
+    const text = group.options.length > limit && group.find === true ? (this.#found.get(group.id) ?? "").trim() : "";
+    const matching = text === "" ? undefined : new Set(group.options.filter((option) => optionMatches(option, text)).map((option) => option.value));
     let folded = 0;
     let shown = 0;
     this.#ordered(row, group, counts).forEach((button, at) => {
@@ -331,8 +340,7 @@ export class PanelView {
       button.disabled = count === 0 && !on;
       button.querySelector(".f-n")?.remove();
       if (count !== undefined) button.append(this.#el("span", "f-n", undefined, String(count)));
-      const option = group.options.find((one) => one.value === value);
-      button.hidden = text === "" ? !expanded && at >= limit && !on : option === undefined || !optionMatches(option, text);
+      button.hidden = matching === undefined ? !expanded && at >= limit && !on : !matching.has(value);
       if (button.hidden) folded += 1;
       else shown += 1;
     });
@@ -344,7 +352,10 @@ export class PanelView {
       more.setAttribute("aria-expanded", String(expanded));
       more.hidden = text !== "" || (!expanded && folded === 0);
     }
-    if (group.range === undefined) return;
+  }
+
+  #paintRange(row: HTMLElement, group: FilterGroup, state: PanelState): void {
+    const chosen = state.value[group.id] ?? [];
     const problem = this.#problems.get(group.id);
     const error = row.querySelector<HTMLElement>(".f-error");
     const said = problem === undefined ? "" : problem === "order" ? state.words.badOrder : state.words.badNumber;

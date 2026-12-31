@@ -327,3 +327,26 @@ test("light and dark both pass the accessibility check with the panel open", asy
     expect(violations.map(({ id, nodes }) => ({ theme, id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   }
 });
+
+test("a long list of options stays quick, and is drawn only once its group is open", async ({ page }) => {
+  await ready(page);
+  const { closed, open, order } = await bar(page).evaluate((node) => {
+    const options = Array.from({ length: 2000 }, (_, at) => ({ value: `v${at}`, label: `Option ${at}` }));
+    node.groups = [{ id: "many", label: "Many", multiple: true, find: true, sort: "count", folded: true, options }];
+    const counts = (seed) => ({ many: Object.fromEntries(options.map(({ value }, at) => [value, (at * seed) % 997])) });
+    const time = (work) => {
+      const start = performance.now();
+      work();
+      return performance.now() - start;
+    };
+    node.setAttribute("open", "");
+    const shut = time(() => { node.counts = counts(7); });
+    node.shadowRoot.querySelector(".f-fold").click();
+    const shown = time(() => { node.counts = counts(11); });
+    return { closed: shut, open: shown, order: [...node.shadowRoot.querySelectorAll(".f-option:not([hidden]) .f-n")].map((one) => Number(one.textContent)) };
+  });
+  expect(order).toHaveLength(10);
+  expect(order).toEqual([...order].sort((a, b) => b - a));
+  expect(closed).toBeLessThan(100);
+  expect(open).toBeLessThan(1000);
+});
