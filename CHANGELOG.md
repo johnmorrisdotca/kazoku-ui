@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-31
+
+### Fixed
+
+- **In Safari, the first press after typing in a range box counts.** Clear, an option and Filters were ignored once when a number box still had the cursor. / **Safari で、範囲の数値を入力した直後でも、ボタンが1回目から反応するようにしました。** 数値欄にカーソルがある状態では、「すべて解除」や選択肢、「絞り込み」を押しても、最初の1回が無視されていました。
+
 ## [2.8.0] - 2026-12-31
 
 ### Added

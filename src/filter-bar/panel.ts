@@ -135,16 +135,19 @@ export class PanelView {
       ...activeChips(state.groups, state.value, state.start, language).map((chip) => ({ key: `${chip.group.id}\n${chip.value}`, text: chip.text, press: () => this.#actions.toggle(chip.group, chip.value) })),
     ];
     this.#paintChips(chips, words);
-    const badge = this.#el("span", "badge", "badge", String(chips.length));
-    badge.setAttribute("aria-hidden", "true");
+    // Text is written only when it changes. Leaving a number box paints the bar in the middle of a press, and Safari drops the press when the text under it has been replaced.
+    if (this.#open.textContent !== (chips.length > 0 ? `${state.name} ${chips.length}` : state.name)) {
+      const badge = this.#el("span", "badge", "badge", String(chips.length));
+      badge.setAttribute("aria-hidden", "true");
+      this.#open.replaceChildren(this.#doc.createTextNode(state.name), ...(chips.length > 0 ? [this.#doc.createTextNode(" "), badge] : []));
+    }
     // The name read aloud starts with the words on the button, number and all.
-    this.#open.replaceChildren(this.#doc.createTextNode(state.name), ...(chips.length > 0 ? [this.#doc.createTextNode(" "), badge] : []));
     this.#open.setAttribute("aria-label", chips.length > 0 ? `${state.name} ${fill(words.active, chips.length)}` : state.name);
     this.#open.setAttribute("aria-expanded", String(state.open));
     this.#open.classList.toggle("on", chips.length > 0);
     const count = countText(state.count, state.total, words);
-    if (this.#count.textContent !== count) this.#count.textContent = count;
-    this.#clear.textContent = words.clear;
+    this.#write(this.#count, count);
+    this.#write(this.#clear, words.clear);
     this.#clear.hidden = state.extra.length === 0 && sameValue(state.groups, state.value, state.start);
     this.#panel.hidden = !state.open;
     this.#panel.setAttribute("aria-label", state.name);
@@ -312,7 +315,7 @@ export class PanelView {
       const names = chosenText(group, chosen, state.language);
       const fold = this.#rows.querySelector<HTMLButtonElement>(`.f-fold[data-fold="${CSS.escape(group.id)}"]`);
       if (fold !== null) {
-        fold.textContent = groupLabel(group, state.language) + (names === "" ? "" : `: ${names}`);
+        this.#write(fold, groupLabel(group, state.language) + (names === "" ? "" : `: ${names}`));
         fold.setAttribute("aria-expanded", String(open));
         fold.classList.toggle("on", chosen.length > 0);
       }
@@ -338,8 +341,10 @@ export class PanelView {
       const count = counts === undefined ? undefined : (counts[value] ?? 0);
       button.setAttribute("aria-pressed", String(on));
       button.disabled = count === 0 && !on;
-      button.querySelector(".f-n")?.remove();
-      if (count !== undefined) button.append(this.#el("span", "f-n", undefined, String(count)));
+      const number = button.querySelector<HTMLElement>(".f-n");
+      if (count === undefined) number?.remove();
+      else if (number === null) button.append(this.#el("span", "f-n", undefined, String(count)));
+      else this.#write(number, String(count));
       button.hidden = matching === undefined ? !expanded && at >= limit && !on : !matching.has(value);
       if (button.hidden) folded += 1;
       else shown += 1;
@@ -348,7 +353,7 @@ export class PanelView {
     if (none !== null) none.textContent = text !== "" && shown === 0 ? state.words.noOption : "";
     const more = row.querySelector<HTMLButtonElement>(".f-more");
     if (more !== null) {
-      more.textContent = expanded ? state.words.less : fill(state.words.more, folded);
+      this.#write(more, expanded ? state.words.less : fill(state.words.more, folded));
       more.setAttribute("aria-expanded", String(expanded));
       more.hidden = text !== "" || (!expanded && folded === 0);
     }
@@ -360,7 +365,7 @@ export class PanelView {
     const error = row.querySelector<HTMLElement>(".f-error");
     const said = problem === undefined ? "" : problem === "order" ? state.words.badOrder : problem === "digits" ? fill(state.words.badDigits, group.range?.digits ?? 0) : state.words.badNumber;
     if (error !== null) {
-      if (error.textContent !== said) error.textContent = said;
+      this.#write(error, said);
       error.hidden = said === "";
     }
     const ends = /^([\d.]*)-([\d.]*)$/.exec(chosen[0] ?? "");
@@ -388,6 +393,10 @@ export class PanelView {
     buttons[0]?.before(...next);
     if (focused !== null && row.contains(focused)) focused.focus({ preventScroll: true });
     return next;
+  }
+
+  #write(node: HTMLElement, text: string): void {
+    if (node.textContent !== text) node.textContent = text;
   }
 
   #boxes(id: string): HTMLInputElement[] {
