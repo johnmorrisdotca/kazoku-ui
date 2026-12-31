@@ -228,6 +228,7 @@ test("controls are big enough to press and nothing overflows, also at 360 px", a
 test("light and dark both pass the accessibility check with the panel open", async ({ page }) => {
   for (const theme of ["light", "dark"]) {
     await ready(page, `?theme=${theme}&type=tower&height=300-`);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await opener(page).click();
     await box(page, "year", "from").fill("2000");
     await box(page, "year", "to").fill("1990");
