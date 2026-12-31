@@ -646,6 +646,7 @@
     "dev": "pnpm build && node scripts/dev.mjs",
     "site": "pnpm build && node scripts/site.mjs",
     "test:demo": "pnpm site && playwright test",
+    "test:usage": "pnpm build && node scripts/check-usage.mjs",
     "test:demo:one": "pnpm site && playwright test",
     "test:freeze": "pnpm site && playwright test e2e/renderer.demo.mjs e2e/scene.demo.mjs e2e/body-label.demo.mjs --project=chromium-desk",
     "screenshots": "pnpm site && node scripts/screenshots.mjs",
@@ -654,6 +655,10 @@
     "test:readme": "pnpm build && node scripts/check-readme-examples.mjs"
   },
   "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
     "@fontsource/ibm-plex-mono": "5.3.0",
@@ -662,9 +667,11 @@
     "@johnmorrisdotca/uchusen-rockets": "0.44.0",
     "@johnmorrisdotca/wakusei-planets": "1.5.1",
     "@playwright/test": "^1.63.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "5.1.2",
     "esbuild": "^0.28.0",
     "marked": "^18.0.0",
@@ -672,9 +679,15 @@
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "svelte": "^5.63.0",
     "three": "0.186.1",
     "typescript": "^5.9.0",
-    "vitest": "5.1.2"
+    "vite": "^8.4.1",
+    "vitest": "5.1.2",
+    "vue": "^3.5.48",
+    "webpack": "^5.114.2",
+    "webpack-cli": "^7.3.3"
   },
   "publishConfig": {
     "access": "public"

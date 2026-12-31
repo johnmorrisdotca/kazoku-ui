@@ -1,0 +1,12 @@
+<meta http-equiv="content-security-policy" content="style-src 'self' 'nonce-r4nd0m'">
+<kazoku-view-controls for="scene" nonce="r4nd0m"></kazoku-view-controls>
+<div id="scene">Your scene</div>
+<script type="module">
+  import "/node_modules/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>

@@ -33,13 +33,14 @@ The shared renderer (`/renderer`), freeze tests (`/testing`) and address state (
 The view controls do not draw your scene. They send the user's changes to your page, and your canvas, WebGL, SVG or CSS 3D code applies them. Put the element next to the view, set `for` to the view's id and listen for one event:
 
 ```html
-<div id="scene" tabindex="0" style="height: 260px">Your scene</div>
+<div id="scene" style="height: 260px">Your scene</div>
 <kazoku-view-controls for="scene" address></kazoku-view-controls>
 
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 
   const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
   document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
     const { yaw, tilt, zoom, panX, panY } = event.detail;
     scene.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotateX(${tilt}deg) rotateY(${yaw}deg)`;
@@ -53,7 +54,7 @@ The bar has an angle slider, Auto-turn, zoom out and in with a readout, Fit and 
 
 ```html
 <kazoku-theme-switch address storage></kazoku-theme-switch>
-<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<kazoku-language-picker languages="en ja" inline address storage></kazoku-language-picker>
 
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/theme-switch/define";

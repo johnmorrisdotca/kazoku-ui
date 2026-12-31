@@ -1,0 +1,9 @@
+<kazoku-theme-switch address storage></kazoku-theme-switch>
+<kazoku-language-picker languages="en ja" inline address storage></kazoku-language-picker>
+
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
+  import "@johnmorrisdotca/kazoku-ui/language-picker/define";
+
+  document.addEventListener("kazoku-languagechange", ({ detail }) => console.log("language", detail.lang));
+</script>
