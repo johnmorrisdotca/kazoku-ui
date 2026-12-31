@@ -6,6 +6,12 @@
 
 - **Tested examples for the guides.** `pnpm test:usage` runs the examples in `examples/` with the package as npm packs it. / **ガイド用に、テスト済みの使用例を追加しました。** `pnpm test:usage`は、npmでパックした状態のパッケージを使って、`examples/`の使用例を実行します。
 
+## [2.9.0] - 2026-12-31
+
+### Added
+
+- **Four packages in the family list.** Fune Ships, Hito People, Ikimono Animals and Tsumiki Bricks are in the Drawings group. The last three are marked as not on npm yet. / **ファミリーの一覧に4つのパッケージを加えました。** Fune Ships、Hito People、Ikimono Animals、Tsumiki Bricks を「図とイラスト」に追加しました。Fune Ships 以外の3つは、npm ではまだ公開していないと表示します。
+
 ## [2.8.1] - 2026-12-31
 
 ### Fixed
