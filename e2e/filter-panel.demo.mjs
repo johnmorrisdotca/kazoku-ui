@@ -202,12 +202,12 @@ test("in Japanese the line, the rows, the chips and the message are Japanese", a
   await expect(panel(page)).toBeVisible();
   await expect(row(page, "height").locator(".f-name")).toHaveText("高さ");
   await box(page, "year", "from").fill("1980");
-  await expect(chips(page)).toHaveText(["完成: 1980年以上×"]);
-  await expect(chips(page).first()).toHaveAttribute("aria-label", "完成: 1980年以上を解除");
+  await expect(chips(page)).toHaveText(["完成: 1980年〜×"]);
+  await expect(chips(page).first()).toHaveAttribute("aria-label", "「完成: 1980年〜」を解除");
   await expect(clear(page)).toHaveText("すべて解除");
   await box(page, "year", "to").fill("1970");
   await box(page, "year", "to").press("Enter");
-  await expect(row(page, "year").getByRole("alert")).toHaveText("「最小」が「最大」より大きくなっています。");
+  await expect(row(page, "year").getByRole("alert")).toHaveText("「下限」が「上限」より大きくなっています。");
 });
 
 test("controls are big enough to press and nothing overflows, also at 360 px", async ({ page }) => {

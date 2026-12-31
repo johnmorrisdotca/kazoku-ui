@@ -125,7 +125,7 @@ export function chipText(group: FilterGroup, chosen: readonly string[], language
   return valueLabel(group, chosen[0] ?? "", language) ?? words.any;
 }
 
-/** A range in words, with the group's unit: "100–300 m", "≥ 100 m", or in Japanese "100m以上". */
+/** A range in words, with the group's unit: "100–300 m", "≥ 100 m", or in Japanese "100m〜". */
 export function rangeText(group: FilterGroup, value: string, language: Language, words: { between: string; atLeast: string; atMost: string }): string {
   const range = readRange(value);
   if (range === null) return "";

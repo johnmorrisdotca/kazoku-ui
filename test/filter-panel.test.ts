@@ -50,9 +50,9 @@ test("a range is kept in the address as from-to, from- or -to", () => {
 test("a range in words, with the unit, in each language", () => {
   assert.equal(rangeText(height, "100-300", "en", WORDS.en), "100–300 m");
   assert.equal(rangeText(height, "100-", "en", WORDS.en), "≥ 100 m");
-  assert.equal(rangeText(height, "-300", "ja", WORDS.ja), "300m以下");
+  assert.equal(rangeText(height, "-300", "ja", WORDS.ja), "〜300m");
   assert.equal(rangeText(year, "1980-1999", "ja", WORDS.ja), "1980〜1999年");
-  assert.equal(rangeText(year, "1980-", "ja", WORDS.ja), "1980年以上");
+  assert.equal(rangeText(year, "1980-", "ja", WORDS.ja), "1980年〜");
   assert.equal(rangeText(year, "1980-", "en", WORDS.en), "≥ 1980");
   assert.equal(rangeText(year, "tall", "en", WORDS.en), "");
   assert.equal(chipText(height, ["200-"], "en", WORDS.en), "≥ 200 m");

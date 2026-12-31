@@ -22,7 +22,7 @@ const BUILDINGS = Array.from({ length: 48 }, (_, i) => {
 });
 const SAY = {
   en: { title: "filter panel", other: "The bar with chips and a sheet", note: 'With layout="panel", one line holds the page\'s own search field, a Filters button, the count of matches and Clear, and one panel holds every filter. The buildings in this list are made up.', search: "Search buildings", sort: "Sort", byName: "Name", byHeight: "Height", none: "No building matches.", search_chip: (q) => `Search: ${q}` },
-  ja: { title: "絞り込みパネル", other: "チップとシートのバー", note: "layout=\"panel\"を指定すると、1行にページの検索欄、「絞り込み」ボタン、件数、「すべて解除」が並び、すべての条件は1つのパネルに入ります。一覧の建物は架空のものです。", search: "建物を検索", sort: "並べ替え", byName: "名前", byHeight: "高さ", none: "一致する建物はありません。", search_chip: (q) => `検索: ${q}` },
+  ja: { title: "絞り込みパネル", other: "チップとシートで選ぶ絞り込みバー", note: "layout=\"panel\"を指定すると、1行にページの検索欄、「絞り込み」ボタン、件数、「すべて解除」が並び、すべての条件は1つのパネルに入ります。一覧の建物は架空のものです。", search: "建物を検索", sort: "並べ替え", byName: "名前", byHeight: "高さ", none: "一致する建物はありません。", search_chip: (q) => `検索: ${q}` },
 };
 
 const $ = (id) => document.getElementById(id);
