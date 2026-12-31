@@ -106,6 +106,12 @@ const PARTS = [
   assert.ok(pure.wideCss().includes('[data-wide="on"] .kazoku-stage'));`,
   },
   {
+    name: "full-screen", tag: "kazoku-full-screen", cls: "FullScreenElement", define: "defineFullScreen",
+    pure: ["fullCss", "FULL_ATTRIBUTE", "FULL_PART_ATTRIBUTE", "FULL_MIN_WIDTH_PX", "WORDS", "wordsFor", "languageOf", "TAG", "EVENT"],
+    run: `assert.ok(pure.fullCss().includes("[data-full-part]"));
+  assert.equal(pure.wordsFor("en").open, "Full screen");`,
+  },
+  {
     name: "detail-view", tag: "kazoku-detail-view", cls: "DetailViewElement", define: "defineDetailView",
     pure: ["tabsOf", "chooseTab", "nextTab", "stepOf", "keepsKey", "subjectSize", "squareIn", "COLLAPSED_PX", "PHONE_MAX_WIDTH_PX", "SUBJECT_PROPERTIES", "WORDS", "wordsFor", "languageOf", "TAG", "EVENT_CLOSE", "EVENT_STEP", "EVENT_TAB", "EVENT_CHANGE"],
     run: `assert.equal(pure.nextTab(["a", "b", "c"], "c", "ArrowRight"), "a");

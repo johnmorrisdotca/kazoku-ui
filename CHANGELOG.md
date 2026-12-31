@@ -2,8 +2,11 @@
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-30
+
 ### Added
 
+- **A full-screen button.** `<kazoku-full-screen target=".kazoku-stage">` floats at the bottom right and gives the view and its choices the whole window. The choices scroll beside the view, and the button or Escape goes back. It is hidden on phones. / **全画面表示のボタンを加えました。** `<kazoku-full-screen target=".kazoku-stage">` は画面の右下に出て、ビューと選択肢を画面いっぱいに広げます。選択肢はビューの横でスクロールします。同じボタンか Esc キーで元に戻ります。スマホでは出ません。
 - **Each version is tested once.** The shared workflow `tested.yml` tells a package's checks on `main` that the pull request already passed with exactly the same files, so they do not run again. / **同じ内容のテストは1回だけにしました。** 共有ワークフロー `tested.yml` は、プルリクエストでまったく同じファイルがすでにテストに通っているかを調べます。通っていれば、`main` ではテストをくり返しません。
 
 ### Fixed

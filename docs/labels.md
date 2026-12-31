@@ -187,6 +187,13 @@ The words on a printed sheet. The Japanese is plain, mostly hiragana, for childr
 | `wide` | Wide | ワイド | waido, wide (the button in Normal) |
 | `normal` | Normal | 標準 | hyōjun, standard (the button in Wide) |
 
+## Full screen
+
+| Key | English | 日本語 | Reading and meaning |
+|---|---|---|---|
+| `open` | Full screen | 全画面表示 | zengamen hyōji, showing on the full screen (the button on the page) |
+| `close` | Exit full screen | 全画面表示を終了 | zengamen hyōji o shūryō, end the full-screen view (the button in the full window) |
+
 ## Page frame
 
 | Key | English | 日本語 | Reading and meaning |

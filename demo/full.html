@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Kazoku UI: full screen</title>
+  <meta name="description" content="A floating button that gives the view and its choices the whole window, with the choices scrolling beside the view." />
+  <link rel="stylesheet" href="demo.css" />
+  <style>
+    main { max-width: 1100px; }
+    .kazoku-stage { display: grid; gap: 12px; }
+    @media (min-width: 901px) { .kazoku-stage { grid-template-columns: minmax(0, 1fr) 20rem; } }
+    .kazoku-side { display: grid; gap: 8px; align-content: start; max-height: 380px; overflow: auto; }
+    .kazoku-side button { min-height: 44px; font: inherit; }
+    @media (max-width: 900px) { .kazoku-side { grid-template-columns: 1fr 1fr; max-height: none; } }
+    .kazoku-view { position: relative; height: 380px; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
+    .kazoku-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1>Kazoku UI <span class="sub" data-say="title">full screen</span></h1>
+    <div class="tools">
+      <kazoku-language-picker id="language" languages="en ja" address storage="kazoku-demo-lang" data-testid="language"></kazoku-language-picker>
+      <kazoku-menu which="menu" data-testid="page-menu">
+        <div class="menu-row"><span>Theme</span><kazoku-theme-switch id="theme" address storage="kazoku-demo-theme" data-testid="theme"></kazoku-theme-switch></div>
+        <hr>
+        <a href="index.html">All parts</a>
+        <a href="docs/index.html">Docs</a>
+        <a href="https://github.com/johnmorrisdotca/kazoku-ui">GitHub</a>
+        <a href="https://www.npmjs.com/package/@johnmorrisdotca/kazoku-ui">npm</a>
+      </kazoku-menu>
+    </div>
+    <kazoku-page-header name="Kazoku UI" what="full screen" what-ja="全画面表示" description="A floating button that gives the view and its choices the whole window, with the choices scrolling beside the view." description-ja="ビューと選択肢を画面いっぱいに広げるボタンです。選択肢はビューの横に並び、その中だけスクロールします。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
+  </header>
+  <p class="intro nav"><a href="index.html" data-say="back">The view controls</a></p>
+  <p class="intro" data-say="intro">Press Full screen at the bottom right. The picture and its choices fill the window. The same button, or Escape, goes back. On a phone the page is one column already, so there is no button.</p>
+  <div class="kazoku-stage" data-testid="stage">
+    <div class="kazoku-view" id="view" data-testid="view"><canvas id="picture" aria-hidden="true"></canvas></div>
+    <aside class="kazoku-side" id="choices" data-testid="side" aria-label="Choices"></aside>
+  </div>
+  <kazoku-page-credits credits="Kazoku UI is MIT-licensed. This page draws its own shapes and uses no outside data." credits-ja="Kazoku UIは、MITライセンスのパッケージです。このページは自前の図形を描き、外部のデータは使っていません。" data-testid="page-credits"></kazoku-page-credits>
+</main>
+<kazoku-full-screen id="full" target=".kazoku-stage" data-testid="full"></kazoku-full-screen>
+<script type="module" src="frame.js"></script>
+<script type="module" src="full.js"></script>
+</body>
+</html>
