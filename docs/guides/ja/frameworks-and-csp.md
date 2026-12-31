@@ -82,7 +82,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 ## iframe
 
-ページにデモのバッジを表示するには、公開されているデモをiframeに埋め込みます。
+ページにデモのバッジを表示するには、公開されているデモをiframeで埋め込みます。
 
 ```html
 <iframe src="https://johnmorrisdotca.github.io/kazoku-ui/embed.html" title="Kazoku UI demo badge" width="400" height="400"></iframe>
@@ -109,7 +109,7 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 ## webpack
 
-webpackと以下の例では、次の`index.html`をビルドした`bundle.js`と同じフォルダーに置きます。
+webpackの例とそれ以降の例では、ビルドした`bundle.js`と同じフォルダーに、次の`index.html`を置きます。
 
 ```html
 <!doctype html>
@@ -135,7 +135,7 @@ app.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", 
 
 ## TypeScript
 
-操作バーには要素の型を、イベントの`detail`にはその内容に合う型を使います。`main.ts`をESモジュールとしてまとめます。
+操作バーには要素の型を、イベントの`detail`にはその内容に合う型を使います。`main.ts`はESモジュールとしてバンドルします。
 
 ```ts
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
@@ -158,7 +158,7 @@ bar.addEventListener("kazoku-viewchange", (event) => {
 
 ## React
 
-`main.tsx`で`createElement`を使ってカスタムタグを作ります。`useEffect`で操作バーをビューにつなぎ、コンポーネントが画面から消えるときにリスナーを外します。
+`main.tsx`で`createElement`を使ってカスタムタグを作ります。`useEffect`で操作バーをビューにつなぎ、コンポーネントがアンマウントされるときにリスナーを外します。
 
 ```tsx
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
@@ -218,7 +218,7 @@ onMounted(() => {
 </template>
 ```
 
-`main.js`からコンポーネントを表示します。
+`main.js`でコンポーネントをマウントします。
 
 ```js
 import { createApp } from "vue";
@@ -229,7 +229,7 @@ createApp(App).mount("#app");
 
 ## Svelte
 
-`App.svelte`でイベントを受け取って角度を変えます。`main.js`からコンポーネントを表示します。
+`App.svelte`でイベントを受け取って角度を変えます。`main.js`でコンポーネントをマウントします。
 
 ```svelte
 <script>
