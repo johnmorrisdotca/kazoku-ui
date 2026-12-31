@@ -114,9 +114,11 @@ description: 一覧の絞り込みです。パソコンでは項目ごとのチ�
 `range`のあるグループには、「下限」と「上限」の2つの数値欄が付きます。`options`はよく使う選択肢で、`[]`でもかまいません。
 
 ```js
-{ id: "year", label: "Built", labelJa: "完成",
+const year = {
+  id: "year", label: "Built", labelJa: "完成",
   range: { min: 1900, max: 2030, unitJa: "年" },
-  options: [{ value: "-1979", label: "Before 1980" }, { value: "1980-1999", label: "1980 to 1999" }] }
+  options: [{ value: "-1979", label: "Before 1980" }, { value: "1980-1999", label: "1980 to 1999" }],
+};
 ```
 
 | 項目 | 動作 |

@@ -117,9 +117,11 @@ Your page still filters the list and counts the matches. For the numbers on a gr
 A group with `range` has two number boxes, from and to. Its `options` are ready-made choices and may be `[]`.
 
 ```js
-{ id: "year", label: "Built", labelJa: "完成",
+const year = {
+  id: "year", label: "Built", labelJa: "完成",
   range: { min: 1900, max: 2030, unitJa: "年" },
-  options: [{ value: "-1979", label: "Before 1980" }, { value: "1980-1999", label: "1980 to 1999" }] }
+  options: [{ value: "-1979", label: "Before 1980" }, { value: "1980-1999", label: "1980 to 1999" }],
+};
 ```
 
 | Field | What it does |
