@@ -48,4 +48,6 @@ pnpm screenshots    # the README's hero picture, into docs/images
 pnpm dev            # the demo on http://127.0.0.1:8075/
 ```
 
+After a release, `node scripts/update-family.mjs` shows what the new version changes in every package of the family, mainly the table of packages in each README. With `--go` it opens a pull request in each repository, waits for the checks, merges the ones that pass and ends with a list. It stops when a package on npm is missing from the family list.
+
 The four coverage thresholds in `vitest.config.mts` can be raised but not lowered. The screenshot baselines use Chromium in the Linux Playwright image named in CI. To update them, run `pnpm test:demo e2e/visual-accessibility.demo.mjs --update-snapshots` in that image with the assigned `TEST_PORT`. Review the changed PNGs along with the demo changes.
