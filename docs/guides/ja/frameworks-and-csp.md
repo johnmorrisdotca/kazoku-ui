@@ -11,24 +11,32 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 
 ## ふつうのHTML
 
-```html
-<div id="scene" tabindex="0" style="height: 200px">Your scene</div>
-<kazoku-view-controls for="scene" address></kazoku-view-controls>
-<script type="module">
-  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
-
-  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
-    document.getElementById("scene").dataset.yaw = String(event.detail.yaw);
-  });
-</script>
-```
-
-バンドラーがないと、ブラウザーはパッケージを名前で見つけなければなりません。インポートマップで、各サブパスの場所を指定します。
+インポートマップで、読み込むサブパスごとにファイルの場所をブラウザーに伝えます。マップに書いた場所でパッケージを配信します。
 
 ```html
 <script type="importmap">
 { "imports": {
-  "@johnmorrisdotca/kazoku-ui/view-controls/define": "/node_modules/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js",
+  "@johnmorrisdotca/kazoku-ui/view-controls/define": "/node_modules/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js"
+} }
+</script>
+<div id="scene" style="height: 200px">Your scene</div>
+<kazoku-view-controls for="scene" address></kazoku-view-controls>
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>
+```
+
+各`define`ファイルは、必要なファイルを相対パスで読み込みます。マップに書くのは、自分のコードで使う名前だけです。バンドラーを使う場合、マップは不要です。
+
+```html
+<script type="importmap">
+{ "imports": {
   "@johnmorrisdotca/kazoku-ui/theme-switch/define": "/node_modules/@johnmorrisdotca/kazoku-ui/dist/theme-switch/define.js"
 } }
 </script>
@@ -36,101 +44,261 @@ description: ふつうのHTML、React、Vue、Svelte、Angularでの使い方、
 <script type="module">import "@johnmorrisdotca/kazoku-ui/theme-switch/define";</script>
 ```
 
-各`define`ファイルは、必要なファイルを相対パスでインポートするので、自分が書く名前だけをマップすれば足ります。バンドラーなら、同じファイルを`node_modules`から、マップなしで配信します。
-
 コレクションピッカーは、検索で何も見つからないとき、「もしかして」のために`@johnmorrisdotca/ludishtein/small`も読み込みます。使うには、マップに`"@johnmorrisdotca/ludishtein/small": "/node_modules/@johnmorrisdotca/ludishtein/dist/small.js"`を加えます。この行がなくてもピッカーは動き、提案が出ないだけです。jsDelivrの`+esm`のように、インポートを書き換えるCDNでは、この行は要りません。
+
+## jsDelivr
+
+手元にパッケージがない場合は、CDNからファイルを読み込みます。どちらのアドレスからも最新版を読み込めます。
+
+```html
+<div id="scene" style="height: 200px">Your scene</div>
+<kazoku-view-controls for="scene"></kazoku-view-controls>
+<script type="module">
+  import "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>
+```
+
+## unpkg
+
+```html
+<div id="scene" style="height: 200px">Your scene</div>
+<kazoku-view-controls for="scene"></kazoku-view-controls>
+<script type="module">
+  import "https://unpkg.com/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>
+```
+
+## iframe
+
+ページにデモのバッジを表示するには、公開されているデモをiframeに埋め込みます。
+
+```html
+<iframe src="https://johnmorrisdotca.github.io/kazoku-ui/embed.html" title="Kazoku UI demo badge" width="400" height="400"></iframe>
+```
+
+## Vite
+
+パッケージを入れたViteのプロジェクトに、次の内容を`index.html`として保存します。「自動回転」を押すとシーンが回ります。
+
+```html
+<!doctype html>
+<div id="scene" style="height: 200px">Your scene</div>
+<kazoku-view-controls for="scene"></kazoku-view-controls>
+<script type="module">
+  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>
+```
+
+## webpack
+
+webpackと以下の例では、次の`index.html`をビルドした`bundle.js`と同じフォルダーに置きます。
+
+```html
+<!doctype html>
+<div id="app"></div>
+<script type="module" src="./bundle.js"></script>
+```
+
+次の内容を`main.js`として保存し、`npx webpack --entry ./main.js --output-filename bundle.js --mode production`を実行します。
+
+```js
+import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+
+const app = document.getElementById("app");
+app.innerHTML = `
+  <div id="scene" tabindex="0" style="height: 200px">Your scene</div>
+  <kazoku-view-controls for="scene"></kazoku-view-controls>
+`;
+const scene = document.getElementById("scene");
+app.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+  scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+});
+```
+
+## TypeScript
+
+操作バーには要素の型を、イベントの`detail`にはその内容に合う型を使います。`main.ts`をESモジュールとしてまとめます。
+
+```ts
+import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+import type { ViewChangeDetail, ViewControlsElement } from "@johnmorrisdotca/kazoku-ui/view-controls/element";
+
+const app = document.getElementById("app");
+if (!app) throw new Error("Missing app");
+app.innerHTML = `
+  <div id="scene" tabindex="0" style="height: 200px">Your scene</div>
+  <kazoku-view-controls for="scene"></kazoku-view-controls>
+`;
+const scene = document.getElementById("scene");
+const bar = app.querySelector<ViewControlsElement>("kazoku-view-controls");
+if (!scene || !bar) throw new Error("Missing view or controls");
+bar.addEventListener("kazoku-viewchange", (event) => {
+  const { yaw } = (event as CustomEvent<ViewChangeDetail>).detail;
+  scene.style.transform = `rotateY(${yaw}deg)`;
+});
+```
 
 ## React
 
-```jsx
-import "@johnmorrisdotca/kazoku-ui/view-controls/define";
-import { useEffect, useRef } from "react";
+`main.tsx`で`createElement`を使ってカスタムタグを作ります。`useEffect`で操作バーをビューにつなぎ、コンポーネントが画面から消えるときにリスナーを外します。
 
-export function Viewer({ draw }) {
-  const view = useRef(null);
-  const controls = useRef(null);
+```tsx
+import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+import type { ViewChangeDetail, ViewControlsElement } from "@johnmorrisdotca/kazoku-ui/view-controls/element";
+import { createElement, useEffect, useRef } from "react";
+import { createRoot } from "react-dom/client";
+
+function Viewer() {
+  const view = useRef<HTMLDivElement>(null);
+  const controls = useRef<ViewControlsElement>(null);
   useEffect(() => {
     const bar = controls.current;
-    bar.view = view.current;
-    const on = (event) => draw(event.detail);
+    const scene = view.current;
+    if (!bar || !scene) return;
+    scene.tabIndex = 0;
+    bar.view = scene;
+    const on = (event: Event) => {
+      const { yaw } = (event as CustomEvent<ViewChangeDetail>).detail;
+      scene.style.transform = `rotateY(${yaw}deg)`;
+    };
     bar.addEventListener("kazoku-viewchange", on);
     return () => bar.removeEventListener("kazoku-viewchange", on);
-  }, [draw]);
+  }, []);
   return (
     <>
-      <div ref={view} tabIndex={0} style={{ height: 320 }} />
-      <kazoku-view-controls ref={controls} lang="en" />
+      <div id="scene" ref={view} style={{ height: 200 }}>Your scene</div>
+      {createElement("kazoku-view-controls", { ref: controls, lang: "en" })}
     </>
   );
 }
+
+const app = document.getElementById("app");
+if (app) createRoot(app).render(<Viewer />);
 ```
 
 ## Vue 3
 
-コンパイラーに、これらのタグがカスタム要素であること（`kazoku-`に対する`isCustomElement`）を伝えたうえで、refとリスナーをひとつ使います。
+コンパイラーの設定`isCustomElement`に`(tag) => tag.startsWith("kazoku-")`を指定します。コンポーネントを`App.vue`として保存します。
 
 ```vue
 <script setup>
 import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 import { onMounted, ref } from "vue";
 
-const emit = defineEmits(["change"]);
 const view = ref(null);
 const bar = ref(null);
 onMounted(() => {
   bar.value.view = view.value;
-  bar.value.addEventListener("kazoku-viewchange", (event) => emit("change", event.detail));
+  bar.value.addEventListener("kazoku-viewchange", (event) => {
+    view.value.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
 });
 </script>
 <template>
-  <div ref="view" tabindex="0" style="height: 320px" />
+  <div id="scene" ref="view" tabindex="0" style="height: 200px">Your scene</div>
   <kazoku-view-controls ref="bar" />
 </template>
 ```
 
+`main.js`からコンポーネントを表示します。
+
+```js
+import { createApp } from "vue";
+import App from "./App.vue";
+
+createApp(App).mount("#app");
+```
+
 ## Svelte
+
+`App.svelte`でイベントを受け取って角度を変えます。`main.js`からコンポーネントを表示します。
 
 ```svelte
 <script>
-  import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
+  import "@johnmorrisdotca/kazoku-ui/view-controls/define";
   import { onMount } from "svelte";
-  let choice = "auto";
-  let switcher;
-  onMount(() => switcher.addEventListener("kazoku-themechange", (event) => (choice = event.detail.choice)));
+
+  let scene;
+  let bar;
+  onMount(() => {
+    bar.addEventListener("kazoku-viewchange", (event) => {
+      scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+    });
+  });
 </script>
-<kazoku-theme-switch bind:this={switcher} address></kazoku-theme-switch>
-<p>The choice is {choice}.</p>
+
+<div id="scene" bind:this={scene} tabindex="0" style="height: 200px">Your scene</div>
+<kazoku-view-controls for="scene" bind:this={bar}></kazoku-view-controls>
+```
+
+```js
+import { mount } from "svelte";
+import App from "./App.svelte";
+
+mount(App, { target: document.getElementById("app") });
 ```
 
 ## Angular
 
+`main.ts`でカスタム要素を使えるようにし、テンプレートでイベントを受け取ります。
+
 ```ts no-check
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, ViewChild, AfterViewInit } from "@angular/core";
-import "@johnmorrisdotca/kazoku-ui/language-picker/define";
+import "@angular/compiler";
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { bootstrapApplication } from "@angular/platform-browser";
+import "@johnmorrisdotca/kazoku-ui/view-controls/define";
+import type { ViewChangeDetail } from "@johnmorrisdotca/kazoku-ui/view-controls/element";
 
 @Component({
-  selector: "app-language",
+  selector: "#app",
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  template: `<kazoku-language-picker #picker languages="en ja" address></kazoku-language-picker>`,
+  template: `
+    <div id="scene" tabindex="0" style="height: 200px" [style.transform]="turn">Your scene</div>
+    <kazoku-view-controls for="scene" (kazoku-viewchange)="draw($event)"></kazoku-view-controls>
+  `,
 })
-export class LanguageComponent implements AfterViewInit {
-  @ViewChild("picker") picker!: ElementRef<HTMLElement>;
-  ngAfterViewInit() {
-    this.picker.nativeElement.addEventListener("kazoku-languagechange", (event) => console.log((event as CustomEvent).detail.lang));
+class Viewer {
+  turn = "";
+
+  draw(event: Event) {
+    const { yaw } = (event as CustomEvent<ViewChangeDetail>).detail;
+    this.turn = `rotateY(${yaw}deg)`;
   }
 }
+
+bootstrapApplication(Viewer);
 ```
 
 ## サーバーで
 
 要素は、モジュールが評価されるときに`HTMLElement`を継承するので、サーバーで`define`や`element`をインポートすると「HTMLElement is not defined」で失敗します。これらはブラウザーだけでインポートしてください（Reactでは、エフェクトの中か、サーバー描画を無効にした動的インポートで）。純粋なモジュールは、どこでも安全です。
 
+次の内容を`index.mjs`として保存し、`node index.mjs`を実行します。パッケージはESモジュールを公開しています。
+
 ```js
-import { applyTheme, themeOf } from "@johnmorrisdotca/kazoku-ui/theme-switch";
-import { startingLanguage } from "@johnmorrisdotca/kazoku-ui/language-picker";
-import { formatAddress } from "@johnmorrisdotca/kazoku-ui/view-controls";
 import { PARTS } from "@johnmorrisdotca/kazoku-ui";
+import { startingLanguage } from "@johnmorrisdotca/kazoku-ui/language-picker";
+import { applyTheme, themeOf } from "@johnmorrisdotca/kazoku-ui/theme-switch";
+import { formatAddress } from "@johnmorrisdotca/kazoku-ui/view-controls";
 
 console.log(typeof document, typeof applyTheme, typeof themeOf);
 console.log(startingLanguage({ list: ["en", "ja"], preferred: ["ja-JP", "en"] }));
@@ -150,7 +318,7 @@ console.log(PARTS.length > 5);
 
 ```html
 <script type="module">
-  import { ThemeSwitchElement } from "@johnmorrisdotca/kazoku-ui/theme-switch/element";
+  import { ThemeSwitchElement } from "/node_modules/@johnmorrisdotca/kazoku-ui/dist/theme-switch/element.js";
 
   class SiteTheme extends ThemeSwitchElement {}
   customElements.define("site-theme", SiteTheme);
@@ -167,8 +335,16 @@ console.log(PARTS.length > 5);
 ```html no-check
 <meta http-equiv="content-security-policy" content="style-src 'self' 'nonce-r4nd0m'">
 <kazoku-view-controls for="scene" nonce="r4nd0m"></kazoku-view-controls>
-<div id="scene" tabindex="0">Your scene</div>
-<script type="module">import "@johnmorrisdotca/kazoku-ui/view-controls/define";</script>
+<div id="scene">Your scene</div>
+<script type="module">
+  import "/node_modules/@johnmorrisdotca/kazoku-ui/dist/view-controls/define.js";
+
+  const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
+  document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
+    scene.style.transform = `rotateY(${event.detail.yaw}deg)`;
+  });
+</script>
 ```
 
 nonceをスクリプトで設定するページは、要素が接続される前に`element.nonce = "r4nd0m"`とします。

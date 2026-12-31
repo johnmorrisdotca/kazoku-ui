@@ -68,6 +68,26 @@ jobs:
           browsers: ${{ startsWith(matrix.project, 'webkit') && 'webkit' || 'chromium' }}
       - name: The demo, played in one browser at one width (pnpm test:demo plays all four)
         run: pnpm test:demo:one --project=${{ matrix.project }} --shard=${{ matrix.shard }} --no-deps
+  usage:
+    needs: tested
+    if: needs.tested.outputs.same != 'yes'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/playwright
+        with:
+          browsers: chromium
+      - run: pnpm test:usage
   package:
     needs: tested
     if: needs.tested.outputs.same != 'yes'

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Tested examples for the guides.** `pnpm test:usage` runs the examples in `examples/` with the package as npm packs it. / **ガイドの使用例をテストできるようにしました。** `pnpm test:usage` で、npm がまとめたパッケージを使って `examples/` の使用例を実行します。
+
 ## [2.8.1] - 2026-12-31
 
 ### Fixed

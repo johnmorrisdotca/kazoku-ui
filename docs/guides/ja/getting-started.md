@@ -35,13 +35,14 @@ npm install @johnmorrisdotca/kazoku-ui
 表示の操作は、ページのシーンを自分で描くことはありません。ユーザーが選んだことをページに伝え、キャンバス、WebGL、SVG、CSS 3Dのどれで描いていても、ページ側がそれを反映します。要素をビューのそばに置き、`for`でビューを指定し、イベントをひとつ待ち受けます。
 
 ```html
-<div id="scene" tabindex="0" style="height: 260px">Your scene</div>
+<div id="scene" style="height: 260px">Your scene</div>
 <kazoku-view-controls for="scene" address></kazoku-view-controls>
 
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/view-controls/define";
 
   const scene = document.getElementById("scene");
+  scene.tabIndex = 0;
   document.querySelector("kazoku-view-controls").addEventListener("kazoku-viewchange", (event) => {
     const { yaw, tilt, zoom, panX, panY } = event.detail;
     scene.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom}) rotateX(${tilt}deg) rotateY(${yaw}deg)`;
@@ -55,7 +56,7 @@ npm install @johnmorrisdotca/kazoku-ui
 
 ```html
 <kazoku-theme-switch address storage></kazoku-theme-switch>
-<kazoku-language-picker languages="en ja" address storage></kazoku-language-picker>
+<kazoku-language-picker languages="en ja" inline address storage></kazoku-language-picker>
 
 <script type="module">
   import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
