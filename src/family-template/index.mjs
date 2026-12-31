@@ -71,14 +71,18 @@ export const FAMILY = [
   { id: "chizu", name: "Chizu", kana: "地図" },
   { id: "dougu-sports", name: "Dougu Sports", kana: "道具" },
   { id: "fuda-cards", name: "Fuda Cards", kana: "札" },
+  { id: "fune-ships", name: "Fune Ships", kana: "船" },
   { id: "hako-devices", name: "Hako Devices", kana: "箱" },
   { id: "hata", name: "Hata", kana: "旗" },
+  { id: "hito-people", name: "Hito People", kana: "人" },
+  { id: "ikimono-animals", name: "Ikimono Animals", kana: "生き物" },
   { id: "kamon-crests", name: "Kamon Crests", kana: "家紋" },
   { id: "koyomi-calendars", name: "Koyomi Calendars", kana: "暦" },
   { id: "kyogijo-stadiums", name: "Kyogijo Stadiums", kana: "競技場" },
   { id: "senshu-jerseys", name: "Senshu Jerseys", kana: "選手" },
   { id: "taisen-brackets", name: "Taisen Brackets", kana: "対戦" },
   { id: "tatemono-towers", name: "Tatemono Towers", kana: "建物" },
+  { id: "tsumiki-bricks", name: "Tsumiki Bricks", kana: "積み木" },
   { id: "bushu", name: "Bushu", kana: "部首" },
   { id: "darekana", name: "Darekana", kana: "誰かな" },
   { id: "jisho", name: "Jisho", kana: "辞書" },
@@ -127,7 +131,7 @@ export const FAMILY_GROUPS = [
     en: "Drawings",
     ja: "図とイラスト",
     more: { en: "More drawings", ja: "ほかの図とイラスト" },
-    members: ["chizu", "dougu-sports", "fuda-cards", "hako-devices", "hata", "kamon-crests", "koyomi-calendars", "kyogijo-stadiums", "senshu-jerseys", "taisen-brackets", "tatemono-towers"],
+    members: ["chizu", "dougu-sports", "fuda-cards", "fune-ships", "hako-devices", "hata", "hito-people", "ikimono-animals", "kamon-crests", "koyomi-calendars", "kyogijo-stadiums", "senshu-jerseys", "taisen-brackets", "tatemono-towers", "tsumiki-bricks"],
   },
   {
     id: "lookups",
@@ -175,7 +179,7 @@ export function familyGroupsFor(id) {
  * The packages of FAMILY that are not on npm yet. Such a package's header has no npm pill, its footer says so in
  * place of the install line, and the README's line on it ends "Not on npm yet." Take the id out the day it is published.
  */
-export const FAMILY_NOT_ON_NPM = [];
+export const FAMILY_NOT_ON_NPM = ["hito-people", "ikimono-animals", "tsumiki-bricks"];
 
 /** The members of FAMILY that are applications: run from npm with `npx`, never installed into a project. In place of the install line, the "use" tab says that they run on the user's own computer and has the `npx` line. */
 export const FAMILY_APPS = ["moji-editor"];
@@ -227,6 +231,10 @@ export const FAMILY_SLOGAN = {
   "senshu-jerseys": "Sports jerseys, front and back.",
   "taisen-brackets": "A list of matches in, a tournament bracket out.",
   "tatemono-towers": "Real towers and buildings, to scale.",
+  "fune-ships": "Real ships in 3D, from liners to rocket landing ships.",
+  "hito-people": "People who move, look and live.",
+  "ikimono-animals": "Animals in 3D, each with its own way of moving.",
+  "tsumiki-bricks": "Animals, houses and pictures, built from toy bricks.",
   "chikyu-earth": "A globe that turns at the Earth's real speed.",
   "hoshi-stars": "Every star you can see without a telescope.",
   "uchusen-rockets": "Rockets you can turn and take apart.",
@@ -308,6 +316,10 @@ export const FAMILY_PITCH = {
   "kyogijo-stadiums": "sports fields, rinks, courts and ballparks drawn to scale as SVG, with the teams and the score on them",
   "taisen-brackets": "tournament brackets for any sport, drawn as SVG from a list of matches",
   "tatemono-towers": "real towers, monuments and buildings in metres, each as a 3D model and a drawing to scale, compared beside a person, with the source of every shape and height",
+  "fune-ships": "ships as 3D models in metres: cruise liners, the Titanic, a ferry, rocket landing ships and recovery ships, with the source of every figure",
+  "hito-people": "moving 3D people for three.js: visitors, crowds, swimmers and scuba divers of every age, each with a face, clothes and habits of their own",
+  "ikimono-animals": "animals as 3D models for three.js, from fish and whales to birds and pets, each with its own way of moving",
+  "tsumiki-bricks": "toy bricks for three.js: animals with joints, houses, trees and boats, and any picture or clock drawn in bricks",
   "dougu-sports": "sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D rotation",
   "senshu-jerseys": "sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D rotation",
   "fuda-cards": "frames for collectible cards, with real thickness, foil, stacks, wear and a binder, as two web components",
@@ -343,6 +355,10 @@ export const FAMILY_PITCH_JA = {
   "fuda-cards": "コレクション用のカード枠。実物のような厚み、箔押し、カードの山、使い込んだ傷み、バインダーを、2つのWebコンポーネントで再現します",
   jisho: "日本語の単語を読みや表記から引け、2,999字の漢字の学年、JLPTレベル、読み、形の似た漢字の組も収録",
   "tatemono-towers": "実在の塔、モニュメント、建物を、メートル単位の3Dモデルと縮尺どおりの図で収録。人と並べて大きさを比べられ、形と高さの出典も分かります",
+  "fune-ships": "大型客船、タイタニック、フェリー、ロケット着地船、回収船を、メートル単位の3Dモデルで収録。数値にはすべて出典があります",
+  "hito-people": "three.js で動く3Dの人たち。来館者、群衆、泳ぐ人、スキューバダイバーなど、年齢も顔も服装もしぐさも、一人ひとり違います",
+  "ikimono-animals": "three.js で使える3Dの生き物。魚やクジラから鳥、ペットまで、それぞれの動き方をします",
+  "tsumiki-bricks": "three.js で使えるおもちゃのブロック。関節の動く動物、家、木、船のほか、好きな絵や時計もブロックで描けます",
 };
 
 /**
@@ -391,6 +407,10 @@ export const FAMILY_SLOGAN_JA = {
   "senshu-jerseys": "スポーツのユニフォームを、前からも後ろからも。",
   "taisen-brackets": "試合の一覧から、トーナメント表を。",
   "tatemono-towers": "実在の塔や建物を、同じ縮尺で。",
+  "fune-ships": "客船からロケット着地船まで、本物の船を3Dで。",
+  "hito-people": "歩いて、眺めて、生きている人たち。",
+  "ikimono-animals": "それぞれの動き方をする、3Dの生き物。",
+  "tsumiki-bricks": "動物も家も絵も、ブロックで。",
   bushu: "部品から漢字を探そう。",
   darekana: "この名字を名乗るのは、だれかな？",
   jisho: "読みからも表記からも引ける日本語辞書。",
