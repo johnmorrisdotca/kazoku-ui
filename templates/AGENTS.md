@@ -14,8 +14,8 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 - **Board.** To keep work and counts on one board, use the board in Facts with title `<title prefix>: ...` and `--area <title prefix>`. In spx-stats `web/`, list with `pnpm task --board <board> list`, read the full ticket, then use `pnpm task --board <board> claim <id> <who>` with the full ID and the actor as one argument. Claim before work. File and report separate tickets for out-of-scope findings. Leave `done` to the coordinator.
 - **Shared look and parts.** When building family pages, use kazoku-ui's header, single Menu, footer and styles so visitors find the same controls. File gaps in shared parts as `kazoku-ui:` tickets on the `kazoku-ui` board and fix them at the source to avoid local copies or workarounds. See kazoku-ui `docs/guides/family-look.md`.
 - **Shared UX.** Follow kazoku-ui's [UX guidelines](https://github.com/johnmorrisdotca/.github/blob/main/UX-STANDARD.md) for every family site and demo. A site in more than one language follows its [language rules](https://github.com/johnmorrisdotca/.github/blob/main/SITE-LANGUAGES-STANDARD.md).
-- **Worktrees.** Start in a new worktree from `origin/main` with one agent per repo. Leave the main checkout and other agents' worktrees alone so parallel work stays isolated.
-- **Ports.** Use only the block in Facts. Before binding a port, run `lsof -iTCP:<port> -sTCP:LISTEN`. Stop only your own process by PID. Do not use `pkill`, which can stop another session's server.
+- **Worktrees.** Start in a new worktree from `origin/main` with one agent per repo, in the one worktrees folder that spx-stats `docs/package-work.md` names, never beside the repo, so a check can list every worktree. Leave the main checkout and other agents' worktrees alone so parallel work stays isolated.
+- **Ports.** Use only the block in Facts. Before binding a port, run `lsof -iTCP:<port> -sTCP:LISTEN`. Stop only your own process by PID. Do not use `pkill`, which can stop another session's server. A block always starts on a multiple of 25; leave a port to avoid unused inside the block without moving its start, and put a new project in its group's block of 100 when there is room.
 - **Commits.** Use the configured git identity and Conventional Commits with subjects up to 50 characters for consistent history. Keep AI attribution out and stage named paths only to keep each commit scoped.
 - **Generated files.** When output needs changing, edit its source and rerun the generator so the next build keeps the change.
 - **Demo and site choices.** Use rows (kind, family, model), tabs, a grid or search so the selection and its options fit on one screen. Do not stack or loop accordions or `<details>`. A single small options fold or a code fold beside its demo is fine.
@@ -50,7 +50,7 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 | Repo | `johnmorrisdotca/<repo>` |
 | Board | `<board key>` (`kazoku-ui`, `modules`, or the repo's own; see the one-home table in spx-stats `docs/package-work.md`) |
 | Title prefix and `--area` | `<full npm or repo name>` |
-| Ports | `<first>` to `<last>`: `<first>` the demo, then the tests, then the picture script |
+| Ports | `<first>` to `<last>`: `<first>` the demo, then the tests, then the picture script; `<first>` ends in 00, 25, 50 or 75 and the block is 25 ports (100 for an app) |
 | Checks before a push | `<for example: pnpm check, pnpm test:readme, pnpm test:demo>` |
 | Release | `release.yml` → `reusable-release.yml` (or: this repo's own `release.yml`, not moved over yet); trusted publisher entry: `release.yml` |
 | Hand-off project | `<repo>` |
