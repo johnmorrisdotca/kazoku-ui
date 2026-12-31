@@ -40,6 +40,12 @@ export interface FilterGroup {
   multiple?: boolean;
   limit?: number;
   range?: FilterRange;
+  /** Panel layout: a group with more options than its limit has a box that finds an option by name. */
+  find?: boolean;
+  /** Panel layout: the group is a button in a last row, and opens one at a time. */
+  folded?: boolean;
+  /** Panel layout: `count` lists the options with the highest counts first. */
+  sort?: "count";
 }
 
 /** The chosen values by group id. A group with nothing chosen may be omitted. */
@@ -140,6 +146,21 @@ function valueLabel(group: FilterGroup, value: string, language: Language): stri
   const option = group.options.find((one) => one.value === value);
   if (option !== undefined) return optionLabel(option, language);
   return group.range === undefined ? undefined : rangeText(group, value, language, WORDS[language]) || undefined;
+}
+
+/** The names of a group's chosen values, joined for the language. Empty when nothing is chosen. */
+export const chosenText = (group: FilterGroup, chosen: readonly string[], language: Language): string => chosen.map((value) => valueLabel(group, value, language) ?? value).join(language === "ja" ? "、" : ", ");
+
+/** Whether an option's English or Japanese name, or its value, contains the text. Case and the spaces around the text do not matter. */
+export function optionMatches(option: FilterOption, text: string): boolean {
+  const wanted = text.trim().toLowerCase();
+  return [option.label, option.labelJa ?? "", option.value].some((name) => name.toLowerCase().includes(wanted));
+}
+
+/** The option values in the order the panel shows them: as listed, or the highest count first with `sort: "count"`. Equal counts keep the listed order. */
+export function optionOrder(group: FilterGroup, counts: Readonly<Record<string, number>> | undefined): string[] {
+  const values = group.options.map((option) => option.value);
+  return group.sort === "count" && counts !== undefined ? values.sort((a, b) => (counts[b] ?? 0) - (counts[a] ?? 0)) : values;
 }
 
 /** The panel layout's chips: each chosen value that the page did not open with, as "Group: Option". */

@@ -24,6 +24,12 @@ export interface FilterWords {
   more: string;
   /** The same button once they are all shown. */
   less: string;
+  /** In the box that finds an option in a long group. */
+  find: string;
+  /** Shown when no option has the text in that box. */
+  noOption: string;
+  /** The name of the panel's last row, which holds the folded groups. */
+  moreFilters: string;
   /** A chip's name for screen readers; `{filter}` is the chip's text. */
   remove: string;
   /** The name of the list of chosen filters, for screen readers. */
@@ -47,9 +53,9 @@ export interface FilterWords {
 export type Language = "en" | "ja" | "fr";
 
 export const WORDS: Record<Language, FilterWords> = {
-  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} active", of: "{n} of {total}", results: "Matches: {n}", more: "More ({n})", less: "Fewer", remove: "Remove {filter}", chosenList: "Chosen filters", from: "From", to: "To", between: "{from}–{to}", atLeast: "≥ {from}", atMost: "≤ {to}", badOrder: "“From” cannot be more than “To”.", badNumber: "Enter a number, 0 or more." },
-  ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中", of: "{total}件中{n}件", results: "{n}件", more: "もっと見る（あと{n}件）", less: "表示を減らす", remove: "「{filter}」を解除", chosenList: "選択中の条件", from: "下限", to: "上限", between: "{from}〜{to}", atLeast: "{from}〜", atMost: "〜{to}", badOrder: "「下限」が「上限」より大きくなっています。", badNumber: "0以上の数を入力してください。" },
-  fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}", of: "{n} sur {total}", results: "Résultats\u00a0: {n}", more: "Afficher plus ({n})", less: "Afficher moins", remove: "Retirer «\u00a0{filter}\u00a0»", chosenList: "Filtres choisis", from: "De", to: "À", between: "{from}–{to}", atLeast: "≥\u00a0{from}", atMost: "≤\u00a0{to}", badOrder: "«\u00a0De\u00a0» ne peut pas dépasser «\u00a0À\u00a0».", badNumber: "Saisissez un nombre égal ou supérieur à 0." },
+  en: { filters: "Filters", any: "any", chosen: "{n} chosen", show: "Show {n}", showResults: "Show results", clear: "Clear all", close: "Close", active: "{n} active", of: "{n} of {total}", results: "Matches: {n}", more: "More ({n})", less: "Fewer", find: "Find", noOption: "Nothing matches.", moreFilters: "More filters", remove: "Remove {filter}", chosenList: "Chosen filters", from: "From", to: "To", between: "{from}–{to}", atLeast: "≥ {from}", atMost: "≤ {to}", badOrder: "“From” cannot be more than “To”.", badNumber: "Enter a number, 0 or more." },
+  ja: { filters: "絞り込み", any: "指定なし", chosen: "{n}件選択中", show: "{n}件を表示", showResults: "結果を表示", clear: "すべて解除", close: "閉じる", active: "{n}項目を指定中", of: "{total}件中{n}件", results: "{n}件", more: "もっと見る（あと{n}件）", less: "表示を減らす", find: "検索", noOption: "一致するものはありません。", moreFilters: "その他の条件", remove: "「{filter}」を解除", chosenList: "選択中の条件", from: "下限", to: "上限", between: "{from}〜{to}", atLeast: "{from}〜", atMost: "〜{to}", badOrder: "「下限」が「上限」より大きくなっています。", badNumber: "0以上の数を入力してください。" },
+  fr: { filters: "Filtres", any: "peu importe", chosen: "{n} sélections", show: "Afficher {n}", showResults: "Afficher les résultats", clear: "Tout effacer", close: "Fermer", active: "Actifs\u00a0: {n}", of: "{n} sur {total}", results: "Résultats\u00a0: {n}", more: "Afficher plus ({n})", less: "Afficher moins", find: "Rechercher", noOption: "Aucun résultat.", moreFilters: "Autres filtres", remove: "Retirer «\u00a0{filter}\u00a0»", chosenList: "Filtres choisis", from: "De", to: "À", between: "{from}–{to}", atLeast: "≥\u00a0{from}", atMost: "≤\u00a0{to}", badOrder: "«\u00a0De\u00a0» ne peut pas dépasser «\u00a0À\u00a0».", badNumber: "Saisissez un nombre égal ou supérieur à 0." },
 };
 
 /** The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else. */

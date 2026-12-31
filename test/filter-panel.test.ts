@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 
-import { activeChips, chipText, cleanValue, cleanValues, countText, joinRange, panelToggle, rangeText, readAddress, readRange, splitRange, toggleValue, writeAddress, type FilterGroup } from "../src/filter-bar/model.ts";
+import { activeChips, chipText, chosenText, cleanValue, cleanValues, countText, joinRange, optionMatches, optionOrder, panelToggle, rangeText, readAddress, readRange, splitRange, toggleValue, writeAddress, type FilterGroup } from "../src/filter-bar/model.ts";
 import { WORDS } from "../src/filter-bar/words.ts";
 
 const sky: FilterGroup = { id: "sky", label: "Sky", labelJa: "空", multiple: true, options: [{ value: "north", label: "North", labelJa: "北" }, { value: "south", label: "South" }] };
@@ -80,4 +80,24 @@ test("the count of matches, with and without a total", () => {
   assert.equal(countText(12, 340, WORDS.ja), "340件中12件");
   assert.equal(countText(0, undefined, WORDS.en), "Matches: 0");
   assert.equal(countText(undefined, 340, WORDS.en), "");
+});
+
+test("an option is found by its English name, its Japanese name or its value", () => {
+  const north = { value: "n-1", label: "North", labelJa: "北" };
+  for (const text of ["nor", " NORTH ", "北", "n-1", ""]) assert.equal(optionMatches(north, text), true, text);
+  assert.equal(optionMatches(north, "south"), false);
+});
+
+test("options are listed by count only when the group asks and there are counts", () => {
+  const four: FilterGroup = { id: "four", label: "Four", options: ["a", "b", "c", "d"].map((value) => ({ value, label: value })) };
+  const counts = { a: 1, b: 5, d: 5 };
+  assert.deepEqual(optionOrder(four, counts), ["a", "b", "c", "d"]);
+  assert.deepEqual(optionOrder({ ...four, sort: "count" }, undefined), ["a", "b", "c", "d"]);
+  assert.deepEqual(optionOrder({ ...four, sort: "count" }, counts), ["b", "d", "a", "c"], "equal counts keep the listed order");
+});
+
+test("the names of the chosen values, joined for the language", () => {
+  assert.equal(chosenText(sky, ["north", "south"], "en"), "North, South");
+  assert.equal(chosenText(sky, ["north", "south"], "ja"), "北、South");
+  assert.equal(chosenText(sky, [], "en"), "");
 });

@@ -48,7 +48,7 @@ At 700 px wide or less, a single Filters button replaces the chips. Its badge sh
 
 ## Groups and the value
 
-A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple?, limit?, range? }`. `limit` and the range boxes are for the panel layout.
+A group is `{ id, label, labelJa?, chipLabel?, chipLabelJa?, options: [{ value, label, labelJa? }], multiple?, limit?, find?, sort?, folded?, range? }`. `limit`, `find`, `sort`, `folded` and the range boxes are for the panel layout.
 
 - `chipLabel` and `chipLabelJa` give a shorter name for the chip when the full one is too wide (`Best month` on the sheet, `Month` on the chip). The sheet and menu show `label`, and so does the chip if there is no `chipLabel`.
 - A group allows one choice unless `multiple` is true. Selecting the chosen option of a single-choice group again clears it.
@@ -136,7 +136,24 @@ If the first number is above the second when the user presses Enter or leaves th
 
 ### Long groups, and the page's own rows
 
-A group shows its first 10 options, or `limit` of them, and any chosen one after those, then a More button. Put your own controls, such as sort buttons, at the end of the panel with `slot="panel"`.
+A group shows its first 10 options, or `limit` of them, and any chosen one after those, then a More button. Three more fields help when there are many choices:
+
+| Field | What it does |
+| --- | --- |
+| `find: true` | A group with more options than its limit gets a Find box. It looks in the English name, the Japanese name and the value of every option, also the ones behind More. |
+| `sort: "count"` | The options with the highest `counts` come first. Options with the same count keep your order. |
+| `folded: true` | The group is a button in a last row named More filters. The button opens and closes the group's own row, one at a time, and names what is chosen, such as `Roof: Tile`. |
+
+```js
+const city = {
+  id: "city", label: "City", labelJa: "都市", multiple: true,
+  limit: 2, find: true, sort: "count",
+  options: [{ value: "tokyo", label: "Tokyo", labelJa: "東京" }, { value: "osaka", label: "Osaka", labelJa: "大阪" }, { value: "nara", label: "Nara", labelJa: "奈良" }],
+};
+const roof = { id: "roof", label: "Roof", labelJa: "屋根", folded: true, options: [{ value: "tile", label: "Tile", labelJa: "瓦" }] };
+```
+
+Put your own controls, such as sort buttons, at the end of the panel with `slot="panel"`.
 
 ### A group that starts with a choice
 

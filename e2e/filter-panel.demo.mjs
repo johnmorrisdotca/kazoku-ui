@@ -134,6 +134,78 @@ test("a long group shows its first options, any chosen one, and a More button", 
   await expect(row(page, "type").locator(".f-more")).toHaveCount(0);
 });
 
+test("a long group lists its options by count and has a box that finds one by name", async ({ page }) => {
+  const errors = await ready(page);
+  await opener(page).click();
+  const city = row(page, "city");
+  const counts = (await city.locator(".f-option:visible .f-n").allTextContents()).map(Number);
+  expect(counts).toHaveLength(5);
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  const find = city.locator(".f-find");
+  await expect(find).toHaveAccessibleName("City: Find");
+  await expect(row(page, "region").locator(".f-find")).toHaveCount(0);
+  await find.fill("naga");
+  await expect(city.locator(".f-option:visible")).toHaveCount(1);
+  await expect(option(page, "city", "nagasaki")).toBeVisible();
+  await expect(city.locator(".f-more")).toBeHidden();
+  await option(page, "city", "nagasaki").click();
+  await expect(chips(page)).toHaveText([/^City: Nagasaki/]);
+  await find.fill("zzz");
+  await expect(city.locator(".f-none")).toHaveText("Nothing matches.");
+  await expect(city.locator(".f-option:visible")).toHaveCount(0);
+  await find.press("Escape");
+  await expect(find).toHaveValue("");
+  await expect(panel(page)).toBeVisible();
+  await expect(option(page, "city", "nagasaki")).toBeVisible();
+  await find.fill("大阪");
+  await expect(option(page, "city", "osaka")).toBeVisible();
+  await clear(page).click();
+  await expect(find).toHaveValue("");
+  expect(errors).toEqual([]);
+});
+
+test("a choice that changes the order of the options keeps the focus on the option", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  const order = () => row(page, "city").locator(".f-option").evaluateAll((all) => all.map((one) => one.dataset.value));
+  const before = await order();
+  await option(page, "type", "bridge").focus();
+  await page.keyboard.press("Space");
+  expect(await order()).not.toEqual(before);
+  await expect(option(page, "type", "bridge")).toBeFocused();
+  const first = row(page, "city").locator(".f-option").first();
+  const value = await first.getAttribute("data-value");
+  await first.focus();
+  await page.keyboard.press("Space");
+  await expect(option(page, "city", value)).toBeFocused();
+  await expect(option(page, "city", value)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("folded groups are buttons in the last row, open one at a time and say what is chosen", async ({ page }) => {
+  const errors = await ready(page, "?roof=tile");
+  await opener(page).click();
+  const fold = (id) => bar(page).locator(`.f-fold[data-fold="${id}"]`);
+  await expect(row(page, "material")).toBeHidden();
+  await expect(fold("material")).toHaveText("Material");
+  await expect(fold("roof")).toHaveText("Roof: Tile");
+  await fold("material").focus();
+  await page.keyboard.press("Enter");
+  await expect(fold("material")).toHaveAttribute("aria-expanded", "true");
+  await expect(fold("material")).toBeFocused();
+  await expect(row(page, "material")).toBeVisible();
+  await option(page, "material", "wood").click();
+  await option(page, "material", "stone").click();
+  await expect(fold("material")).toHaveText("Material: Wood, Stone");
+  await fold("roof").click();
+  await expect(row(page, "roof")).toBeVisible();
+  await expect(row(page, "material")).toBeHidden();
+  await fold("roof").click();
+  await expect(row(page, "roof")).toBeHidden();
+  await clear(page).click();
+  await expect(fold("material")).toHaveText("Material");
+  expect(errors).toEqual([]);
+});
+
 test("the range boxes give from-to, from- and -to, and a preset fills them", async ({ page }) => {
   await ready(page);
   await opener(page).click();
@@ -249,6 +321,8 @@ test("light and dark both pass the accessibility check with the panel open", asy
     await box(page, "year", "to").fill("1990");
     await box(page, "year", "to").press("Enter");
     await expect(row(page, "year").getByRole("alert")).toBeVisible();
+    await row(page, "city").locator(".f-find").fill("zzz");
+    await bar(page).locator('.f-fold[data-fold="roof"]').click();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => ({ theme, id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   }

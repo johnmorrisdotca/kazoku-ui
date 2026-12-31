@@ -4602,6 +4602,12 @@ interface FilterGroup {
     multiple?: boolean;
     limit?: number;
     range?: FilterRange;
+    /** Panel layout: a group with more options than its limit has a box that finds an option by name. */
+    find?: boolean;
+    /** Panel layout: the group is a button in a last row, and opens one at a time. */
+    folded?: boolean;
+    /** Panel layout: `count` lists the options with the highest counts first. */
+    sort?: "count";
 }
 ```
 
@@ -4670,6 +4676,12 @@ interface FilterWords {
     more: string;
     /** The same button once they are all shown. */
     less: string;
+    /** In the box that finds an option in a long group. */
+    find: string;
+    /** Shown when no option has the text in that box. */
+    noOption: string;
+    /** The name of the panel's last row, which holds the folded groups. */
+    moreFilters: string;
     /** A chip's name for screen readers; `{filter}` is the chip's text. */
     remove: string;
     /** The name of the list of chosen filters, for screen readers. */

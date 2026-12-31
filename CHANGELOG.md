@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **The filter panel handles many choices.** A group can have a box that finds an option by name (`find`), list its options by count (`sort: "count"`), or be a button in a last row, More filters, that opens one group at a time (`folded`). / **選択肢の多い絞り込みパネルを使いやすくしました。** 名前で選択肢を探す検索欄（`find`）、件数の多い順の並び（`sort: "count"`）、最後の行「その他の条件」にあるボタンから1つずつ開くグループ（`folded`）を使えます。
+
 ### Fixed
 
 - **The filter bar can be moved in the page.** A choice made before the move keeps its chip, and Clear still removes it. / **絞り込みバーをページの中で移動できるようにしました。** 移動する前に選んだ条件のチップが残り、「すべて解除」で外せます。
