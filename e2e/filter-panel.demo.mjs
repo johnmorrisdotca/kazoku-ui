@@ -93,6 +93,21 @@ test("a group the page opened with a choice has no chip for it, and goes back to
   await expect.poll(() => decoded(page)).not.toContain("status=");
 });
 
+test("moved in the page, the bar keeps its choices, their chips and Clear", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  await option(page, "type", "tower").click();
+  const before = await chips(page).allTextContents();
+  expect(before).toHaveLength(1);
+  await bar(page).evaluate((node) => document.body.append(node));
+  await expect(chips(page)).toHaveText(before);
+  await expect(option(page, "type", "tower")).toHaveAttribute("aria-pressed", "true");
+  expect(decoded(page)).toContain("type=tower");
+  await clear(page).click();
+  await expect(chips(page)).toHaveCount(0);
+  await expect(count(page)).toHaveText("42 of 48");
+});
+
 test("each option shows its count, and one with none cannot be pressed", async ({ page }) => {
   await ready(page);
   await opener(page).click();
@@ -117,6 +132,78 @@ test("a long group shows its first options, any chosen one, and a More button", 
   await more.click();
   await expect(shown).toHaveCount(6);
   await expect(row(page, "type").locator(".f-more")).toHaveCount(0);
+});
+
+test("a long group lists its options by count and has a box that finds one by name", async ({ page }) => {
+  const errors = await ready(page);
+  await opener(page).click();
+  const city = row(page, "city");
+  const counts = (await city.locator(".f-option:visible .f-n").allTextContents()).map(Number);
+  expect(counts).toHaveLength(5);
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  const find = city.locator(".f-find");
+  await expect(find).toHaveAccessibleName("City: Find");
+  await expect(row(page, "region").locator(".f-find")).toHaveCount(0);
+  await find.fill("naga");
+  await expect(city.locator(".f-option:visible")).toHaveCount(1);
+  await expect(option(page, "city", "nagasaki")).toBeVisible();
+  await expect(city.locator(".f-more")).toBeHidden();
+  await option(page, "city", "nagasaki").click();
+  await expect(chips(page)).toHaveText([/^City: Nagasaki/]);
+  await find.fill("zzz");
+  await expect(city.locator(".f-none")).toHaveText("Nothing matches.");
+  await expect(city.locator(".f-option:visible")).toHaveCount(0);
+  await find.press("Escape");
+  await expect(find).toHaveValue("");
+  await expect(panel(page)).toBeVisible();
+  await expect(option(page, "city", "nagasaki")).toBeVisible();
+  await find.fill("大阪");
+  await expect(option(page, "city", "osaka")).toBeVisible();
+  await clear(page).click();
+  await expect(find).toHaveValue("");
+  expect(errors).toEqual([]);
+});
+
+test("a choice that changes the order of the options keeps the focus on the option", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  const order = () => row(page, "city").locator(".f-option").evaluateAll((all) => all.map((one) => one.dataset.value));
+  const before = await order();
+  await option(page, "type", "bridge").focus();
+  await page.keyboard.press("Space");
+  expect(await order()).not.toEqual(before);
+  await expect(option(page, "type", "bridge")).toBeFocused();
+  const first = row(page, "city").locator(".f-option").first();
+  const value = await first.getAttribute("data-value");
+  await first.focus();
+  await page.keyboard.press("Space");
+  await expect(option(page, "city", value)).toBeFocused();
+  await expect(option(page, "city", value)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("folded groups are buttons in the last row, open one at a time and say what is chosen", async ({ page }) => {
+  const errors = await ready(page, "?roof=tile");
+  await opener(page).click();
+  const fold = (id) => bar(page).locator(`.f-fold[data-fold="${id}"]`);
+  await expect(row(page, "material")).toBeHidden();
+  await expect(fold("material")).toHaveText("Material");
+  await expect(fold("roof")).toHaveText("Roof: Tile");
+  await fold("material").focus();
+  await page.keyboard.press("Enter");
+  await expect(fold("material")).toHaveAttribute("aria-expanded", "true");
+  await expect(fold("material")).toBeFocused();
+  await expect(row(page, "material")).toBeVisible();
+  await option(page, "material", "wood").click();
+  await option(page, "material", "stone").click();
+  await expect(fold("material")).toHaveText("Material: Wood, Stone");
+  await fold("roof").click();
+  await expect(row(page, "roof")).toBeVisible();
+  await expect(row(page, "material")).toBeHidden();
+  await fold("roof").click();
+  await expect(row(page, "roof")).toBeHidden();
+  await clear(page).click();
+  await expect(fold("material")).toHaveText("Material");
+  expect(errors).toEqual([]);
 });
 
 test("the range boxes give from-to, from- and -to, and a preset fills them", async ({ page }) => {
@@ -165,6 +252,22 @@ test("a range that starts above its end is reported once typed, not swapped, and
   await box(page, "height", "to").fill("350");
   await expect(error).toBeHidden();
   await expect.poll(() => decoded(page)).toContain("height=300-350");
+});
+
+test("a year half typed is not used, and the bar says why once the box is left", async ({ page }) => {
+  await ready(page);
+  await opener(page).click();
+  const from = box(page, "year", "from");
+  await from.pressSequentially("199");
+  await expect(chips(page)).toHaveCount(0);
+  await expect(row(page, "year").getByRole("alert")).toHaveCount(0);
+  await from.blur();
+  await expect(row(page, "year").getByRole("alert")).toHaveText("Enter all 4 digits.");
+  await expect(from).toHaveValue("199");
+  await from.press("End");
+  await from.pressSequentially("0");
+  await expect(row(page, "year").getByRole("alert")).toHaveCount(0);
+  await expect(chips(page)).toHaveText([/^Built: ≥ 1990/]);
 });
 
 test("an impossible range in the address shows its numbers and why", async ({ page }) => {
@@ -234,7 +337,32 @@ test("light and dark both pass the accessibility check with the panel open", asy
     await box(page, "year", "to").fill("1990");
     await box(page, "year", "to").press("Enter");
     await expect(row(page, "year").getByRole("alert")).toBeVisible();
+    await row(page, "city").locator(".f-find").fill("zzz");
+    await bar(page).locator('.f-fold[data-fold="roof"]').click();
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => ({ theme, id, targets: nodes.map(({ target }) => target) }))).toEqual([]);
   }
+});
+
+test("a long list of options stays quick, and is drawn only once its group is open", async ({ page }) => {
+  await ready(page);
+  const { closed, open, order } = await bar(page).evaluate((node) => {
+    const options = Array.from({ length: 2000 }, (_, at) => ({ value: `v${at}`, label: `Option ${at}` }));
+    node.groups = [{ id: "many", label: "Many", multiple: true, find: true, sort: "count", folded: true, options }];
+    const counts = (seed) => ({ many: Object.fromEntries(options.map(({ value }, at) => [value, (at * seed) % 997])) });
+    const time = (work) => {
+      const start = performance.now();
+      work();
+      return performance.now() - start;
+    };
+    node.setAttribute("open", "");
+    const shut = time(() => { node.counts = counts(7); });
+    node.shadowRoot.querySelector(".f-fold").click();
+    const shown = time(() => { node.counts = counts(11); });
+    return { closed: shut, open: shown, order: [...node.shadowRoot.querySelectorAll(".f-option:not([hidden]) .f-n")].map((one) => Number(one.textContent)) };
+  });
+  expect(order).toHaveLength(10);
+  expect(order).toEqual([...order].sort((a, b) => b - a));
+  expect(closed).toBeLessThan(100);
+  expect(open).toBeLessThan(1000);
 });

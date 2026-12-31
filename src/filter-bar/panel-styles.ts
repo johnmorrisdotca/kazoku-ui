@@ -18,6 +18,15 @@ export const PANEL_STYLES = `
 .f-options { display: flex; flex-wrap: wrap; gap: 6px; }
 .f-n { color: color-mix(in srgb, var(--_ink) 75%, var(--_surface)); font-weight: 400; font-variant-numeric: tabular-nums; }
 .f .f-more { border-style: dashed; }
+.f-row[hidden] { display: none; }
+.f-fold.on { border-color: var(--_on); }
+.f-fold::after { content: ""; flex: none; width: 6px; height: 6px; margin-left: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.f-fold[aria-expanded="true"] { background: color-mix(in srgb, var(--_ink) 12%, var(--_surface)); }
+.f-fold[aria-expanded="true"]::after { transform: translateY(1px) rotate(225deg); }
+.f-none { align-self: center; }
+.f-none:empty { display: none; }
+.f-find { box-sizing: border-box; flex: 0 1 11rem; min-width: 0; min-height: var(--_h); margin: 0; padding: 0 10px; border: 1px solid var(--_btn-line); border-radius: var(--_r); background: var(--_surface); color: var(--_ink); font: inherit; font-size: 1rem; }
+.f-find:focus-visible { outline: 2px solid var(--_ink); outline-offset: 2px; }
 .f-range { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-weight: 500; }
 .f-range label { display: inline-flex; align-items: center; gap: 6px; }
 .f-range input { box-sizing: border-box; width: 6.5rem; min-height: var(--_h); margin: 0; padding: 0 8px; border: 1px solid var(--_btn-line); border-radius: var(--_r); background: var(--_surface); color: var(--_ink); font: inherit; font-size: 1rem; }

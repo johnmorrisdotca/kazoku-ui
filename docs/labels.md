@@ -125,6 +125,9 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `results` | Matches: {n} | {n}件 | {n} ken, {n} items (the same when the page gives no total) |
 | `more` | More ({n}) | もっと見る（あと{n}件） | motto miru (ato {n} ken), see more ({n} to go) |
 | `less` | Fewer | 表示を減らす | hyōji o herasu, show less |
+| `find` | Find | 検索 | kensaku, search (in the box that finds an option in a long group) |
+| `noOption` | Nothing matches. | 一致するものはありません。 | itchi suru mono wa arimasen, there is nothing that matches |
+| `moreFilters` | More filters | その他の条件 | sono ta no jōken, other conditions (the row that holds the folded groups) |
 | `remove` | Remove {filter} | 「{filter}」を解除 | "{filter}" o kaijo, release "{filter}" (a chip's name for screen readers) |
 | `chosenList` | Chosen filters | 選択中の条件 | sentaku-chū no jōken, the conditions now chosen |
 | `from` | From | 下限 | kagen, lower limit (before a range's first box) |
@@ -134,6 +137,7 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `atMost` | ≤ {to} | 〜{to} | up to {to} |
 | `badOrder` | “From” cannot be more than “To”. | 「下限」が「上限」より大きくなっています。 | "kagen" ga "jōgen" yori ōkiku natte imasu, the lower limit is larger than the upper limit |
 | `badNumber` | Enter a number, 0 or more. | 0以上の数を入力してください。 | zero ijō no kazu o nyūryoku shite kudasai, please enter a number of 0 or more |
+| `badDigits` | Enter all {n} digits. | {n}桁で入力してください。 | {n} keta de nyūryoku shite kudasai, please enter it with {n} digits (for a year half typed) |
 
 ## Favourites
 
@@ -142,7 +146,7 @@ The options say whatever the page gives them: the text of each `<option>` in Eng
 | `title` | My favourites | お気に入り | o-ki-ni-iri, favourites (the panel's title) |
 | `search` | Search favourites | お気に入りを検索 | o-ki-ni-iri o kensaku, search favourites |
 | `empty` | No favourites yet. Press the heart on an item to save it here. | お気に入りはまだありません。ハートを押すと、ここに残ります。 | the empty panel |
-| `noMatch` | No matching favourites. | 一致するお気に入りはありません。 | ichi-suru o-ki-ni-iri wa arimasen, nothing matches the search |
+| `noMatch` | No matching favourites. | 一致するお気に入りはありません。 | itchi suru o-ki-ni-iri wa arimasen, nothing matches the search |
 | `note` | Note | メモ | memo, note (the note box's placeholder) |
 | `added` | Added | 追加した日 | tsuika-shita hi, the day added |
 | `exportAll` | Export | 書き出す | kaki-dasu, write out (downloads the file) |

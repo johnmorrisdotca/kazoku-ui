@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.7.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.8.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -4602,6 +4602,12 @@ interface FilterGroup {
     multiple?: boolean;
     limit?: number;
     range?: FilterRange;
+    /** Panel layout: a group with more options than its limit has a box that finds an option by name. */
+    find?: boolean;
+    /** Panel layout: the group is a button in a last row, and opens one at a time. */
+    folded?: boolean;
+    /** Panel layout: `count` lists the options with the highest counts first. */
+    sort?: "count";
 }
 ```
 
@@ -4629,6 +4635,8 @@ interface FilterRange {
     toPlaceholder?: string;
     unit?: string;
     unitJa?: string;
+    /** The digits a whole number has, such as 4 for a year. A shorter number is still being typed and is not used. */
+    digits?: number;
 }
 ```
 
@@ -4670,6 +4678,12 @@ interface FilterWords {
     more: string;
     /** The same button once they are all shown. */
     less: string;
+    /** In the box that finds an option in a long group. */
+    find: string;
+    /** Shown when no option has the text in that box. */
+    noOption: string;
+    /** The name of the panel's last row, which holds the folded groups. */
+    moreFilters: string;
     /** A chip's name for screen readers; `{filter}` is the chip's text. */
     remove: string;
     /** The name of the list of chosen filters, for screen readers. */
@@ -4688,6 +4702,8 @@ interface FilterWords {
     badOrder: string;
     /** Under the boxes when one holds something that is not a number of 0 or more. */
     badNumber: string;
+    /** Under a range's boxes when a number is too short, as "198" is for a year. {n} is the number of digits. */
+    badDigits: string;
 }
 ```
 

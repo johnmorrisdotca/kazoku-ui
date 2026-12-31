@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-31
+
+### Added
+
+- **The filter panel handles many choices.** A group can have a box that finds an option by name (`find`), list its options by count (`sort: "count"`), or be a button in a last row, More filters, that opens one group at a time (`folded`). A range can say how many `digits` its numbers have, so a year half typed is not used. / **選択肢の多い絞り込みパネルを使いやすくしました。** 名前で選択肢を探す検索欄（`find`）、件数の多い順の並び（`sort: "count"`）、最後の行「その他の条件」にあるボタンから1つずつ開くグループ（`folded`）を使えます。範囲に数の桁数（`digits`）を指定すると、入力途中の年は使われません。
+
+### Fixed
+
+- **The filter bar can be moved in the page.** A choice made before the move keeps its chip, and Clear still removes it. / **絞り込みバーをページの中で移動できるようにしました。** 移動する前に選んだ条件のチップが残り、「すべて解除」で外せます。
+
 ## [2.7.0] - 2026-12-31
 
 ### Added
