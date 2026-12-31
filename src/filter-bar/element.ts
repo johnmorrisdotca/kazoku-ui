@@ -206,15 +206,14 @@ export class FilterBarElement extends HTMLElement {
         this.#view?.forget(group.id);
         this.#set({ ...this.#value, [group.id]: panelToggle(group, this.#value[group.id] ?? [], option, this.#start[group.id]) });
       },
-      range: (group, from, to) => {
+      range: (group, from, to, done) => {
         const read = joinRange(from, to);
-        if ("problem" in read) {
-          this.#view?.report(group.id, read.problem);
-          this.#paint();
-          return;
-        }
-        this.#view?.forget(group.id);
-        const value = cleanValue(this.#groups, { ...this.#value, [group.id]: read.value === "" ? this.#start[group.id] : [read.value] });
+        // A range that cannot be used is left alone while it is being typed; once typed, it is reported and no range is used.
+        if ("problem" in read && !done) return;
+        if ("problem" in read) this.#view?.report(group.id, read.problem);
+        else this.#view?.forget(group.id);
+        const chosen = "value" in read && read.value !== "" ? [read.value] : this.#start[group.id];
+        const value = cleanValue(this.#groups, { ...this.#value, [group.id]: chosen });
         if (sameValue(this.#groups, this.#value, value)) this.#paint();
         else this.#set(value);
       },

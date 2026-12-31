@@ -6,7 +6,8 @@ import type { FilterWords, Language } from "./words.ts";
 /** What the panel asks the element to do. */
 export interface PanelActions {
   toggle(group: FilterGroup, option: string): void;
-  range(group: FilterGroup, from: string, to: string): void;
+  /** `done` when the user pressed Enter or left the box, rather than in the middle of typing. */
+  range(group: FilterGroup, from: string, to: string, done: boolean): void;
   clear(): void;
   removeOwn(id: string): void;
   open(open: boolean): void;
@@ -129,8 +130,9 @@ export class PanelView {
     this.#paintChips(chips, words);
     const badge = this.#el("span", "badge", "badge", String(chips.length));
     badge.setAttribute("aria-hidden", "true");
-    this.#open.replaceChildren(this.#doc.createTextNode(state.name), ...(chips.length > 0 ? [badge] : []));
-    this.#open.setAttribute("aria-label", chips.length > 0 ? `${state.name}, ${fill(words.active, chips.length)}` : state.name);
+    // The name read aloud starts with the words on the button, number and all.
+    this.#open.replaceChildren(this.#doc.createTextNode(state.name), ...(chips.length > 0 ? [this.#doc.createTextNode(" "), badge] : []));
+    this.#open.setAttribute("aria-label", chips.length > 0 ? `${state.name} ${fill(words.active, chips.length)}` : state.name);
     this.#open.setAttribute("aria-expanded", String(state.open));
     this.#open.classList.toggle("on", chips.length > 0);
     const count = countText(state.count, state.total, words);
@@ -230,7 +232,9 @@ export class PanelView {
       return box;
     });
     const read = (box: HTMLInputElement): string => (box.validity.badInput ? "?" : box.value);
-    for (const box of boxes) box.addEventListener("change", () => this.#actions.range(group, read(boxes[0] as HTMLInputElement), read(boxes[1] as HTMLInputElement)));
+    for (const box of boxes) {
+      for (const type of ["input", "change"]) box.addEventListener(type, () => this.#actions.range(group, read(boxes[0] as HTMLInputElement), read(boxes[1] as HTMLInputElement), type === "change"));
+    }
     const unit = (language === "ja" ? range.unitJa : undefined) ?? range.unit;
     if (unit) line.append(this.#el("span", "f-unit", undefined, unit));
     return [line, error];
@@ -272,11 +276,12 @@ export class PanelView {
       box.setAttribute("aria-invalid", String(problem !== undefined));
       if (problem !== undefined && error !== null) box.setAttribute("aria-describedby", error.id);
       else box.removeAttribute("aria-describedby");
-      // Boxes with a problem keep what was typed. The others are written only when their number changes, so a half-typed one is left alone.
+      // Boxes with a problem keep what was typed. The others are written only when their number changes, and the one being typed in keeps its text while it means the same number.
       const next = ends?.[at + 1] ?? "";
       if (problem !== undefined || box.dataset.shown === next) return;
-      box.value = next;
       box.dataset.shown = next;
+      if (box === this.#focused() && box.value !== "" && Number(box.value) === Number(next)) return;
+      box.value = next;
     });
   }
 
