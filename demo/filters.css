@@ -2,3 +2,8 @@
 .stars li { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .stars .meta { color: var(--muted); font-size: 0.85rem; }
 #count { margin: 12px 0 0; color: var(--muted); }
+.note { margin: 16px 0 0; font-size: 0.9rem; }
+.note a { color: var(--accent); display: inline-flex; align-items: center; min-height: var(--pill); }
+.panel-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.panel-sort span { min-width: 7rem; font-size: 0.85rem; }
+#panel-none { margin: 12px 0 0; color: var(--muted); }
