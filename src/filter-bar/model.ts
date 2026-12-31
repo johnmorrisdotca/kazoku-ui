@@ -1,6 +1,6 @@
 // The filter bar's logic, pure so that a server or a test can use it. A group is a named list of options. The value is each group's chosen options, in the order they are listed.
 import { applyParams, readParam } from "../address-state/address.ts";
-import type { Language } from "./words.ts";
+import { type Language, WORDS } from "./words.ts";
 
 /** One choice in a group. `value` goes in the address and the event (no commas). `label` is shown to the user, and `labelJa` in Japanese. */
 export interface FilterOption {
@@ -9,7 +9,27 @@ export interface FilterOption {
   labelJa?: string;
 }
 
-/** One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip, where the full `label` is too wide. The phone sheet and the menu use the full name. */
+/** From and to number boxes for a group, in the panel layout: years, metres, a count. The numbers are 0 or more. `min`, `max` and the placeholders are hints on the boxes, and without a placeholder a box shows `min` or `max`. `unit` follows the boxes and the chip, and `unitJa` in Japanese. */
+export interface FilterRange {
+  min?: number;
+  max?: number;
+  fromPlaceholder?: string;
+  toPlaceholder?: string;
+  unit?: string;
+  unitJa?: string;
+}
+
+/** A chip for something the page holds itself, such as its search text, shown with the panel layout's chips. */
+export interface FilterChip {
+  id: string;
+  label: string;
+  labelJa?: string;
+}
+
+/** The panel layout's number on each option, by group id and then option value. In a group that is here, an option that is not listed counts as 0. A group that is not here shows no numbers. */
+export type FilterCounts = Readonly<Record<string, Readonly<Record<string, number>> | undefined>>;
+
+/** One filter. `id` is its key in the value and in the address. A group takes one choice unless `multiple` is true. `chipLabel` and `chipLabelJa` are a shorter name for the desktop chip, where the full `label` is too wide. The phone sheet and the menu use the full name. A group with `range` takes one value, which is one of its options or a range such as `1980-1999`, `1980-` or `-1999`. `limit` is how many options the panel layout shows before its More button (10). */
 export interface FilterGroup {
   id: string;
   label: string;
@@ -18,6 +38,8 @@ export interface FilterGroup {
   chipLabelJa?: string;
   options: readonly FilterOption[];
   multiple?: boolean;
+  limit?: number;
+  range?: FilterRange;
 }
 
 /** The chosen values by group id. A group with nothing chosen may be omitted. */
@@ -35,8 +57,39 @@ export const optionLabel = (option: FilterOption, language: Language): string =>
 /** Replaces `{n}` in a label. */
 export const fill = (template: string, n: number): string => template.replace("{n}", String(n));
 
-/** The values in `list` that are options of the group, without duplicates, in option order. A group that is not `multiple` keeps only the first. */
+/** The two halves of text shaped like a range (`5-9`, `5-` or `-9`), or `null`. It does not check their order. */
+export function splitRange(text: string): [from: string, to: string] | null {
+  const found = /^(\d+(?:\.\d+)?)?-(\d+(?:\.\d+)?)?$/.exec(text);
+  return found !== null && (found[1] !== undefined || found[2] !== undefined) ? [found[1] ?? "", found[2] ?? ""] : null;
+}
+
+/** The numbers of a range value such as `100-300`, `100-` or `-300`. `null` for other text, and for a range whose start is above its end. */
+export function readRange(value: string): { from?: number; to?: number } | null {
+  const parts = splitRange(value);
+  if (parts === null) return null;
+  const [from, to] = parts.map((part) => (part === "" ? undefined : Number(part)));
+  if (from !== undefined && to !== undefined && from > to) return null;
+  return { ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) };
+}
+
+/** The range value for what the two boxes hold, `""` when both are empty. `order` when the first is above the second, `number` when a box holds something that is not a number of 0 or more. */
+export function joinRange(from: string, to: string): { value: string } | { problem: "order" | "number" } {
+  const [a, b] = [from, to].map((text) => (text.trim() === "" ? undefined : Number(text)));
+  if ([a, b].some((n) => n !== undefined && !(Number.isFinite(n) && n >= 0))) return { problem: "number" };
+  if (a !== undefined && b !== undefined && a > b) return { problem: "order" };
+  return { value: a === undefined && b === undefined ? "" : `${a ?? ""}-${b ?? ""}` };
+}
+
+/** The values in `list` that are options of the group, without duplicates, in option order. A group that is not `multiple` keeps only the first. A group with `range` keeps the first that is an option or a range. */
 export function cleanValues(group: FilterGroup, list: readonly string[] | null | undefined): string[] {
+  if (group.range !== undefined) {
+    for (const value of list ?? []) {
+      if (group.options.some((option) => option.value === value)) return [value];
+      const range = readRange(value);
+      if (range !== null) return [`${range.from ?? ""}-${range.to ?? ""}`];
+    }
+    return [];
+  }
   const asked = new Set(list ?? []);
   const found = group.options.map((option) => option.value).filter((value, at, all) => asked.has(value) && all.indexOf(value) === at);
   if (group.multiple === true) return found;
@@ -54,7 +107,7 @@ export function cleanValue(groups: readonly FilterGroup[], value: Readonly<Recor
 /** The group's values after the user toggles `option`. It is added, or removed if already chosen. In a group that is not `multiple` it replaces the choice, and toggling it again clears it. */
 export function toggleValue(group: FilterGroup, chosen: readonly string[], option: string): string[] {
   if (chosen.includes(option)) return chosen.filter((value) => value !== option);
-  return cleanValues(group, group.multiple === true ? [...chosen, option] : [option]);
+  return cleanValues(group, group.multiple === true && group.range === undefined ? [...chosen, option] : [option]);
 }
 
 /** The number of groups with a choice, shown on the phone's button. */
@@ -69,8 +122,45 @@ export function sameValue(groups: readonly FilterGroup[], a: Readonly<Record<str
 export function chipText(group: FilterGroup, chosen: readonly string[], language: Language, words: { any: string; chosen: string }): string {
   if (chosen.length === 0) return words.any;
   if (chosen.length > 1) return fill(words.chosen, chosen.length);
-  const option = group.options.find((one) => one.value === chosen[0]);
-  return option === undefined ? words.any : optionLabel(option, language);
+  return valueLabel(group, chosen[0] ?? "", language) ?? words.any;
+}
+
+/** A range in words, with the group's unit: "100–300 m", "≥ 100 m", or in Japanese "100m以上". */
+export function rangeText(group: FilterGroup, value: string, language: Language, words: { between: string; atLeast: string; atMost: string }): string {
+  const range = readRange(value);
+  if (range === null) return "";
+  const unit = (language === "ja" ? group.range?.unitJa : undefined) ?? group.range?.unit;
+  const number = (n: number): string => (unit ? `${n}${language === "ja" ? "" : " "}${unit}` : String(n));
+  if (range.from !== undefined && range.to !== undefined) return words.between.replace("{from}", String(range.from)).replace("{to}", number(range.to));
+  return range.from !== undefined ? words.atLeast.replace("{from}", number(range.from)) : words.atMost.replace("{to}", number(range.to ?? 0));
+}
+
+/** The name of one chosen value: the option's, or the range in words. `undefined` when the group has neither. */
+function valueLabel(group: FilterGroup, value: string, language: Language): string | undefined {
+  const option = group.options.find((one) => one.value === value);
+  if (option !== undefined) return optionLabel(option, language);
+  return group.range === undefined ? undefined : rangeText(group, value, language, WORDS[language]) || undefined;
+}
+
+/** The panel layout's chips: each chosen value that the page did not open with, as "Group: Option". */
+export function activeChips(groups: readonly FilterGroup[], value: Readonly<FilterValue>, start: Readonly<FilterValue>, language: Language): { group: FilterGroup; value: string; text: string }[] {
+  return groups.flatMap((group) =>
+    (value[group.id] ?? [])
+      .filter((chosen) => !(start[group.id] ?? []).includes(chosen))
+      .map((chosen) => ({ group, value: chosen, text: `${chipLabel(group, language)}: ${valueLabel(group, chosen, language) ?? chosen}` })),
+  );
+}
+
+/** The group's values after a press in the panel layout: like `toggleValue`, except that a group of one choice that the page opened with goes back to that choice instead of to nothing. */
+export function panelToggle(group: FilterGroup, chosen: readonly string[], option: string, start: readonly string[] = []): string[] {
+  const next = toggleValue(group, chosen, option);
+  return next.length === 0 && (group.multiple !== true || group.range !== undefined) ? [...start] : next;
+}
+
+/** The count of matches: "12 of 340", or "Matches: 12" without a total, or nothing without a count. */
+export function countText(count: number | undefined, total: number | undefined, words: { of: string; results: string }): string {
+  if (count === undefined) return "";
+  return total === undefined ? fill(words.results, count) : fill(words.of, count).replace("{total}", String(total));
 }
 
 /** Parses a group's address value, such as `jan,feb`, and cleans it with `cleanValues`. */
