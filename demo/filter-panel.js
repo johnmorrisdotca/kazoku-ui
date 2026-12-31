@@ -1,4 +1,6 @@
 // The panel layout over made-up buildings. The page owns the search, the sort, the filtering and the numbers on the options; the part draws the line, the chips and the panel.
+import "./dist/language-picker/define.js";
+import "./dist/theme-switch/define.js";
 import "./dist/filter-bar/define.js";
 import { readRange } from "./dist/filter-bar/index.js";
 
@@ -36,7 +38,7 @@ const fits = (building, id, chosen) => {
   return building[id] >= from && building[id] <= to;
 };
 const named = (building) => (language() === "ja" ? building.nameJa : building.name);
-const matching = (value, skip) => BUILDINGS.filter((building) => named(building).toLowerCase().includes(search.value.trim().toLowerCase()) && GROUPS.every(({ id }) => id === skip || fits(building, id, value[id])));
+const matching = (value, skip) => BUILDINGS.filter((building) => `${building.name} ${building.nameJa}`.toLowerCase().includes(search.value.trim().toLowerCase()) && GROUPS.every(({ id }) => id === skip || fits(building, id, value[id])));
 
 function show() {
   const words = SAY[language()];
