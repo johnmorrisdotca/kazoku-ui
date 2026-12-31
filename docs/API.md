@@ -1,6 +1,6 @@
 # @johnmorrisdotca/kazoku-ui API reference
 
-Every export of @johnmorrisdotca/kazoku-ui 2.5.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
+Every export of @johnmorrisdotca/kazoku-ui 2.6.0, one section for each entry point, written by `pnpm docs:api` from the built declarations. Do not edit it by hand: `pnpm docs:check` fails when it is out of date. The guides are in [docs/guides](guides/getting-started.md).
 
 ## `@johnmorrisdotca/kazoku-ui`
 
@@ -15,7 +15,7 @@ import { PARTS } from '@johnmorrisdotca/kazoku-ui';
 *constant*. The subpaths of the parts, in the order they were added.
 
 ```ts
-const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons", "filter-bar", "favourites"];
+const PARTS: readonly ["view-controls", "theme-switch", "language-picker", "address-state", "save-image", "speed-buttons", "embed-panel", "renderer", "testing", "replay-bar", "options-window", "print", "wide-layout", "full-screen", "detail-view", "page-frame", "interface", "clock", "pan-zoom", "stack-layout", "scene", "body-label", "collection-picker", "menu", "search-box", "time-scrubber", "recent-searches", "ruby", "choice-buttons", "filter-bar", "favourites"];
 ```
 
 ### Part
@@ -6726,6 +6726,195 @@ import { defineWideToggle } from '@johnmorrisdotca/kazoku-ui/wide-layout/define'
 
 ```ts
 function defineWideToggle(registry?: CustomElementRegistry): boolean;
+```
+
+## `@johnmorrisdotca/kazoku-ui/full-screen`
+
+9 values and 3 types.
+
+```js
+import { EVENT, FULL_ATTRIBUTE, FULL_MIN_WIDTH_PX, FULL_PART_ATTRIBUTE, fullCss, languageOf, TAG, WORDS, wordsFor } from '@johnmorrisdotca/kazoku-ui/full-screen';
+```
+
+### EVENT
+
+*constant*
+
+```ts
+const EVENT = "kazoku-fullchange";
+```
+
+### FULL_ATTRIBUTE
+
+*constant*. On the page's <html> while its part fills the window.
+
+```ts
+const FULL_ATTRIBUTE = "data-full";
+```
+
+### FULL_MIN_WIDTH_PX
+
+*constant*. Below this width the page is one column already, so the button is hidden and the part goes back.
+
+```ts
+const FULL_MIN_WIDTH_PX = 901;
+```
+
+### FULL_PART_ATTRIBUTE
+
+*constant*. On the part that fills the window, only while it does.
+
+```ts
+const FULL_PART_ATTRIBUTE = "data-full-part";
+```
+
+### fullCss
+
+*function*. The CSS the element adds to the page. The part fills the window. In a `.kazoku-stage` the `.kazoku-view` has the height, and the `.kazoku-side` beside it scrolls by itself, with room under it for the button.
+
+```ts
+function fullCss(options?: FullCssOptions): string;
+```
+
+### languageOf
+
+*constant*. The language to use for a `lang` value such as "ja", "ja-JP" or "en-CA": Japanese for ja, French for fr, English for anything else.
+
+```ts
+const languageOf: (lang: string | null | undefined) => Language;
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-full-screen";
+```
+
+### WORDS
+
+*constant*
+
+```ts
+const WORDS: Record<Language, FullWords>;
+```
+
+### wordsFor
+
+*constant*
+
+```ts
+const wordsFor: (language: Language, overrides?: Partial<FullWords>) => FullWords;
+```
+
+### FullCssOptions
+
+*interface*
+
+```ts
+interface FullCssOptions {
+    /** The width of the choices beside the view. A third of the window, up to 416 px, by default. */
+    side?: string;
+}
+```
+
+### FullWords
+
+*interface*
+
+```ts
+interface FullWords {
+    /** The button on the page, which opens the full window. */
+    open: string;
+    /** The button in the full window, which goes back to the page. */
+    close: string;
+}
+```
+
+### Language
+
+*type*
+
+```ts
+type Language = "en" | "ja" | "fr";
+```
+
+## `@johnmorrisdotca/kazoku-ui/full-screen/element`
+
+3 values and 1 type.
+
+```js
+import { EVENT, FullScreenElement, TAG } from '@johnmorrisdotca/kazoku-ui/full-screen/element';
+```
+
+### EVENT
+
+*constant*
+
+```ts
+const EVENT = "kazoku-fullchange";
+```
+
+### FullScreenElement
+
+*class*. Attributes: `target` (a CSS selector for the part that fills the window; the page's `<main>` by default), `browser` (`off` fills the window without asking for the browser's full screen), `lang` (`en`, `ja` or `fr`), `theme` (`light` or `dark`: its own appearance; otherwise the page's). Put the element straight in the `<body>` or inside the part. On a phone it is hidden.
+
+```ts
+class FullScreenElement extends HTMLElement {
+    #private;
+    static observedAttributes: string[];
+    constructor();
+    /** Whether the part fills the window. Setting it opens or closes it (event reason `set`). */
+    get full(): boolean;
+    set full(next: boolean);
+    /** Overrides the built-in labels, for example `{ open: "Fill the window" }`. */
+    set words(words: Partial<FullWords>);
+    /** Opens or closes the full window, like the button. */
+    toggle(): void;
+    connectedCallback(): void;
+    disconnectedCallback(): void;
+    attributeChangedCallback(): void;
+}
+```
+
+### TAG
+
+*constant*
+
+```ts
+const TAG = "kazoku-full-screen";
+```
+
+### FullChangeDetail
+
+*interface*. The `detail` of the `kazoku-fullchange` event.
+
+```ts
+interface FullChangeDetail {
+    /** Whether the part fills the window now. */
+    full: boolean;
+    /** `user` (the button), `key` (Escape), `browser` (the browser left its full screen), `narrow` (the window became a phone's width) or `set` (the page's own code). */
+    reason: "user" | "key" | "browser" | "narrow" | "set";
+    /** The part that fills the window. */
+    target: Element;
+}
+```
+
+## `@johnmorrisdotca/kazoku-ui/full-screen/define`
+
+1 value and 0 types.
+
+```js
+import { defineFullScreen } from '@johnmorrisdotca/kazoku-ui/full-screen/define';
+```
+
+### defineFullScreen
+
+*function*
+
+```ts
+function defineFullScreen(registry?: CustomElementRegistry): boolean;
 ```
 
 ## `@johnmorrisdotca/kazoku-ui/detail-view`

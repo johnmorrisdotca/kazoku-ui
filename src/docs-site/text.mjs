@@ -12,8 +12,8 @@ export const hrefFrom = (from, to) => {
   const target = path === "" ? posix.basename(from) : posix.relative(posix.dirname(from), path) || posix.basename(path);
   return `${target}${hash ? `#${hash}` : ""}`;
 };
-/** A heading's id, the way GitHub makes them: lower case, punctuation dropped, spaces as hyphens. Japanese is kept. */
-export const slugOf = (text) => text.toLowerCase().trim().replace(/<[^>]*>/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s+/g, "-");
+/** A heading's id, the way GitHub makes them: lower case, punctuation dropped, each space a hyphen. Japanese is kept, so `English / 日本語` is `english--日本語`. */
+export const slugOf = (text) => text.toLowerCase().trim().replace(/<[^>]*>/g, "").replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
 export const firstSentence = (text) => {
   const paragraph = String(text).trim().split(/\n\s*\n/)[0].replace(/\s+/g, " ");
   const match = /^(.+?[.?!])(\s|$)/.exec(paragraph);

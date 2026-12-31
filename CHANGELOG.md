@@ -2,9 +2,16 @@
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-30
+
 ### Added
 
+- **A full-screen button.** `<kazoku-full-screen target=".kazoku-stage">` floats at the bottom right and gives the view and its choices the whole window. The choices scroll beside the view, and the button or Escape goes back. It is hidden on phones. / **全画面表示のボタンを加えました。** `<kazoku-full-screen target=".kazoku-stage">` は画面の右下に出て、ビューと選択肢を画面いっぱいに広げます。選択肢はビューの横でスクロールします。同じボタンか Esc キーで元に戻ります。スマホでは出ません。
 - **Each version is tested once.** The shared workflow `tested.yml` tells a package's checks on `main` that the pull request already passed with exactly the same files, so they do not run again. / **同じ内容のテストは1回だけにしました。** 共有ワークフロー `tested.yml` は、プルリクエストでまったく同じファイルがすでにテストに通っているかを調べます。通っていれば、`main` ではテストをくり返しません。
+
+### Fixed
+
+- **A link to a two-language heading works on the docs site.** A heading written `English / 日本語` gets the same address as on GitHub, so one link works in both places. / **英語と日本語を並べた見出しへのリンクが、ドキュメントサイトでも開けるようになりました。** `English / 日本語` のような見出しのアドレスを GitHub と同じにしたので、同じリンクがどちらでも使えます。
 
 ## [2.5.0] - 2026-12-30
 
