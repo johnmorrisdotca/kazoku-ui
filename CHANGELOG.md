@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-31
+
 ### Added
 
 - **A panel layout for the filter bar.** `<kazoku-filter-bar layout="panel">` shows one line with the page's own search field, a Filters button, the count of matches and Clear, the chosen filters as chips, and one panel with a row for each group. Options can show counts, a long group has a More button, and a group with `range` has from and to number boxes, kept in the address as `from-to`, `from-` or `-to`. Without `layout`, the bar is unchanged. / **絞り込みバーにパネル表示を加えました。** `<kazoku-filter-bar layout="panel">` は、ページの検索欄、「絞り込み」ボタン、件数、「すべて解除」を1行に並べ、その下に、選んだ条件のチップと、グループが1行ずつ並ぶパネルを表示します。選択肢には件数を表示でき、選択肢が多いグループには「もっと見る」ボタンが付きます。`range` のあるグループには「下限」と「上限」の数値欄が付き、アドレスには `from-to`、`from-`、`-to` の形で残ります。`layout` を指定しなければ、これまでと同じです。
