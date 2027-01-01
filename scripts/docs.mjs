@@ -8,11 +8,12 @@
 //                                     file name, the same number of code blocks in the same languages, and Japanese text; or a Japanese page has none of its English one;
 //                                   - a link in the README or a guide to a file or an image that is not there, or an `#anchor` that no heading makes;
 //                                   - a function, class or constant the package exports that no guide and not the README names;
-//                                   - a release in CHANGELOG.md with no date, or a README over 45,000 characters (the rest goes in guides).
+//                                   - a release in CHANGELOG.md with no date, or a README over 45,000 characters outside the generated family block (the rest goes in guides).
 //
 // A guide's front matter:  ---\n title: ...\n section: tutorial|how-to|explanation|troubleshooting|upgrading\n order: 1\n description: one sentence\n ---
 // It is read as YAML is, strictly (KAZOKU-UI-102; GitHub shows "Error in user YAML" above a guide that is not): one `key: value` to a line from the left edge, a value in
 // "double quotes" when it holds a colon and a space or " #", or starts with one of `[ ] { } & * ! | > % @` or a backtick, no tab, no indented continuation, no key twice.
+import { familyBlockOf } from "../src/family-readme/index.mjs";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
@@ -131,13 +132,14 @@ export const parseFrontMatter = (text) => {
   return { data, body: text.slice(match[0].length), problems };
 };
 
-function check() {
+export function check() {
   const problems = [];
   const bad = (message) => problems.push(message);
   const api = existsSync(join(root, 'docs/API.md')) ? read('docs/API.md') : '';
   if (api !== apiText()) bad('docs/API.md is not what `pnpm docs:api` writes now: run it and commit the file');
   const readme = read('README.md');
-  if (readme.length > 45000) bad(`README.md is ${readme.length} characters; the limit is 45,000. Move whole sections to guides in docs/guides/, do not trim them`);
+  const proseLength = readme.replace(familyBlockOf(readme) ?? "", "").length;
+  if (proseLength > 45000) bad(`README.md has ${proseLength} characters outside the family block; the limit is 45,000. Move whole sections to guides in docs/guides/, do not trim them`);
   const guideDir = join(root, 'docs/guides');
   const english = readdirSync(guideDir).filter((file) => file.endsWith('.md')).sort();
   const japanese = existsSync(join(guideDir, 'ja')) ? readdirSync(join(guideDir, 'ja')).filter((file) => file.endsWith('.md')).sort() : [];

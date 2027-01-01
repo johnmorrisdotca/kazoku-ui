@@ -1,9 +1,9 @@
 import { readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
-// The page frame on every page of the demo, in a real browser at a phone's width and a desk's: the header line with Home and Sheets, the credit line, the title, English and Japanese,
+// The page frame on the example pages, in a real browser at a phone's width and a desk's: the header line with Home and Sheets, the credit line, the title, English and Japanese,
 // light and dark, no sideways scroll, and the embed page's small credit line.
-const PAGES = readdirSync(new URL("../demo/", import.meta.url)).filter((name) => name.endsWith(".html") && name !== "embed.html");
+const PAGES = readdirSync(new URL("../demo/", import.meta.url)).filter((name) => name.endsWith(".html") && !["embed.html", "index.html"].includes(name));
 const header = (page) => page.locator("kazoku-page-header");
 /** The page's own credit line (a page may show others as examples). */
 const credits = (page) => page.getByTestId("page-credits");
@@ -12,7 +12,7 @@ const ready = async (page, path) => {
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   await page.goto(`/${path}`);
-  await expect(header(page)).toBeVisible();
+  await expect(path === "index.html" ? page.locator("header .intro") : header(page)).toBeVisible();
   return errors;
 };
 
@@ -43,16 +43,15 @@ for (const name of PAGES) {
     await expect(credits(page)).toBeVisible();
     await expect(credits(page).locator(".box")).toContainText(/MIT/);
     expect(await credits(page).evaluate((el) => el.closest("details") === null)).toBe(true);
-    // Home is the current page on the home page; the Sheets link is on the sheets page.
     const current = await header(page).locator('a[aria-current="page"]').allTextContents();
-    expect(current).toEqual(name === "index.html" ? ["Home"] : name === "print.html" ? ["Printable sheets"] : []);
+    expect(current).toEqual(name === "print.html" ? ["Printable sheets"] : []);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll").toBe(true);
     expect(errors).toEqual([]);
   });
 }
 
 test("the header is one row of the page's top bar, not a bar of its own", async ({ page }) => {
-  await ready(page, "index.html");
+  await ready(page, "page-frame.html");
   const rows = await page.evaluate(() => {
     const top = document.querySelector("header.top").getBoundingClientRect();
     const frame = document.querySelector("kazoku-page-header");

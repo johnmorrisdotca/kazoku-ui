@@ -34,7 +34,7 @@ description: ドロップダウンの代わりに使うボタンの組です。�
 
 各ラベルの上か横に、小さな絵をつけられます。絵は飾りなので（`aria-hidden`）、スクリーンリーダーはラベルを読みます。絵はページが用意するSVGで、選択肢の`icon`か、`element.icons`に値ごとに渡します。
 
-```js
+```js no-run
 const view = document.querySelector("kazoku-choice-buttons");
 view.icons = {
   "2d": '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
@@ -64,7 +64,7 @@ view.icons = {
 
 `choiceFromSelect(select, options?)`は、`<select>`のあった場所にボタンを置き、その要素を返します。各`<option>`が1つのボタンになります。値のない選択肢（「選んでください…」のような案内）と、無効または非表示の選択肢は、ボタンになりません。selectはページに残して隠すので、フォームの送信も、ページ側のコードからの読み取りも、これまでどおり使えます。selectの値はボタンと同じに保たれ、ユーザーが選ぶと`input`と`change`のイベントが届きます。スクリプトからボタンを動かすには、`element.value`を設定するか、selectで`change`を発火させます。`options`には、`icons`、`layout`、`address`（`true`ならselectの`name`、文字ならそのキー）、`label`、`lang`が使えます。名前の既定は、selectの`aria-label`、なければ`<label>`の文字で、`<label>`は画面にそのまま残ります。先に`define`を読み込んでください。タグが登録されていないと、この関数は例外を投げます。
 
-```js
+```js no-run
 import "@johnmorrisdotca/kazoku-ui/choice-buttons/define";
 import { choiceFromSelect } from "@johnmorrisdotca/kazoku-ui/choice-buttons";
 

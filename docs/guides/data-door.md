@@ -15,8 +15,8 @@ A **records** source is a list that fits in memory (at most 200,000 records). It
 
 Every source describes itself in `info`: an `id` (lowercase letters, digits and hyphens, unique within a view), a `name` and `credit` in English and Japanese, the `licence` (name and link, with `nonCommercial` or `shareAlike` if it has that condition), the source's own page and the date it was retrieved.
 
-```ts
-import type { RecordSource } from "./data-door.ts";
+```ts no-run
+import type { RecordSource } from "../templates/data-door.ts";
 
 const mine: RecordSource<{ ra: number; dec: number; mag: number }> = {
   kind: "records",

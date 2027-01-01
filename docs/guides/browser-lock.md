@@ -5,8 +5,6 @@ order: 19
 description: A lock and a first-come, first-served queue so that only one headless browser runs at a time on a machine, used from a Playwright config or any script that launches Chromium. Image slots let several runs in CI's Playwright image, with limited CPUs and memory, run at the same time.
 ---
 
-# The browser lock
-
 When two headless browsers render WebGL in software on one machine at the same time, heavy tests time out, and the timeouts look like real failures. `@johnmorrisdotca/kazoku-ui/testing` has a lock that makes a second run wait for the first, and a queue that serves waiting runs in order of arrival.
 
 Runs in CI's Playwright image are the exception. Each is a container with limited CPUs and memory, so they cannot slow down each other or a native run, and a machine can run several at once. See [Runs in CI's own image](#runs-in-cis-own-image).

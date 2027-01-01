@@ -17,8 +17,8 @@ description: パッケージが外のデータ（星、天体、地図、小天�
 
 どのソースも、`info`で自分が何者かを伝えます。`id`（小文字の英字、数字、ハイフン。1つのビューの中で重複しません）、日本語と英語の`name`と`credit`、`licence`（名前とリンク。非営利のみ、または同一条件で共有のときは、そのフラグも）、ソース自身のページ、取得した日です。
 
-```ts
-import type { RecordSource } from "./data-door.ts";
+```ts no-run
+import type { RecordSource } from "../templates/data-door.ts";
 
 const mine: RecordSource<{ ra: number; dec: number; mag: number }> = {
   kind: "records",
