@@ -27,15 +27,13 @@ const SAY = {
 export function demoPage(html) {
   const cards = "cards/";
   const links = [{ href: "#examples", say: "all" }, { href: "docs/index.html", say: "docs" }];
-  const header = familyHeader({ id, links })
-    .replace(`storage="${id}.page.lang"`, 'storage="kazoku-demo-lang"')
-    .replace('storage="johnmorrisdotca.theme"', 'storage="kazoku-demo-theme"');
+  const header = familyHeader({ id, links });
   const footer = familyFooter({ id, cards, creditsHref: "#credits" });
   return withFamilyTabs(html, { id, cards, api: "api.html" })
     .replace("<!--family:header-->", () => header)
     .replace("<!--family:note-->", () => familyUnreviewed({ id }))
     .replace("<!--family:footer-->", () => footer)
-    .replace("<!--family:script-->", () => `<script>${FAMILY_SCRIPT.replace('options.id + ".page.lang"', '"kazoku-demo-lang"')}
+    .replace("<!--family:script-->", () => `<script>${FAMILY_SCRIPT}
 globalThis.familyLanguage({ id: "${id}", words: ${JSON.stringify(SAY)} });</script>`)
     .replace('src="cards/kazoku-ui.webp"', 'src="shuttle-front.webp"')
     .replace("data-family-copy=", 'data-say-label="copy" data-family-copy=');

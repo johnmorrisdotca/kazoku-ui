@@ -650,7 +650,7 @@
     "test:demo:one": "pnpm site && playwright test",
     "test:freeze": "pnpm site && playwright test e2e/renderer.demo.mjs e2e/scene.demo.mjs e2e/body-label.demo.mjs --project=chromium-desk",
     "screenshots": "pnpm site && node scripts/screenshots.mjs",
-    "family:readme": "node --import ./scripts/family.mjs dist/family-readme/cli.mjs",
+    "family:readme": "node scripts/readme.mjs",
     "docs:site": "pnpm site",
     "docs:api": "pnpm build && node scripts/docs.mjs api",
     "docs:check": "pnpm build && node scripts/docs.mjs check",

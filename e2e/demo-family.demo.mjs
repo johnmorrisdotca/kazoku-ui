@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 test("the home page names its buttons in both languages", async ({ page }) => {
   await page.goto("/?lang=en");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Kazoku UI");
+  const frame = page.locator("main > header + kazoku-page-header");
+  expect(await frame.evaluate((el) => el.getBoundingClientRect().top >= el.previousElementSibling.getBoundingClientRect().bottom)).toBe(true);
   await expect(page.locator("footer.fam-foot")).toBeVisible();
   const tab = (name) => page.getByRole("tab", { name, exact: true });
   const menu = page.locator("kazoku-menu.fam-menu");
@@ -26,7 +28,11 @@ test("the home page names its buttons in both languages", async ({ page }) => {
       await expect(models.getByRole("button", { name, exact: true, includeHidden: true })).toHaveCount(1);
     }
     await menu.locator(".opener").click();
-    await expect(menu.getByRole("button", { name: help, exact: true })).toBeVisible();
+    const toggle = menu.getByRole("button", { name: help, exact: true });
+    await toggle.click();
+    await expect(page.locator('[data-say="intro"]')).toBeVisible();
+    await toggle.click();
+    await expect(page.locator('[data-say="intro"]')).toBeHidden();
     await expect(menu.locator(".fam-menu-cloth")).toBeHidden();
     for (const name of colours) await expect(menu.getByRole("radio", { name, exact: true, includeHidden: true })).toHaveCount(1);
     await page.keyboard.press("Escape");

@@ -29,7 +29,7 @@ const TAGLINES = {
   narabe: ["abstract board games on one engine", "一つのエンジンで動くアブストラクトゲーム"],
   tenka: ["a conquest game on a real map", "実際の地図で遊ぶ征服ゲーム"],
   kumimoji: ["a fast crossword tile game", "文字タイルをクロスワードのように並べて速さを競うゲーム"],
-  tsunagi: ["a connect-the-pairs puzzle", "ペアを線でつなぐ論理パズル"],
+  tsunagi: ["a connect-the-pairs puzzle", "線をつなぐ論理パズル"],
   jarajara: ["mahjong tiles as SVG", "SVG の麻雀牌"],
   suido: ["a pipe puzzle", "パイプをつなぐパズル"],
   domino: ["dominoes and Mexican Train", "ドミノとメキシカントレイン"],
@@ -83,8 +83,8 @@ const TAGLINES = {
   "koyomi-calendars": ["calendar icons and calendars as SVG", "SVG のカレンダーアイコンと月間カレンダー"],
 };
 
-// npm shows only the first 65,536 characters of a README. These packages have no room for the pictures, so their list has only names and descriptions.
-const WITHOUT_PICTURES = ["kazoku-ui", "ludishtein", "rest-in-pieces"];
+// npm shows only the first 65,536 characters of a README. These two have no room for the pictures, so their list has only names and descriptions.
+const WITHOUT_PICTURES = ["ludishtein", "rest-in-pieces"];
 
 /** The block for the package `id`: markers included, no trailing newline. */
 export function familyReadmeBlock(id) {
