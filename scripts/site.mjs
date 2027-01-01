@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles, plexLicences } from "./fonts.mjs";
 import { publishThumbnails, thumbnailHead } from "./family-thumbnail.mjs";
-import { sitemapProblems, writeSitemap } from "../src/docs-site/sitemap.mjs";
+import { demoPage } from "./demo-page.mjs";
 
 rmSync("site", { recursive: true, force: true });
 mkdirSync("site", { recursive: true });
@@ -12,7 +12,7 @@ cpSync("demo", "site", { recursive: true });
 // The family's card in the demo's <head> (og:image, twitter:image, the icon), and the three pictures published beside it.
 const ALT = "Kazoku UI: the Space Shuttle in 3D, turned and tipped, over the view controls that turn it.";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-writeFileSync("site/index.html", readFileSync("demo/index.html", "utf8").replace("</head>", `  ${thumbnailHead(pkg, { alt: ALT })}\n</head>`));
+writeFileSync("site/index.html", demoPage(readFileSync("demo/index.html", "utf8")).replace("</head>", `  ${thumbnailHead(pkg, { alt: ALT })}\n</head>`));
 publishThumbnails(".", "site");
 // The declarations are for editors, not for a browser.
 cpSync("dist", "site/dist", { recursive: true, filter: (from) => !/\.d\.ts$/.test(from) });
@@ -29,8 +29,3 @@ rmSync("site/react.jsx");
 mkdirSync("site/fonts", { recursive: true });
 writeFileSync("site/fonts/plex.css", plexCss());
 for (const { file, path } of [...plexFiles(), ...plexLicences()]) copyFileSync(path, `site/fonts/${file}`);
-const map = { out: "site", siteUrl: pkg.homepage };
-writeSitemap(map);
-const wrong = sitemapProblems(map);
-if (wrong.length > 0) throw new Error(`The site map is wrong:\n- ${wrong.join("\n- ")}`);
-console.log("site/ is ready");

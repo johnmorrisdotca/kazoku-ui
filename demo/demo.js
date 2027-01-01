@@ -38,7 +38,7 @@ which.addEventListener("click", (event) => {
 });
 
 // The view controls follow the page's device colours by themselves; when the reader forces Light or Dark, they are told too. Auto takes the attribute off again.
-const themeSwitch = $("theme");
+const themeSwitch = document.querySelector("kazoku-theme-switch");
 themeSwitch.addEventListener("kazoku-themechange", (event) => {
   if (event.detail.choice === "auto") controls.removeAttribute("theme");
   else controls.setAttribute("theme", event.detail.choice);
@@ -47,20 +47,12 @@ themeSwitch.addEventListener("kazoku-themechange", (event) => {
 // Options, off by default, switched on in the address: ?controls=advanced (every control), ?layout=horizontal, vertical or compact (layouts.html shows them side by side), ?anchor=pin (the + and - buttons and keys zoom about the ring), ?key-tilt=wheel, ?stop-turn, ?tilt-step=1.
 const options = new URLSearchParams(location.search);
 for (const name of ["key-tilt", "stop-turn", "tilt-step", "controls", "layout", "zoom-min", "zoom-max", "tilt-max", "roll-max", "pace-labels"]) if (options.has(name)) controls.setAttribute(name, options.get(name));
-const SAY = {
-  en: "Drag the Space Shuttle to rotate it at any zoom. Pan with the middle button, Ctrl or Command and a drag, Space and a drag, the wheel or the pan arrows. The controls draw nothing; the page draws from their events.",
-  ja: "スペースシャトルは、どの拡大率でもドラッグして回せます。動かすには、マウスの中ボタンのドラッグ、CtrlまたはCommandを押しながらのドラッグ、Spaceキーを押しながらのドラッグ、ホイール、矢印のどれかを使います。操作部は描画しません。描くのはページです。",
-};
-const intro = document.querySelector('[data-say="intro"]');
-$("language").addEventListener("kazoku-languagechange", (event) => {
-  const lang = event.detail.lang;
+function setLanguage(lang) {
   controls.setAttribute("lang", lang);
   themeSwitch.setAttribute("lang", lang);
-  intro.textContent = SAY[lang];
-  which.setAttribute("aria-label", lang === "ja" ? "モデル" : "Model");
-  which.querySelector('[data-model="shuttle"]').textContent = lang === "ja" ? "シャトル" : "Shuttle";
-  which.querySelector('[data-model="saturn"]').textContent = lang === "ja" ? "土星" : "Saturn";
-});
+}
+setLanguage(document.documentElement.lang);
+document.addEventListener("kazoku-languagechange", (event) => setLanguage(event.detail.lang));
 
 // The controls need the limits and speed steps before they read the address.
 await import("./dist/view-controls/define.js");

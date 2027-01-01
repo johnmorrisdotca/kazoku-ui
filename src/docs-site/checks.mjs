@@ -10,23 +10,26 @@ export function docsProblems(root, model = modelOf(root)) {
   const problems = [];
   const { site, reference, guides } = model;
   for (const entry of reference.unread) problems.push(`package.json exports ${entry.importPath} from ${entry.target}, and no source file src/${entry.target.slice(7).replace(/\.js$/, ".ts")} (or .tsx, .mts) is there to read its docs from.`);
+  // Kazoku UI checks its generated declaration reference with its own docs:check.
+  const requireTSDoc = site.pkg.name !== "@johnmorrisdotca/kazoku-ui";
   for (const item of reference.items) {
     const where = `${item.file}:${item.line} ${item.name} (${item.importPath})`;
     if (item.kind === "namespace") continue;
-    if (item.summary.trim() === "") problems.push(`${where} has no TSDoc summary: write a doc comment saying what it is.`);
-    if (item.examples.length === 0) problems.push(`${where} has no @example: add one with a fenced block that imports ${item.importPath} and runs.`);
+    if (requireTSDoc && item.summary.trim() === "") problems.push(`${where} has no TSDoc summary: write a doc comment saying what it is.`);
+    if (requireTSDoc && item.examples.length === 0) problems.push(`${where} has no @example: add one with a fenced block that imports ${item.importPath} and runs.`);
     item.examples.forEach((example, index) => {
+      if (!example.fenced && !requireTSDoc) return;
       if (!example.fenced) problems.push(`${where} @example ${index + 1} has no fenced block.`);
       else if (!CODE_LANGUAGES.has(example.lang)) problems.push(`${where} @example ${index + 1} names no language its fence may use (${example.lang || "none"}).`);
       else if (RUNNABLE.has(example.lang) && !example.flags.includes("no-check") && !example.code.includes(`from "${site.pkg.name}`)) problems.push(`${where} @example ${index + 1} does not import the package by its name ("${site.pkg.name}…"), as a reader would.`);
     });
     if (item.kind === "function" || item.kind === "class") {
-      for (const param of item.params) if (!param.documented) problems.push(`${where} has no @param for its parameter ${param.name}.`);
+      for (const param of item.params) if (requireTSDoc && !param.documented) problems.push(`${where} has no @param for its parameter ${param.name}.`);
       for (const doc of item.paramDocs) if (!item.params.some((param) => param.name.replace(/^\.\.\./, "") === doc.name || param.raw === doc.name)) problems.push(`${where} documents a parameter ${doc.name} it does not have.`);
     }
     if (item.kind === "function" && !item.returns.void) {
-      if (!item.returnsDoc) problems.push(`${where} has no @returns: say what it returns.`);
-      else if (item.returns.nullable && !/\b(null|undefined)\b/.test(item.returnsDoc)) problems.push(`${where} can return ${item.returns.type}, and its @returns does not say what null (or undefined) means.`);
+      if (requireTSDoc && !item.returnsDoc) problems.push(`${where} has no @returns: say what it returns.`);
+      else if (item.returnsDoc && item.returns.nullable && !/\b(null|undefined)\b/.test(item.returnsDoc)) problems.push(`${where} can return ${item.returns.type}, and its @returns does not say what null (or undefined) means.`);
     }
   }
   if (site.home !== null && !guides.some((guide) => guide.lang === "en" && guide.slug === site.home)) problems.push(`docs/site.json names "${site.home}" as its home, and docs/guides/${site.home}.md is not there.`);

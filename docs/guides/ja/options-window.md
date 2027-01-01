@@ -7,8 +7,6 @@ description: パッケージが自分の操作を入れる、浮かぶ小さな�
 
 [English](../options-window.md)
 
-# オプションの窓
-
 `<kazoku-options-window>`は、ビューの上に浮かぶ小さな窓です。ページは既定のスロットに中身を入れます。窓は、その操作が何をするかを知りません。
 
 ```html

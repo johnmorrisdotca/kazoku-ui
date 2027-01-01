@@ -77,10 +77,14 @@ test("pageProblems names what a page lacks", () => {
   assert.match(named(good, { embed: true }), /needs the embed attribute/);
 });
 
-test("every page of this package's own demo has the header and the credit line, or is the embed page", () => {
+test("the home page uses the family template and the demo pages carry credits", () => {
   const demo = new URL("../demo/", import.meta.url);
   for (const name of readdirSync(demo).filter((file) => file.endsWith(".html"))) {
     const html = readFileSync(new URL(name, demo), "utf8");
+    if (name === "index.html") {
+      for (const part of ["header", "tabs", "footer", "script"]) assert.ok(html.includes(`<!--family:${part}-->`), part);
+      assert.match(html, /<kazoku-page-credits[^>]* credits="[^"]+" credits-ja="[^"]+"/);
+    }
     assert.deepEqual(pageProblems(html, { embed: name === "embed.html" }), [], name);
     if (name === "embed.html") continue;
     // The title is the header's own words: name, then what the page shows.

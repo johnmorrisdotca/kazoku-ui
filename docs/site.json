@@ -1,0 +1,11 @@
+{
+  "job": "framework-free web components and modules shared by the Kazoku package family",
+  "pitch": {
+    "en": "Add view controls, language and theme switches, search and more to your page.",
+    "ja": "ページに表示の操作や言語とテーマの切り替え、検索などを追加できます。"
+  },
+  "name": {
+    "en": "Kazoku means family.",
+    "ja": "Kazoku は「家族」という意味です。"
+  }
+}

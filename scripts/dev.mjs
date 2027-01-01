@@ -5,13 +5,14 @@ import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import process from "node:process";
 import { build } from "esbuild";
+import { demoPage } from "./demo-page.mjs";
 import { demoModels } from "./demo-models.mjs";
 import { plexCss, plexFiles } from "./fonts.mjs";
 import { fileURLToPath } from "node:url";
 
 const root = join(fileURLToPath(import.meta.url), "..", "..");
 const port = Number(process.env.PORT ?? 8075);
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".glb": "model/gltf-binary" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".glb": "model/gltf-binary" };
 
 const MODELS = join(root, "node_modules", ".cache", `kazoku-demo-models-${port}`);
 await demoModels(MODELS);
@@ -30,11 +31,12 @@ createServer(async (request, response) => {
   const vendor = rel.startsWith("vendor/three/");
   const model = rel.startsWith("vendor/models/");
   const ludishtein = rel.startsWith("vendor/ludishtein/");
-  const base = rel.startsWith("dist/") ? root : join(root, "demo");
+  const docs = rel.startsWith("docs/") || rel === "api.html" || rel === "kazoku-parts.js" || rel === "llms.txt" || rel === "llms-full.txt";
+  const base = rel.startsWith("dist/") ? root : join(root, docs ? "site" : "demo");
   const file = model ? join(MODELS, rel.slice("vendor/models/".length)) : vendor ? join(root, "node_modules", "three", "build", rel.slice("vendor/three/".length)) : ludishtein ? join(root, "node_modules", "@johnmorrisdotca", "ludishtein", "dist", rel.slice("vendor/ludishtein/".length)) : join(base, rel);
   if (!file.startsWith(root)) { response.writeHead(403).end("no"); return; }
   try {
-    const body = await readFile(file);
+    const body = rel === "index.html" ? demoPage(await readFile(file, "utf8")) : await readFile(file);
     response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", "cache-control": "no-store" }).end(body);
   } catch {
     response.writeHead(404, { "content-type": "text/plain" }).end("not found");

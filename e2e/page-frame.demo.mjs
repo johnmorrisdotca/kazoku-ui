@@ -52,7 +52,7 @@ for (const name of PAGES) {
 }
 
 test("the header is one row of the page's top bar, not a bar of its own", async ({ page }) => {
-  await ready(page, "index.html");
+  await ready(page, "page-frame.html");
   const rows = await page.evaluate(() => {
     const top = document.querySelector("header.top").getBoundingClientRect();
     const frame = document.querySelector("kazoku-page-header");

@@ -131,7 +131,7 @@ export const parseFrontMatter = (text) => {
   return { data, body: text.slice(match[0].length), problems };
 };
 
-function check() {
+export function check() {
   const problems = [];
   const bad = (message) => problems.push(message);
   const api = existsSync(join(root, 'docs/API.md')) ? read('docs/API.md') : '';

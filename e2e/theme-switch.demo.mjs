@@ -7,7 +7,7 @@ const theme = (page) => page.evaluate(() => document.documentElement.getAttribut
 const bodyColour = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 /** The switch is in the page's Menu. */
 const openMenu = async (page) => {
-  await page.locator("[data-testid=page-menu] .opener").click();
+  await page.locator("kazoku-menu.fam-menu .opener").click();
   await expect(page.locator(`${SWITCH} button`).first()).toBeVisible();
 };
 const ready = async (page, query = "") => {
@@ -124,7 +124,7 @@ test("a page with no address remembers the choice in the browser's store", async
   await page.goto("/");
   await openMenu(page);
   expect(await theme(page)).toBe("dark");
-  expect(await page.evaluate(() => window.localStorage.getItem("kazoku-demo-theme"))).toBe("dark");
+  expect(await page.evaluate(() => window.localStorage.getItem("johnmorrisdotca.theme"))).toBe("dark");
 });
 
 test("a browser that keeps nothing still switches", async ({ page }) => {

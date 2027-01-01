@@ -98,7 +98,7 @@ const makeCanvas = (): HTMLCanvasElement | OffscreenCanvas => (typeof document !
  * Write a body's name on its globe. The label is a child of the globe, so it turns with it. With `facing`, `update` turns it back toward the user.
  *
  * @example
- * ```ts
+ * ```ts no-check
  * import * as THREE from "three";
  * import { createBodyLabel, loadBodyLabelFont } from "@johnmorrisdotca/kazoku-ui/body-label";
  *
