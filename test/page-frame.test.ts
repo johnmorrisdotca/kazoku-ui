@@ -84,7 +84,6 @@ test("the home page uses the family template and the demo pages carry credits", 
     if (name === "index.html") {
       for (const part of ["header", "tabs", "footer", "script"]) assert.ok(html.includes(`<!--family:${part}-->`), part);
       assert.match(html, /<kazoku-page-credits[^>]* credits="[^"]+" credits-ja="[^"]+"/);
-      continue;
     }
     assert.deepEqual(pageProblems(html, { embed: name === "embed.html" }), [], name);
     if (name === "embed.html") continue;

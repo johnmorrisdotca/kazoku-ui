@@ -238,7 +238,7 @@ test("a page with no address remembers the choice in the browser's store", async
   await page.goto("/");
   await expect(page.locator(`${PICKER} button`).first()).toBeVisible();
   expect(await htmlLang(page)).toBe("ja");
-  expect(await page.evaluate(() => window.localStorage.getItem("kazoku-ui.page.lang"))).toBe("ja");
+  expect(await page.evaluate(() => window.localStorage.getItem("kazoku-demo-lang"))).toBe("ja");
 });
 
 test("a browser that keeps nothing still switches", async ({ page }) => {

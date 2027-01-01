@@ -16,6 +16,10 @@ test("the home page names its buttons in both languages", async ({ page }) => {
       await page.locator('kazoku-language-picker button[data-v="ja"]').click();
     }
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await expect(page).toHaveTitle(lang === "ja" ? "Kazoku UI：表示の操作" : "Kazoku UI: view controls");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", lang === "ja" ? /タッチやキー/ : /touch, keyboard/);
+    await expect(page.locator('[data-say="intro"]')).toContainText(lang === "ja" ? "中ボタン" : "middle mouse button");
+    await expect(page.locator('footer [data-say="foot"]')).toContainText(lang === "ja" ? "ページがモデルを描きます" : "The page draws the model");
     await expect(tab(tryIt)).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("button", { name: /\S/ })).toHaveCount(await page.getByRole("button").count());
     for (const name of [shuttle, saturn]) {
@@ -23,10 +27,14 @@ test("the home page names its buttons in both languages", async ({ page }) => {
     }
     await menu.locator(".opener").click();
     await expect(menu.getByRole("button", { name: help, exact: true })).toBeVisible();
-    for (const name of colours) await expect(menu.getByRole("radio", { name, exact: true })).toBeVisible();
+    await expect(menu.locator(".fam-menu-cloth")).toBeHidden();
+    for (const name of colours) await expect(menu.getByRole("radio", { name, exact: true, includeHidden: true })).toHaveCount(1);
     await page.keyboard.press("Escape");
     await tab(examples).click();
     await expect(page.locator("#examples a[href='layouts.html']")).toBeVisible();
+    await page.locator("#tab-more").click();
+    await expect(page.locator('#more a[aria-current="page"]')).toContainText("Kazoku UI");
+    await expect(page.locator('#more a[href$="/tane/"]')).toBeVisible();
     await tab(use).click();
     await expect(page.getByRole("button", { name: copy, exact: true })).toBeVisible();
     await expect(page.locator("#use a[href^='docs/']")).toHaveAttribute("href", lang === "ja" ? "docs/ja/index.html" : "docs/index.html");

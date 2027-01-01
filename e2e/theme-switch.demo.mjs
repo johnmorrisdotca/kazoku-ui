@@ -124,7 +124,7 @@ test("a page with no address remembers the choice in the browser's store", async
   await page.goto("/");
   await openMenu(page);
   expect(await theme(page)).toBe("dark");
-  expect(await page.evaluate(() => window.localStorage.getItem("johnmorrisdotca.theme"))).toBe("dark");
+  expect(await page.evaluate(() => window.localStorage.getItem("kazoku-demo-theme"))).toBe("dark");
 });
 
 test("a browser that keeps nothing still switches", async ({ page }) => {

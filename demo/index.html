@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="demo.css" />
   <link rel="stylesheet" href="dist/family.css" />
   <style>
+    header { margin-bottom: 4px; }
     header .intro { display: block; }
     .which { --control: var(--surface); --control-line: var(--line); --on: var(--accent); }
     @media (min-width: 641px) {
@@ -18,17 +19,21 @@
     }
     .scene { height: 310px; }
     @media (max-width: 640px) {
-      .intro-text { display: none; }
-      .scene { height: min(220px, 26vh); }
+      main { padding: 4px 12px 16px; }
+      header .intro { min-height: var(--control-height); margin: 0; }
+      header .intro h1 { font-size: 1.375rem; line-height: var(--control-height); }
+      header .intro .slogan, header .intro [data-say="pitch"], header .intro .name { margin-top: 2px; font-size: .875rem; line-height: 1.25; }
+      #try { padding: 6px 0; }
+      .scene { height: min(200px, 23vh); }
     }
   </style>
 </head>
 <body>
 <main>
   <!--family:header-->
+  <kazoku-page-header name="Kazoku UI" what="view controls" what-ja="表示の操作" description="The family's shared view controls: rotate, tilt, zoom and pan any 3D or zoomable view, with touch, keyboard and state in the address." description-ja="3Dや拡大縮小できる表示を、回す、傾ける、拡大する、動かすための、ファミリー共通の操作です。タッチやキーにも対応し、選択はアドレスに残ります。" sheets="print.html" meta data-testid="page-header"></kazoku-page-header>
   <!--family:tabs-->
   <!--tab:try-->
-  <p data-say="intro" class="intro-text"></p>
   <div class="viewbox">
   <div class="scene space" id="scene" tabindex="0" role="group" data-say-label="scene" data-testid="scene">
     <div class="zoomer" id="zoomer" data-testid="zoomer">
@@ -49,9 +54,11 @@
   </div>
   <kazoku-view-controls id="controls" for="scene" address data-testid="controls"></kazoku-view-controls>
   <output class="readout" id="readout" data-testid="readout" aria-live="off"></output>
+  <p data-say="intro"></p>
   <!--tab:examples-->
   <nav class="parts" data-say-label="parts"><a href="layouts.html">Layouts: horizontal, vertical, compact</a><a href="carry.html">An element with the controls built in</a><a href="own-controller.html">A view with its own controller</a><a href="csp.html">The same controls under a strict Content-Security-Policy</a><a href="address.html">Choices stored in the address</a><a href="builder.html">Build a part and copy the code</a><a href="save-image.html">Save as an image</a><a href="print.html">Print layout</a><a href="collection.html">Collection picker</a><a href="menu.html">Settings menu</a><a href="search-box.html">Search box</a><a href="search-preview.html">Search preview</a><a href="choice.html">Choice buttons</a><a href="filters.html">Filter bar</a><a href="favourites.html">Favourites</a><a href="speed.html">Speed buttons</a><a href="replay.html">Replay bar</a><a href="scrubber.html">Time scrubber</a><a href="options.html">Options window</a><a href="wide.html">Wide layout</a><a href="full.html">Full screen</a><a href="detail.html">Detail view</a><a href="embed-panel.html">Embed panel</a><a href="renderer.html">Shared 3D renderer</a><a href="body-label.html">A name on the globe</a><a href="page-frame.html">Page header and credits</a><a href="family-look.html">The family's look</a></nav>
   <!--/family:tabs-->
+  <!--family:note-->
   <kazoku-page-credits id="credits" credits="Kazoku UI is MIT-licensed. The Space Shuttle is from Uchusen Rockets, made from NASA's 3D models. Saturn is from Wakusei Planets: its map is by Solar System Scope with pole caps by Nestaeric (both CC BY 4.0), and its rings are from NASA / JPL / Space Science Institute." credits-ja="Kazoku UIは、MITライセンスのパッケージです。スペースシャトルはUchusen Rocketsのもので、NASAの3Dモデルをもとにしています。土星はWakusei Planetsのものです。土星の表面の地図はSolar System Scope、極の部分はNestaericの作品です（どちらもCC BY 4.0）。環はNASA / JPL / Space Science Instituteの画像をもとにしています。" data-testid="page-credits"></kazoku-page-credits>
   <!--family:footer-->
 </main>
