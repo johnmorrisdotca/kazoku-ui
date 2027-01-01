@@ -688,7 +688,7 @@ test("stop-turn: a press, the wheel or a key stops the automatic turn, and witho
       await page.locator("#scene").focus();
       if (hand === "press") {
         const at = await centreOf(page, "#scene");
-        await page.mouse.move(at.x, at.y + 100);
+        await page.mouse.move(at.x, at.y + 60);
         await page.mouse.down();
         await page.mouse.up();
       } else if (hand === "wheel") {
